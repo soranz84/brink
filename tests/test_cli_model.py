@@ -159,3 +159,24 @@ def test_stdin_and_figures(tmp_path, capsys, monkeypatch):
     mfig = tmp_path / "m.png"
     assert main(["plot", str(EXAMPLE), "-o", str(mfig)]) == 0
     assert mfig.stat().st_size > 10000
+
+
+def test_tables_of_a_result(tmp_path, capsys):
+    """Markdown tables: every method row, a factor of safety only when
+    converged, and the CLI writes them with --tables."""
+    from brink.analysis import run
+    from brink.tables import markdown
+    d = _base(CRIT)
+    d["analysis"]["methods"] = ["bishop", "spencer"]
+    m = load(d)
+    r = run(m)
+    md = markdown(m, r)
+    assert "| Bishop simplified | 0.98" in md and "| Spencer | 0.98" in md and "### Materials" in md
+    miss = _base({"type": "circle", "center": [45, 80], "radius": 5})
+    mm = load(miss)
+    assert "none (surface_misses_ground)" in markdown(mm, run(mm))
+    p = tmp_path / "m.yaml"
+    p.write_text(yaml.safe_dump(d), encoding="utf-8")
+    out = tmp_path / "t.md"
+    assert main(["run", str(p), "--tables", str(out)]) == 0
+    assert "### Results" in out.read_text(encoding="utf-8")

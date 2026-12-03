@@ -41,7 +41,9 @@ def test_mcp_tools_end_to_end():
             res = json.loads(r.content[0].text)
             assert res["status"] == "ok"
             assert res["results"]["bishop"]["factor_of_safety"] == pytest.approx(0.987, abs=5e-3)
-            assert r.content[1].type == "image" and r.content[1].mimeType == "image/png"
+            # result JSON, Markdown tables, figure
+            assert r.content[1].type == "text" and "### Results" in r.content[1].text
+            assert r.content[2].type == "image" and r.content[2].mimeType == "image/png"
 
             r = await s.call_tool("brink_plot_model", {"model": yaml.safe_dump(_model())})
             assert r.content[0].type == "image"

@@ -5,6 +5,7 @@ same JSON-shaped answers as the command line, without files or processes.
     report = b.validate(model)            # {"status": "valid"|"invalid_input", ...}
     result = b.run(model)                 # the result dict of `brink run`
     b.plot(model, result, "result.png")   # figure of the model (and result)
+    print(b.tables(model, result))        # Markdown tables of the result
 
 ``model`` is a dict (as parsed from YAML or JSON), a path to a YAML/JSON
 file, or YAML text.  No function raises on invalid input: ``validate`` and
@@ -22,7 +23,10 @@ from .model import Model, ModelError, load, schema as _schema
 def _load(model) -> Model:
     if isinstance(model, Model):
         return model
-    if isinstance(model, str) and "\n" in model and not Path(model).exists():
+    # YAML/JSON text contains a line break; a path does not.  (Until 3 Dec
+    # 2026 Path(text).exists() was asked first, which raises "File name too
+    # long" on Linux for model text.)
+    if isinstance(model, str) and "\n" in model:
         import yaml
         try:
             model = yaml.safe_load(model)
@@ -66,6 +70,13 @@ def run(model) -> dict:
     except ModelError as e:
         return _invalid(e)
     return _run(m)
+
+
+def tables(model, result: dict) -> str:
+    """Markdown tables of a result: materials, methods, nails, reliability,
+    warnings (brink.tables)."""
+    from .tables import markdown
+    return markdown(_load(model), result)
 
 
 def plot(model, result: dict | None = None, path="brink.png", title: str | None = None) -> str:

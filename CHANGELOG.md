@@ -30,7 +30,10 @@ independent review.
   Mohr–Coulomb regions, water table or r_u, soil nails, one circle or a
   circular grid search with optional multi-start local refinement, and a
   reliability section (FORM with a search check at the design point and an
-  optional Monte Carlo check). Format 0.1 models are read unchanged.
+  optional Monte Carlo and importance-sampling checks). Format 0.1 models
+  are read unchanged.
+- Markdown tables of every result (`brink run --tables`, `brink.api.tables`,
+  returned by the MCP server with each result).
 - Command line `brink validate | run | plot | schema | mcp`, the library
   `brink.api`, figures of the model and the result, an MCP server and an
   agent skill (`skills/brink`).

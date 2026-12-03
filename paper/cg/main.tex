@@ -1,0 +1,406 @@
+%% Draft for Computers and Geotechnics (Elsevier), 3 December 2026.
+%% Template: elsarticle (Elsevier). Items marked TODO must be completed before
+%% submission; experiments marked TODO have NOT been run and no result is claimed.
+\documentclass[a4paper,fleqn]{cas-dc}
+\usepackage[authoryear,longnamesfirst]{natbib}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=single}
+
+
+\begin{document}
+
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Verified slope stability for AI agents}
+\shortauthors{E. Soranzo}
+
+\title [mode = title]{Verified slope stability for AI agents: an open limit-equilibrium engine that makes failures explicit}
+
+\author[1]{Enrico Soranzo}[orcid=0000-0001-5594-4509]
+\cormark[1]
+\ead{TODO}
+\credit{Conceptualization, Methodology, Software, Validation, Investigation, Writing -- original draft, Writing -- review \& editing, Visualization, Funding acquisition}
+\affiliation[1]{organization={Institute of Geotechnical Engineering, BOKU University},
+            city={Vienna},
+            country={Austria}}
+\cortext[1]{Corresponding author}
+
+\begin{abstract}
+Large language model (LLM) agents are beginning to operate engineering
+software on behalf of their users. In slope stability, where a factor of
+safety informs safety-relevant decisions, the main risk of such agents is not
+a crash but a plausible-looking number from an analysis that did not
+converge, used the wrong method variant or searched the wrong region. This
+paper presents brink, an open-source two-dimensional limit-equilibrium engine
+(Ordinary, Bishop simplified, Janbu, Spencer and Morgenstern--Price/GLE, with
+circular and non-circular searches) designed to be driven by agents. Its
+interface makes failure explicit: every result carries the solver status,
+warnings, the settings used and a hash of the input; a factor of safety is
+reported only when the solver converged; and figures of the model and the
+result let a human check what was computed. brink was developed
+verification-first against the 111 problems of a commercial verification
+manual, comparing surface by surface with solved reference files where the
+documentation was silent; 214 of 256 method-level comparisons on 95 problems
+meet a 0.5\,\% acceptance rule, and the remaining differences are explained or
+reported as open. Two applications illustrate the use: an agent reproducing a
+benchmark through the Model Context Protocol, and an optimisation pipeline in
+which an agent proposes designs and brink judges them.
+\todo{update numbers and the application results before submission}
+\end{abstract}
+
+\begin{highlights}
+\item Open limit-equilibrium slope engine designed to be driven by AI agents
+\item A factor of safety is returned only with a converged solver status
+\item Agrees with a commercial verification manual on 95 of 102 problems
+\item Solved reference files separate engine errors, conventions and search
+\item Agents run benchmarks and design loops through a Model Context Protocol server
+\end{highlights}
+
+\begin{keywords}
+slope stability \sep limit equilibrium \sep verification \sep large language models \sep AI agents \sep open-source software
+\end{keywords}
+
+\maketitle
+
+%% Highlights (Elsevier: 3--5 bullets, at most 85 characters each; submitted as a separate file -- see highlights.tex)
+
+\section{Introduction}
+\label{sec:intro}
+
+Limit-equilibrium methods of slices remain the everyday tool for assessing
+the stability of natural slopes, cuts and embankments
+\citep{FredlundKrahn1977,DuncanWright2014}. They are simple in principle --- a
+trial slip surface, a sliding mass divided into slices, equilibrium of forces
+and moments --- but their results depend on choices that are easy to get
+wrong: the method and its interslice force assumption
+\citep{Bishop1955,Spencer1967,MorgensternPrice1965}, the treatment of pore
+pressure, the slicing, the admissibility of the solution
+\citep{WhitmanBailey1967} and, above all, the search for the critical surface
+\citep{Greco1996,Soranzo2022}. Commercial programs encode these choices behind
+graphical interfaces and document them in user manuals and verification
+manuals \citep{RocscienceVerification}.
+
+Large language models are now used in geotechnical engineering for knowledge
+retrieval, design assistance and the orchestration of analysis tools
+\citep{FanLiuChen2025,Xu2025GeoLLM}. An agent that writes an input file, calls
+a solver and summarises the result can save time, but it changes where errors
+hide. An agent reads numbers; if a program prints a factor of safety for a
+surface on which the iteration did not converge, or silently substitutes a
+different method variant, the agent will report it with the same confidence
+as a correct one. The question is therefore not only whether a slope
+stability engine is accurate, but whether its interface lets an agent --- and
+the engineer who reads the agent's report --- tell a valid result from an
+invalid one.
+
+This paper addresses that question with brink, an open-source
+limit-equilibrium engine designed for agents
+(\url{https://github.com/soranz84/brink}, MIT licence; version 0.1.0,
+\todo{Zenodo DOI}). Its contributions are:
+\begin{itemize}
+\item an interface in which failure is explicit: a factor of safety is
+  returned only with a converged solver status, every result carries warnings,
+  settings and an input hash, and validation messages say where an input is
+  wrong and how to fix it;
+\item a verification campaign against a full commercial verification set, in
+  which differences were resolved by comparing surface by surface with solved
+  reference files rather than by tuning tolerances, and the undocumented rules
+  this revealed were recorded and reported to the developer;
+\item two applications: an agent reproducing a verification problem through
+  the Model Context Protocol (MCP) \citep{MCP}, and an agent-driven design
+  optimisation in which brink is the mechanics oracle.
+\end{itemize}
+Section~\ref{sec:brink} summarises brink; Section~\ref{sec:verification}
+reports the verification; Sections~\ref{sec:agent}
+and~\ref{sec:optimisation} present the applications;
+Section~\ref{sec:discussion} discusses trust and limitations.
+
+\section{brink in brief}
+\label{sec:brink}
+
+\paragraph{Methods} brink implements the Ordinary method of slices, Bishop's
+simplified method \citep{Bishop1955} with exact vertical slice equilibrium,
+Janbu's simplified and corrected methods \citep{Janbu1973}, Spencer's method
+\citep{Spencer1967} and the Morgenstern--Price method with a half-sine
+interslice function (``GLE'') \citep{MorgensternPrice1965}, together with the
+force-equilibrium methods used in rapid drawdown analyses. Slice bases are
+chords of the slip surface; slice edges are placed on material boundaries.
+Pore pressure is defined by water tables, piezometric lines, $r_u$ or a
+pressure grid; ponded water, tension cracks, point and distributed loads,
+pseudo-static seismic loads and reinforcement (anchors, nails, geosynthetics,
+piles; active or passive) are modelled. Non-linear (power-curve) and
+undrained strength profiles are supported.
+
+\paragraph{Searches} Circular surfaces are searched over a grid of centres
+with radii defined from the slope surface, or by automatic refinement and a
+random slope search. Non-circular surfaces come from block and path
+searches, followed optionally by a Monte-Carlo optimisation of each method's
+critical surface \citep{Greco1996}. Every search setting is recorded in the
+result.
+
+\paragraph{Admissibility} A solver returns a factor of safety together with
+a status. A result is rejected --- reported without a number --- when the
+iteration does not converge, collapses to the trivial root, gives a
+non-positive value, or when Bishop's $m_\alpha$ or the corresponding
+Morgenstern--Price denominator falls below 0.2 \citep{WhitmanBailey1967}.
+Morgenstern--Price roots must also satisfy moment equilibrium on the
+followed branch of $E(\lambda)$, which excludes spurious sign changes at
+branch jumps. Conditions that do not invalidate a root (tensile base
+normals, an interslice shear exceeding the strength of the vertical slice
+boundary) are reported as warnings.
+
+\paragraph{Agent interface} brink's native input is a YAML file validated
+against a JSON Schema (format 0.1: SI units, a ground polyline, Mohr--Coulomb
+regions, a water table or $r_u$, one circle or a grid search, five methods).
+The same operations are available as a command line, a Python library and an
+MCP server with four tools: \texttt{brink\_schema}, \texttt{brink\_validate},
+\texttt{brink\_plot\_model} and \texttt{brink\_run}. Validation reports every
+problem at once with its location and a fix. A result gives, per method, the
+factor of safety only if the solver converged (otherwise \texttt{null}, the
+status and a plain-language message), the critical surface, the search
+statistics, all settings including defaults, warnings, the brink version and
+the SHA-256 hash of the input. The server's instructions and an agent
+``skill'' state the reporting rules: never invent soil data, show the input
+figure before running, report non-converged methods as such, pass on every
+warning, and never call a result verified or safe.
+
+\section{Verification against a commercial verification set}
+\label{sec:verification}
+
+\subsection{Procedure}
+The reference is the Slide2 Slope Stability Verification Manual
+\citep{RocscienceVerification}: 111 problems from the literature and from the
+developer, including the ACADS benchmarks \citep{GiamDonald1989}. For 102 of
+them the manual's model files are available; an importer reads them so that
+brink is driven with exactly the inputs the reference program used (vertices,
+material assignments, water, search grids). The importer serves verification
+only; the third-party files are not redistributed. A method-level comparison
+passes when
+\begin{equation}
+|F_\text{brink} - F_\text{published}| \le \max\left(0.005,\ 0.005\,F_\text{published}\right),
+\end{equation}
+evaluated on one primary model file per problem; every comparison and its
+verdict is generated from the batch results, and progress reports record each
+change of the engine with its effect (Fig.~\ref{fig:history}).
+
+\subsection{Results}
+Of the 102 problems with a model file, 100 yield an admissible result and 95
+pass; 214 of the 256 method-level comparisons meet the rule. On the
+secondary non-circular model files of the manual's problems, 48 of 116
+comparisons pass. \todo{final numbers and a per-class table of the 42 flagged
+comparisons}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/pass_history.pdf}
+\caption{Verification problems whose comparisons pass, per batch run of the
+campaign (25 November to 3 December 2026). Each step corresponds to an
+explained change of the engine or of the bookkeeping, recorded in a progress
+report.}
+\label{fig:history}
+\end{figure}
+
+\subsection{How differences were resolved}
+Most differences were not resolved by reading the manual but by comparing
+brink with solved reference files surface by surface. A solved file lists
+every surface the reference program analysed with its factors of safety, so
+the engine can be checked independently of the search: on the circles of a
+solved model the medians of brink's Bishop differences ranged from
+$-0.01$ to $-0.12\,\%$. This separates three kinds of difference:
+\begin{enumerate}
+\item \emph{Engine errors} in brink, found and fixed (e.g.\ a sign error for
+  horizontal forces on right-facing slopes, the weight of ponded water, the
+  seismic force in the Ordinary method's base normal);
+\item \emph{undocumented conventions} of the reference program, observed in
+  its output (e.g.\ how passive supports enter each method, the direction of
+  a micro-pile force, how the path search places its start points). Such
+  rules were adopted only by an explicit decision of the author, kept
+  switchable, and sent to the developer as questions;
+\item \emph{search differences}: the engines agree on every surface both
+  analysed, but the minima differ because the random searches sample
+  different surfaces. Solved runs of the reference program with five random
+  seeds gave Bishop minima between 1.287 and 1.347 for the same problem, all
+  reproduced by brink within 0.04\,\% on the same surfaces.
+\end{enumerate}
+\todo{one worked example of each kind with a figure}
+
+\subsection{Open issues}
+Two issues remain open and are reported, not hidden. First, the Monte-Carlo
+optimisation of non-circular surfaces can reach strongly concave surfaces on
+which one Morgenstern--Price variant finds a root far below the other methods
+(e.g.\ GLE 0.846 where Bishop gives 1.73 and Spencer has no solution). These
+roots need three to eight times the interslice shear of the other solutions.
+An admissibility check that requires the interslice shear not to exceed the
+strength of the vertical slice boundary \citep{MorgensternPrice1965,DuncanWright2014}
+rejects some of them, but also rejects the published GLE solution of ACADS
+1(a) (smallest ratio of boundary strength to shear 0.93); brink therefore reports the margin as
+a warning instead of rejecting the root. Second, the reference program's
+random search rules are not documented, so search-dependent minima are
+compared with that caveat.
+
+\section{Application 1: an agent reproduces a verification problem}
+\label{sec:agent}
+
+\todo{Run and record: a fresh agent session with only the brink MCP server and
+the skill, given the problem statement of ACADS 1(a) in words (geometry, soil
+parameters, search grid) and asked for the factor of safety. Record the
+transcript, the model the agent writes, the validation messages, the figures
+and the final report. Repeat n times (e.g.\ 5) and with deliberately
+incomplete or inconsistent inputs (missing unit weight, a water table not
+spanning the model, a grid whose minimum lies on its edge) to test whether the
+agent asks, fixes or reports instead of guessing. No transcript exists yet;
+nothing in this section is a result of such a session.}
+
+What the agent receives from brink can be shown already. ACADS 1(a) is a
+homogeneous slope (unit weight 20\,kN/m$^3$, $c'=3$\,kPa, $\phi'=19.6^\circ$)
+searched over a grid of $21\times21$ centres with 11 radii each. Written in
+brink's format (Listing~\ref{lst:acads}) and run through the command line,
+brink reproduces the published values (Table~\ref{tab:acads},
+Fig.~\ref{fig:acads}).
+
+\begin{lstlisting}[float=*t,caption={ACADS 1(a) in brink's input format (the project's own re-encoding of the published problem data).},label={lst:acads}]
+brink: "0.1"
+title: ACADS 1(a), homogeneous slope
+units: SI
+geometry:
+  ground_surface: [[20, 25], [30, 25], [50, 35], [70, 35]]
+  base_y: 20
+materials:
+  soil: {unit_weight: 20, cohesion: 3, friction_angle: 19.6}
+regions:
+  - material: soil
+    polygon: [[20, 25], [30, 25], [50, 35], [70, 35], [70, 20], [20, 20]]
+analysis:
+  methods: [bishop, spencer, gle, janbu_corrected, ordinary]
+  slices: 50
+  surface: {type: grid_search, x: [22.8, 43.7], y: [42.3, 62.6],
+            intervals: [20, 20], radii: 11}
+\end{lstlisting}
+
+\begin{table}[t]
+\centering
+\caption{ACADS 1(a) through brink's input format and command line, against
+the published values \citep{RocscienceVerification}. 4851 circles, 4336
+analysed, Spencer and GLE solved on the 1642 circles within 25\,\% of the
+Bishop minimum.}
+\label{tab:acads}
+\begin{tabular}{lrrr}
+\toprule
+Method & brink & Published & Difference\\
+\midrule
+Bishop simplified & 0.9864 & 0.987 & $-0.06\,\%$\\
+Spencer & 0.9856 & 0.986 & $-0.04\,\%$\\
+GLE (half-sine) & 0.9855 & 0.986 & $-0.05\,\%$\\
+Janbu corrected & 0.9903 & 0.990 & $+0.03\,\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{figs/cli_acads_model.png}\hfill
+\includegraphics[width=0.49\textwidth]{figs/cli_acads_result.png}
+\caption{Figures returned to the agent for ACADS 1(a): the input (left) and
+the result with each method's critical circle, the slices of the governing
+surface, the status and the input hash (right).}
+\label{fig:acads}
+\end{figure*}
+
+The GLE result carries a warning: on 11 of 49 slice boundaries the
+interslice shear exceeds the boundary strength mobilised at $F$ (smallest
+ratio 0.93). The skill instructs the agent to pass this on; whether agents do
+so is one of the things the recorded sessions must show.
+
+\section{Application 2: an agent-driven design optimisation}
+\label{sec:optimisation}
+
+\todo{Design and run. Intended pipeline, building on the author's slip
+prototype, in which a language model proposes candidate designs inside a
+reliability-based design loop and deterministic mechanics decides
+feasibility: (i) the agent receives a slope, a target (e.g.\ minimum
+reinforcement or excavation volume subject to $F \ge F_\text{target}$ or a
+reliability index), and the brink tools; (ii) it proposes a design, writes
+it in brink's format, validates and runs it; (iii) brink's result --- with
+status, warnings and the critical surface --- decides acceptance; (iv) the
+loop repeats under a budget of analyses. Compare with a deterministic
+optimiser (e.g.\ COBYLA) on the same budget, replicate the agent arms, and
+report invalid or non-converged analyses the agent encountered and how it
+handled them. Format 0.1 does not yet expose reinforcement; the pipeline
+needs either that extension or a geometric design variable (e.g.\ slope
+angle or berm width) that format 0.1 can express.}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What verification shows, and what it does not} Agreement with a
+verification manual shows that brink reproduces another program's results on
+those problems with those settings. It does not show that either program is
+right for a given slope, and where the reference program's conventions are
+undocumented, agreement was reached by adopting observed rules, each recorded
+and switchable. The campaign's most useful tool was not the published table
+but the solved reference file, which separates engine, conventions and
+search.
+
+\paragraph{Failure modes of agent use} An agent can (i) invent missing data,
+(ii) report a number that the solver did not certify, (iii) ignore a
+warning, (iv) accept a search whose minimum lies on the edge of the grid, or
+(v) describe a result as verified. brink addresses (ii) by construction ---
+there is no number to report --- and (iii)--(v) by returning the information
+in a form an agent can read and by instructions in the server and the skill.
+(i) can only be addressed by the agent's behaviour and the user's review;
+the input figure is there for that purpose. \todo{quantify with the recorded
+sessions of Section~\ref{sec:agent}}
+
+\paragraph{Limitations} Input format 0.1 exposes only circular surfaces and
+Mohr--Coulomb materials; the engine's other features are not yet available to
+agents. Finite-element seepage, probabilistic analysis and three-dimensional
+effects are outside the scope. brink is a developing engineering tool; it does
+not replace qualified engineering judgement or independent review.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+\todo{write after the applications are run}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+\todo{author to confirm the wording and scope.} During the preparation of
+this work the author used Claude (Anthropic), through Claude Code, to develop
+the software, run the verification campaign and draft parts of the
+manuscript. The author defined the scope and the verification strategy,
+decided on every method variant and adopted rule, reviewed and edited the
+content, and takes full responsibility for the content of the publication.
+
+\printcredits
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this
+paper. \todo{confirm}
+
+\section*{Funding}
+Funded by the European Union under the Marie Sk{\l}odowska-Curie Actions
+Staff Exchanges project 101182689 Geotechnical Resilience through Intelligent
+Design (GRID). Views and opinions expressed are however those of the
+author(s) only and do not necessarily reflect those of the European Union or
+the European Research Executive Agency (REA). Neither the European Union nor
+the granting authority can be held responsible for them.
+
+\section*{Data availability}
+brink, its tests, its re-encoded example models, the verification scripts,
+the results and the progress reports are available at
+\url{https://github.com/soranz84/brink} and archived on Zenodo
+\todo{DOI}. The verification models of the reference program are third-party
+material and are not redistributed; the published reference values are cited.
+
+\bibliographystyle{cas-model2-names}
+\bibliography{references}
+
+\end{document}

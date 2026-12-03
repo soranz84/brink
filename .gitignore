@@ -16,3 +16,17 @@ report/*.synctex.gz
 # machine-specific / local
 .vscode/
 .idea/
+
+# LaTeX build products of the papers
+paper/**/*.pdf
+!paper/**/figs/*.pdf
+*.aux
+*.bbl
+*.blg
+*.out
+*.spl
+*.fls
+*.fdb_latexmk
+paper/cg/els-template/
+paper/cg/*.zip
+*.abs

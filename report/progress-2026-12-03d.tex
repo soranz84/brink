@@ -67,18 +67,24 @@ about 6\,\% on 11 boundaries in the compressed middle of the mass: with the
 half-sine function $\lambda=-0.525$ gives $X/E\approx0.53$ where the
 mobilised boundary strength allows about 0.50.  A check that rejects a
 correct, published solution cannot be the default.  The spurious roots
-violate it more strongly (smallest margin 0.00--0.70 against VP1's 0.94),
+violate it more strongly (smallest margin 0.00--0.70 against VP1's 0.93),
 but a threshold between them would be tuned on a handful of cases, which
 the project rules exclude.  The check is kept as an option and diagnostic;
 nothing in the verification results changes.
 
-\paragraph{Remaining options} (project owner):
-(a) limit the concave angle of optimised surfaces (a project choice, Slide's
-rule for models without the convexity setting being undocumented);
-(c) keep the values flagged until Rocscience answers;
-(d) report Spencer/GLE minima together with a diagnostic (e.g.\ $\lambda$,
-max $|X|/W$, the strict-check margin) so that a user sees when a minimum
-rests on an unusual interslice force distribution, without rejecting it.
+\section{Adopted: the margin as a diagnostic
+(\texttt{lem.MP\_INTERSLICE\_DIAGNOSTIC})}
+
+Option (d) of the project owner: every accepted Spencer/GLE root carries
+its smallest ratio of mobilised boundary strength to interslice shear;
+below 1 the solution gets a warning with the ratio, the number of
+boundaries and $\lambda$, explaining that mild violations occur in accepted
+solutions (ACADS 1(a) GLE: 0.93 on 11 of 49 boundaries) and strong ones
+indicate a root that may not be admissible.  Nothing is rejected and no
+factor of safety changes; the warning reaches the command line, the library
+and the MCP results through the solver's warnings.  Cost: 0.1\,ms on a
+66\,ms GLE solve.  Tests: the VP1 GLE warning (0.93) and Spencer without
+one; the spurious \#083 root flagged with a ratio below 0.5.
 
 \section{MCP server registered}
 

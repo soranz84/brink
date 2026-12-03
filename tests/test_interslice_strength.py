@@ -113,3 +113,41 @@ def test_published_vp01_gle_solution_fails_the_strict_check(check_on):
     assert gle.status is lem.SolveStatus.MP_INTERSLICE_SHEAR
     lem.MP_INTERSLICE_STRENGTH = False
     assert lem.morgenstern_price_solve(sl, "half_sine").F == pytest.approx(0.986, abs=5e-3)
+
+
+def test_diagnostic_warns_without_rejecting():
+    """Option (d): the published VP #1 GLE solution is kept and carries the
+    margin (0.93 on 11 of 49 boundaries); Spencer on the same circle has no
+    such warning."""
+    assert lem.MP_INTERSLICE_DIAGNOSTIC is True
+    S = np.array([[20, 25], [30, 25], [50, 35], [70, 35]], float)
+    g = Ground(S, [Region(Material("s", 20, 3, 19.6), np.vstack([S, [[70, 20], [20, 20]]]))], base_y=20)
+    sl = lem.build_slices(g, Circle(29.104, 55.527, 30.527), n_slices=50)
+    gle = lem.morgenstern_price_solve(sl, "half_sine")
+    assert gle.ok and gle.F == pytest.approx(0.986, abs=5e-3)
+    w = [x for x in gle.warnings if x.startswith("interslice shear")]
+    assert len(w) == 1 and "11 of 49" in w[0] and "ratio of strength to shear 0.93" in w[0]
+    sp = lem.morgenstern_price_solve(sl, "constant")
+    assert sp.ok and not any(x.startswith("interslice shear") for x in sp.warnings)
+
+
+def test_diagnostic_on_the_spurious_root_083():
+    """The spurious #083 profile-II GLE root (0.8458) is kept (check off) and
+    flagged with a margin far below 1."""
+    g, ev = _evaluator("#083_-_duncan_page230_figure_14-20b_profile-II_non-circ.slim")
+    gs, _ = _surfaces()
+    s = PolylineSurface(gs)
+    cap = []
+    real = lem.interslice_margin
+
+    def spy(*a, **k):
+        r = real(*a, **k)
+        cap.append(r)
+        return r
+    lem.interslice_margin = spy
+    try:
+        v = ev(s, lem.surface_ground_interval(g, s), methods=("gle",)) or {}
+    finally:
+        lem.interslice_margin = real
+    assert v["gle"] == pytest.approx(0.8458, abs=1e-4)
+    assert cap and cap[-1][0] < 0.5 and cap[-1][1] > 0

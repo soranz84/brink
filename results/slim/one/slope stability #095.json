@@ -1,0 +1,107 @@
+{
+ "file": "slope stability #095.slim",
+ "status": "ok",
+ "name": "slope stability #095",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 12,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 23,
+ "ponded_length": 294.5,
+ "direction_source": "model",
+ "composite_surfaces": true,
+ "rapid_drawdown": {
+  "method": "ace",
+  "undrained": [
+   "soil1",
+   "soil2"
+  ]
+ },
+ "specified": [
+  {
+   "center": [
+    169.5,
+    210.0
+   ],
+   "radius": 209.9,
+   "values": {
+    "bishop": 1.2432135973106069,
+    "fellenius": null,
+    "spencer": 1.2495911788021692,
+    "gle": 1.2441944085689818,
+    "janbu": null,
+    "corps1": 1.3466814211205156,
+    "status": {
+     "bishop": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "corps1": "converged"
+    },
+    "drawdown_stages": {
+     "bishop": {
+      "F1": 2.2240510717000723,
+      "F2": 1.2432135973106069
+     },
+     "spencer": {
+      "F1": 2.2284950448429273,
+      "F2": 1.2495911788021692
+     },
+     "gle": {
+      "F1": 2.2279160778789864,
+      "F2": 1.2441944085689818
+     },
+     "corps1": {
+      "F1": 3.5086000064125393,
+      "F2": 1.3466814211205156
+     }
+    },
+    "n_slices": 12
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   169.5,
+   210.0
+  ],
+  "radius": 209.9,
+  "values": {
+   "bishop": 1.2432135973106069,
+   "fellenius": null,
+   "spencer": 1.2495911788021692,
+   "gle": 1.2441944085689818,
+   "janbu": null,
+   "corps1": 1.3466814211205156,
+   "status": {
+    "bishop": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "corps1": "converged"
+   },
+   "drawdown_stages": {
+    "bishop": {
+     "F1": 2.2240510717000723,
+     "F2": 1.2432135973106069
+    },
+    "spencer": {
+     "F1": 2.2284950448429273,
+     "F2": 1.2495911788021692
+    },
+    "gle": {
+     "F1": 2.2279160778789864,
+     "F2": 1.2441944085689818
+    },
+    "corps1": {
+     "F1": 3.5086000064125393,
+     "F2": 1.3466814211205156
+    }
+   },
+   "n_slices": 12
+  },
+  "interval": null
+ },
+ "seconds": 0.4080634117126465
+}

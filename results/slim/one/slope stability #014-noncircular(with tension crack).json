@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #014-noncircular(with tension crack).slim",
+ "status": "skipped",
+ "name": "slope stability #014-noncircular(with tension crack)",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 30,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "reasons": [
+  "noncircular_search"
+ ]
+}

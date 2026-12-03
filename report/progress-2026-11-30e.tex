@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Slide's slicing, and surfaces outside the model}
+\author{SlideVibes project}
+\date{30 November 2026 (fifth report)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner supplied Slide's solved \#023 (Auto Refine;
+\nolinkurl{slide_runs/2026-11-30f}).  Our Auto Refine on \#023 had ended on a
+circle with a vertical tangent at its upper point, Bishop 1.1587 against
+1.192.  Slide evaluates such circles (220 of its 2554 circles), and on a circle
+it tried itself (1.19303) SlideVibes gave 1.1591: the difference was in the
+slices, not the search.  Decision of the project owner (30 Nov 2026): adopt
+Slide's slicing.  The solved \#075 non-circular file was examined as well.
+
+\section{Slide's slicing}
+
+The Slide2 help gives only the number of slices.  From Slide's solved
+\#023, \#096 and \#099\_3:
+\begin{enumerate}[leftmargin=1.5em]
+\item Slice edges only where the slip surface crosses a boundary between two
+  \emph{different} materials (vertical boundaries included), equal widths in
+  between --- none at corners of the ground or of material polygons.  (The
+  slice counts per stretch are those of our existing allocation.)  Models
+  built of triangulated cells (\#023) have edges shared by two cells of the
+  same material; these are not boundaries (\texttt{lem.\_interior\_edges};
+  the compiled scans take the same mask).  On \#023's critical circle our
+  edges equal Slide's to the printed digit; on \#096 likewise.
+\item The weight of a slice is the area between the actual ground profile
+  (with any corner inside the slice) and the straight base chord: on
+  \#099\_3 this equals Slide's slice weights to four digits on every slice,
+  with and without corners (the trapezoid between the slice edges and the
+  mid-height rule do not).  Water standing on a slice is integrated piece by
+  piece in the same way (\texttt{lem.ponded\_loads}); the test that ponded
+  water equals the buoyant-weight analysis still holds.
+\item The model's own number of slices (Slide's); until now at least 25 were
+  used, which differed on 16 models (e.g. \#096: 12).
+\end{enumerate}
+\#023 on Slide's circle: 1.1889 against 1.19303 ($-0.35$\,\%; 1.1591 before).
+
+\section{Surfaces outside the model (\#075 non-circular)}
+
+Slide's solved \#075 non-circular lists all its block-search surfaces.  On
+Slide's critical surfaces SlideVibes gives Spencer 1.1658 and GLE 1.1429
+(published 1.167, 1.142).  Our own optimised search, however, ended on
+surfaces running beyond the model (x from $-34.8$ to 210.6 in a model 0 to
+160, and below its base: Spencer 0.081): a polyline outside the model was
+clipped to the domain and analysed.  Such a polyline is now not a trial
+surface (\texttt{lem.polyline\_in\_model}: ends within the model, nowhere
+below the lower edge of the External Boundary), and the optimisation keeps
+the ends within the slope limits.  \#075 non-circular: Spencer 1.1965, GLE
+1.1743 ($+2.5$ / $+2.8$\,\%; a search difference now).
+
+\section{Re-run}
+
+Full batch (interrupted once by Claude Code at low system memory after 19
+models and resumed; no crash): 215 analysed, 35 skipped; 180 models changed.
+
+\input{tables/stage12_methods_2026-11-30e.tex}
+
+\input{tables/coverage_2026-11-30e.tex}
+
+\noindent Comparisons passing: \textbf{141} of 218 (124 in report
+2026-11-30d); within 1\,\%: 160 (152).  Problems passing in the ledger:
+\textbf{67} (62).  Gained 21 method comparisons, among them \#006 (all four
+methods), \#023, \#064 and \#067 (ponded water; open since 28 Nov), \#080,
+\#086 and GLE on \#011, \#013, \#034, \#085, \#094; lost 5, all just outside
+the acceptance band now: Janbu corrected on \#065, \#069, \#074, and \#091
+Bishop and Spencer.
+{\footnotesize\input{tables/methods_diff_2026-11-30e.tex}}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 239 passed (new: polylines outside the model refused; the
+kernel tests run the new break rule against the Python reference).
+
+\section{Questions for Rocscience support}
+
+The project owner holds a Slide licence; the points where rules were taken
+from Slide's output, or where differences remain, are collected in
+\nolinkurl{slide_runs/questions_for_rocscience_support.md} (13 questions:
+Auto Refine ranking and re-division, grid radii, slicing, Corps \#2 under
+water, rapid drawdown, water-pressure grids, non-circular axis, GLE).
+
+\end{document}

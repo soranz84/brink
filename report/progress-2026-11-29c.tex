@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Moving substitute grid, arcs that end inside the soil,\\
+and a missing slope-limit filter}
+\author{SlideVibes project}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Progress report 2026-11-29b traced the \#085 discrepancy to the substitute
+search grid used for models without a grid of their own, whose minimum lay
+on the edge of the box.  The project owner approved moving the grid in that
+case.  This report records that change, an engine defect it exposed, the
+full re-run, and a further defect the re-run exposed.  \textbf{The results of
+this batch are provisional} for the reason given in section~\ref{sec:limits}.
+
+\section{Changes}
+
+\paragraph{Moving substitute grid} (\texttt{verification/run\_slim\_batch.py},
+\texttt{search\_with\_edge\_moves}).  Only for the substitute grid; a grid
+defined in the model is searched exactly as defined, since that is what the
+published result was computed on.  When the Bishop minimum lies on an edge
+of the box, the box moves by half its span toward that edge (x and y
+independently) and the search is repeated; it stops when the minimum is
+inside the box, when a move does not lower it, or after six moves.  All
+circles of all boxes are kept, so every method's minimum is over every
+circle evaluated.  The boxes and whether the minimum was bracketed are
+recorded in each result (\texttt{grid.edge\_moves}).  This is ordinary
+grid-search practice, not Slide's auto refine.
+
+\paragraph{Arcs that end inside the soil} (\texttt{slidevibes/geometry.py},
+\texttt{circle\_ground\_interval}).  Moved boxes place centres below the
+crest.  On \#085 this produced a circle (centre 18.36, 20; radius 10) whose
+lower half-circle ends 10\,m below the crest; the sliding mass was closed by
+a vertical side carrying no shear, and Bishop gave 0.93 against a valid
+minimum of 1.52.  The engine models the lower half-circle only, so a circle
+that meets the ground only beyond its horizontal diameter is now rejected
+(gap tolerance $10^{-6}R$, so an arc ending exactly on the ground, e.g.\ a
+centre at crest level, stays admissible).  None of Slide's analysed circles
+for \#73 (1295) or \#085 (1594) is rejected by the check.  Test:
+\texttt{tests/test\_autorefine.py::test\_arc\_ending\_inside\_soil\_is\_rejected}.
+
+\paragraph{\#030 now unsupported.}  Both \#030 models specify a circle
+(centre 11, 6) that meets the embankment surface ($y=7$) on its upper half;
+Slide analyses the full circle.  Until now our engine cut that mass off with
+a vertical side without shear (Bishop 1.35 against 1.66 published, a failing
+comparison not previously explained).  Such a circle is now reported as
+unsupported (``circle meets the ground beyond its horizontal diameter'').
+
+\paragraph{Tests.}  147 passed (\texttt{pytest}, including 38 new tests of
+the compiled solver kernels described in the next report).
+
+\section{Re-run}
+
+All 250 files: 193 analysed, 57 skipped for missing features, no crash or
+parse failure.  Against the previous batch
+(\nolinkurl{results/slim/batch_2026-11-29a_pre-edge-moves.json}):
+
+\input{tables/stage8_methods_2026-11-29b.tex}
+
+\noindent 74 of 184 comparisons pass (71 before), 94 are within 1\,\% (87).
+\#085 Bishop is now 1.5185 against 1.531 ($-0.8$\,\%), with the minimum
+bracketed: our grid reaches slightly lower circles than Slide's search did.
+
+\section{Defect found: the slope-limit filter is missing}\label{sec:limits}
+
+Several substitute-grid models now fall well below the published values
+(\#092 Bishop 0.749 against 1.037; \#087, \#090, \#094 $-7$ to $-9$\,\%).
+Inspection shows two faults:
+\begin{enumerate}[leftmargin=1.5em]
+\item The Slide documentation (Slide User's Guide, Quick Start Tutorial,
+  ``Slope Limits'', pp.~14--16) states that ``all slip surfaces must
+  intersect the External Boundary, within the Slope Limits. If the start and
+  end points of a slip surface are NOT within the Slope Limits, then the slip
+  surface is discarded'', and that two sets of limits ``define allowable
+  ranges for slip surface starting and ending points''.  Our grid search
+  applies no such filter, for any model.  The minimum of \#090, for example,
+  is a 0.6\,m wide circle exiting at $x=7.2$ and $7.8$, outside both of its
+  ranges ($0$--$6.5$ and $8.4$--$24$).
+\item \texttt{synth\_grid} reads only the first two points of the limits, so
+  for models with two sets (\#087--\#094) the first box was placed over the
+  first range only.
+\end{enumerate}
+The filter applies to every model, so every result of this batch is
+provisional until it is implemented and the set re-run; the next step.
+
+\section{Next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item Install numba and verify the compiled kernels (next report).
+\item Implement the documented slope-limit filter (one or two sets of
+  limits) and the four-point limits in \texttt{synth\_grid}; re-run.
+\end{itemize}
+
+\end{document}

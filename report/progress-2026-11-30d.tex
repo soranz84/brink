@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Auto Refine search and Corps of Engineers \#2 under water}
+\author{SlideVibes project}
+\date{30 November 2026 (fourth report)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner supplied solved Slide models of four Auto Refine searches
+(\#014-circular, \#074, \#083 profile I, and \#075 non-circular), \#099\_3
+without drawdown, and two Auto Refine runs with 4 divisions, 2 circles per
+division, 3 iterations (\#014, \#074; \nolinkurl{slide_runs/2026-11-30d},
+\nolinkurl{slide_runs/2026-11-30e}).  Slide lists every circle of an Auto
+Refine search with its safety factors, which allows its rules to be checked.
+Decisions of the project owner (30 Nov 2026): adopt the Auto Refine rules
+below, and the Corps \#2 rule of section 3.
+
+\section{Auto Refine (circular)}
+
+\paragraph{Documented} (Slide2 help, Auto Refine Search, read verbatim 30 Nov
+2026): divisions of equal length along the slope surface between the slope
+limits; circles between each pair of division midpoints, tangent angles
+dividing the range from the chord to the vertical ``equally'' with ``a small
+offset''; per division the ``average'' safety factor; the divisions with the
+lowest averages (``Divisions to use in next iteration'', 50\,\%) form the
+next slope surface.
+
+\paragraph{From Slide's output} (checked, adopted):
+\begin{enumerate}[leftmargin=1.5em]
+\item The circle parameters of a circular search are in the file section
+  \texttt{maxcoverage search} (a run set to 4/2/3 shows it);
+  \texttt{autoslope search}, read until now, is the non-circular search's.
+  Every verification model had the defaults in both, except \#015-circular and
+  \#017-circular (20 circles per division).
+\item The tangent angles are $k/n$ of the range for $k = 1,\dots,n$, the last
+  exactly vertical (our first reading had $k = 0,\dots,n-1$).  Slide's first
+  iteration is then reproduced to $10^{-6}$: 392 of 392 circles on \#014, 165
+  of 165 on \#074.  Slide lists no circle of a pair whose points lie on one
+  flat stretch or face the wrong way, nor geometrically invalid circles; these
+  carry no safety factor here, with the same effect.
+\item A division is ranked by the \emph{minimum} safety factor of its
+  circles, not the average: the minimum gives Slide's kept divisions in 5 of
+  6 refinement steps checked (\#014 three times, both small runs), the mean
+  in 2.  One refinement for all methods, ranked by Bishop; every method
+  reports its own minimum over the circles generated (Slide lists one set of
+  circles with all methods' factors).
+\end{enumerate}
+Both small runs are reproduced completely, end to end, with our own safety
+factors (28 of 28 and 18 of 18 circles; \texttt{tests/test\_autorefine.py}).
+On the full runs only the first iteration coincides (about 20\,\% of Slide's
+circles): near-ties of division minima, and on \#014 an uneven re-division
+of the kept divisions (3, 3, 2, 1, 1 new divisions where 2 each are expected;
+rule not found), send the refinement elsewhere afterwards.  Spencer/GLE are
+evaluated on the circles within 25\,\% of the Bishop minimum, as in the grid
+search.
+
+\section{Corps of Engineers \#2 under water}
+
+Slide's slices reach up to water standing on the slope: in the solved \#099\_3
+without drawdown the slice tops are at the reservoir level and the
+interslice shear is 0 on every boundary.  ``Inclination of the ground surface
+at the top of the slice'' is therefore taken at the water level where water
+stands above the ground (each drawdown stage with its own water level), and
+on a boundary the mean of the two slices' \emph{slopes} (Slide's values on
+every boundary of \#099\_3, e.g. $(0 + 0.112)/2 = 0.056$; the angles were
+averaged before; Lowe--Karafiath keeps the mean of the angles, which equals
+Slide's on \#099\_2).  \#099\_3 before drawdown, on Slide's circle: 1.61161
+against 1.61226, every base normal force equal; the drawdown undrained
+strengths now equal Slide's slice by slice (they differed by up to 60\,\%).
+The drawdown result on Slide's circle is 1.5146 against 1.5346
+($-1.30$\,\%; open).
+
+\section{Re-run}
+
+Full batch: 66 min, 215 analysed, 35 skipped, no crash; 23 models changed.
+
+\input{tables/stage12_methods_2026-11-30d.tex}
+
+\input{tables/coverage_2026-11-30d.tex}
+
+\noindent Comparisons passing: \textbf{124} of 218 (117 in report
+2026-11-30c); within 1\,\%: 152 (146).  Problems passing in the ledger:
+\textbf{62} (60).  Auto Refine gains \#024, \#074, \#075 and \#083 (Bishop,
+Spencer and GLE; e.g. \#083 Bishop 1.3226 $\to$ 1.3066 against 1.313).
+Losses: \#023 Bishop 1.1896 $\to$ 1.1587 against 1.192 --- the critical
+circle is one whose tangent is vertical at its upper point (centre level with
+the ground, $k = n$), which Slide evidently does not count or evaluates
+differently; and \#084 GLE (0.7583 $\to$ 0.7553 against 0.762).
+{\footnotesize\input{tables/methods_diff_2026-11-30d.tex}}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 238 passed (new: the small Auto Refine runs reproduced
+circle by circle; the Auto Refine angle rule; Corps \#2 under water).
+
+\section{Known limitations and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item Auto Refine after the first iteration (re-division rule on \#014;
+  ties); \#023's vertical-tangent circle.
+\item \#099\_3 drawdown $-1.30$\,\% on Slide's circle; \#075 non-circular
+  Spencer/GLE artefact (solved file supplied, not yet examined).
+\item Pore-pressure grid interpolation (\#012, \#013).
+\end{itemize}
+
+\end{document}

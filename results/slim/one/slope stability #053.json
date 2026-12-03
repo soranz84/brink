@@ -1,0 +1,80 @@
+{
+ "file": "slope stability #053.slim",
+ "status": "ok",
+ "name": "slope stability #053",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified_noncircular": [
+  {
+   "surface": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     51.962,
+     30.0
+    ]
+   ],
+   "values": {
+    "bishop": 1.0569375889817798,
+    "fellenius": 1.0675728925493453,
+    "spencer": NaN,
+    "gle": NaN,
+    "janbu": 1.048991038431061,
+    "janbu_simpl": 1.048991038431061,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "no_root_in_range",
+     "gle": "no_root_in_range",
+     "janbu_simpl": "converged",
+     "janbu": "converged"
+    },
+    "n_slices": 50,
+    "n_supports": 0,
+    "support_force": 0.0
+   }
+  }
+ ],
+ "best": {
+  "surface": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    51.962,
+    30.0
+   ]
+  ],
+  "values": {
+   "bishop": 1.0569375889817798,
+   "fellenius": 1.0675728925493453,
+   "spencer": NaN,
+   "gle": NaN,
+   "janbu": 1.048991038431061,
+   "janbu_simpl": 1.048991038431061,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "no_root_in_range",
+    "gle": "no_root_in_range",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 0.10660624504089355
+}

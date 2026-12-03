@@ -1,0 +1,214 @@
+{
+ "file": "slope stability #001.slim",
+ "status": "ok",
+ "name": "slope stability #001",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "grid": {
+  "box": [
+   22.8341683536,
+   42.3458637337,
+   43.7336457128,
+   62.6245645377
+  ],
+  "nx": 20,
+  "ny": 20,
+  "radii": 11,
+  "focus": [],
+  "attempted": 4851,
+  "valid": 4340,
+  "slivers": 295,
+  "seconds": 52.10754203796387,
+  "slope_limits": [
+   [
+    20.0,
+    70.0
+   ]
+  ],
+  "outside_limits": 0,
+  "outside_model": 0,
+  "bishop_status_counts": {
+   "driving_below_0.1": 74,
+   "converged": 4340
+  },
+  "mp_screen": 0.25,
+  "mp_circles": 1645
+ },
+ "best": {
+  "center": [
+   29.10401156136,
+   55.5270192563
+  ],
+  "radius": 30.527402776316002,
+  "bishop_search": 0.9869302278488299,
+  "values": {
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged",
+    "janbu_simpl": "converged"
+   },
+   "pieces": [
+    [
+     28.95099001740369,
+     29.25703310531631
+    ],
+    [
+     30.0271550473012,
+     51.69967045237078
+    ]
+   ],
+   "bishop": 0.9869302278488299,
+   "piece_of": {
+    "bishop": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "fellenius": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "spencer": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "gle": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "janbu": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "janbu_simpl": [
+     30.0271550473012,
+     51.69967045237078
+    ]
+   },
+   "fellenius": 0.9468500086720251,
+   "spencer": 0.986072239163512,
+   "gle": 0.986052643548936,
+   "janbu": 0.9899967411139345,
+   "janbu_simpl": 0.9386652668865981,
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     29.10401156136,
+     55.5270192563
+    ],
+    "radius": 30.527402776316002,
+    "F": 0.9869302278488299
+   },
+   "fellenius": {
+    "center": [
+     32.23893316524,
+     47.4155389347
+    ],
+    "radius": 22.29346503279655,
+    "F": 0.9468500086720251
+   },
+   "janbu": {
+    "center": [
+     30.14898542932,
+     51.4712790955
+    ],
+    "radius": 26.406684908465717,
+    "F": 0.9899967411139345
+   },
+   "janbu_simpl": {
+    "center": [
+     33.283907033199995,
+     45.3876688543
+    ],
+    "radius": 20.5500888090894,
+    "F": 0.9386652668865981
+   },
+   "spencer": {
+    "center": [
+     29.10401156136,
+     55.5270192563
+    ],
+    "radius": 30.527402776316002,
+    "F": 0.986072239163512
+   },
+   "gle": {
+    "center": [
+     29.10401156136,
+     55.5270192563
+    ],
+    "radius": 30.527402776316002,
+    "F": 0.986052643548936
+   }
+  },
+  "values_on_bishop_circle": {
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged",
+    "janbu_simpl": "converged"
+   },
+   "pieces": [
+    [
+     28.95099001740369,
+     29.25703310531631
+    ],
+    [
+     30.0271550473012,
+     51.69967045237078
+    ]
+   ],
+   "bishop": 0.9869302278488299,
+   "piece_of": {
+    "bishop": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "fellenius": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "spencer": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "gle": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "janbu": [
+     30.0271550473012,
+     51.69967045237078
+    ],
+    "janbu_simpl": [
+     30.0271550473012,
+     51.69967045237078
+    ]
+   },
+   "fellenius": 0.9548666459131351,
+   "spencer": 0.986072239163512,
+   "gle": 0.986052643548936,
+   "janbu": 0.9917598173303138,
+   "janbu_simpl": 0.9502979953339463,
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 107.96056342124939
+}

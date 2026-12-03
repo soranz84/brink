@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{bad}{RGB}{170,20,20}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Solver admissibility: no failed calculation reported as a result}
+\author{SlideVibes project}
+\date{27 November 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope of this iteration}
+
+The coverage ledger produced on 26 November 2026
+(\texttt{report/problems/index.tex, now part of report/overview.tex}) reported, with status \emph{ok}, Bishop
+factors of safety of \texttt{inf}, $0.0000$, $-7.7$, $-932$, $-1008$ and
+$-2.8\times10^{18}$, and the per-problem report for Verification Problem \#70
+stated ``Bishop's factor of safety is $-2773288292416329216$ against the
+published 1.603''.  This violates the project rule that a failed or partial
+calculation is never presented as a valid result.
+
+The scope of this iteration is limited to finding the cause, fixing it in the
+engine and in the report layer, testing the fix, and re-running the
+verification set to document exactly what changed.  No new engineering
+capability was added.
+
+\section{Diagnosis}
+
+The values came from the solvers, not from the reports:
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Non-convergence returned the last iterate.}  \texttt{bishop} and
+  \texttt{janbu\_simplified} returned \texttt{float(f)} after
+  \texttt{max\_iter} iterations, indistinguishable from a converged value.
+\item \textbf{Non-positive $F$ was not rejected.}  The fixed-point iteration
+  could cross into $F<0$, where
+  $m_\alpha = \cos\alpha + \sin\alpha\tan\varphi'/F$ is unbounded; this is the
+  origin of the $-10^{18}$ values.
+\item \textbf{No driving mass returned $+\infty$.}  The module contract says
+  \texttt{nan} means ``no solution''; \texttt{inf} was a second, undocumented
+  failure value that downstream code treated as a number.
+\item \textbf{Collapse onto the trivial root.}  For a cohesionless mass $F=0$
+  is a fixed point of the Bishop and Janbu iterations ($N'\to0$ with $F$);
+  seven models converged to $F\approx10^{-13}$.
+\item \textbf{The grid search took the minimum over every finite value}, so a
+  single negative or collapsed value won the search.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=6mm and 9mm, font=\small,
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=31mm},
+  arr/.style={-{Stealth[length=2.2mm]}}]
+\node[box] (s) {solver\\\texttt{bishop}, \texttt{janbu}};
+\node[box, right=of s] (g) {grid search\\minimum over circles};
+\node[box, right=of g] (b) {batch driver\\status \texttt{ok}?};
+\node[box, right=of b, text width=24mm] (r) {reports\\and ledger};
+\draw[arr] (s) -- (g); \draw[arr] (g) -- (b); \draw[arr] (b) -- (r);
+\node[below=3mm of s, text width=34mm, align=center, text=bad, font=\scriptsize]
+  {before: last iterate, $F<0$, $\infty$, $F\approx0$ returned};
+\node[below=3mm of g, text width=34mm, align=center, text=bad, font=\scriptsize]
+  {before: any finite value could win};
+\node[below=3mm of b, text width=34mm, align=center, text=bad, font=\scriptsize]
+  {before: \emph{ok} whenever a value existed};
+\node[below=3mm of r, text width=27mm, align=center, text=bad, font=\scriptsize]
+  {before: number printed};
+\node[above=3mm of s, text width=34mm, align=center, text=okg, font=\scriptsize]
+  {now: \texttt{nan} for every failure};
+\node[above=3mm of g, text width=34mm, align=center, text=okg, font=\scriptsize]
+  {now: finite and $>0$ only};
+\node[above=3mm of b, text width=34mm, align=center, text=okg, font=\scriptsize]
+  {now: \emph{ok} only if admissible};
+\node[above=3mm of r, text width=27mm, align=center, text=okg, font=\scriptsize]
+  {now: \emph{rejected}, never the number};
+\end{tikzpicture}
+\caption{Where an inadmissible value used to pass through, and the check now
+applied at each stage.  The solver check is the primary one; the others are
+defence in depth.}
+\label{fig:flow}
+\end{figure}
+
+\section{Changes made}
+
+\begin{description}[leftmargin=1.5em, style=nextline]
+\item[\texttt{slidevibes/lem.py}]
+  \texttt{fellenius}, \texttt{bishop} and \texttt{janbu\_simplified} return
+  \texttt{nan} for: no driving moment/force; non-convergence within
+  \texttt{max\_iter}; $F\le0$; and convergence onto the trivial root,
+  $F < F_{\text{trivial}} = 10^{-6}$ (observed collapsed values are
+  $10^{-13}$--$10^{-12}$; no engineering factor of safety is near
+  $10^{-6}$).  Bishop is seeded from Fellenius only when Fellenius is
+  admissible, otherwise from $F=1$, because Fellenius can legitimately be
+  non-positive under high pore pressure where Bishop is not.  The module
+  docstring states the contract.  Morgenstern--Price/Spencer already searched
+  only $0.3\le F\le4$ and rejected tensile base normals; unchanged.
+\item[\texttt{slidevibes/gridsearch.py}]
+  The minimum and the count of valid circles use only finite, positive values.
+\item[\texttt{verification/run\_slim\_batch.py}]
+  A model is \emph{ok} only if its headline value is admissible; the
+  specified-circle branch no longer takes \texttt{min()} over \texttt{nan}.
+\item[\texttt{verification/make\_reports.py}]
+  An inadmissible value prints as \emph{rejected}.  The ledger names the
+  method whose value it shows: the reinforced walls \#47 and \#48 were listed
+  under ``Bishop'' although the value is Janbu corrected.
+  The magnitude window $0.1<F<6$ that the report layer previously applied was
+  \textbf{removed}: it rejected two correct, verified results (\#35 surface G,
+  6.0751 against 6.074; surface H, 11.2307 against 11.23) and hid a genuine
+  discrepancy (\#29, 0.0886 against 1.168) behind the word ``rejected''.
+  Admissibility is now decided by the solver; any admissible value is shown and
+  compared, however far it is from the published one.
+\item[\texttt{verification/compare\_batches.py}, \texttt{coverage\_stats.py}]
+  New.  The before/after table (Table~\ref{tab:diff}) and the campaign's
+  coverage and pass tables are generated from the batch results; the campaign
+  summary previously carried hand-typed counts that disagreed with the README
+  and with the ledger.
+\item[\texttt{tests/test\_noncircular.py}]
+  \texttt{test\_circle\_polyline\_is\_not\_a\_trivial\_construction} compared
+  the circle with a \emph{horizontal} polyline, whose $F$ is undefined; it
+  passed only because $|\infty - 0.987| > 0.01$.  It now uses an inclined
+  two-segment surface and asserts both values are finite.
+\end{description}
+
+\section{Verification}
+
+\subsection{Automated tests}
+
+\begin{center}\small\begin{tabular}{p{7.2cm}p{6.3cm}c}\toprule
+Test (\texttt{tests/test\_solver\_admissibility.py}) & Acceptance & Result \\ \midrule
+Baseline: VP1 published circle, Bishop & $0.987 \pm 0.005$ & \textcolor{okg}{pass} \\
+No driving mass (Fellenius, Bishop, Janbu) & \texttt{nan} & \textcolor{okg}{pass} \\
+Non-convergence, \texttt{max\_iter = 1} (Bishop, Janbu) & \texttt{nan}, not last iterate & \textcolor{okg}{pass} \\
+Tensile base normal, $u = 5000$~kPa (all three) & \texttt{nan}, not $F<0$ & \textcolor{okg}{pass} \\
+Collapse onto $F=0$, $c'=0$, $\tan\varphi'=10^{-12}$ & \texttt{nan} & \textcolor{okg}{pass} \\
+Grid minimum with $-2.8\times10^{18}$, \texttt{nan}, 0, $-7.7$, $\infty$ present & selects 1.25 & \textcolor{okg}{pass} \\
+Report: inadmissible values print \emph{rejected} & \texttt{nan}, $\pm\infty$, $\le 0$ & \textcolor{okg}{pass} \\
+Report: admissible values of any magnitude shown & 11.2307 pass, 0.0886 flag & \textcolor{okg}{pass} \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent Full suite including the slow grid-search tests:
+\textbf{51 passed, 0 failed} (\texttt{python -m pytest tests -q}, Python 3.13,
+Windows 11).  The verified VP1--VP3 values are unchanged.
+
+\subsection{Effect on the verification set}
+
+The whole supplied set (250 model files) was re-run with the corrected engine
+and compared model by model with the run of 26 November, kept as
+\begin{center}\texttt{results/slim/batch\_2026-11-26\_before-admissibility-fix.json}.\end{center}
+The five problems affected by the trivial-root rule (\#72, \#77, \#79, \#81,
+\#92) were re-run once more after that rule was added and merged into the
+batch.
+\textbf{206 of 250 models are unchanged} in status and headline value to
+$10^{-6}$: every previously plausible value is reproduced, so the fix removed
+failures without moving any result.  The 44 that changed are listed in full;
+each was an inadmissible value or a run that crashed.
+
+\begin{table}[h]\centering\caption{Model-by-model change in status and
+headline factor of safety (B: Bishop, J: Janbu corrected).}\label{tab:diff}
+\end{table}
+\vspace{-2\baselineskip}
+\input{tables/admissibility_diff.tex}
+
+\noindent The worker crash on \#057 (\texttt{BrokenProcessPool}) did not recur;
+it was not reproduced and its cause is not established.
+
+\section{Known limitations and unresolved questions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Low minima now visible.}  With failures removed, several searches
+  find admissible but much lower minima than published: \#28 (0.27 against
+  1.128), \#72 (0.49 against 1.149), \#76 (0.34 against 1.068), \#77 (0.40
+  against 1.620), \#79 infinite-slope variant (0.25), \#81 infinite-slope
+  variant (0.11).  These were previously masked by the garbage values.  They
+  are flagged, not explained; the likely causes are model reconstruction
+  (ground surface, water) or search scope, and each needs investigation.
+\item 29 model files are analysed without an admissible surface (listed in
+  Table~\ref{tab:diff} and in the campaign summary).  These are open defects
+  or unsupported mechanisms, not results.
+\item $F_{\text{trivial}} = 10^{-6}$ is a chosen threshold, not a derived one;
+  it is far from both the observed collapsed values and any engineering $F$.
+\item The \texttt{nan} contract does not distinguish \emph{why} a solve failed;
+  a structured solver status (converged / not converged / inadmissible /
+  no driving mass) would make the GUI's messages more useful and is
+  recommended before the GUI work.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item Return a structured solver status in place of bare \texttt{nan}.
+\item \#48: compare the six tabulated plane angles one by one (Janbu 0.8830
+  against 0.922, $-4.2\,\%$, while \#47 is $-1.1\,\%$).
+\item Investigate the low minima listed above, starting with \#28 and \#77.
+\end{enumerate}
+
+\section{References and provenance}
+
+Bishop, A.\,W. (1955), The use of the slip circle in the stability analysis of
+slopes, \emph{G\'eotechnique} 5(1), 7--17.  Janbu, N. (1954/1973), slope
+stability computations.  Rocscience Inc. (2022), \emph{Slide2 Slope Stability
+Verification Manual}: published factors of safety are cited, not copied; the
+\texttt{.slim} model files are read from a local directory at run time and are
+not redistributed.  All analyses were performed by SlideVibes' own code.
+
+\end{document}

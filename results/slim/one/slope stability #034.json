@@ -1,0 +1,108 @@
+{
+ "file": "slope stability #034.slim",
+ "status": "ok",
+ "name": "slope stability #034",
+ "units": "imperial",
+ "direction": "left to right",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 6,
+ "n_cells": 40,
+ "ponded_length": 2.883,
+ "direction_source": "model (overrides geometry)",
+ "composite_surfaces": false,
+ "specified_noncircular": [
+  {
+   "surface": [
+    [
+     -160.27117852538,
+     660.926252744525
+    ],
+    [
+     -47.4955006366936,
+     545.537479880368
+    ],
+    [
+     -6.23610628717404,
+     514.363715260731
+    ],
+    [
+     26.7714091924416,
+     514.226183946233
+    ],
+    [
+     286.261539160559,
+     515.230014236245
+    ],
+    [
+     343.635776158015,
+     558.134327180407
+    ]
+   ],
+   "values": {
+    "bishop": 2.2398813731310394,
+    "fellenius": 2.309979395305488,
+    "spencer": 2.386577740231583,
+    "gle": 2.3436706556819242,
+    "janbu": 2.3106514678190377,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "n_slices": 25,
+    "n_supports": 0,
+    "support_force": 0.0
+   }
+  }
+ ],
+ "best": {
+  "surface": [
+   [
+    -160.27117852538,
+    660.926252744525
+   ],
+   [
+    -47.4955006366936,
+    545.537479880368
+   ],
+   [
+    -6.23610628717404,
+    514.363715260731
+   ],
+   [
+    26.7714091924416,
+    514.226183946233
+   ],
+   [
+    286.261539160559,
+    515.230014236245
+   ],
+   [
+    343.635776158015,
+    558.134327180407
+   ]
+  ],
+  "values": {
+   "bishop": 2.2398813731310394,
+   "fellenius": 2.309979395305488,
+   "spencer": 2.386577740231583,
+   "gle": 2.3436706556819242,
+   "janbu": 2.3106514678190377,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 0.0678107738494873
+}

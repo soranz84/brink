@@ -1,0 +1,1076 @@
+{
+ "_comment": [
+  "Published factors of safety for the problems whose values live in a multi-case",
+  "table in the manual (per water condition, per layer, per failure-plane angle,",
+  "per total head), keyed by MODEL FILE rather than by problem number.  That is",
+  "what makes a multi-case problem comparable: the file identifies the case.",
+  "Every number here was transcribed from the Slide2 Slope Stability",
+  "Verification Manual (Rocscience, 2022); the section is noted per entry so the",
+  "reader can check it.  Only Slide's own column is used as the target, never the",
+  "original author's value in the same table.",
+  "Bishop/Fellenius/Janbu values are compared to the same methods; 'gle' holds",
+  "the manual's M-P column.",
+  "'_surface' (29 Nov 2026): the manual's slip-surface type when it is not a plain circle ('noncircular': a non-circular search; 'composite': Slide's composite circular surface).  A SlideVibes result on a plain circle is not compared with such a value.",
+  "Rapid drawdown (30 Nov 2026): the value is filed under the model file's own limit-equilibrium method (file key 'methods': 2 Bishop, 16 Corps #1 'corps1', 32 Corps #2 'corps2', 64 Lowe-Karafiath 'lowe_karafiath'); the drawdown procedure is the file's (advanced_options_rdd_method).",
+  "30 Nov 2026 (item 4): per-file values for the multi-file problems #015, #020, #027, #039, #042, #082, #085-#094 (circular and non-circular columns of the manual's tables; before, every file of such a problem was compared with the problem's first table)."
+ ],
+ "#021-1.slim": {
+  "_sec": "21.4 Table 21.2 case 1 (dry)",
+  "ordinary": 1.931,
+  "bishop": 2.079,
+  "spencer": 2.075,
+  "gle": 2.075
+ },
+ "#021-2.slim": {
+  "_sec": "21.4 Table 21.2 case 2 (ru=0.25)",
+  "ordinary": 1.687,
+  "bishop": 1.763,
+  "spencer": 1.76,
+  "gle": 1.76
+ },
+ "#021-3.slim": {
+  "_sec": "21.4 Table 21.2 case 3 (water table)",
+  "ordinary": 1.716,
+  "bishop": 1.833,
+  "spencer": 1.831,
+  "gle": 1.831
+ },
+ "#028-Example1_Layer2.slim": {
+  "_sec": "28.4 Table 28.2 ex.1 layer 2",
+  "bishop": 1.128
+ },
+ "#028-Example1_Layer3.slim": {
+  "_sec": "28.4 Table 28.2 ex.1 layer 3",
+  "bishop": 1.109
+ },
+ "#028-Example2_Layer2.slim": {
+  "_sec": "28.4 Table 28.4 ex.2 layer 2",
+  "bishop": 1.108
+ },
+ "#028-Example2_Layer3.slim": {
+  "_sec": "28.4 Table 28.4 ex.2 layer 3",
+  "bishop": 1.058
+ },
+ "#028-Example3_Layer2.slim": {
+  "_sec": "28.4 Table 28.6 ex.3 layer 2",
+  "bishop": 2.245
+ },
+ "#028-Example3_Layer3.slim": {
+  "_sec": "28.4 Table 28.6 ex.3 layer 3",
+  "bishop": 2.128
+ },
+ "#028-Example4_Layer2.slim": {
+  "_sec": "28.4 Table 28.8 ex.4 layer 2",
+  "bishop": 1.422
+ },
+ "#028-Example4_Layer3.slim": {
+  "_sec": "28.4 Table 28.8 ex.4 layer 3",
+  "bishop": 1.503
+ },
+ "#028-Example5_Layer1.slim": {
+  "_sec": "28.4 Table 28.8 ex.5 interface",
+  "bishop": 1.16
+ },
+ "#028-Example5_Layer2.slim": {
+  "_sec": "28.4 Table 28.8 ex.5 lower layer",
+  "bishop": 1.185
+ },
+ "#033.slim": {
+  "_sec": "33.4 Table 33.2",
+  "bishop": 1.305
+ },
+ "#035-1 (Fig. 7 Surface A).slim": {
+  "_sec": "35.4 Table 35.2 fig.7 A",
+  "bishop": 2.551
+ },
+ "#035-2 (Fig. 7 Surface B).slim": {
+  "_sec": "35.4 Table 35.2 fig.7 B",
+  "bishop": 2.82
+ },
+ "#035-3 (Fig. 7 Surface C).slim": {
+  "_sec": "35.4 Table 35.2 fig.7 C",
+  "bishop": 2.777
+ },
+ "#035-4 (Fig. 7 Surface D).slim": {
+  "_sec": "35.4 Table 35.2 fig.7 D",
+  "bishop": 2.583
+ },
+ "#035-5 (Fig. 7 Surface E).slim": {
+  "_sec": "35.4 Table 35.2 fig.7 E",
+  "bishop": 2.692
+ },
+ "#035-6 (Fig. 8 Surface B).slim": {
+  "_sec": "35.4 Table 35.2 fig.8 B",
+  "bishop": 2.672
+ },
+ "#035-7 (Fig. 8 Surface F).slim": {
+  "_sec": "35.4 Table 35.2 fig.8 F",
+  "bishop": 3.598
+ },
+ "#035-8 (Fig. 8 Surface G).slim": {
+  "_sec": "35.4 Table 35.2 fig.8 G",
+  "bishop": 6.074
+ },
+ "#035-9 (Fig. 8 Surface H).slim": {
+  "_sec": "35.4 Table 35.2 fig.8 H",
+  "bishop": 11.23
+ },
+ "#036.slim": {
+  "_sec": "36.4 Table 36.2 deterministic minimum",
+  "bishop": 1.34
+ },
+ "#038-1 (h=61m).slim": {
+  "_sec": "38.4 Table 38.2, H = 61 m (Slide column; Bishop simplified)",
+  "bishop": 1.621
+ },
+ "#038-2 (h=62m).slim": {
+  "_sec": "38.4 Table 38.2, H = 62 m (Slide column; Bishop simplified)",
+  "bishop": 1.538
+ },
+ "#038-3 (h=63m).slim": {
+  "_sec": "38.4 Table 38.2, H = 63 m (Slide column; Bishop simplified)",
+  "bishop": 1.407
+ },
+ "#043-circ.slim": {
+  "_sec": "43.4 Table 43.2 circular (Janbu simplified, as the table states; until 1 Dec 2026 compared with Janbu corrected)",
+  "janbu_simpl": 1.329
+ },
+ "#049.slim": {
+  "_sec": "49.4 Table 49.3 (Janbu simplified added 1 Dec 2026)",
+  "janbu": 1.479,
+  "janbu_simpl": 1.446
+ },
+ "#050.slim": {
+  "_sec": "50.4 Table 50.3: two specified surfaces, (0,0) 1.577 and (0,-5) 1.417; the model runs Janbu corrected only (methods 256; Slide 9.019 solved file: 1.57675 and 1.41738). The batch reports the minimum over the surfaces. Until 1 Dec 2026 1.577 was filed as Bishop.",
+  "janbu": 1.417
+ },
+ "#053.slim": {
+  "_sec": "53.4 Table 53.2 \"Slide - Janbu Simplified\" (until 1 Dec 2026 compared with Janbu corrected)",
+  "janbu_simpl": 1.049
+ },
+ "#054-no pile.slim": {
+  "_sec": "54.4 Table 54.2 no pile",
+  "bishop": 1.102
+ },
+ "#054-with pile.slim": {
+  "_sec": "54.4 Table 54.2 with pile",
+  "bishop": 1.193
+ },
+ "#062-dry-circ.slim": {
+  "_sec": "62.4 Table 62.3 circular",
+  "bishop": 0.991,
+  "spencer": 1.001
+ },
+ "#062-dry-noncirc.slim": {
+  "_sec": "62.4 Table 62.3 non-circular",
+  "bishop": 0.989,
+  "spencer": 0.999
+ },
+ "#062-wet-circ.slim": {
+  "_sec": "62.4 Table 62.4 circular",
+  "bishop": 0.987,
+  "spencer": 1.001
+ },
+ "#062-wet-noncirc.slim": {
+  "_sec": "62.4 Table 62.4 non-circular",
+  "bishop": 0.966,
+  "spencer": 0.997
+ },
+ "#102_1.slim": {
+  "_sec": "102.3 dry conditions, Spencer",
+  "spencer": 2.455
+ },
+ "#047.slim": {
+  "_sec": "47.4 Table 47.3 (block search; Janbu simplified = corrected)",
+  "janbu": 0.89
+ },
+ "#048.slim": {
+  "_sec": "48.4 Table 48.3, minimum over the six swept planes",
+  "janbu": 0.922
+ },
+ "#073_-_duncan_page118_figure_7-9.slim": {
+  "_sec": "73.4 Table 73.2, Slide circular column",
+  "bishop": 1.762,
+  "janbu_simpl": 1.628,
+  "janbu": 1.736,
+  "spencer": 1.758
+ },
+ "#073_-_duncan_page118_figure_7-9_non-circ.slim": {
+  "_sec": "73.4 Table 73.2, Slide non-circular column",
+  "bishop": 1.696,
+  "janbu_simpl": 1.589,
+  "janbu": 1.676,
+  "spencer": 1.712
+ },
+ "#083_-_duncan_page230_figure_14-20b_profile-I.slim": {
+  "_sec": "83.4 Table 83.2 profile I, circular column",
+  "bishop": 1.313,
+  "spencer": 1.285,
+  "gle": 1.294
+ },
+ "#083_-_duncan_page230_figure_14-20b_profile-II.slim": {
+  "_sec": "83.4 Table 83.3 profile II, circular column",
+  "bishop": 1.335,
+  "spencer": 1.33,
+  "gle": 1.331
+ },
+ "#083_-_duncan_page230_figure_14-20b_profile-II_non-circ.slim": {
+  "_sec": "83.4 Table 83.3 profile II, non-circular column",
+  "bishop": 1.067,
+  "spencer": 1.182,
+  "gle": 1.195
+ },
+ "#083_-_duncan_page230_figure_14-20b_profile-I_non-circ.slim": {
+  "_sec": "83.4 Table 83.2 profile I, non-circular column",
+  "bishop": 1.119,
+  "spencer": 1.262,
+  "gle": 1.229
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-0.slim": {
+  "_sec": "84.3 case 1 (cz=0), circular column",
+  "bishop": 0.761,
+  "spencer": 0.756,
+  "gle": 0.762
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-0_non-circ.slim": {
+  "_sec": "84.3 case 1 (cz=0), non-circular column",
+  "bishop": 0.684,
+  "spencer": 0.74,
+  "gle": 0.747
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-10.slim": {
+  "_sec": "84.5 case 3 (cz=10), circular column",
+  "bishop": 1.045,
+  "spencer": 1.032,
+  "gle": 1.034
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-10_non-circ.slim": {
+  "_sec": "84.5 case 3 (cz=10), non-circular column",
+  "bishop": 0.937,
+  "spencer": 1.018,
+  "gle": 1.024
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-15.slim": {
+  "_sec": "84.6 case 4 (cz=15), circular column",
+  "bishop": 1.154,
+  "spencer": 1.134,
+  "gle": 1.138
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-15_non-circ.slim": {
+  "_sec": "84.6 case 4 (cz=15), non-circular column",
+  "bishop": 1.023,
+  "spencer": 1.116,
+  "gle": 1.103
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-5.slim": {
+  "_sec": "84.4 case 2 (cz=5), circular column",
+  "bishop": 0.909,
+  "spencer": 0.898,
+  "gle": 0.908
+ },
+ "#084_-_duncan_page244_figure_15-9_cz-5_non-circ.slim": {
+  "_sec": "84.4 case 2 (cz=5), non-circular column",
+  "bishop": 0.814,
+  "spencer": 0.903,
+  "gle": 0.908
+ },
+ "#070_-_duncan_page088_figure_6-27_case1_30ft.slim": {
+  "_sec": "70.4 Table 70.2 case 1, circular column",
+  "bishop": 1.603,
+  "spencer": 1.599,
+  "gle": 1.599
+ },
+ "#070_-_duncan_page088_figure_6-27_case1_30ft_non-circ.slim": {
+  "_sec": "70.4 Table 70.2 case 1, non-circular column",
+  "bishop": 1.56,
+  "spencer": 1.592,
+  "gle": 1.592
+ },
+ "#070_-_duncan_page088_figure_6-27_case2_60ft.slim": {
+  "_sec": "70.4 Table 70.3 case 2, circular column",
+  "bishop": 1.603,
+  "spencer": 1.599,
+  "gle": 1.599
+ },
+ "#070_-_duncan_page088_figure_6-27_case2_60ft_non-circ.slim": {
+  "_sec": "70.4 Table 70.3 case 2, non-circular column",
+  "bishop": 1.56,
+  "spencer": 1.59,
+  "gle": 1.579
+ },
+ "#072_-_duncan_page101_figure_6-39_case1a_circular.slim": {
+  "_sec": "72.4 Table 72.2 case 1(a) FE seepage, circular column",
+  "bishop": 1.149,
+  "spencer": 1.158,
+  "gle": 1.161
+ },
+ "#072_-_duncan_page101_figure_6-39_case1a_noncircular.slim": {
+  "_sec": "72.4 Table 72.2 case 1(a) FE seepage, non-circular column",
+  "bishop": 0.988,
+  "spencer": 1.085,
+  "gle": 1.096
+ },
+ "#072_-_duncan_page101_figure_6-39_case1b_circular.slim": {
+  "_sec": "72.4 Table 72.3 case 1(b) piezometric line, circular column",
+  "bishop": 1.306,
+  "spencer": 1.301,
+  "gle": 1.303
+ },
+ "#072_-_duncan_page101_figure_6-39_case1b_noncircular.slim": {
+  "_sec": "72.4 Table 72.3 case 1(b) piezometric line, non-circular column",
+  "bishop": 1.196,
+  "spencer": 1.241,
+  "gle": 1.232
+ },
+ "#072_-_duncan_page101_figure_6-39_case2a_circular.slim": {
+  "_sec": "72.4 Table 72.4 case 2(a) FE seepage, circular column",
+  "bishop": 1.312,
+  "spencer": 1.312,
+  "gle": 1.319
+ },
+ "#072_-_duncan_page101_figure_6-39_case2a_noncircular.slim": {
+  "_sec": "72.4 Table 72.4 case 2(a) FE seepage, non-circular column",
+  "bishop": 1.236,
+  "spencer": 1.382,
+  "gle": 1.395
+ },
+ "#072_-_duncan_page101_figure_6-39_case2b_circular.slim": {
+  "_sec": "72.4 Table 72.5 case 2(b) piezometric line, circular column",
+  "bishop": 1.563,
+  "spencer": 1.557,
+  "gle": 1.556
+ },
+ "#072_-_duncan_page101_figure_6-39_case2b_noncircular.slim": {
+  "_sec": "72.4 Table 72.5 case 2(b) piezometric line, non-circular column",
+  "bishop": 1.489,
+  "spencer": 1.632,
+  "gle": 1.63
+ },
+ "#076_-_duncan_page128_figure_7-19.slim": {
+  "_sec": "76.4 Table 76.2 case 1 FE seepage",
+  "bishop": 1.068,
+  "spencer": 1.075,
+  "gle": 1.074
+ },
+ "#076_-_duncan_page128_figure_7-19_non-circ.slim": {
+  "_sec": "76.4 Table 76.2 case 1 FE seepage (circular only published)"
+ },
+ "#076_-_duncan_page128_figure_7-19_wt.slim": {
+  "_sec": "76.4 Table 76.3 case 2 piezometric line",
+  "bishop": 1.09,
+  "spencer": 1.1,
+  "gle": 1.094
+ },
+ "#076_-_duncan_page128_figure_7-19_wt_non-circ.slim": {
+  "_sec": "76.4 Table 76.3 case 2 (circular only published)"
+ },
+ "#077_-_duncan_page131_figure_7-24.slim": {
+  "_sec": "77.4 Table 77.2 case 1 FE seepage, Slide circular column",
+  "bishop": 1.658,
+  "spencer": 1.724
+ },
+ "#077_-_duncan_page131_figure_7-24_non-circ.slim": {
+  "_sec": "77.4 Table 77.2 case 1 FE seepage, Slide non-circular column",
+  "bishop": 1.541,
+  "spencer": 1.64
+ },
+ "#077_-_duncan_page131_figure_7-24_wt.slim": {
+  "_sec": "77.4 Table 77.3 case 2 piezometric line, circular column",
+  "bishop": 1.584,
+  "spencer": 1.648
+ },
+ "#077_-_duncan_page131_figure_7-24_wt_non-circ.slim": {
+  "_sec": "77.4 Table 77.3 case 2 piezometric line, non-circular column",
+  "bishop": 1.478,
+  "spencer": 1.57
+ },
+ "#071_-_duncan_page100_figure_6-37.slim": {
+  "_sec": "71.4 Table 71.2 case 1 FE seepage, circular column",
+  "bishop": 1.141,
+  "spencer": 1.141,
+  "gle": 1.141
+ },
+ "#071_-_duncan_page100_figure_6-37_non-circ.slim": {
+  "_sec": "71.4 Table 71.2 case 1 FE seepage, non-circular column",
+  "bishop": 1.081,
+  "spencer": 1.146,
+  "gle": 1.157
+ },
+ "#071_-_duncan_page100_figure_6-37_wt.slim": {
+  "_sec": "71.4 Table 71.3 case 2 piezometric line, circular column",
+  "bishop": 1.142,
+  "spencer": 1.142,
+  "gle": 1.141
+ },
+ "#071_-_duncan_page100_figure_6-37_wt_non-circ.slim": {
+  "_sec": "71.4 Table 71.3 case 2 piezometric line, non-circular column",
+  "bishop": 1.081,
+  "spencer": 1.146,
+  "gle": 1.157
+ },
+ "#030-1.slim": {
+  "_sec": "30.4 Table 30.3, Circle B (Slide); circle identified by its overturning moment (523 published, 525 computed), not by file name",
+  "bishop": 1.66
+ },
+ "#030-2.slim": {
+  "_sec": "30.4 Table 30.3, Circle A (Slide); circle identified by its overturning moment (633 published, 635 computed)",
+  "bishop": 1.69
+ },
+ "#031-1.slim": {
+  "_sec": "31.4 Table 31.3, Circle A (Slide); A/B ASSUMED from file numbering (table gives no moments; Figure 31.1 shows this circle unlabelled)",
+  "bishop": 1.18
+ },
+ "#031-2.slim": {
+  "_sec": "31.4 Table 31.3, Circle B (Slide); A/B ASSUMED from file numbering",
+  "bishop": 1.16
+ },
+ "#032-1.slim": {
+  "_sec": "32.4 Table 32.3 Case 1, Circle A (Slide); identified by overturning moment (32,832 published, 33,187 computed)",
+  "bishop": 1.23
+ },
+ "#032-2.slim": {
+  "_sec": "32.4 Table 32.3 Case 1, Circle B (Slide); identified by overturning moment (61,765 published, 61,989 computed)",
+  "bishop": 1.22
+ },
+ "#032-3.slim": {
+  "_sec": "32.4 Table 32.4 Case 2, Circle C (Slide); identified by overturning moment (64,873 published, 65,250 computed)",
+  "bishop": 0.98
+ },
+ "#034.slim": {
+  "_sec": "34.4 Table 34.2, deterministic FS on the specified non-circular surface (read from the page image)",
+  "gle": 2.333,
+  "spencer": 2.383
+ },
+ "#074_-_duncan_page120_figure_7-12.slim": {
+  "_sec": "74.4 Table 74.2, Slide circular column (until 28 Nov 2026 the per-problem entry held the Duncan & Wright reference column: 1.22/1.16/1.19)",
+  "bishop": 1.228,
+  "janbu_simpl": 1.079,
+  "janbu": 1.174,
+  "spencer": 1.201
+ },
+ "#074_-_duncan_page120_figure_7-12_non-circ.slim": {
+  "_sec": "74.4 Table 74.2, Slide non-circular column",
+  "bishop": 1.087,
+  "janbu_simpl": 1.032,
+  "janbu": 1.124,
+  "spencer": 1.19
+ },
+ "#075_-_duncan_page124_figure_7-16_circular.slim": {
+  "_sec": "75.4 Table 75.2 case 1, circular",
+  "bishop": 1.468,
+  "spencer": 1.464,
+  "gle": 1.466
+ },
+ "#075_-_duncan_page124_figure_7-16_non-circular.slim": {
+  "_sec": "75.4 Table 75.3 case 2, non-circular",
+  "bishop": 1.105,
+  "spencer": 1.167,
+  "gle": 1.142
+ },
+ "#078_-_duncan_page216_figure_14-3_case1a_circular.slim": {
+  "_sec": "78.4 Table 78.2 case 1a, circular column",
+  "bishop": 1.126,
+  "spencer": 1.2,
+  "gle": 1.186
+ },
+ "#078_-_duncan_page216_figure_14-3_case1a_noncircular.slim": {
+  "_sec": "78.4 Table 78.2 case 1a, non-circular column",
+  "bishop": 0.947,
+  "spencer": 0.878,
+  "gle": 0.914
+ },
+ "#078_-_duncan_page216_figure_14-3_case1b_circular.slim": {
+  "_sec": "78.4 Table 78.3 case 1b, circular column",
+  "bishop": 1.141,
+  "spencer": 1.139,
+  "gle": 1.139
+ },
+ "#078_-_duncan_page216_figure_14-3_case1b_noncircular.slim": {
+  "_sec": "78.4 Table 78.3 case 1b, non-circular column",
+  "bishop": 0.915,
+  "spencer": 0.879,
+  "gle": 0.892
+ },
+ "#078_-_duncan_page216_figure_14-3_case2a_circular.slim": {
+  "_sec": "78.4 Table 78.4 case 2a, circular column",
+  "bishop": 1.126,
+  "spencer": 1.2,
+  "gle": 1.186
+ },
+ "#078_-_duncan_page216_figure_14-3_case2a_noncircular.slim": {
+  "_sec": "78.4 Table 78.4 case 2a, non-circular column",
+  "bishop": 0.947,
+  "spencer": 0.88,
+  "gle": 0.91
+ },
+ "#078_-_duncan_page216_figure_14-3_case2b_circular.slim": {
+  "_sec": "78.4 Table 78.5 case 2b, circular column",
+  "bishop": 1.13,
+  "spencer": 1.129,
+  "gle": 1.129
+ },
+ "#078_-_duncan_page216_figure_14-3_case2b_noncircular.slim": {
+  "_sec": "78.4 Table 78.5 case 2b, non-circular column",
+  "bishop": 0.89,
+  "spencer": 0.887,
+  "gle": 0.887
+ },
+ "#078_-_duncan_page216_figure_14-3_case3a_circular.slim": {
+  "_sec": "78.4 Table 78.6 case 3a, circular column",
+  "bishop": 1.125,
+  "spencer": 1.202,
+  "gle": 1.185
+ },
+ "#078_-_duncan_page216_figure_14-3_case3a_noncircular.slim": {
+  "_sec": "78.4 Table 78.6 case 3a, non-circular column",
+  "bishop": 0.947,
+  "spencer": 0.878,
+  "gle": 0.91
+ },
+ "#078_-_duncan_page216_figure_14-3_case3b_circular.slim": {
+  "_sec": "78.4 Table 78.7 case 3b, circular column",
+  "bishop": 1.125,
+  "spencer": 1.124,
+  "gle": 1.124
+ },
+ "#078_-_duncan_page216_figure_14-3_case3b_noncircular.slim": {
+  "_sec": "78.4 Table 78.7 case 3b, non-circular column",
+  "bishop": 0.873,
+  "spencer": 0.829,
+  "gle": 0.837
+ },
+ "#079_-_duncan_page217_figure_14-4_deep.slim": {
+  "_sec": "79.4 Table 79.2, circular column",
+  "bishop": 1.412,
+  "spencer": 1.4,
+  "gle": 1.404
+ },
+ "#079_-_duncan_page217_figure_14-4_deep_non-circ.slim": {
+  "_sec": "79.4 Table 79.2, non-circular column",
+  "bishop": 1.225,
+  "spencer": 1.361,
+  "gle": 1.373
+ },
+ "#079_-_duncan_page217_figure_14-4_inf-s.slim": {
+  "_sec": "79.4 Table 79.3, circular column",
+  "bishop": 1.444,
+  "spencer": 1.443,
+  "gle": 1.443
+ },
+ "#079_-_duncan_page217_figure_14-4_inf-s_non-circ.slim": {
+  "_sec": "79.4 Table 79.3, non-circular column",
+  "bishop": 1.444,
+  "spencer": 1.443,
+  "gle": 1.443
+ },
+ "#080_-_duncan_page218_figure_14-5_00ft-depth.slim": {
+  "_sec": "80.4 Table 80.2 case 1 (tangent to 0 ft depth)",
+  "bishop": 2.549,
+  "spencer": 2.545,
+  "gle": 2.55
+ },
+ "#080_-_duncan_page218_figure_14-5_15ft-depth.slim": {
+  "_sec": "80.4 Table 80.3 case 2 (tangent to 15 ft depth)",
+  "bishop": 1.398,
+  "spencer": 1.359,
+  "gle": 1.358
+ },
+ "#081_-_duncan_page220_figure_14-7_deep.slim": {
+  "_sec": "81.4 Table 81.2, circular column",
+  "bishop": 1.23,
+  "spencer": 1.209,
+  "gle": 1.217
+ },
+ "#081_-_duncan_page220_figure_14-7_deep_non-circ.slim": {
+  "_sec": "81.4 Table 81.2, non-circular column",
+  "bishop": 1.081,
+  "spencer": 1.183,
+  "gle": 1.174
+ },
+ "#081_-_duncan_page220_figure_14-7_inf-s.slim": {
+  "_sec": "81.4 Table 81.3, circular column",
+  "bishop": 1.155,
+  "spencer": 1.155,
+  "gle": 1.155
+ },
+ "#081_-_duncan_page220_figure_14-7_inf-s_non-circ.slim": {
+  "_sec": "81.4 Table 81.3, non-circular column",
+  "bishop": 1.155,
+  "spencer": 1.155,
+  "gle": 1.155
+ },
+ "#044-M-C.slim": {
+  "_sec": "44.4 Table 44.2, Mohr-Coulomb rows (until 29 Nov 2026 the power-curve rows were used for this file)",
+  "janbu_simpl": 1.469,
+  "spencer": 1.536
+ },
+ "#044-M-C with iteration results.slim": {
+  "_sec": "44.4 Table 44.2, Mohr-Coulomb with iteration results",
+  "janbu_simpl": 0.957,
+  "spencer": 0.981
+ },
+ "#044-powercurve.slim": {
+  "_sec": "44.4 Table 44.2, power curve",
+  "janbu_simpl": 0.921,
+  "spencer": 0.96
+ },
+ "#045-m-c.slim": {
+  "_sec": "45.4 Table 45.2, Mohr-Coulomb rows",
+  "janbu_simpl": 2.662,
+  "spencer": 2.794
+ },
+ "#045-m-c with iteration results.slim": {
+  "_sec": "45.4 Table 45.2, Mohr-Coulomb with iteration results",
+  "janbu_simpl": 2.61,
+  "spencer": 2.696
+ },
+ "#045-powercurve.slim": {
+  "_sec": "45.4 Table 45.2, power curve",
+  "janbu_simpl": 2.559,
+  "spencer": 2.662
+ },
+ "#061-m-c.slim": {
+  "_sec": "61.4 Table 61.3, Mohr-Coulomb rows",
+  "janbu_simpl": 1.291,
+  "spencer": 1.366
+ },
+ "#061-powercurve.slim": {
+  "_sec": "61.4 Table 61.3, power curve",
+  "janbu_simpl": 1.348,
+  "spencer": 1.468
+ },
+ "#057-slope3-no composite.slim": {
+  "_sec": "57.4 Table 57.3, no composite surfaces / circular, Slide column",
+  "spencer": 1.422,
+  "bishop": 1.417,
+  "janbu_simpl": 1.263,
+  "ordinary": 1.319
+ },
+ "#057-slope3-composite.slim": {
+  "_sec": "57.4 Table 57.2, composite surfaces / noncircular, Slide column",
+  "_surface": "composite",
+  "spencer": 1.4,
+  "bishop": 1.392,
+  "janbu_simpl": 1.222,
+  "ordinary": 1.257
+ },
+ "#022-1.slim": {
+  "_sec": "22.4 Table 22.2 case 1 (dry), Slide",
+  "_surface": "composite",
+  "ordinary": 1.3,
+  "bishop": 1.382,
+  "spencer": 1.382,
+  "gle": 1.372
+ },
+ "#022-2.slim": {
+  "_sec": "22.4 Table 22.2 case 2 (ru), Slide",
+  "_surface": "composite",
+  "ordinary": 1.121,
+  "bishop": 1.124,
+  "spencer": 1.124,
+  "gle": 1.114
+ },
+ "#022-3.slim": {
+  "_sec": "22.4 Table 22.2 case 3 (water table), Slide",
+  "_surface": "composite",
+  "ordinary": 1.188,
+  "bishop": 1.243,
+  "spencer": 1.244,
+  "gle": 1.237
+ },
+ "#052-1-dry.slim": {
+  "_sec": "52.4 Table 52.3, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 2.01,
+  "ordinary": 1.934,
+  "gle": 2.017,
+  "spencer": 2.017
+ },
+ "#052-1-WT.slim": {
+  "_sec": "52.4 Table 52.4, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 1.526,
+  "ordinary": 1.514,
+  "gle": 1.533,
+  "spencer": 1.533
+ },
+ "#052-2-dry.slim": {
+  "_sec": "52.4 Table 52.5, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 2.069,
+  "ordinary": 1.977,
+  "gle": 2.167,
+  "spencer": 2.163
+ },
+ "#052-2-WT.slim": {
+  "_sec": "52.4 Table 52.6, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 1.479,
+  "ordinary": 1.471,
+  "gle": 1.561,
+  "spencer": 1.554
+ },
+ "#052-3-dry.slim": {
+  "_sec": "52.4 Table 52.7, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 1.804,
+  "ordinary": 1.495,
+  "gle": 1.79,
+  "spencer": 1.804
+ },
+ "#052-3-WT.slim": {
+  "_sec": "52.4 Table 52.8, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 1.176,
+  "ordinary": 1.036,
+  "gle": 1.174,
+  "spencer": 1.189
+ },
+ "#052-4-dry.slim": {
+  "_sec": "52.4 Table 52.9, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 1.624,
+  "ordinary": 1.15,
+  "gle": 1.776,
+  "spencer": 1.796
+ },
+ "#052-4-WT.slim": {
+  "_sec": "52.4 Table 52.10, Slide column (added 30 Nov 2026; until then every #052 file was compared with Table 52.3)",
+  "bishop": 1.073,
+  "ordinary": 0.799,
+  "gle": 1.162,
+  "spencer": 1.175
+ },
+ "#095.slim": {
+  "_sec": "95.4 Table 95.2: Army Corps 2-stage rapid drawdown; LE method Corps of Engineers #1 (file methods: 16)",
+  "corps1": 1.347
+ },
+ "#096.slim": {
+  "_sec": "96.4 Table 96.2: Duncan-Wright-Wong 3-stage rapid drawdown; LE method Bishop (file methods: 2)",
+  "bishop": 1.443
+ },
+ "#097_1.slim": {
+  "_sec": "97.4 Table 97.2 (Slide column): Army Corps 2-stage; Bishop (file methods: 2)",
+  "bishop": 0.823
+ },
+ "#097_2.slim": {
+  "_sec": "97.4 Table 97.2 (Slide column): Lowe and Karafiath; Bishop (file methods: 2)",
+  "bishop": 1.047
+ },
+ "#097_3.slim": {
+  "_sec": "97.4 Table 97.2 (Slide column): Duncan-Wright-Wong 3-stage; Bishop (file methods: 2)",
+  "bishop": 1.043
+ },
+ "#098_1.slim": {
+  "_sec": "98.4 Table 98.2 (Slide column): Army Corps 2-stage; Bishop (file methods: 2)",
+  "bishop": 0.931
+ },
+ "#098_2.slim": {
+  "_sec": "98.4 Table 98.2 (Slide column): Lowe and Karafiath; Bishop (file methods: 2)",
+  "bishop": 1.075
+ },
+ "#098_3.slim": {
+  "_sec": "98.4 Table 98.2 (Slide column): Duncan-Wright-Wong 3-stage; Bishop (file methods: 2)",
+  "bishop": 1.039
+ },
+ "#099_1.slim": {
+  "_sec": "99.4 Table 99.2 (Slide column): Army Corps 2-stage; Corps of Engineers #1 (file methods: 16)",
+  "corps1": 1.345
+ },
+ "#099_2.slim": {
+  "_sec": "99.4 Table 99.2 (Slide column): Lowe and Karafiath; LE method Lowe-Karafiath (file methods: 64)",
+  "lowe_karafiath": 1.62
+ },
+ "#099_3.slim": {
+  "_sec": "99.4 Table 99.2 (Slide column): Duncan-Wright-Wong 3-stage; LE method Corps of Engineers #2 (file methods: 32)",
+  "corps2": 1.534
+ },
+ "#100.slim": {
+  "_sec": "100.4 Table 100.2 (Slide column): B-bar rapid drawdown; Bishop (file methods: 2)",
+  "bishop": 1.212
+ },
+ "#101.slim": {
+  "_sec": "101.4 Table 101.2 (Slide column): B-bar rapid drawdown; Bishop (file methods: 2)",
+  "bishop": 1.417
+ },
+ "#015-circular.slim": {
+  "_sec": "15.4 Table 15.2 (circular, auto refine)",
+  "bishop": 0.42,
+  "spencer": 0.409,
+  "gle": 0.437,
+  "janbu": 0.423
+ },
+ "#015-noncircular.slim": {
+  "_sec": "15.4 Table 15.3 (non-circular, random search with optimisation)",
+  "janbu_simpl": 0.396,
+  "janbu": 0.418,
+  "spencer": 0.414,
+  "_surface": "noncircular"
+ },
+ "#020-circular.slim": {
+  "_sec": "20.4 Table 20.2 (circular, grid with focus)",
+  "bishop": 1.087,
+  "spencer": 1.093
+ },
+ "#020-noncircular.slim": {
+  "_sec": "20.4 Table 20.3 (non-circular, block search polyline + optimisation)",
+  "spencer": 1.01,
+  "_surface": "noncircular"
+ },
+ "#027-1.slim": {
+  "_sec": "27.4 Table 27.2 (single circle; Slide column)",
+  "bishop": 1.396,
+  "janbu": 1.391,
+  "corps1": 1.411,
+  "corps2": 1.414,
+  "lowe_karafiath": 1.411,
+  "spencer": 1.402,
+  "gle": 1.398
+ },
+ "#027-2.slim": {
+  "_sec": "27.4 Table 27.3 (auto search)",
+  "bishop": 1.376,
+  "janbu": 1.345,
+  "corps1": 1.394,
+  "corps2": 1.396,
+  "lowe_karafiath": 1.392,
+  "spencer": 1.382,
+  "gle": 1.378
+ },
+ "#027-3.slim": {
+  "_sec": "27.4 Table 27.4 (single circle, 11-ft dry tension crack; Slide column)",
+  "bishop": 1.532,
+  "janbu": 1.544,
+  "corps1": 1.555,
+  "corps2": 1.562,
+  "lowe_karafiath": 1.545,
+  "spencer": 1.532,
+  "gle": 1.532
+ },
+ "#027-4.slim": {
+  "_sec": "27.4, second table numbered 27.4 (single circle, 11-ft tension crack with 6 ft of water; Slide column). Until 2 Dec 2026 this entry held the dry-crack table by mistake",
+  "bishop": 1.511,
+  "janbu": 1.52,
+  "corps1": 1.532,
+  "corps2": 1.538,
+  "lowe_karafiath": 1.522,
+  "spencer": 1.51,
+  "gle": 1.51
+ },
+ "#039-clay-no reinforcement-circular.slim": {
+  "_sec": "39.4 Table 39.2",
+  "spencer": 0.975,
+  "gle": 0.975
+ },
+ "#039-sand-no reinforcement-circular.slim": {
+  "_sec": "39.4 Table 39.4",
+  "spencer": 1.209,
+  "gle": 1.218
+ },
+ "#039-clay-reinforcement-circular.slim": {
+  "_sec": "39.4 Table 39.6 (reinforcement force 169 kN/m for F = 1.35)",
+  "spencer": 1.35
+ },
+ "#039-clay-reinforcement-noncircular.slim": {
+  "_sec": "39.4 Table 39.7 (reinforcement force 184 kN/m for F = 1.35)",
+  "spencer": 1.35,
+  "_surface": "noncircular"
+ },
+ "#039-sand-reinforcement-circular.slim": {
+  "_sec": "39.4 Table 39.8 (reinforcement force 44 kN/m for F = 1.35)",
+  "spencer": 1.35
+ },
+ "#039-sand-reinforcement-noncircular.slim": {
+  "_sec": "39.4 Table 39.9 (reinforcement force 56 kN/m for F = 1.35)",
+  "spencer": 1.35,
+  "_surface": "noncircular"
+ },
+ "#042-circular.slim": {
+  "_sec": "42.4 Table 42.2",
+  "spencer": 1.925
+ },
+ "#042-noncircular.slim": {
+  "_sec": "42.4 Table 42.3 (random search with optimisation)",
+  "spencer": 1.877,
+  "_surface": "noncircular"
+ },
+ "#082_-_duncan_page230_figure_14-20a.slim": {
+  "_sec": "82.4 Table 82.2 (circular column)",
+  "bishop": 1.533,
+  "spencer": 1.54,
+  "gle": 1.54
+ },
+ "#082_-_duncan_page230_figure_14-20a_non-circ.slim": {
+  "_sec": "82.4 Table 82.2 (non-circular column)",
+  "bishop": 1.444,
+  "spencer": 1.534,
+  "gle": 1.527,
+  "_surface": "noncircular"
+ },
+ "#086_-_duncan_page135_figure_7-28_high.slim": {
+  "_sec": "86.4 Table 86.2 (circular column)",
+  "bishop": 1.629,
+  "spencer": 1.62,
+  "gle": 1.622
+ },
+ "#086_-_duncan_page135_figure_7-28_high_non-circ.slim": {
+  "_sec": "86.4 Table 86.2 (non-circular column)",
+  "bishop": 1.585,
+  "spencer": 1.594,
+  "gle": 1.588,
+  "_surface": "noncircular"
+ },
+ "#087-1 (circular).slim": {
+  "_sec": "87.4 Table 87.3 (circular column)",
+  "bishop": 1.04,
+  "spencer": 1.097,
+  "gle": 1.168
+ },
+ "#087-2 (non-circular).slim": {
+  "_sec": "87.4 Table 87.3 (non-circular column)",
+  "bishop": 0.989,
+  "spencer": 1.103,
+  "gle": 1.118,
+  "_surface": "noncircular"
+ },
+ "#088-1 (circular).slim": {
+  "_sec": "88.4 Table 88.3 (circular column)",
+  "bishop": 1.045,
+  "spencer": 1.043,
+  "gle": 1.043
+ },
+ "#088-2 (non-circular).slim": {
+  "_sec": "88.4 Table 88.3 (non-circular column)",
+  "bishop": 1.04,
+  "spencer": 1.037,
+  "gle": 1.033,
+  "_surface": "noncircular"
+ },
+ "#089-1 (circular).slim": {
+  "_sec": "89.4 Table 89.3 (circular column)",
+  "bishop": 0.976,
+  "spencer": 0.971,
+  "gle": 0.971
+ },
+ "#089-2 (non-circular).slim": {
+  "_sec": "89.4 Table 89.3 (non-circular column)",
+  "bishop": 0.988,
+  "spencer": 0.966,
+  "gle": 0.962,
+  "_surface": "noncircular"
+ },
+ "#090-1 (circular).slim": {
+  "_sec": "90.4 Table 90.3 (circular column)",
+  "bishop": 1.004,
+  "spencer": 1.002,
+  "gle": 1.004
+ },
+ "#090-2 (non-circular).slim": {
+  "_sec": "90.4 Table 90.3 (non-circular column)",
+  "bishop": 0.978,
+  "spencer": 1.146,
+  "gle": 1.158,
+  "_surface": "noncircular"
+ },
+ "#091-1 (circular).slim": {
+  "_sec": "91.4 Table 91.3 (circular column)",
+  "bishop": 0.985,
+  "spencer": 0.964,
+  "gle": 0.963
+ },
+ "#091-2 (non-circular).slim": {
+  "_sec": "91.4 Table 91.3 (non-circular column)",
+  "bishop": 0.783,
+  "spencer": 0.829,
+  "gle": 1.007,
+  "_surface": "noncircular"
+ },
+ "#092-1 (circular).slim": {
+  "_sec": "92.4 Table 92.3 (circular column)",
+  "bishop": 1.037,
+  "spencer": 1.111,
+  "gle": 1.111
+ },
+ "#092-2 (non-circular).slim": {
+  "_sec": "92.4 Table 92.3 (non-circular column)",
+  "bishop": 1.04,
+  "spencer": 1.131,
+  "gle": 1.132,
+  "_surface": "noncircular"
+ },
+ "#093-1 (circular).slim": {
+  "_sec": "93.4 Table 93.3 (circular column)",
+  "bishop": 0.958,
+  "spencer": 0.957,
+  "gle": 0.956
+ },
+ "#093-2 (non-circular).slim": {
+  "_sec": "93.4 Table 93.3 (non-circular column)",
+  "bishop": 0.981,
+  "spencer": 0.995,
+  "gle": 1.05,
+  "_surface": "noncircular"
+ },
+ "#094-1 (circular).slim": {
+  "_sec": "94.4 Table 94.3 (circular column)",
+  "bishop": 1.04,
+  "spencer": 1.129,
+  "gle": 1.194
+ },
+ "#094-2 (non-circular).slim": {
+  "_sec": "94.4 Table 94.3 (non-circular column)",
+  "bishop": 0.99,
+  "spencer": 1.075,
+  "gle": 1.074,
+  "_surface": "noncircular"
+ },
+ "#085_-_duncan_page095_figure_6-34_act-supp.slim": {
+  "_sec": "85.4 Table 85.2 case 1, active support (circular column)",
+  "bishop": 1.531,
+  "spencer": 1.884,
+  "gle": 1.575
+ },
+ "#085_-_duncan_page095_figure_6-34_act-supp_non-circ.slim": {
+  "_sec": "85.4 Table 85.2 case 1, active support (non-circular column)",
+  "bishop": 1.418,
+  "spencer": 2.016,
+  "gle": 2.051,
+  "_surface": "noncircular"
+ },
+ "#085_-_duncan_page095_figure_6-34_pas-supp.slim": {
+  "_sec": "85.4 Table 85.3 case 2, passive support (circular column)",
+  "bishop": 1.324,
+  "spencer": 1.872,
+  "gle": 1.378
+ },
+ "#085_-_duncan_page095_figure_6-34_pas-supp_non-circ.slim": {
+  "_sec": "85.4 Table 85.3 case 2, passive support (non-circular column)",
+  "bishop": 1.245,
+  "spencer": 1.575,
+  "gle": 1.491,
+  "_surface": "noncircular"
+ },
+ "#043-blocksearch.slim": {
+  "_sec": "43.4 Table 43.2 non-circular (Janbu simplified)",
+  "janbu_simpl": 1.352,
+  "_surface": "noncircular"
+ },
+ "#014-circular.slim": {
+  "_sec": "14.4 Table 14.2 (circular, auto refine); until 2 Dec 2026 the per-problem entry also held Table 14.3's Janbu simplified 1.253, which belongs to the non-circular case",
+  "bishop": 1.409,
+  "spencer": 1.319,
+  "gle": 1.414,
+  "janbu": 1.407
+ },
+ "#014-noncircular.slim": {
+  "_sec": "14.4 Table 14.3 (non-circular, path search with optimisation)",
+  "janbu_simpl": 1.253,
+  "janbu": 1.346,
+  "spencer": 1.386,
+  "_surface": "noncircular"
+ },
+ "#017-circular.slim": {
+  "_sec": "17.4 Table 17.2 (circular, auto refine; 'Original' = Ordinary); until 2 Dec 2026 the per-problem entry held the non-circular Janbu simplified and Spencer values instead",
+  "bishop": 1.344,
+  "ordinary": 1.278
+ },
+ "#017-noncircular.slim": {
+  "_sec": "17.4 Table '16.3' (sic; non-circular, random search with Monte-Carlo optimisation)",
+  "janbu_simpl": 1.178,
+  "spencer": 1.325,
+  "_surface": "noncircular"
+ }
+}

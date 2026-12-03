@@ -1,0 +1,131 @@
+{
+ "file": "slope stability #070_-_duncan_page088_figure_6-27_case1_30ft.slim",
+ "status": "ok",
+ "name": "slope stability #070_-_duncan_page088_figure_6-27_case1_30ft",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "ponded_length": 140.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "autorefine": {
+  "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+  "divisions": 10,
+  "circles_per_division": 10,
+  "iterations": 10,
+  "percent_kept": 50.0,
+  "slope_limits": [
+   [
+    0.0,
+    15.0
+   ],
+   [
+    140.0,
+    45.0
+   ]
+  ],
+  "circles": 4500,
+  "circles_valid": 2285,
+  "mp_screen": 0.25,
+  "mp_circles": 1315
+ },
+ "best": {
+  "center": [
+   49.4021355823601,
+   88.55185706897979
+  ],
+  "radius": 76.06902236242549,
+  "bishop_search": 1.6031030141821083,
+  "values": {
+   "bishop": 1.6031030141821083,
+   "fellenius": 1.5131535504029607,
+   "spencer": 1.5997879857282078,
+   "gle": 1.6003100954744436,
+   "janbu": 1.5804294490354385,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -76.61 kN/m)"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     49.4021355823601,
+     88.55185706897979
+    ],
+    "radius": 76.06902236242549,
+    "F": 1.6031030141821083
+   },
+   "fellenius": {
+    "center": [
+     53.318803104014705,
+     75.67565584455086
+    ],
+    "radius": 65.39465029790792,
+    "F": 1.5131535504029607
+   },
+   "janbu": {
+    "center": [
+     49.63792052888958,
+     88.7253586493587
+    ],
+    "radius": 76.29020461737636,
+    "F": 1.5804294490354385
+   },
+   "spencer": {
+    "center": [
+     49.3685075894083,
+     88.52512802998899
+    ],
+    "radius": 76.03460297768626,
+    "F": 1.5997879857282078
+   },
+   "gle": {
+    "center": [
+     49.3685075894083,
+     88.52512802998899
+    ],
+    "radius": 76.03460297768626,
+    "F": 1.6003100954744436
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.6031030141821083,
+   "fellenius": 1.5151160191878852,
+   "spencer": 1.5997899808350018,
+   "gle": 1.600311882532326,
+   "janbu": 1.5805099380712537,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -76.61 kN/m)"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 72.8830394744873
+}

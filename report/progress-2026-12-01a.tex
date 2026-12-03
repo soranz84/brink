@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Open discrepancies: the three largest gaps}
+\author{SlideVibes project}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Item 4 of the plan: the failing comparisons of the ledger (78 in 38 problems
+after report 2026-11-30e and the per-file published values), taken largest
+first as the project owner asked: \#073 ($-36$\,\%), \#072 case~1(b)
+($+12$\,\%) and \#059 ($+18$\,\%).  Each was traced to its cause before
+anything was changed; two documented Slide2 rules were missing from
+SlideVibes and are now implemented.
+
+\section{\#073: Minimum Depth (implemented)}
+
+Our Auto Refine ended on a circle lying in the Marsh Clay ($c=300$\,psf,
+$\varphi=0$) below the cracked fill, $F=1.133$ for every method, against
+Slide's 1.762.  Slide's solved \#073 (\nolinkurl{slide_runs/2026-11-28})
+lists the 1295 circles it analysed of the 4500 it generated.  Our circle
+generation reproduces Slide's first-iteration circles exactly (same centres
+and radii); of those 450, Slide analysed 121.  Every one of the 121 is at
+least 20\,ft deep (largest vertical height between slip surface and ground,
+over the slice sides and midpoints, $\ge 20.009$\,ft); the shallower ones,
+including all circles in the Marsh Clay, were not analysed.  The model file
+has \texttt{depth: 20} in its Auto Refine section.
+
+This is the documented \emph{Minimum Depth} filter (Slide2 help, Surface
+Options): ``the MAXIMUM slice height for a slip surface must be GREATER than
+the Minimum Depth value'', slice height measured vertically from the slip
+surface to the ground surface; otherwise the surface is not analysed.  The
+manual names it for \#37 (2\,m) and \#46 (5\,m).  The key appears in the
+active search section of five files: \#037-1/2 (grid, 2), \#046-stage2 (path,
+5; skipped: FE seepage), \#058 (grid, 25) and \#073 (Auto Refine, 20).
+Implemented as \texttt{min\_surface\_depth} and \texttt{max\_slice\_height}
+(\texttt{verification/run\_slim\_batch.py}); a surface below it is reported
+with status \texttt{below\_minimum\_depth} and carries no factor of safety.
+
+\emph{Reading} (recorded, not documented): the help's ``slice height'' is taken
+as the larger of the heights at the slice sides and midpoints.  With midpoints
+alone one circle Slide analysed comes out at 19.64\,ft.  Six circles of
+Slide's first iteration above 20\,ft are not in its list; all six have the
+vertical tangent at their upper point ($k=n$), and Slide counts 9 circles as
+``invalid''; this is unexplained and noted.
+
+\begin{center}\small\begin{tabular}{llrrr}\toprule
+Model & Method & Published & before & after \\ \midrule
+\#073 & Bishop & 1.762 & 1.1332 & 1.7534 \\
+\#073 & Spencer & 1.758 & 1.1332 & 1.7534 \\
+\#073 & Janbu corrected & 1.736 & 1.1425 & 1.7210 \\
+\#058 & Spencer & 1.145 & (0.22, below 25\,ft) & 1.1464 \\
+\#058 & Ordinary & 1.129 & & 1.1262 \\
+\#037-1 / \#037-2 & (no FoS published) & -- & 0.7354 / 1.4556 & 0.7642 / 1.5023 \\
+\bottomrule\end{tabular}\end{center}
+\#073 Bishop and Spencer pass; our minimum (1.7534) lies 0.5\,\% below
+Slide's best circle (1.76178; SlideVibes gives 1.7597 on that circle), a
+search difference.  Janbu corrected stays $-0.9$\,\%.  Every method gives the
+same value on our circle: below the crack line the base is wholly in
+$\varphi = 0$ clay, where Bishop, Spencer and Fellenius coincide; Slide's
+values differ by 0.2\,\% among themselves.  \#058 passes for the first
+time.
+
+\section{\#072 case 1(b): Slope Search (not implemented; explained)}
+
+Our value (Bishop 1.467) is $+12$\,\% above Slide's 1.306.  The model has no
+grid: its circular search is Slide's \emph{Slope Search}
+(\texttt{circularsearch: 1}), which SlideVibes does not have; the batch uses a
+synthesised grid instead.  Within that grid no circle goes below 1.509.  A
+sweep of circles through pairs of surface points between the slope limits
+finds small circles at the downstream toe (radius 15--25\,ft, exit just past
+the toe at $x=745$) with $F=1.26$--1.30, consistent with Slide's 1.306 and
+Duncan \& Wright's 1.30.  So the difference is the search, not the engine.
+Case 2(b), the circle tangent to El.~197 on the same model, agrees
+(1.555 against 1.563).  21 circular model files use Slope Search (3 skipped for FE seepage); all
+are analysed on a synthesised grid.  Implementing Slope Search needs its generation
+rules (documented only as random surfaces between the slope limits); a solved
+file would show them, as it did for Auto Refine.
+
+\section{\#059: tieback bond length (implemented); a gap remains}
+
+The pullout capacity of a grouted tieback used the whole length of the
+element beyond the slip surface.  The Slide2 help (Grouted Tieback): ``The
+bonded length is always measured from the END of the tieback'' and ``the
+maximum pullout force is therefore simply the Bond Length of an anchor,
+multiplied by the Bond Strength''.  Now only the bonded zone beyond the
+surface anchors the element (file keys \texttt{bl}, \texttt{bt};
+\texttt{slim.py}, \texttt{reinforcement.resolve}).  \#059 (bond length 22\,ft
+of 37\,ft): Bishop $0.7098 \to 0.6678$ (published 0.582), Spencer $0.7034
+\to 0.6581$ (0.596); still $+10$\,\%.  The other tieback models (\#049,
+\#050, \#058, \#085, \#086, bond lengths 40--100\,ft) are unchanged.  The
+remaining gap is open.  Slide's Ordinary value (0.859, above its Bishop 0.582,
+while ours is 0.28) suggests that the active force enters Ordinary
+differently; the help states that active support decreases the driving force
+but gives no method-specific equations.  A solved \#059 would show the
+critical circle and the support force.
+
+\section{Re-run and verification}
+
+The affected models were re-run (\#037, \#046, \#058, \#073; then \#049,
+\#050, \#058, \#059, \#085, \#086).  Models changed: \#037-1, \#037-2,
+\#058, \#073 (Minimum Depth), \#059 (bond length); 245 of 250 unchanged.
+{\footnotesize\input{tables/methods_diff_2026-12-01a.tex}}
+
+\input{tables/coverage_2026-12-01a.tex}
+
+\noindent Comparisons passing: \textbf{148} (145 before); problems passing in
+the ledger: \textbf{69} (67).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 244 passed (new \texttt{tests/test\_min\_depth.py}: the
+depth key read from the active search of \#073, \#058, \#037, none for \#001;
+maximum slice height on a flat ground).
+
+\section{Open, next}
+
+Next in the list: \#092-1 ($-24$ to $-27$\,\%), \#039 clay with
+reinforcement (published 1.35 is the target $F$ of a required-force back
+analysis), \#085 active support Spencer ($-17.6$\,\%), \#087--\#094 (all
+with support force orientation \texttt{fo\_flag: 3}, every other reinforced
+model has 1; the help lists the orientations --- tangent, bisector, parallel,
+user angle --- without their file codes).
+
+\end{document}

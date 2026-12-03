@@ -1,0 +1,10 @@
+{
+ "n_models": 250,
+ "n_ok": 203,
+ "n_problems_scored": 55,
+ "pass": 11,
+ "flag": 44,
+ "n_cmp": 240,
+ "within_half": 66,
+ "within_one": 97
+}

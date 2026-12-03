@@ -1,0 +1,148 @@
+{
+ "file": "slope stability #026.slim",
+ "status": "ok",
+ "name": "slope stability #026",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 30,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 2,
+ "ponded_length": 0.0,
+ "direction_source": "model (overrides geometry)",
+ "composite_surfaces": false,
+ "specified_noncircular": [
+  {
+   "surface": [
+    [
+     -5.0,
+     10.0
+    ],
+    [
+     0.0,
+     5.0
+    ],
+    [
+     1.07152520804239,
+     4.12062198784927
+    ],
+    [
+     2.29401949924328,
+     3.46718517552101
+    ],
+    [
+     3.62050310356901,
+     3.06480077326434
+    ],
+    [
+     5.0,
+     2.928932188
+    ],
+    [
+     6.37949689643099,
+     3.06480077326434
+    ],
+    [
+     7.70598050075673,
+     3.46718517552101
+    ],
+    [
+     8.92847479195761,
+     4.12062198784927
+    ],
+    [
+     10.0,
+     5.0
+    ],
+    [
+     15.0,
+     10.0
+    ]
+   ],
+   "values": {
+    "bishop": 0.9072485558013786,
+    "fellenius": 0.9508667571773395,
+    "spencer": 0.9404414970153574,
+    "gle": 0.9551084425535246,
+    "janbu": 1.0013813832396328,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "n_slices": 30,
+    "n_supports": 0,
+    "support_force": 0.0
+   }
+  }
+ ],
+ "best": {
+  "surface": [
+   [
+    -5.0,
+    10.0
+   ],
+   [
+    0.0,
+    5.0
+   ],
+   [
+    1.07152520804239,
+    4.12062198784927
+   ],
+   [
+    2.29401949924328,
+    3.46718517552101
+   ],
+   [
+    3.62050310356901,
+    3.06480077326434
+   ],
+   [
+    5.0,
+    2.928932188
+   ],
+   [
+    6.37949689643099,
+    3.06480077326434
+   ],
+   [
+    7.70598050075673,
+    3.46718517552101
+   ],
+   [
+    8.92847479195761,
+    4.12062198784927
+   ],
+   [
+    10.0,
+    5.0
+   ],
+   [
+    15.0,
+    10.0
+   ]
+  ],
+  "values": {
+   "bishop": 0.9072485558013786,
+   "fellenius": 0.9508667571773395,
+   "spencer": 0.9404414970153574,
+   "gle": 0.9551084425535246,
+   "janbu": 1.0013813832396328,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 30,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 0.04704880714416504
+}

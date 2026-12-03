@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Solved Slide files of \#059, \#072 case~1(b) and \#087-1}
+\author{SlideVibes project}
+\date{1 December 2026 (b)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner solved three models in Slide2 (files in
+\nolinkurl{slide_runs/2026-12-01}): \#059 (tieback wall), \#072 case~1(b)
+circular (Slope Search) and \#087-1 circular (geotextile and nails).  Each
+results file (\texttt{.s01}) lists the surfaces Slide analysed with their
+factors of safety, the critical surfaces, per-slice data and the support
+forces.  They were used as reference values for given surfaces (engine
+checks) and to read the meaning of two model settings.  Two changes follow;
+both are documented below with their evidence.
+
+\section{\#059: a circle through the toe vertex bounds two sliding masses}
+
+\textbf{Finding.}  The model has a search focus point at the toe of the
+20\,ft wall, $(0,0)$, which is a vertex of the ground surface; every grid
+centre gets the circle through it.  Such a circle stays below the ground on
+both sides of the vertex: the soil above it forms two bodies that meet only
+at the toe.  Slide's 961 circles all have this form.  It analysed the piece
+on the wall side (from the toe up to the upper slope), $F=0.5824$ (Bishop)
+on its critical circle.  SlideVibes took one run of the arc chosen by
+round-off at the vertex (the ground is $10^{-8}$ above or below the arc):
+on Slide's critical circle the lower, passive-side piece, $F=3.78$.
+
+\textbf{Change} (\texttt{geometry.split\_at\_touch\_points}, used by the
+batch evaluator).  A surface vertex lying on the arc within $10^{-7}R$
+splits it; the run on the other side of the vertex is found as well.  Each
+piece that leaves the soil through the ground surface at both ends is
+analysed as its own slip surface, and the lowest value of each method is
+kept (the pieces and the piece that gave each value are recorded).  Piece
+ends are put exactly on the vertex: an end $6\times10^{-8}$ beside it made a
+sliver slice on which Spencer failed.  This is a geometric rule, chosen
+because each body is a mechanism on its own and their union is not a single
+rigid body; it is not Slide's selection rule, which is not documented.  In
+\#059 Slide always used the wall-side piece; in \#072 (below) it used the
+uphill piece of a circle that crosses the ground four times.
+
+\textbf{Engine check} on all 601 surfaces Slide analysed (its own pieces):
+Bishop median $-0.04\,\%$, largest $|d|$ 0.40\,\%; Spencer (77 converged in
+Slide) median $-0.03\,\%$, largest 0.42\,\%.
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+\#059 & Slide (critical) & ours on Slide's circle & search, before & search, after \\ \midrule
+Bishop  & 0.5824 & 0.5843 & 0.6678 & 0.5843 \\
+Spencer & 0.5958 (manual 0.596) & 0.5940 & 0.6581 & 0.5910 \\
+Ordinary & 0.8591 (manual 0.859) & 0.5004 & & \\
+\bottomrule\end{tabular}\end{center}
+
+Spencer now differs from the manual by $-0.0050$ ($-0.8\,\%$), just outside
+the tolerance ($\max(0.005, 0.5\,\%)$); our search finds a circle slightly
+below Slide's (on Slide's circle the difference is $-0.3\,\%$).
+
+\textbf{Ordinary with an active support: open.}  Slide reports for every
+method $F=$ resisting/driving moment, with the driving moment already
+reduced by the active support moment (Ordinary: $1\,961\,566 - 389\,293
+\approx 1\,571\,900$\,lb-ft; Bishop: $483\,840 - 72\,526 \approx 411\,209$,
+our gravity moments, Slide's reported values).  Its Ordinary base normal
+forces, however, are not $W\cos\alpha$: they exceed it by up to 50\,\% on
+slices far from the tieback (slice 21: 2515 against 1735\,lb), while the
+slice weights agree to 0.1\,lb.  This is not explained by the documented
+Ordinary method and is added to support question~16.
+
+\section{\#072 case 1(b): engine agrees; the gap is the search}
+
+Slide's critical circle: centre $(739.76, 252.45)$, $R=28.73$\,ft, from
+$x=715.7$ on the slope to $753.1$ beyond the toe; Bishop 1.3062.  SlideVibes
+on that circle: 1.3011 ($-0.39\,\%$).  Over Slide's 3377 valid circles the
+median difference is $-0.36\,\%$ (Bishop), and the eight lowest circles agree
+within 0.9\,\%.  So the $+12\,\%$ of our search (1.467) is the search.
+
+Slide's \emph{Slope Search} drew 5000 circles at random over the whole run
+(no refinement: the minimum appears among circles 1000--2000).  The help
+(Slide2, Slope Search) states that two points on the slope are generated at
+random within the Slope Limits and the third point from the \emph{Initial
+Angle at Toe}; for the Path Search it gives the angle's default limits
+(45$^\circ$ below horizontal to the slope angle less 5$^\circ$).  That is
+enough for an independent implementation; not done yet (decision below).
+
+Two of Slide's circles gave absurd values in SlideVibes ($10^{14}$,
+$10^{16}$): large circles crossing the ground four times.  Slide analysed
+the small piece on the slope face ($F=2.02$, ours 2.02 on that piece);
+SlideVibes took the longest run, a lens under the flat ground with almost
+no driving moment.  Not a minimum, so no result changes; but it is the same
+question as \#059 (an arc bounding several masses) for crossings rather than
+touches.  Extending the split rule to all runs is proposed below.
+
+\section{\#087-1: support force orientation \texttt{fo\_flag: 3} = bisector}
+
+The geotextile layers of \#087--\#094 (type 4) have \texttt{fo\_flag: 3};
+every other support in the 250 files has 1.  In Slide's \#087-1 results the
+15 layers are horizontal but their forces are inclined: 35.9$^\circ$,
+32.8$^\circ$, 28.9$^\circ$, 25.2$^\circ$, 21.4$^\circ$ for five checked
+layers, where the slip-surface tangent at the crossing is at 72.0, 66.0,
+57.6, 50.8 and 43.2$^\circ$: the force lies within 0.2$^\circ$ of the
+bisector of the element direction and the tangent, one of the documented
+force orientations (Slide2 help, support properties).  Implemented
+(\texttt{Support.orientation}, \texttt{reinforcement.resolve}); code 1 is
+read as parallel to the element (the reading behind every reinforced model
+verified so far); any other code raises an error rather than being guessed.
+
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+\#087-1 & Slide (critical) & ours on Slide's circle & our search \\ \midrule
+Bishop  & 1.0403 & 1.0323 ($-0.8\,\%$) & 1.0516 (before: 1.0024) \\
+Spencer & 1.0972 & 1.0966 ($-0.1\,\%$) & 1.1147 \\
+GLE     & 1.1642 & 1.1811 ($+1.5\,\%$) & 1.1814 \\
+\bottomrule\end{tabular}\end{center}
+
+Our search misses Slide's Bishop circle: Slide used Auto Refine (4500
+circles), which the batch does not apply when a model has two sets of slope
+limits; it used a grid instead.  Slide's circles all start on the wall face
+($x=6$) and end in the second set of limits.  With the solved file the
+two-limit Auto Refine can now be checked as \#073 was.  On Spencer, one
+layer carries 8.6\,kN in Slide and 10\,kN in ours (anchorage); not traced.
+\#092-1 remains about $-20\,\%$.
+
+\section{Re-run and verification}
+
+Re-run: the 12 problems with a search focus point (\#015, \#017, \#020,
+\#037, \#048, \#052, \#059--\#063, \#078; only \#059 changed) and
+\#087--\#094 (16 files, all changed).
+{\footnotesize\input{tables/methods_diff_2026-12-01b.tex}}
+
+\input{tables/coverage_2026-12-01b.tex}
+
+\noindent Comparisons passing: \textbf{148} (148 before: \#090 Bishop and
+\#093 Bishop now pass, \#093 GLE and \#094 GLE no longer pass); problems
+passing: \textbf{71} (69).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 249 passed.  New \texttt{tests/test\_touch\_split\_orientation.py}:
+the \#059 circle through the toe is split in two pieces ending exactly at
+the vertex and at Slide's exit; an ordinary circle is not split; the
+bisector of a horizontal element and a 72$^\circ$ tangent is at 36$^\circ$;
+an unknown orientation is refused; Bishop on Slide's \#059 circle within
+0.5\,\% of 0.5824.
+
+\section{Open, next}
+
+\begin{itemize}[nosep]
+\item Slope Search from the documented description (21 model files).
+\item Extend the split rule from touches to all runs of an arc below the
+  ground (every piece analysed, lowest kept).
+\item Auto Refine with two sets of slope limits, checked against the solved
+  \#087-1 (then \#088--\#094, \#092-1).
+\item \#059 Ordinary with an active support (support question 16).
+\end{itemize}
+
+\end{document}

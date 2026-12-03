@@ -1,0 +1,174 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Janbu with supports and the micro-pile direction (observed rules,
+adopted); Slide2's invalid-surface checks; \#72, \#85 and \#87-2 explained
+or narrowed}
+\author{SlideVibes project}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The flagged comparisons of batch g (44 of 256), with the solved Slide2
+files the project owner supplied for \#48, \#49, \#72, \#85, \#87 and
+\#94.  Two rules read from those files are \emph{observed}, not documented
+in the material available to the project; the project owner adopted both
+on 3 December 2026.  Both are switchable flags, so the documented
+alternative stays available.
+
+\section{Changes}
+
+\subsection{Janbu with a passive support (\texttt{lem.JANBU\_PASSIVE\_HORIZONTAL})}
+
+The user's guide defines a passive support as a force added to the
+resisting side.  In Slide's solved \#048 (passive nails, Janbu) the full
+support vector acts on its slice: its vertical component enters the slice's
+vertical equilibrium, and only the horizontal component is moved to the
+resisting side of Janbu's horizontal force balance.  On the single plane of
+the rigid-block test this is
+\[ N\cos\alpha + \frac{N\tan\phi}{F}\sin\alpha = W + V,\qquad
+   F\,N\sin\alpha = N\tan\phi\cos\alpha + H , \]
+with $V$ and $H$ the vertical and horizontal support components.
+\texttt{tests/test\_support\_application.py} now checks Janbu against this
+closed form (solved with Brent's method); active supports are unchanged.
+
+\subsection{Micro-pile direction (\texttt{reinforcement.PILE\_PARALLEL\_TO\_SURFACE})}
+
+With \texttt{mpforcedirection: 0} (the only value in the verification
+files) the pile's shear force acts parallel to the slip surface at the
+crossing point, against sliding.  Before, it acted along the pile axis.
+Other values are refused with an error rather than guessed.  \#054 (passive
+micro-pile, Bishop) was not used to find either rule and checks this one
+independently.
+
+\subsection{Slide2's invalid-surface checks (\texttt{run\_slim\_batch.SLIDE\_INVALID\_CHECKS})}
+
+Two checks documented in the Slide2 help (``Summary of Error Codes'') are
+now applied before a surface is solved:
+
+\begin{center}\small\begin{tabular}{lll}\toprule
+Code & Slide2 definition & SlideVibes status\\\midrule
+$-106$ & average slice width $<10^{-4}\times$ max.\ horizontal extent of the soil region & \texttt{slice\_width\_below\_limit}\\
+$-108$ & $|$driving moment or force$| < 0.1$ & \texttt{driving\_below\_0.1}\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent The driving moment of a circle (or composite surface) is
+$R\sum w\sin\alpha$ plus the moments of the loads; on a non-circular surface
+the driving force of Janbu's horizontal balance.  Before, such surfaces
+returned values such as $F = 4.4\times10^{13}$ and 2.11 in \#072.  Tests:
+\texttt{tests/test\_invalid\_surface\_checks.py}.  A first version used a
+circle's centre for non-circular seismic files and crashed on
+\#062-dry/wet-noncirc and \#063 in batch h; fixed, the three files rerun,
+results identical to batch g.
+
+\section{Findings on the solved files}
+
+\subsection{\#72, case 1(b): Slide's random search}
+
+On the 3397 circles of Slide's solved model on which both programs return a
+value, SlideVibes agrees with Slide.  Slide's critical circle (centre
+739.758, 252.447, radius 28.734) gives Bishop 1.3058 in SlideVibes against
+Slide's 1.30615.  Our search's minimum is 1.4075: the published 1.306 comes
+from one circle among Slide's 3440 random Slope Search circles that our
+search does not generate.  Accept/reject decisions agree on 4997 of 5000
+surfaces; two of Slide's $-108$ circles ($|M| = 70$ and 4547 in SlideVibes)
+and one $-107$ are not explained (question to Rocscience).  \#72 stays
+\emph{flagged}; the project owner offered to rerun it in Slide with several
+random seeds to measure the spread of Slide's own minimum.
+
+\subsection{\#85, active supports: Spencer non-convergence in Slide}
+
+Slide's Spencer returned $-111$ (no convergence) on 959 circles of the
+solved model, including the region of our minimum.  On circles where both
+converge we agree, and our minimum there is 1.8829 (manual 1.884).  Over all
+circles our Spencer minimum is 1.5727, equal to our GLE, and the GLE
+comparison passes.  The flag ($-16.5$\,\%) is a difference in which surfaces
+are admissible, not in $F$ on a given surface.  Not changed: SlideVibes
+does not drop a converged surface because another program fails on it.
+
+\subsection{\#87-2, geotextiles on non-circular surfaces: open}
+
+The resolved support forces equal Slide's.  On Slide's Spencer-minimum
+surface (\#5031 in the solved file) Slide gives Bishop 1.07772, Spencer
+1.07484, GLE 1.07506; SlideVibes Bishop 1.0777 (agrees), Spencer 1.0436 and
+GLE 1.0465 ($-3$\,\%).  Two other force forms (the full vectors as external
+loads: 1.0680/1.0727; mobilised with $1/F$: 1.0393/1.0419) do not reproduce
+Slide either.  Without supports (\#91-2) Spencer and GLE match Slide on its
+critical surfaces exactly, so the difference is in how Spencer/GLE apply
+supports on a non-circular surface.  The surface's coordinates were sent to
+the project owner to be solved as a specified surface.  The last surfaces
+in Slide's file are its per-method ``surface altering'' optimisation, which
+SlideVibes does not implement.
+
+\section{Batch h: all 250 files}
+
+Batch h (all 250 files, 8 processes, 88\,min wall; the three crashed files
+rerun after the fix) against the manual (primary model file per problem):
+
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Batch & comparisons & pass & flagged\\\midrule
+g (2 Dec) & 256 & 212 & 44\\
+h (3 Dec) & 256 & 215 & 41\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent The comparisons that changed (\#47, \#60 and \#19 move within
+their pass band):
+
+\input{tables/changes_2026-12-03h.tex}
+
+\noindent \#054 is a secondary file of its problem: with the pile rule
+Bishop is 1.1932 (manual 1.193; \texttt{tests/test\_janbu\_passive\_and\_pile.py}).
+The 41 flagged comparisons: Janbu only in \#9 (slicing, question 14), \#14
+and \#15 (labels, question 30), \#73 and \#74 (search); \#51 Corps \#2;
+\#58 Lowe--Karafiath; \#72 (search, above); and Spencer/GLE in \#12, \#60,
+\#76, \#78 and the reinforced walls \#85--\#94.  No Janbu comparison with
+supports is flagged any more.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems whose ledger verdict is pass, per batch (96 after batch h).}
+\end{figure}
+
+\section{Tests}
+
+\input{tables/pytest_2026-12-03.tex}
+
+\noindent New: \texttt{tests/test\_janbu\_passive\_and\_pile.py} (pile
+direction; refusal of unknown direction codes; \#048 Janbu 0.922, \#049
+Janbu simplified 1.446 and corrected 1.479, \#054 Bishop 1.193) and
+\texttt{tests/test\_invalid\_surface\_checks.py} (the two rejected \#072
+circles; Slide's critical circle 1.30615).
+
+\section{Known limitations and open questions}
+
+\begin{itemize}[nosep]
+\item Both support rules are observed, not documented; they are asked of
+  Rocscience.
+\item Spencer/GLE with supports on non-circular surfaces (\#87-2, \#94).
+\item Slide's ``surface altering'' optimisation is not implemented.
+\item No regression test runs a whole non-circular seismic model through
+  the invalid-surface check (the batch did; a full model takes minutes).
+\end{itemize}
+
+\section{Next}
+
+\begin{itemize}[nosep]
+\item \#87-2 solved on the specified surface (project owner); \#72 with
+  several random seeds.
+\item Remaining Spencer/GLE flags; then the Sarma and groundwater
+  verification sets (separate tables).
+\end{itemize}
+
+\end{document}

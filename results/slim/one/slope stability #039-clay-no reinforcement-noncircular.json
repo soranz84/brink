@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #039-clay-no reinforcement-noncircular.slim",
+ "status": "skipped",
+ "name": "slope stability #039-clay-no reinforcement-noncircular",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 5,
+ "reasons": [
+  "noncircular_search"
+ ]
+}

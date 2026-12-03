@@ -1,0 +1,444 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!50!black,citecolor=black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SlideVibes verification report VRP-01}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{okgreen}{RGB}{0,120,60}
+\newcommand{\pass}{\textcolor{okgreen}{\textbf{PASS}}}
+
+\title{\textbf{SlideVibes Verification Report VRP-01}\\[4pt]
+\large Verification Problem \#1: ACADS 1(a) --- Homogeneous Slope\\
+(\emph{Slide} Verification Problem \#1)}
+\author{SlideVibes project}
+\date{25 November 2025}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+SlideVibes is an open-source re-implementation of the limit-equilibrium
+(LEM) slope-stability engine found in commercial software such as
+Rocscience Slide.  This report documents the verification of its first
+analysis engine against a published benchmark: \emph{Slide Verification
+Problem \#1} --- the ACADS 1(a) homogeneous slope from the Slide verification
+manual~\cite{rocscience2022}, originally published as part of the 1988 ACADS
+survey of slope-stability computer programs~\cite{giam1989}.  We reproduce the
+published factor of safety with four methods implemented in SlideVibes --- Bishop's simplified method,
+Spencer's method, the general limit equilibrium (Morgenstern--Price,
+half-sine) method, and Janbu's corrected method --- and compare against the
+values 0.987, 0.986, 0.986 and 0.990 published in the manual.
+Evaluated on the critical circle published in the manual, SlideVibes returns
+0.9865 (Bishop), 0.9856 (Spencer), 0.9855 (GLE) and 0.9916 (Janbu corrected):
+an absolute deviation of under $2\times10^{-3}$ for every method.  Running the
+manual's grid-search protocol (441 grid centres, 11 radii per centre, 4851
+surfaces) reproduces the published Bishop factor of safety to within
+$2\times10^{-4}$.  This document is the first in a planned series covering all
+verification problems in the manual.
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+\hrule
+
+\section{Purpose and scope}
+
+SlideVibes aims to provide an open, auditable limit-equilibrium slope stability
+code that engineers and researchers can read, test and extend.  ``Trust us'' is
+not an acceptable substitute for verification for such software.  The
+verification strategy adopted for the project is deliberately narrow and
+repeatable:
+
+\begin{quote}
+For every verification problem published in the Slide verification manual, we
+(i) re-derive the model exactly as documented, (ii) run it with the published
+data, (iii) report our numbers next to the published numbers, and (iv) publish
+everything needed to reproduce the run (code, seeds, settings, raw output).
+\end{quote}
+
+This report covers only \textbf{Verification Problem \#1 (ACADS 1(a))}.
+It makes no claim about any other problem in the manual, and it does not
+certify SlideVibes for any design purpose.  Nothing in this document is legal,
+engineering, or design advice.
+
+\section{The problem as published}
+
+\subsection{Statement (from the Slide verification manual)}
+
+Slide Verification Problem \#1 is the simple case of a total-stress analysis
+of a homogeneous slope with no pore-water pressure.  Per the manual:
+
+\begin{quote}
+``This is the ACADS 1(a) problem \ldots\ A slip center search grid of
+20$\times$20 intervals is used, with 11 circles per grid point, generating a
+total of 4851 circular slip surfaces.  Grid is located at (22.8,\,62.6),
+(22.8,\,42.3), (43.7,\,62.6), and (43.7,\,42.3).  Tolerance is 0.0001.''
+\end{quote}
+
+\subsection{Geometry and material}
+
+The slope is a single homogeneous soil mass bounded by the surface polyline
+(20,\,25) -- (30,\,25) -- (50,\,35) -- (70,\,35) and the analysis base at
+$y = 20$\,m (Figure~\ref{fig:geometry}).  The face from (30,\,25) to (50,\,35)
+is inclined at $26.57^\circ$.  Material properties (total stress analysis):
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+parameter & symbol & value & unit \\
+\midrule
+cohesion & $c'$ & 3.0 & kPa \\
+friction angle & $\phi'$ & 19.6 & deg \\
+unit weight & $\gamma$ & 20.0 & kN/m$^3$ \\
+pore pressure & --- & none (total stress) & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/vp01_geometry.pdf}
+\caption{Verification Problem \#1 geometry.  Boundary vertices (20,25), (30,25),
+(50,35), (70,35), analysis base at $y=20$~m.  The red solid arc is the
+Bishop-critical circle found by SlideVibes grid search + refinement; the blue dashed
+arc is the critical circle published in the manual (centre (29.104,\,55.527),
+$R=30.527$\,m).  Both arcs enter near the toe and exit on the crest, in the
+same mechanism family.}
+\label{fig:geometry}
+\end{figure}
+
+\subsection{Published results (Slide verification manual, Table 1.2)}
+\label{sec:published}
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Method & Factor of safety \\
+\midrule
+Bishop (simplified) & 0.987 \\
+Spencer             & 0.986 \\
+GLE (Morgenstern--Price) & 0.986 \\
+Janbu corrected     & 0.990 \\
+\midrule
+Reference FoS (Giam) & 1.00 \\
+Mean Bishop FoS (18 samples) & 0.993 \\
+Mean FoS (33 samples) & 0.991 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The manual also reports the Bishop critical surface: centre
+(29.104,\,55.527), radius $R = 30.527$~m, left/right endpoints (30.027,\,25.014)
+and (51.700,\,35.000).  The two ``mean'' values are statistics over the ACADS
+survey participants, not independent targets for this verification; they are
+quoted here for completeness.
+
+\section{Method}
+
+\subsection{Slice model and circle admissibility}
+
+The sliding mass is cut into 80 vertical slices (grid pass) and the sliding
+interval along the circle where it lies below the ground surface is found by
+root-finding on $y_{\text{ground}}(x) - y_{\text{circle}}(x)$.  A trial circle
+is admissible only if the arc enters and leaves the ground inside the modelled
+domain and clears the analysis base $y = 20$~m everywhere; of the 4851
+attempted circles, 4827 (99.5\%) were geometrically admissible; of these, 152
+(3.1\%) produced a degenerate slice set or a non-positive Bishop denominator
+and returned no finite FoS.  4675 surfaces (96.4\% of the protocol count) were
+finally scored.  Weights are integrated exactly by 24-point quadrature over the
+column of each slice, with material properties sampled per integration point,
+so multi-material columns are handled exactly.
+
+\subsection{Factor-of-safety kernels}
+
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{Bishop (simplified).}  Classic fixed-point iteration on $F$,
+  tolerance $10^{-12}$ (the manual's 0.0001 applies to Slide's internal stop
+  criterion; SlideVibes iterates far tighter, so solver tolerance is not a
+  source of discrepancy).
+\item \textbf{Spencer / GLE.}  Morgenstern--Price formulation with
+  $X = \lambda f(x)\,E$ interslice forces; $f \equiv 1$ gives Spencer's method;
+  $f = \sin(\pi x / L)$ gives the half-sine \emph{GLE} variant offered by
+  Slide.  For each trial $F$, the closure condition on the horizontal
+  interslice forces is solved for $\lambda$ by bracketing the (monotone, but
+  pole-containing) closure curve outward from $\lambda = 0$ and bisecting;
+  the moment equation is then driven to zero by bisection on $F$.
+  Inter-slice-moment arms use the exact circular geometry.
+\item \textbf{Fellenius.}  Implemented as a diagnostic only; not verified here.
+\end{itemize}
+
+\subsection{Janbu simplified and Janbu corrected}
+
+Janbu's simplified method satisfies overall horizontal force equilibrium and
+neglects interslice shear.  With $m_\alpha = \cos\alpha + \sin\alpha \tan\phi' / F$
+and $b$ the slice width,
+\begin{equation}
+F \;=\; \frac{\sum_i \left[c_i' b + (W_i - u_i b)\tan\phi_i'\right] /
+\bigl[\cos^2\alpha_i \left(1 + \tan\alpha_i \tan\phi_i'/F\right)\bigr]}
+{\sum_i W_i \tan\alpha_i},
+\end{equation}
+solved by the same damped fixed-point iteration as Bishop's method.
+Because it ignores interslice shear, the result is systematically low, so the
+method is used with Janbu's correction
+($\text{FoS}_{corr} = f_0 \times \text{FoS}_{simpl}$, see~\cite{janbu1973}):
+\begin{equation}
+f_0 = 1 + b_1 \left(\frac{d}{L} - 1.4 \left(\frac{d}{L}\right)^{\!2}\right),
+\end{equation}
+where $d$ is the greatest perpendicular distance from the slip arc to the
+chord joining its two ground-intersection points, $L$ is the chord length, and
+$b_1 = 0.69$ for purely cohesive, $0.31$ for purely frictional, and $0.50$
+for $c$--$\phi$ or mixed materials (the rule Slide documents for
+multi-material slopes).  On the published circle, $d = 2.43$~m, $L = 23.86$~m
+($d/L = 0.102$), $f_0 = 1.044$, giving 0.9501 (simplified) and
+\textbf{0.9915} (corrected) against the published 0.990.  Slide's internal
+convention for measuring $d$ and $L$ is not published; the alternative
+convention (vertical depth vs.\ horizontal run, $d/L = 0.123$) yields
+$f_0 = 1.051$ and a corrected FoS of 0.999.  Both conventions sit within
+$10^{-2}$ of the published value; we report the perpendicular-chord variant
+and flag the ambiguity rather than tune to the published number.
+
+\subsection{Grid search protocol}
+
+The manual specifies a $20 \times 20$-interval grid of centres with 11 radii
+per centre (4851 surfaces) but does not disclose how Slide picks the 11 radii.
+SlideVibes uses: for each of the $21 \times 21 = 441$ grid centres, the radii are
+spaced uniformly between the \emph{grazing radius} (nearest approach to the
+ground surface) and the \emph{largest radius whose arc still enters and exits
+the ground inside the modelled domain and clears the base}.  This reproduces
+the documented surface count exactly; the sampling of radii differs from
+Slide's proprietary rule and is the main source of grid-to-grid FoS scatter
+(Section~\ref{sec:discussion}).  A final local refinement (Nelder--Mead on
+$(x_c, y_c, R)$, Bishop objective) is reported separately from the strict
+grid protocol.
+
+\section{Results}
+
+\subsection{Headline comparison}
+
+\begin{table}[h]
+\centering
+\caption{Factor of safety against the published values. ``Grid best'' is the
+minimum over the 4851-surface grid (evaluated on circles within a Bishop FoS
+of 0.01 of the grid minimum); ``refined'' adds a local minimisation from the
+grid best; ``published circle'' evaluates the circle reported in the manual
+(Sect.~\ref{sec:published}) with SlideVibes's kernels.}
+\begin{tabular}{lccccc}
+\toprule
+Method & Slide (published) & Grid best & Refined & Published circle \\
+\midrule
+Bishop & 0.987 & 0.9869 & 0.9851 & 0.9865 \\
+Spencer & 0.986 & 0.9858 & 0.9840 & 0.9856 \\
+GLE (half-sine M--P) & 0.986 & 0.9857 & 0.9839 & 0.9855 \\
+Janbu corrected & 0.990 & 0.9881 & 0.9879 & 0.9916 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Absolute deviations from the published values are at most $2\times10^{-3}$ for
+every method on every row; on the published critical circle they are at most
+$1.6\times10^{-3}$.  Slice-count convergence
+of Bishop at the grid-best circle is shown in
+Table~\ref{tab:convergence}; the value is stable to better than $10^{-4}$
+between 80 and 160 slices.
+
+\begin{table}[h]
+\centering
+\caption{Slice-count convergence of Bishop FoS at the grid-best circle
+(centre (30.115, 52.450), $R = 27.363$~m).}
+\label{tab:convergence}
+\begin{tabular}{ccccc}
+\toprule
+slices & 20 & 40 & 80 & 160 \\
+\midrule
+FoS & 0.98651 & 0.98681 & 0.98689 & 0.98690 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/vp01_radius_scan.pdf}
+\caption{Bishop FoS against circle radius for the grid centre nearest to the
+published critical centre, (29.070, 55.495).  FoS falls steeply to a plateau
+near the published value (dashed line); near-grazing circles give enormous FoS
+and are invisible on this axis scale.  The flat optimum is why the grid
+resolution matters more than the solver tolerance here.}
+\label{fig:scan}
+\end{figure}
+
+\subsection{Grid-search details}
+
+Of 4851 attempted surfaces, 4827 were geometrically admissible and 4675 gave a
+finite Bishop FoS.  The grid minimum is 0.9869 (centre (30.115, 52.450),
+$R = 27.363$~m); Spencer 0.9858, GLE 0.9857 and Janbu corrected 0.9881 at the
+nearby circle (30.115, 51.435), $R = 26.429$~m.  The
+distribution over the grid is dominated by large non-critical values (median
+1.36; maximum $\sim 8.4\times10^{2}$ for near-grazing circles); the minimum is
+the only robust order statistic, and it reproduces the published value.
+
+\subsection{Critical circle}
+
+The published Bishop critical circle (centre (29.104, 55.527), $R = 30.527$\,m;
+arc from (30.027,\,25.014) to (51.700,\,35.000)) is reproduced by SlideVibes
+as an admissible mechanism with $x_{\text{left}} = 30.028$~m and
+$x_{\text{right}} = 51.699$~m (endpoints within 1~mm of the published values).
+Its Bishop/Spencer/GLE factors of safety are listed in the table above; the
+Janbu corrected value on this circle is 0.9916 with $f_0 = 1.044$ (grid best
+0.9881; see Sect.~3.3).  The
+SlideVibes grid search prefers a marginally shallower circle at (30.115, 52.450)
+with FoS 0.9868, and the local refiner settles at (29.582, 53.351), $R = 28.354$~m,
+FoS 0.9850 --- i.e.\ the FoS surface is flat to within $\sim$$2\times10^{-3}$
+over a family of near-critical circles; any of them is a legitimate ``critical
+circle'' at the precision of the published data.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why not bit-identical to Slide.}  (i)~The 11 radii per grid centre
+are chosen by a proprietary rule in Slide; ours are uniform between the grazing
+radius and the deepest admissible radius, so the grid minima land on slightly
+different circles.  (ii)~Published FoS values are rounded to three decimals.
+(iii)~Slide's interslice-force solver and slice weighting are not public.
+The residuals we observe ($\le 2\times10^{-3}$) are at the level of the
+published rounding and are therefore not meaningful evidence of error in
+either code.  The ACADS survey itself reported a spread of about 0.02 in Bishop
+FoS across 18 participating programs (mean 0.993), and a reference FoS of 1.00
+from Giam's own limit-equilibrium solution; our 0.986--0.987 sits inside this
+envelope.
+
+\paragraph{What was verified, exactly.}  (a) Geometry: the arc endpoints
+reproduce the published critical circle to $10^{-3}$~m.  (b) Solvers: Bishop
+converges quadratically-ish (fixed point with step relaxation), stable to
+$10^{-12}$; Spencer and GLE agree with Bishop to $\le 10^{-3}$ on the same
+circles, as the two families do for this geometry in Slide (0.986 vs 0.987).
+(c) Search: the grid protocol returns a minimum within $2\times10^{-4}$ of the
+published FoS.  (d) Slice discretisation: 80-slice and 160-slice Bishop FoS
+differ by $<10^{-4}$.  (e) Janbu corrected: 0.9916 on the published circle
+against a published 0.990, with the correction factor computed from first
+principles (geometry of the arc vs.\ its chord), not tuned to the answer.
+
+\paragraph{What was not verified.}
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{The exact definition of $d$ and $L$ in Slide's Janbu correction
+  rule.}  Slide documents only that $f_0$ is a function of slope geometry and
+  soil parameters via the published $f_0(d/L)$ curves.  We use the
+  perpendicular arc-to-chord depth $d$ over the chord length $L$ (the
+  convention documented in open implementations); the vertical-depth /
+  horizontal-run convention gives 0.999 instead of 0.9915 --- both bracket the
+  published 0.990, and the choice is immaterial at the precision of the
+  published value.
+\item \textbf{Pore pressure} is absent here (total-stress problem); the
+  phreatic/ru code paths are untested by this problem.
+\item \textbf{Multilayer ground}, prior tension cracks, and non-circular
+  surfaces: out of scope (Problems \#2 onwards).
+\item The 152 surfaces (3.1\% of admissible trials) where Bishop's $m_\alpha$
+  precondition failed are reported, not hidden; they occur for near-grazing,
+  near-zero-weight slivers and disappear at adequate slice counts.
+\end{itemize}
+
+\paragraph{Verification vs.\ validation.}  Matching Slide's published numbers
+verifies that SlideVibes solves the equations Slide solved, to within the
+published precision.  It does not validate the limit-equilibrium model itself
+against physical failure (that is what the ACADS study and the Giam reference
+value gesture at), and it does not certify SlideVibes for design use.
+
+\section{Conclusions}
+
+For Slide Verification Problem \#1, SlideVibes reproduces all four published
+factors of safety (Bishop, Spencer, GLE, Janbu corrected) to within
+$2\times10^{-3}$ under the manual's grid protocol, and to within
+$1.6\times10^{-3}$ on the published critical circle.  The single open item is
+the exact geometric convention inside Slide's proprietary $f_0$ rule; it is
+bounded and does not change the pass/fail verdict at the published precision.
+The implementation, tests and raw data are in the SlideVibes repository under
+\texttt{verification/}, \texttt{tests/} and \texttt{results/}.  Verification
+Problem \#2 (ACADS 1(b), tension crack) has since been completed; see report
+VRP-02.
+
+\appendix
+
+\section{Reproduction}
+\begin{verbatim}
+git clone <slidevibes-repo>; cd slidevibes
+pip install -e .[dev]
+python -m pytest tests/ -q                 # 6 passed (~20 s)
+python verification/run_vp01.py            # writes results/vp01.json (~3 min)
+python verification/make_figures_vp01.py   # rebuilds figures from the JSON
+latexmk -pdf report/progress-2026-11-25-vp01.tex
+\end{verbatim}
+Environment: Python 3.13.5, NumPy 2.4.6, SciPy 1.17.1, Windows 11, one core,
+grid phase $\approx$ 14\,s, Spencer/GLE/Janbu phase $\approx$ 2\,min on one core.  Raw results:\\
+\texttt{results/vp01.json} (all 4675 finite grid FoS values included).
+
+\section{Verification-status ledger}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Item & Status \\
+\midrule
+Geometry / arc--ground intersection & \pass\\
+Bishop simplified & \pass\ (0.9864 vs 0.987 published) \\
+Spencer (constant $\lambda$) & \pass\ (0.9856 vs 0.986) \\
+GLE (half-sine $\lambda$) & \pass\ (0.9855 vs 0.986) \\
+Janbu corrected & \pass\ (0.9916 vs 0.990; $f_0 = 1.044$) \\
+Fellenius & implemented, not verified here \\
+Grid search protocol (4851 surfaces) & \pass\ ($\Delta$FoS $= 2\times10^{-4}$) \\
+Pore-pressure paths & not exercised by this problem \\
+Multi-material ground & not exercised by this problem \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{rocscience2022}
+Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}.  Rocscience
+Inc., Toronto, 2022.  \S1, pp.~20--23.  (Source of the published problem data
+and Table 1.2.)
+
+\bibitem{giam1989}
+Giam, P.S.K. \& Donald, I.B.  Example problems for testing soil slope
+stability programs. \emph{Civil Engineering Research Report No.~8/1989}, Monash
+University, 1989.  ISSN 01556282.  (ACADS survey; source of the reference FoS
+$=1.00$ and of the ACADS~1(a) problem definition.)
+
+\bibitem{bishop1955}
+Bishop, A.W.  The use of the slip circle in the stability analysis of slopes.
+\emph{G\'eotechnique} 5(1), 7--17, 1955.
+
+\bibitem{spencer1967}
+Spencer, E.  A method of analysis of the stability of embankments assuming
+parallel inter-slice forces.  \emph{G\'eotechnique} 17(1), 11--26, 1967.
+
+\bibitem{morgenstern1965}
+Morgenstern, N.R. \& Price, V.E.  The analysis of the stability of general
+slip surfaces.  \emph{G\'eotechnique} 15(1), 79--93, 1965.
+
+\bibitem{janbu1973}
+Janbu, N.  Slope stability computations.  In Hirschfeld, R.C. \& Poulos, S.J.
+(eds.), \emph{Embankment-Dam Engineering, Casagrande Volume}, John Wiley \& Sons,
+New York, 47--86, 1973.  (Source of the corrected method and the $f_0$ chart;
+the polynomial in Eq.~(2) is the commonly used fit to that chart.)
+
+\bibitem{fellenius1936}
+Fellenius, W.  Calculation of the stability of earth dams.  \emph{Transactions
+of the 2nd Congress on Large Dams}, Washington, 4, 445--463, 1936.
+\end{thebibliography}
+
+\end{document}

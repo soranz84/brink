@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Non-circular surfaces: Spencer and GLE, block search,\\
+path search and Monte-Carlo optimisation}
+\author{SlideVibes project}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner approved (1a) Spencer/GLE on specified non-circular
+surfaces, (1b) the block search, (1c) the path search, (2) the Spencer/GLE
+cases without a root, and the rule ``smallest $|\lambda|$'' (section 4), and
+supplied 21 solved Slide models (\nolinkurl{slide_runs/2026-11-29c},
+\nolinkurl{slide_runs/2026-11-30}).  Their per-slice data are used only to
+locate differences, never to fit behaviour.
+
+\section{Spencer and GLE on non-circular surfaces (1a)}
+
+\paragraph{Method.}  The general moment equilibrium of report 2026-11-29f
+(\texttt{lem.general\_arms}) with a moment point.  Spencer and GLE satisfy
+force and moment equilibrium, so their $F$ is independent of the point
+(tested to $10^{-6}$); any point is used.  Bishop and Fellenius depend on it:
+the Slide2 help (``Add Axis'') says Slide uses the model's axis point if one
+is defined and otherwise computes one per surface by a rule it does not give.
+So Bishop and Fellenius are reported on non-circular surfaces only when the
+model defines an axis (\#008: \texttt{axis: 53.3,45}).
+(\texttt{geometry.GeneralSurface}.)
+
+\paragraph{Three defects found and fixed on the way.}
+\begin{enumerate}[leftmargin=1.5em]
+\item The vertices of a non-circular surface were not slice edges: a base
+  chord could cut a kink (\#008, vertex at $x = 44$ between edges 43.5 and
+  45.1).  Kinks ($>0.5^\circ$) are now slice edges.
+\item The GLE half-sine was a function of the slice \emph{index}, not of $x$.
+  Slide's interslice forces in the solved \#008 give $X/(\lambda E) =
+  \sin(\pi x_n)$ with $x_n$ the normalised $x$ (to 0.2\,\%); now so.  This also
+  removes an artefact GLE root on a \#082 circle (now 1.791, beside Bishop
+  1.787 and Spencer 1.792; before rejected by the $D \ge 0.2$ rule).
+\item A material boundary lying along the slip surface (a weak layer
+  followed by the surface) made every scan point a slice break (81 slices
+  for 25 requested); only the ends of such a stretch are breaks now.
+\end{enumerate}
+
+\paragraph{\#008 against Slide} (25 slices, as Slide): Spencer 1.27735
+(Slide 1.27748), GLE 1.25991 (1.26163), Janbu corrected 1.29445 (1.29444).
+
+\section{Item 2: Spencer/GLE without a root}
+
+\#025 and \#026 are non-circular models (file key \texttt{mode: 1}) whose
+specified surface is a polyline; \#025 also stores a circle, which was
+analysed until now.  A non-circular model now analyses its polylines.
+\#026 Spencer 0.94044 (Slide 0.940403); \#025 Spencer 1.0514 (1.05108);
+\#034 Spencer 2.3911 against 2.383 ($+0.34$\,\%).  Open: \#050 (the
+published value is Bishop on a non-circular surface, i.e.\ about Slide's
+undocumented automatic axis) and \#058.
+
+\section{Several roots of the moment equation}
+
+On a \#007 block-search surface the Spencer moment equation has two roots,
+$F = 1.125$ ($\lambda = +0.49$) and $F \approx 1.33$ ($\lambda = -0.12$).  Our
+solver took the first sign change scanning $F$ upward from $0.85\times$ the
+seed, so the search minimum fell on the lower one.  A ``no tensile
+interslice force'' rule does not explain Slide's choice: Slide's own accepted
+minima carry tensile interslice normal forces (\#085, \#007, \#008, \#022-1,
+\#052-2).  \textbf{Rule adopted by the project owner (30 Nov 2026):} all roots
+in $[0.5, 2.0]\times$ the seed are found and, of the admissible ones, the one
+with the smallest $|\lambda|$ is returned (the continuation of the
+$\lambda = 0$ state).
+
+\section{Block search (1b) and path search (1c)}
+
+\paragraph{Block search} (\texttt{slidevibes/blocksearch.py}; Slide2 help,
+Block Search, Block Search Objects, Block Search Polyline): windows, lines,
+points and polylines as documented; projection angles at random in the
+model's ranges; slope-limit and convexity filters; the model's number of
+surfaces.  The search used by a non-circular model is read from the file
+(\texttt{search}: 0 block, 1 path; consistent with the manual for \#7, \#9,
+\#18, \#19, \#41, \#46, \#63).
+
+\paragraph{Path search} (\texttt{slidevibes/pathsearch.py}; help, Path
+Search): start points in the slope-limit range nearest the toe, first segment
+between $45^\circ$ below horizontal and $\beta - 5^\circ$, segment length
+$0.3H$, end within the limits.  The help does not say how the later segment
+angles are chosen (``modeled after the Irregular Surface Search used in
+XSTABL''); here each segment turns upward by a random $0$--$30^\circ$, which keeps
+the surface admissible.  The project's own choice, judged by the minimum.
+
+\paragraph{Monte-Carlo optimisation} (help, Optimize Surfaces; Greco 1996)
+when the model asks for it: random walking of the vertices, the end points
+sliding along the ground, step halved when no vertex improves, from the
+best five surfaces of each method.
+
+\paragraph{Random numbers} are the project's own (fixed seed): the searches
+are reproducible but cannot reproduce Slide's sequence of surfaces.
+
+\paragraph{Against Slide.}  On Slide's own critical surfaces our values are
+those of Slide:
+\begin{center}\small
+\begin{tabular}{llrr}\toprule
+Problem & Method & Slide & SlideVibes on Slide's surface\\\midrule
+\#018 & Spencer & 1.00901 & 1.00900\\
+      & Janbu corr. & 0.97471 & 0.97475\\
+\#019 & Spencer & 1.40051 & 1.40024\\
+      & Janbu corr. & 1.35996 & 1.36107\\
+\#063 & Spencer & 0.99316 & 0.99302\\
+\#007 & Spencer & 1.25792 & 1.2579\\\bottomrule
+\end{tabular}\end{center}
+The minima found by our searches: \#018 Spencer 1.0132 ($+0.42$\,\%),
+\#019 1.4024 ($+0.13$\,\%), \#063 0.9941 ($+0.09$\,\%), \#007 1.2589
+($+0.08$\,\%), \#009 0.7628 ($+0.29$\,\%); slightly above Slide's, as a
+random search with a different sequence is expected to be.
+
+\paragraph{Published values corrected.}  \#7: Table 7.2 of the manual is
+shifted by one row against its own Figure 7.2 and Slide's solved model
+(Spencer 1.258, GLE 1.246, Janbu corrected 1.275); recorded as an erratum in
+\texttt{results/published.json}.
+
+\paragraph{Two more defects found by the re-run, fixed.}  (a) A block-search
+vertex lying on the ground (a point at the toe, a line along the crest:
+\#047, \#052-2, \#053) is itself the exit; it was projected again and every
+surface was discarded.  (b) \#052 had no per-file published values: all eight
+files (four surfaces, dry and wet) were compared with Surface~1 dry
+(Table 52.3).  Per-file values from Tables 52.3--52.10 were added (checked
+against Slide's solved \#052-2-dry: 2.069 / 2.163 / 2.167 in the table and
+the file).
+
+\section{Re-run}
+
+Full batch of 250 files (2 h 45 min: the non-circular searches with
+optimisation, above all the reinforced path searches \#087-2--\#094-2), then
+the block-search problems re-run after fix (a) (28 min) and the batch rebuilt
+from the per-file results.  202 analysed, 48 skipped, no crash, no file
+without an admissible surface.
+
+\input{tables/stage12_methods_2026-11-30a.tex}
+
+\input{tables/coverage_2026-11-30a.tex}
+
+\noindent Comparisons passing: \textbf{110} of 211 (97 in report
+2026-11-29f); within 1\,\%: 133 (118).  Problems passing in the ledger:
+\textbf{51} (41).  New passes: \#7, \#9, \#18, \#19, \#63 (non-circular
+searches; not comparable before), \#25, \#26, \#34 (Spencer roots on the
+specified non-circular surfaces), \#46 (path search: Spencer 2.5293 against
+2.534; was $+16$\,\%).  \#41 is no longer compared: its non-circular path
+search gives no Bishop, and the published values are Bishop and Janbu
+simplified.  No pair is left ``not compared'' for its surface type.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 208 passed, among them new tests of the block search
+(objects, limits, convexity), the path search (start range, upward turning)
+and the optimisation (never worse).
+
+\section{Known limitations and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item The searches cost time (reinforced path searches several minutes per
+  model); a faster evaluation of supports on non-circular surfaces is needed.
+\item Bishop and Fellenius on non-circular surfaces without a model axis
+  (\#050, \#041): Slide's automatic axis is not documented.
+\item GLE on some non-circular surfaces (\#025: 1.069 against Slide's
+  1.009; Spencer agrees); to investigate with the solved file.
+\item Item 3 (rapid drawdown) and item 4 (open discrepancies), with the
+  solved files now supplied (\nolinkurl{slide_runs/2026-11-30}).
+\end{itemize}
+
+\end{document}

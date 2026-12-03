@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!50!black,citecolor=black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SlideVibes verification report VRP-03}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{okgreen}{RGB}{0,120,60}
+\definecolor{warnamber}{RGB}{160,100,0}
+\newcommand{\pass}{\textcolor{okgreen}{\textbf{PASS}}}
+\newcommand{\warn}{\textcolor{warnamber}{\textbf{PARTIAL}}}
+
+\title{\textbf{SlideVibes Verification Report VRP-03}\\[4pt]
+\large Verification Problem \#3: ACADS 1(c) --- Non-Homogeneous\\
+Three-Layer Slope (\emph{Slide} Verification Problem \#3)}
+\author{SlideVibes project}
+\date{25 November 2025}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+This report documents the third verification case for SlideVibes, an
+open-source limit-equilibrium slope-stability engine: \emph{Slide Verification
+Problem \#3}, the ACADS 1(c) slope through three soils with different strengths,
+from the Slide verification manual~\cite{rocscience2022}.  The case is the
+first in the series with more than one material, and it exposed two genuine
+defects in the engine, both now fixed and both covered by tests: (i) a slice
+discretisation that let single slices straddle material boundaries, and
+(ii) an unseeded Morgenstern--Price call that could converge to a spurious
+root.  With slice edges placed on the material boundaries and the interslice
+solver seeded from Bishop's factor, the published factors of safety are
+reproduced to $\le 1.8\times10^{-3}$ for Bishop, Spencer and GLE on the published
+critical circle, and to $\le 4\times10^{-3}$ on the grid search.  The
+slice-count sensitivity of Bishop's factor falls from $1.5\,\%$ (uniform
+edges) to $2\times10^{-5}$ (boundary-aligned edges).  Janbu corrected is
+reproduced to $1.5\,\%$, the same offset seen on Verification Problem \#2, and
+is again the one flagged result.
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+\hrule
+
+\section{Purpose and scope}
+
+Third report in the SlideVibes verification series; see VRP-01 for the
+methodology and the shared numerical infrastructure, VRP-02 for the
+tension-crack extension.  Scope is exactly the published problem.  No claim is
+made about other problems, other codes, or design use.
+
+\section{The problem as published}
+
+\subsection{Statement (from the Slide verification manual)}
+
+\begin{quote}
+``Problem \#3 is a non-homogeneous, three-layer slope with material properties
+given in Table 3.1.  The factor of safety and its corresponding critical
+circular failure surface is calculated.  A slip center search grid of
+$20\times20$ intervals was used, with 11 circles per grid point, generating a
+total of 4851 slip surfaces.''
+\end{quote}
+
+Note that, unlike Problems \#1 and \#2, the manual does \emph{not} publish the
+corner coordinates of the search grid for this problem.
+
+\subsection{Geometry and materials}
+
+The exterior boundary is the same as VP1 --- (20,\,25) -- (30,\,25) -- (50,\,35)
+-- (70,\,35), base at $y = 20$~m --- with two interior material boundaries:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Feature & Coordinates \\
+\midrule
+Ground surface & (20,\,25) -- (30,\,25) -- (50,\,35) -- (70,\,35) \\
+Upper material line & (30,\,25) -- (40,\,27) -- (50,\,29) -- (54,\,31) -- (70,\,31) \\
+Lower material line & (30,\,25) -- (40,\,27) -- (52,\,24) -- (70,\,24) \\
+Analysis base & $y = 20$~m \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Material & $c'$ (kPa) & $\phi'$ (deg) & $\gamma$ (kN/m$^3$) \\
+\midrule
+Soil \#1 (above the upper line) & 0.0 & 38.0 & 19.5 \\
+Soil \#2 (between the lines) & 5.3 & 23.0 & 19.5 \\
+Soil \#3 (below the lower line) & 7.2 & 20.0 & 19.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Provenance of the interior coordinates.}  The manual's Figure 3.1
+draws the two interior boundaries and labels only the exterior vertices
+(20,\,25), (30,\,25), (50,\,35), (70,\,35), (70,\,31), (70,\,24), (70,\,20);
+the interior break points (40,\,27), (50,\,29), (54,\,31) and (52,\,24) are
+visible but unlabelled.  The coordinates used here are the ones tabulated for
+this same ACADS 1(c) problem by two independent open sources, and they agree
+with pixel measurements taken from the manual's own figure to within the line
+thickness ($\approx 0.05$~m).  This is recorded as an assumption; it is not a
+value the manual prints.
+
+\subsection{Published results (manual, Table 3.2)}
+\label{sec:published}
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Method & Factor of safety \\
+\midrule
+Bishop (simplified) & 1.405 \\
+Spencer             & 1.375 \\
+GLE (Morgenstern--Price) & 1.374 \\
+Janbu corrected     & 1.357 \\
+\midrule
+Mean Bishop FoS (16 samples) & 1.406 \\
+Mean FoS (31 samples) & 1.381 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The published Bishop critical circle (manual Figure 3.2) has centre
+(34.121,\,43.254), radius $R = 18.781$~m, and arc endpoints (29.702,\,25.000)
+and (50.991,\,35.000).  Its arc passes through all three soils.
+
+\paragraph{A misprint in the manual.}  The note under Table 3.2 reads
+``Reference factor of safety $= 1.65$ [Giam]''.  That number is carried over
+verbatim from Problem \#2, whose reference value it actually is; for ACADS
+1(c) the ACADS report gives a referee value of 1.39 and a mean Bishop of 1.406
+over 16 programs, consistent with the 1.36--1.41 band the participating codes
+produced.  SlideVibes therefore compares against the manual's own Table 3.2
+values only.
+
+\section{Engine changes forced by this problem}
+\label{sec:changes}
+
+\subsection{Defect 1: slices straddling material boundaries}
+
+\paragraph{Symptom.}  Bishop's factor of safety on the published critical
+circle was not convergent in the slice count: 1.4229 at 20 slices, 1.4016 at
+40, 1.4021 at 80, 1.4030 at 160 --- a $1.5\,\%$ spread, non-monotone.  On the
+homogeneous Problems \#1 and \#2 the same code was converged to $10^{-4}$, so
+the instability appeared only with more than one material.
+
+\paragraph{Cause.}  Slice edges were uniformly spaced over the sliding
+interval.  A slice whose base lies partly in soil 1 and partly in soil 2 takes
+\emph{one} strength pair, sampled at the base midpoint, and one weight, so the
+resisting term of that slice is systematically wrong; the error is first order
+in the slice width and jumps as the number of slices changes which boundary a
+given slice straddles.
+
+\paragraph{Fix.}  Slice edges are now placed on every region-polygon vertex
+inside the sliding interval \emph{and} on every point where a polygon edge
+crosses the trial arc (\texttt{lem.\_boundary\_breaks}), with the requested
+slice count distributed over the resulting sub-intervals.  No slice base then
+spans two materials.  Figure~\ref{fig:convergence} shows the result: the
+Bishop factor is stable to $2\times10^{-5}$ from 40 slices upward.
+
+This is standard practice in commercial codes, and it is the treatment the
+open-source implementations document, but it is a real accuracy improvement,
+not a cosmetic one, and it is now the default (\texttt{build\_slices(...,
+align\_boundaries=True)}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/vp03_convergence.pdf}
+\caption{Bishop's factor of safety on the published ACADS 1(c) critical circle
+against the number of slices.  With uniformly spaced edges (red) the value is
+non-monotone and spans $1.5\,\%$; with edges aligned to the material boundaries
+(blue, the new default) it is converged to $2\times10^{-5}$ from 40 slices.
+The published value is 1.405 and the ACADS mean over 16 programs is 1.406.}
+\label{fig:convergence}
+\end{figure}
+
+\subsection{Defect 2: a spurious Morgenstern--Price root}
+
+\paragraph{Symptom.}  On one grid circle (centre (33.75, 43.75),
+$R = 19.180$~m) the GLE branch returned $F = 0.302$ while Bishop gave 1.411 on
+the same circle.  A factor of safety below 1 on a slope whose Bishop factor is
+1.41 is not a physical result, and it was not flagged.
+
+\paragraph{Cause.}  The Morgenstern--Price moment residual is only monotone
+near the solution.  When the solver is called without a seed it scans
+$F \in [0.3, 4.0]$ for a sign change; at low $F$ the interslice closure
+degenerates for some slices, the residual is not defined there, and the scan
+can bracket a sign change that belongs to no equilibrium state.  The runner
+had a subtle path that reached the solver unseeded, and the spurious root came
+back as an ordinary number.
+
+\paragraph{Fix.}  Two independent defences:
+\begin{enumerate}[leftmargin=1.6em]
+\item \texttt{morgenstern\_price} now computes Bishop's factor on the same
+  slice set as its default seed when the caller supplies none.  Bishop is an
+  independent, always-available method for circular surfaces and lies within a
+  few per cent of the rigorous value, so the seed confines the root search to
+  the physical branch.
+\item The converged root is additionally required to be \emph{admissible}:
+  every slice base must carry a compressive effective normal force.  A root
+  that violates this is returned as \texttt{nan}, i.e.\ as a non-convergence,
+  rather than as a plausible-looking number.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/vp03_geometry.pdf}
+\caption{The ACADS 1(c) section.  SlideVibes' Bishop-critical circle from the
+grid search and refinement (red, solid) against the circle published in the
+manual (blue, dashed).  Both enter at the toe, cross all three soils, and exit
+on the crest.  Circled vertices are the interior material break points, which
+are not labelled in the manual's figure (Sect.~2.2).}
+\label{fig:geometry}
+\end{figure}
+
+\section{Results}
+
+\subsection{Headline comparison}
+
+\begin{table}[h]
+\centering
+\caption{Factor of safety against the published values.  ``Grid best'' is the
+minimum over the 4851-surface grid (Spencer/GLE/Janbu evaluated on the circles
+within Bishop FoS $+0.01$ of the grid minimum); ``refined'' adds a local
+minimisation from the grid best; ``published circle'' evaluates the circle
+reported in the manual (Sect.~\ref{sec:published}).}
+\begin{tabular}{lccccc}
+\toprule
+Method & Slide (published) & Grid best & Refined & Published circle \\
+\midrule
+Bishop & 1.405 & 1.4074 & 1.4027 & 1.4038 \\
+Spencer & 1.375 & 1.3771 & 1.3726 & 1.3736 \\
+GLE (half-sine M--P) & 1.374 & 1.3745 & 1.3726 & 1.3722 \\
+Janbu corrected & 1.357 & 1.3716 & 1.3705 & 1.3772 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bishop, Spencer and GLE agree with the published values to
+$\le 4\times10^{-3}$ on every row, and to $\le 1.8\times10^{-3}$ on the
+published critical circle.  Janbu corrected agrees to $2.0\times10^{-2}$
+($1.5\,\%$), the same offset seen on Verification Problem \#2
+(Sect.~\ref{sec:discussion}).
+
+The published critical circle is reproduced geometrically: its arc endpoints
+in SlideVibes are $x = 29.703$~m and $x = 50.991$~m against the published
+29.702 and 50.991.  Its arc crosses 22 slices of soil 1, 10 of soil 2 and 48 of
+soil 3, i.e.\ it does pass through all three materials as the manual's figure
+shows.
+
+\subsection{Grid-search details}
+
+Of 4851 attempted surfaces, 414 were rejected as slivers (sliding-mass area
+below the 0.5~m$^2$ minimum-area filter) and 4348 gave a finite Bishop FoS.
+The grid minimum is 1.4074 (centre (33.750, 43.750), $R = 19.180$~m); Spencer
+1.3771, GLE 1.3745 at the same circle.  The published circle sits at
+$R = 18.781$~m on a near-flat optimum: the refined minimum (1.4027 at
+(34.462, 42.748), $R = 18.377$~m) is $0.4\,\%$ below the grid minimum and
+within $0.2\,\%$ of the published value, so the FoS landscape is flat to well
+inside the published precision.
+
+\paragraph{The minimum-area filter.}  Sliver circles that enclose a few square
+centimetres of soil give meaningless factors of safety (they are dominated by
+discretisation noise) and are rejected rather than reported.  The filter is a
+configuration parameter (\texttt{GridSpec.min\_area}), set to 0.5~m$^2$ here,
+the value the open-source OGR Slip2D suite uses for the ACADS cases.  Commercial
+codes expose the same filter.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{The Janbu offset is systematic.}  Across the three cases verified so
+far, Janbu corrected deviates by
+$+0.0016$ (VP1), $+0.024$ (VP2) and $+0.020$ (VP3).  The two multi-material /
+crack cases are the outliers, and both involve a larger $d/L$ in Janbu's
+correction factor ($f_0 = 1.067$ in both, against 1.044 in VP1).  Since Bishop,
+Spencer and GLE are simultaneously within $2\times10^{-3}$ on the same circles,
+the discrepancy is isolated to the $f_0$ rule: the published values would
+imply $f_0 \approx 1.05$ rather than our 1.067, or a different definition of
+$d$ and $L$ from the one we can document.  We report this rather than tune the
+constant, and we note that the correction is by construction a semi-empirical
+fit to a chart.
+
+\paragraph{What was verified.}  (a) Material assignment: each of the three
+soils is reached at the correct location, and the published critical arc
+crosses all three.  (b) Geometry: the arc endpoints match the published ones to
+$10^{-3}$~m.  (c) Bishop/Spencer/GLE: $\le 4\times10^{-3}$ on four different
+circles (grid best, refined, published, and the near-critical candidates).
+(d) Discretisation: converged to $2\times10^{-5}$ in the slice count, after the
+boundary-alignment fix.  (e) Grid protocol: the 4851-surface search returns a
+minimum within $0.2\,\%$ of the published value.
+
+\paragraph{What was not verified.}
+\begin{itemize}[leftmargin=1.6em]
+\item The interior boundary coordinates are not printed in the manual
+  (Sect.~2.2); they are taken from published tabulations of the same ACADS
+  problem.  The resulting FoS agrees with the manual to $2\times10^{-3}$, which
+  is itself evidence that the coordinates are the ones Slide used, but it is
+  not a proof.
+\item The search grid box is not published for this problem; the box used is
+  the one documented in the open-source OGR Slip2D suite.  The primary
+  comparison is therefore made on the published critical circle, where no
+  search is involved.
+\item Janbu corrected: $1.5\,\%$ high (\warn), as discussed.
+\item Pore pressure, tension cracks, seismic loading, non-circular surfaces:
+  not part of this problem.
+\end{itemize}
+
+\section{Conclusions}
+
+SlideVibes reproduces Slide Verification Problem \#3 to within
+$4\times10^{-3}$ for Bishop, Spencer and GLE, and to within
+$1.8\times10^{-3}$ on the published critical circle, including the correct
+participation of all three materials and the correct arc endpoints.  The case
+forced two engine fixes --- boundary-aligned slicing and a seeded, admissibility-
+checked Morgenstern--Price solver --- which also benefit every other case and are
+covered by tests.  Janbu corrected remains $1.5\,\%$ high, consistently with
+Verification Problem \#2.  This completes the ACADS 1(a)/(b)/(c) trio.
+Verification Problem \#4 is the same section under seismic loading
+($k_h = 0.15$), which needs a pseudo-static load path that the engine does not
+yet have.
+
+\appendix
+\section{Reproduction}
+\begin{verbatim}
+python -m pytest tests/ -q                 # 22 passed (~4 min)
+python verification/run_vp03.py            # writes results/vp03.json (~2 min)
+python verification/make_figures_vp03.py
+latexmk -pdf report/progress-2026-11-25-vp03.tex
+\end{verbatim}
+Raw results: \texttt{results/vp03.json} (all 4348 finite grid FoS values
+included).
+
+\section{Verification-status ledger}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Item & Status \\
+\midrule
+Three-region material assignment & \pass\ \\
+Geometry / arc endpoints & \pass\ (within 1 mm of published) \\
+Bishop simplified & \pass\ (1.4038 vs 1.405) \\
+Spencer (constant $\lambda$) & \pass\ (1.3736 vs 1.375) \\
+GLE (half-sine $\lambda$) & \pass\ (1.3722 vs 1.374) \\
+Janbu corrected & \warn\ (1.3772 vs 1.357; $+1.5\,\%$) \\
+Grid search protocol (4851 surfaces) & \pass\ ($\Delta$FoS $= 2.4\times10^{-3}$) \\
+Boundary-aligned slicing & \pass\ (converged to $2\times10^{-5}$) \\
+M--P admissibility guard & \pass\ (spurious root now reported as non-convergence) \\
+Pore-pressure path & not exercised by this problem \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{rocscience2022}
+Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}.  Rocscience
+Inc., Toronto, 2022.  \S3, pp.~28--31.  (Source of the published problem data
+and Table 3.2.)
+
+\bibitem{giam1989}
+Giam, P.S.K. \& Donald, I.B.  Example problems for testing soil slope
+stability programs.  \emph{Civil Engineering Research Report No.~8/1989},
+Monash University, Melbourne, 1989.  ISBN 0867469218.  (ACADS survey; source of
+the ACADS 1(c) problem definition, its referee value 1.39 and the mean values.)
+
+\bibitem{bishop1955}
+Bishop, A.W.  The use of the slip circle in the stability analysis of slopes.
+\emph{G\'eotechnique} 5(1), 7--17, 1955.
+
+\bibitem{spencer1967}
+Spencer, E.  A method of analysis of the stability of embankments assuming
+parallel inter-slice forces.  \emph{G\'eotechnique} 17(1), 11--26, 1967.
+
+\bibitem{morgenstern1965}
+Morgenstern, N.R. \& Price, V.E.  The analysis of the stability of general
+slip surfaces.  \emph{G\'eotechnique} 15(1), 79--93, 1965.
+
+\bibitem{janbu1973}
+Janbu, N.  Slope stability computations.  In Hirschfeld, R.C. \& Poulos, S.J.
+(eds.), \emph{Embankment-Dam Engineering, Casagrande Volume}, John Wiley \&
+Sons, New York, 47--86, 1973.
+
+\bibitem{fellenius1936}
+Fellenius, W.  Calculation of the stability of earth dams.  \emph{Transactions
+of the 2nd Congress on Large Dams}, Washington, 4, 445--463, 1936.
+
+\end{thebibliography}
+
+\end{document}

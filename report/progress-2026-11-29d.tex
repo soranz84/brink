@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large The slope-limit filter, compiled solver kernels,\\
+and what limits the pass count}
+\author{SlideVibes project}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Report 2026-11-29c found that the grid search lacked Slide's documented
+slope-limit filter, and declared that batch provisional.  This iteration
+(1) implements the filter and the four-point limits of the substitute grid,
+(2) speeds up the solver without changing any result, and (3) re-runs the
+set.  It closes with a classification of the remaining failures, to decide
+what to build next.
+
+\section{Changes}
+
+\paragraph{Slope-limit filter} (\texttt{slidevibes/gridsearch.py},
+\texttt{within\_slope\_limits}; \texttt{GridSpec.limits}).  Source: Slide
+User's Guide, Quick Start Tutorial, ``Slope Limits'', pp.~14--16: ``All slip
+surfaces must intersect the External Boundary, within the Slope Limits. If
+the start and end points of a slip surface are NOT within the Slope Limits,
+then the slip surface is discarded (ie.\ not analyzed)''; two sets of limits
+``define allowable ranges for slip surface starting and ending points''.
+Implemented as stated: with one set both ends of the arc must lie in its
+x-range; with two sets one end in each.  The manual does not say which set
+holds the starting point, so either assignment is accepted.  The ends are
+the arc's intersections with the ground before any tension-crack truncation.
+Discarded circles are counted (\texttt{grid.outside\_limits} in each
+result).  The filter applies to every grid search; specified circles are
+analysed as given.
+
+\emph{Not implemented:} the same section says the minimum and maximum radius
+at each centre are determined from the slope surface between the limits
+(its Figure 1-7).  The figure does not define the rule precisely, so the
+radius range is unchanged (grazing radius to the largest radius inside the
+domain).  On a model with narrow limits many of the eleven radii are
+therefore discarded (\#090: 9020 of 13\,365 circles), and the search is
+coarser there than Slide's.
+
+\paragraph{Four-point limits in the substitute grid}
+(\texttt{verification/run\_slim\_batch.py}, \texttt{synth\_grid},
+\texttt{limit\_ranges}).  All limit points are now read; the box spans the
+whole range of both sets.
+
+\paragraph{Speed, with identical results.}
+\begin{itemize}[leftmargin=1.5em]
+\item The root of $E(\lambda)$ on a bracket (Brent's method with the
+  bisection fallback) is a compiled kernel (\texttt{\_kernels.lambda\_root}).
+  Its Brent iteration follows the algorithm of SciPy's \texttt{brentq}
+  (BSD 3-clause; notice kept in the source) step by step; on 12 random
+  slice sets, every bracket of $E(\lambda)$ found, at four values of $F$
+  and both interslice functions, it returns exactly SciPy's root
+  (\texttt{tests/test\_kernels.py}).
+\item The tension-crack bisection evaluates its gap function once per step
+  instead of twice, through a scalar path with the same operations.
+\item Material-boundary breaks skip polygon edges lying wholly above the
+  circle centre or below its lowest point (they cannot cross the lower arc;
+  a $10^{-9}$ relative margin covers round-off).
+\end{itemize}
+numba is an optional dependency (\texttt{pip install -e .[fast]}); without it
+the Python code runs.
+
+\section{Verification of the changes}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{pytest}: 178 passed, among them 6 new slope-limit tests
+  (one and two sets, \#090's sliver rejected, the grid search discards and
+  counts exactly the circles outside, the four-point parse and box) and
+  12 new kernel tests (the Brent port against SciPy).
+\item Results unchanged by the speed work: Bishop, Fellenius, Janbu,
+  Spencer and GLE on 120 random grid circles of each of \#002, \#014,
+  \#019, \#057, \#060, \#073, \#086 (cracks; up to 20 materials), evaluated
+  with the previous and the new slice functions: 4090 values, all
+  bit-identical.  Spencer and GLE on 60 circles of \#042, Python and compiled
+  paths, before and after: 120 values, all identical.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Per circle, \#042, idle machine & morning of 29 Nov & now & factor\\\midrule
+Bishop + Fellenius + Janbu & 8.1\,ms & 2.8\,ms & 2.9\\
+Spencer + GLE & 78\,ms & 9.7\,ms & 8.0\\\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Re-run}
+
+All 250 files, 8 worker processes on a 4-core laptop processor
+(i7-10510U): \textbf{59 minutes}, against 6.6 hours for the previous run
+(\nolinkurl{results/slim/run_2026-11-29b.log}: 23\,933\,s;
+\nolinkurl{run_2026-11-29c.log}: 3524\,s).  193 analysed, 57 skipped for
+missing features, no crash, no parse failure.  Against the previous batch
+(\nolinkurl{results/slim/batch_2026-11-29b_pre-slope-limits.json}), 28 files
+changed; every other file gives the same headline value to $10^{-6}$:
+
+\input{tables/stage9_methods_2026-11-29d.tex}
+
+\noindent Method-level comparisons: 76 of 184 pass (74 before), 98 are within
+1\,\% (94).  Per problem:
+\begin{itemize}[leftmargin=1.5em]
+\item \#077 now passes (Bishop $-0.4$\,\%, Spencer $-0.3$\,\%; before
+  $-1.5$ and $-1.9$\,\%).
+\item \#087--\#094 (reinforced, two sets of limits, substitute grid) move
+  toward the published values (\#090 Bishop $-9.1 \to -2.2$\,\%, \#087
+  $-6.5\to-4.2$\,\%, \#094 $-7.6\to-4.3$\,\%) but none passes, and \#092 is
+  still $-25$\,\%.  On \#087, \#090 and \#092 the minimum is the same circle
+  (centre $(-0.96, 15.9)$, $R=11.89$); since the geometry is shared and the
+  reinforcement differs, the remaining difference is attributed to the
+  support model or the coarse radius sampling noted above, not established.
+  Spencer is $+13$ to $+16$\,\% on \#090 and \#093: open.
+\item \#018 Bishop 1.420 $\to$ 1.003, Spencer $+0.9$\,\% against the
+  published 1.010.  The manual's value is from a \emph{non-circular} search
+  (Table 18.2), so this is not a verification of \#018 (section~\ref{sec:class}).
+\end{itemize}
+
+\paragraph{Reporting defect found and fixed.}  When a problem has several
+model files of equal rank (\#072 case 1b/2b, \#085 active/passive support),
+the ledger's choice of the primary file depended on the order of the batch,
+which follows completion order; in this run \#072 and \#085 changed primary
+file with unchanged values.  The file name now breaks the tie
+(\texttt{make\_reports.pick\_primary}); the counts above use the fixed rule.
+
+\section{What limits the pass count}\label{sec:class}
+
+Every problem whose primary file does not pass was classified (script
+output in the session record; manual text quoted from the verification
+manual).
+
+\paragraph{1.\ Comparisons that are not like for like} (no engine change
+needed, only correct bookkeeping):
+\begin{itemize}[leftmargin=1.5em]
+\item The manual's value is from a non-circular search, ours from a circular
+  one: \#18 (Table 18.2, ``Noncircular -- Random search with Monte-Carlo
+  optimization''), \#19 (the same, convex surfaces only), \#63 (path search
+  with Monte-Carlo optimisation), \#57 (primary file is the composite-surface
+  model; the circular value 1.422 belongs to the other file).  These should be
+  marked ``not comparable'' until a non-circular search exists.  \#7, \#9 and
+  \#22 are to be checked.
+\item \#44, \#45, \#61: the published values in our table (\#44: 0.921 /
+  0.960) are the manual's power-curve results, but the primary file is the
+  Mohr--Coulomb model (\#44: 1.469 / 1.536).  A data error in
+  \texttt{results/published.json}; to be corrected.
+\end{itemize}
+
+\paragraph{2.\ Missing features}, by problems they would add:
+\begin{center}\small
+\begin{tabular}{p{0.55\textwidth}p{0.3\textwidth}}\toprule
+Feature & Problems \\\midrule
+Non-circular search; Spencer/GLE on non-circular surfaces (general moment
+equilibrium) & \#7, 8, 9, 18, 19, 22, 43, 57, 63; non-circular files of
+39, 72, 73, 75\\
+Spencer/GLE without a root on specified surfaces & \#25, 26, 34, 50, 58\\
+Rapid drawdown & \#95--101\\
+Power-curve strength (formula in the manual) & \#40, 41; files of 44, 45, 61\\
+Pore pressures from a grid & \#10--13\\
+Finite-element seepage & \#38, 46, 72\\\bottomrule
+\end{tabular}\end{center}
+
+\paragraph{3.\ Open discrepancies:} supports (\#31, \#32, \#48, \#49, \#59,
+\#87--\#94), embankment and dam sections (\#6, \#64--\#66), the low circle of
+\#73.
+
+\section{Next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item Correct the comparisons of section~\ref{sec:class}.1.
+\item Power-curve strength and pore-pressure grids (small, documented).
+\item Spencer/GLE on the specified surfaces without a root.
+\item Non-circular search with general-surface Spencer/GLE.
+\item The documented radius range between the slope limits, once its rule
+  can be established from the documentation.
+\end{itemize}
+
+\end{document}

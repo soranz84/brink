@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Engine check against Slide's own results for \#085:\\
+where the discrepancy comes from}
+\author{SlideVibes project}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+\#085 (Duncan \& Wright, figure 6-34: an undrained clay slope with a
+horizontal support of 9000\,lb/ft, applied actively or passively) had the
+largest unexplained differences in the set (+17 to +42\,\%).  The project
+owner solved the four \#085 models in Slide and supplied the files.  The two
+circular models carry Slide's results file (\texttt{.s01}) with every circle
+the search analysed; these factors of safety were used as reference values,
+exactly as for \#73 (progress report 2026-11-29a).  Nothing in this report
+changes the engine or the batch; one search setting was varied as an
+experiment.  The two non-circular files are not yet compared (their results
+block has a different layout).
+
+\section{Engine check on Slide's circles}
+
+\texttt{verification/compare\_slide\_circles.py}, unchanged, on all circles
+of each file:
+
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+Model & Method & circles & median $\Delta$ & 95th pct.\ $|\Delta|$, $F_\text{Slide}<2.5$ \\ \midrule
+active  & Bishop  & 1516 & $-0.02$\,\% & 0.10\,\% \\
+        & Spencer &  516 & $-0.07$\,\% & 0.22\,\% \\
+        & GLE     &  973 & $-0.06$\,\% & 0.27\,\% \\
+passive & Bishop  & 1531 & $-0.04$\,\% & 0.60\,\% \\
+        & Spencer &   87 & $-0.08$\,\% & 0.51\,\% \\
+        & GLE     &  124 & $-0.06$\,\% & 0.65\,\% \\
+\bottomrule\end{tabular}\\[2pt]
+{\footnotesize Circles on which both programs return a factor of safety.}
+\end{center}
+
+\noindent On Slide's critical Bishop circle we obtain 1.5297 (Slide 1.5312,
+active) and 1.3303 (Slide 1.3239, passive).  The engine is therefore not the
+cause of the \#085 discrepancy.
+
+\paragraph{Passive model, circles crossing the support twice.}  202 of 1531
+passive circles differ by more than 0.5\,\%; most by 1--3\,\% at high $F$.  The
+largest (ours 3.76, Slide 7.05) are circles that cut the horizontal support
+line ($y=20$, $x=20$ to $57$) twice, so that both of its ends lie outside the
+sliding mass.  Our rule applies no support force in that case; Slide's values
+indicate that it applies one.  How to treat such a crossing is not documented
+in the material we have and is left open.  These circles have $F\approx 4$--$8$
+and do not affect any minimum.
+
+\section{Cause 1: the substitute search box}
+
+All \#085 models use Slide's auto refine search and define no grid, so the
+batch searches the substitute grid (\texttt{synth\_grid}: centres over the
+middle 60\,\% of the slope limits, here $x=23.4$--$48.6$).  Slide's critical
+centres lie at $x\approx 15$--$17$, outside that box, and our minimum sat on its
+left edge ($x_c=23.4$, Bishop 1.785 against 1.531).
+
+Experiment: the same search with the box extended to $x=5$ (nothing else
+changed).
+
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+Model & Method & batch (box from 23.4) & box from 5 & Slide \\ \midrule
+active  & Bishop  & 1.785 & 1.525 & 1.531 \\
+        & GLE     & 2.231 & 1.552 & 1.577 \\
+        & Spencer & --    & 1.568 & 1.884 \\
+passive & Bishop  & 1.468 & 1.315 & 1.324 \\
+        & GLE     & --    & 1.349 & 1.378 \\
+        & Spencer & --    & 1.366 & 1.872 \\
+\bottomrule\end{tabular}
+\end{center}
+
+\noindent Bishop then falls 0.4--0.7\,\% below Slide, as expected when a grid
+reaches circles another search did not; the minimum still lies on the lower
+edge of the box.  The box rule is ours, not Slide's, and it does not adapt to
+the slope direction.  A documented remedy that does not depend on Slide is the
+usual practice of moving or extending a grid whose minimum lies on its edge.
+It is \emph{not} applied yet: it changes the search for all 64 models without
+a grid, and needs the project owner's agreement and a full re-run.
+
+\section{Cause 2: which circles admit a Spencer or GLE solution}
+
+The clay is undrained ($\phi=0$; our Fellenius and Bishop values coincide).
+For a circle with $\phi=0$, moment equilibrium about the centre fixes $F$
+without reference to the interslice forces, so \emph{any} converged Spencer or
+GLE solution must equal Bishop's $F$ on that circle.  Our results and Slide's
+results both show this.  A method's minimum is therefore the lowest Bishop
+value among the circles on which that method converges.
+
+\begin{itemize}[leftmargin=1.5em]
+\item Slide reports no Spencer solution on the circles of lowest $F$ and
+  finds its Spencer minimum, 1.884, on a circle where Bishop is also 1.882.
+  On a circle where Slide reports none we find a Spencer solution with
+  $\lambda=-1.22$ and $D_\text{min}=1.02$ (limit 0.2), $F=1.589=F_\text{Bishop}$.
+\item Our GLE solutions are rejected on many low circles by the $D\ge0.2$ rule
+  (on the circle above $D_\text{min}=0.018$, $N'$ of order $-10^6$\,lb/ft:
+  correctly rejected).  The admitted circles differ from Slide's, so the GLE
+  minima differ by 1--2\,\%.
+\item Both programs accept solutions with large interslice tension: on
+  Slide's own Spencer critical circle the interslice normal force reaches
+  $-4800$\,lb/ft (slice weights up to 2000\,lb/ft), so tension does not
+  distinguish the circles Slide accepts from those it rejects.
+\end{itemize}
+
+\noindent Slide's criterion for reporting no solution is not documented in
+the material we have and is not inferred from its output.  Our Spencer values
+for \#085 are equilibrium solutions that pass our documented checks; they
+are lower than Slide's because Slide does not accept those circles.  The
+Spencer comparison for \#085 is therefore not a test of our Spencer
+implementation and is reported as such.
+
+\section{Status and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item The engine agrees with Slide on all circles of \#73 and \#085 where
+  both converge (95\,\% within 0.1--0.65\,\%).
+\item Decision needed: extend the substitute grid when its minimum lies on
+  an edge (all 64 models without a grid; full re-run).
+\item Open: support crossed twice by the slip circle; Slide's Spencer
+  ``no solution'' criterion; the two non-circular \#085 files.
+\end{itemize}
+
+\noindent Data: \nolinkurl{slide_runs/2026-11-29/} (solved files and
+\texttt{085\_act/pas\_ours\_vs\_slide.json}, outside the repository).
+
+\end{document}

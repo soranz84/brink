@@ -1,0 +1,138 @@
+"""Auto Refine search (circular), as documented in the Slide2 online help."""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from slidevibes import Ground, Material, Region
+from slidevibes.autorefine import (AutoRefineSpec, _divide, _midpoint, _Surface,
+                                   auto_refine, circles_for_pair)
+
+
+def _ground():
+    surf = np.array([(0.0, 10.0), (20.0, 10.0), (40.0, 0.0), (80.0, 0.0)])
+    poly = np.vstack([surf, [(80.0, -15.0), (0.0, -15.0)]])
+    return Ground(surf, [Region(Material("s", 20.0, 10.0, 30.0), poly)], base_y=-15.0)
+
+
+def test_circle_count_matches_documented_formula():
+    spec = AutoRefineSpec(5.0, 70.0)          # defaults 10, 10, 10, 50 %
+    assert spec.n_circles() == 4500
+    res = auto_refine(_ground(), spec, "bishop", lambda c: {"bishop": 1.0})
+    assert len(res.records) == 4500           # every generated circle is recorded
+    # inadmissible circles (leaving the model, below the base) carry no value
+    assert 0 < sum(1 for r in res.records if r.values) < 4500
+
+
+def test_circles_pass_through_both_points_with_tangent_in_range():
+    A, B = np.array([50.0, 0.0]), np.array([15.0, 10.0])
+    cs = circles_for_pair(A, B, 10)
+    assert len(cs) == 10
+    chord = math.degrees(math.atan2(A[1] - B[1], A[0] - B[0]))   # from B towards A
+    angles = []
+    for c in cs:
+        for P in (A, B):
+            assert math.hypot(P[0] - c.xc, P[1] - c.yc) == pytest.approx(c.R, rel=1e-12)
+        # tangent at B is perpendicular to the radius; take the one heading down
+        rx, ry = B[0] - c.xc, B[1] - c.yc
+        t = np.array([-ry, rx]) / c.R
+        if t[1] > 0:
+            t = -t
+        angles.append(math.degrees(math.atan2(t[1], t[0])))
+    # at k/n of the range from the chord direction to vertical (-90 deg),
+    # k = 1..n, the last one exactly vertical (Slide's solved models, 30 Nov 2026)
+    want = [chord + (k / 10) * (-90.0 - chord) for k in range(1, 11)]
+    assert angles == pytest.approx(want, abs=1e-9)
+
+
+def test_divisions_have_equal_length_along_the_surface():
+    s = _Surface(_ground())
+    pieces = [(s.s_of_x(5.0), s.s_of_x(70.0))]
+    divs = _divide(pieces, 10)
+    lens = [sum(b - a for a, b in d) for d in divs]
+    assert lens == pytest.approx([lens[0]] * 10)
+    # across a gap: two pieces, total length divided equally
+    divs = _divide([(0.0, 3.0), (10.0, 17.0)], 4)
+    assert [sum(b - a for a, b in d) for d in divs] == pytest.approx([2.5] * 4)
+    assert divs[1] == [(2.5, 3.0), (10.0, 12.0)]
+    assert _midpoint(divs[1]) == pytest.approx(10.75)
+
+
+def test_search_area_narrows_towards_the_low_divisions():
+    g = _ground()
+    spec = AutoRefineSpec(5.0, 70.0, divisions=6, circles_per_division=3, iterations=4)
+    # synthetic F: lowest for circles whose ends are near x = 45
+    def ev(c):
+        d = abs(c.xc - 45.0)
+        return {"bishop": 1.0 + 0.01 * d}
+    res = auto_refine(g, spec, "bishop", ev)
+    its = sorted({r.iteration for r in res.records})
+    assert its == [0, 1, 2, 3]
+    spread = [np.ptp([r.circle.xc for r in res.records if r.iteration == k]) for k in its]
+    assert spread[-1] < spread[0]
+    assert res.best()[1] == min(r.values["bishop"] for r in res.records if r.values)
+
+
+def test_ground_interval_sees_a_narrow_gap_at_a_toe_corner():
+    # Slide's critical circle of #073 near its toe: the arc leaves the steep
+    # face at x ~ 97.44, is above the ground for ~0.7 m and dips back in under
+    # the flat ground.  The sliding mass ends at the first exit.
+    from slidevibes import Circle
+    from slidevibes.geometry import circle_ground_interval
+    surf = np.array([(0.0, 17.5), (45.0, 17.5), (56.5, 6.0), (89.0, -14.0),
+                     (96.5, -29.0), (97.5, -31.0), (145.0, -31.0)])
+    poly = np.vstack([surf, [(145.0, -50.0), (0.0, -50.0)]])
+    g = Ground(surf, [Region(Material("s", 20.0, 10.0, 30.0), poly)], base_y=-50.0)
+    iv = circle_ground_interval(g, Circle(129.58, 123.57, 157.75))
+    assert iv[1] == pytest.approx(97.44, abs=0.02)
+
+
+def test_arc_ending_inside_soil_is_rejected():
+    """A circle whose lower half ends below the ground (centre below the
+    crest) has no admissible sliding mass (#085, 29 Nov 2026)."""
+    import numpy as np
+    from slidevibes import Circle, Ground, Material, Region
+    from slidevibes.geometry import circle_ground_interval
+    surf = np.array([[0.0, 10.0], [15.0, 10.0], [25.0, 30.0], [57.0, 30.0]])
+    poly = np.vstack([surf, [[57.0, 0.0], [0.0, 0.0]]])
+    g = Ground(surf, [Region(Material("clay", 18.0, 30.0, 0.0), poly)], base_y=0.0)
+    assert circle_ground_interval(g, Circle(18.36, 20.0, 10.0)) is None
+    iv = circle_ground_interval(g, Circle(16.95, 34.46, 24.45))
+    assert iv is not None and abs(iv[1] - 40.99) < 0.01
+
+
+def test_small_auto_refine_runs_reproduce_slides_circles():
+    """Two solved Slide runs with 4 divisions, 2 circles, 3 iterations
+    (#014-circular and #074, 30 Nov 2026): every circle Slide lists is
+    generated by the search here (ranking by our own safety factors)."""
+    import sys, zipfile
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "verification"))
+    import run_slim_batch as rb
+    import slidevibes.autorefine as arm
+    runs = Path(__file__).resolve().parents[2] / "slide_runs" / "2026-11-30e"
+    files = sorted(runs.glob("*AR 4-2-3*.slim")) if runs.exists() else []
+    if not files:
+        pytest.skip("solved runs not available")
+    orig = arm.auto_refine
+    for f in files:
+        gen = []
+        def spy(*a, **k):
+            r = orig(*a, **k)
+            gen.extend((x.circle.xc, x.circle.yc, x.circle.R) for x in r.records if x.values)
+            return r
+        arm.auto_refine = spy
+        try:
+            rb.analyse(str(f))
+        finally:
+            arm.auto_refine = orig
+        G = np.array(gen)
+        z = zipfile.ZipFile(f)
+        L = z.read(next(n for n in z.namelist() if n.endswith(".s01"))).decode("latin-1").splitlines()
+        i = next(k for k, l in enumerate(L) if l.startswith("* Three Point Surfaces")) + 1
+        while not L[i].startswith(("*", "$")):
+            c = np.array([float(t) for t in L[i].split()[:3]])
+            assert np.min(np.abs(G - c).sum(axis=1) / max(1.0, c[2])) < 1e-6
+            i += 1

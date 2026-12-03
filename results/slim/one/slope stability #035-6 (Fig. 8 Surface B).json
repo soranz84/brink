@@ -1,0 +1,72 @@
+{
+ "file": "slope stability #035-6 (Fig. 8 Surface B).slim",
+ "status": "ok",
+ "name": "slope stability #035-6 (Fig. 8 Surface B)",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 6,
+ "n_cells": 35,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified": [
+  {
+   "center": [
+    304.239328190198,
+    307.858149221228
+   ],
+   "radius": 152.548963809668,
+   "values": {
+    "bishop": 2.6762182427736505,
+    "fellenius": 2.596968250544812,
+    "spencer": 2.67104743304876,
+    "gle": 2.6741617484390754,
+    "janbu": 2.705922500860004,
+    "lowe_karafiath": 2.6907866992191187,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged",
+     "lowe_karafiath": "converged"
+    },
+    "n_slices": 25,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   304.239328190198,
+   307.858149221228
+  ],
+  "radius": 152.548963809668,
+  "values": {
+   "bishop": 2.6762182427736505,
+   "fellenius": 2.596968250544812,
+   "spencer": 2.67104743304876,
+   "gle": 2.6741617484390754,
+   "janbu": 2.705922500860004,
+   "lowe_karafiath": 2.6907866992191187,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged",
+    "lowe_karafiath": "converged"
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "interval": null
+ },
+ "seconds": 0.1417849063873291
+}

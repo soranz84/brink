@@ -1,0 +1,124 @@
+{
+ "file": "slope stability #066-circular.slim",
+ "status": "ok",
+ "name": "slope stability #066-circular",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 6,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 4,
+ "n_cells": 19,
+ "ponded_length": 165.612,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified": [
+  {
+   "center": [
+    -135.0,
+    169.0
+   ],
+   "radius": 169.0,
+   "values": {
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "pieces": [
+     [
+      -187.45055017751218,
+      -15.0
+     ]
+    ],
+    "bishop": 2.3077882055156875,
+    "piece_of": {
+     "bishop": [
+      -187.45055017751218,
+      -15.0
+     ],
+     "fellenius": [
+      -187.45055017751218,
+      -15.0
+     ],
+     "spencer": [
+      -187.45055017751218,
+      -15.0
+     ],
+     "gle": [
+      -187.45055017751218,
+      -15.0
+     ],
+     "janbu": [
+      -187.45055017751218,
+      -15.0
+     ]
+    },
+    "fellenius": 2.1905535928398687,
+    "spencer": 2.3084020736433843,
+    "gle": 2.3081267794045583,
+    "janbu": 2.2924685134399176,
+    "n_slices": 6,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   -135.0,
+   169.0
+  ],
+  "radius": 169.0,
+  "values": {
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "pieces": [
+    [
+     -187.45055017751218,
+     -15.0
+    ]
+   ],
+   "bishop": 2.3077882055156875,
+   "piece_of": {
+    "bishop": [
+     -187.45055017751218,
+     -15.0
+    ],
+    "fellenius": [
+     -187.45055017751218,
+     -15.0
+    ],
+    "spencer": [
+     -187.45055017751218,
+     -15.0
+    ],
+    "gle": [
+     -187.45055017751218,
+     -15.0
+    ],
+    "janbu": [
+     -187.45055017751218,
+     -15.0
+    ]
+   },
+   "fellenius": 2.1905535928398687,
+   "spencer": 2.3084020736433843,
+   "gle": 2.3081267794045583,
+   "janbu": 2.2924685134399176,
+   "n_slices": 6,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "interval": null
+ },
+ "seconds": 0.10451579093933105
+}

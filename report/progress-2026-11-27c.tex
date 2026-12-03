@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{graphicx}\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{bad}{RGB}{170,20,20}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Undrained strength increasing with depth, the tension-crack zone,\\
+and one report folder}
+\author{SlideVibes project}
+\date{27 November 2026 (third report of the day)}
+
+\begin{document}
+\maketitle
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope of this iteration}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Undrained strength varying with depth}, the next step proposed
+  in the second report: the largest block of refused model files that a single
+  feature could bring back.
+\item \textbf{One report folder.}  Results were spread over
+  \texttt{report/} and \texttt{report/problems/}, with VP1--VP3 reported twice
+  and two overviews.  They are consolidated.
+\end{enumerate}
+
+\section{Changes made}\label{sec:changes}
+
+\begin{longtable}{p{0.04\textwidth}p{0.42\textwidth}p{0.46\textwidth}}
+\toprule
+\# & Finding & Change \\ \midrule\endhead
+1 & The 29 files refused as ``undrained strength profile'' were two different
+  features.  16 use Slide's undrained material (type 1) with a cohesion that
+  increases with depth (\texttt{ctype} 1 or 2, rate \texttt{dc}); 13
+  (\#95--\#101) only carry the flag \texttt{rd\_undrained}, which belongs to a
+  \emph{rapid-drawdown} analysis. &
+  The flag is renamed \texttt{rapid\_drawdown} in the reader, and those files
+  are refused as ``rapid-drawdown (multi-stage) analysis''.  The label used
+  before this report was wrong. \\
+2 & Cohesion increasing with depth was not modelled. &
+  \texttt{Material(cu\_rate, cu\_datum)} and \texttt{Ground.layer\_top} in
+  \texttt{geometry.py}; \texttt{slimmodel.cu\_profile} maps the Slide
+  material (Section~\ref{sec:method}). \\
+3 & A slip surface lying wholly inside a tension-crack zone was analysed with
+  the full strength of the cracked soil: the truncation only acts where the
+  surface crosses the crack bottom.  Found on \#73, where a shallow circle
+  inside the clay fill (declared cracked to its full depth) gave 0.99. &
+  \texttt{lem.in\_crack\_zone}: such a surface has no sliding base and is not
+  a candidate (status \texttt{inside\_crack\_zone}).  Applied in the grid
+  search and in the batch evaluator. \\
+4 & \texttt{published\_by\_file.json} held only case~1 of \#83 and \#84, so the
+  other cases were compared with case~1's values. &
+  Per-file entries transcribed from Tables 73.2, 83.2, 83.3 and 84.3--84.6
+  (Slide's circular and non-circular columns, each with its table reference). \\
+5 & Results in two folders; VP1--VP3 reported twice; two overviews. &
+  One folder, \texttt{report/}: \texttt{overview.pdf} (summary + ledger,
+  each row linked to its report), \texttt{vpNNN.pdf} per problem, and dated
+  \texttt{progress-*.pdf}.  The detailed VP1--VP3 studies of 25 November are
+  kept as \texttt{progress-2026-11-25-vp0N.pdf}; the separate ledger document
+  and all build files are removed.  \texttt{make\_reports.py} writes there and
+  uses relative figure paths. \\
+6 & \texttt{run\_slim\_batch.py --only 23} matched no file (the names are
+  zero-padded, \texttt{\#023}); a subset run overwrites \texttt{batch.json}. &
+  Use padded numbers; \texttt{verification/rebuild\_batch.py} reassembles
+  \texttt{batch.json} from the per-file results. \\
+\bottomrule
+\end{longtable}
+
+\section{Method, assumptions and inputs}\label{sec:method}
+
+\paragraph{Definition.}  For a material with a cohesion profile,
+\[ c(x,y) = c_0 + k\, d(x,y),\qquad d \ge 0, \]
+evaluated at the centre of each slice base.  Two depth measures:
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{ctype 1}: $d$ is the vertical depth below the top of the
+  material's own layer, locally above the point.  This is the definition in
+  the Slide2 help for the undrained ``F(depth)'' option (depth from the top of
+  the material layer local to the slice to the centre of the slice base) and
+  is consistent with the manual's own problem statements: \#23 gives
+  $c_u = 15$ at the top and $30$ at the bottom of a 4\,m layer with
+  $k = 3.75$; in \#30 the middle clay's profile ($8.49 - 4.706 \times 0.8$)
+  ends at exactly the lower clay's top value 4.725.
+\item \texttt{ctype 2}: $d = y_\mathrm{datum} - y$ (\#29: 100\,psf at
+  $-20$\,ft, increasing with depth).  The behaviour above the datum is not
+  documented, so a material reaching above its datum is refused.  This is the
+  only file still refused as ``undrained strength profile'' (\#29, which is
+  also refused for ponded water).
+\end{itemize}
+
+\paragraph{Top of the layer.}  A layer is the union of all mesh cells of that
+material.  Its boundary is the set of cell edges not shared by two of its
+cells.  The top above a point is the lowest boundary crossing of the vertical
+through the point.  Internal mesh edges therefore never count as a top
+(tested).
+
+\paragraph{Exactness of the base-centre value.}  $c$ is linear in $y$ within a
+layer, and a slice base is a straight chord.  So the base-centre value equals
+the mean over the base, and no extra discretisation error is introduced.
+
+\paragraph{Assumption to be checked.}  Under a sloping layer top the vertical
+depth is measured from that slope.  In \#73 the London Clay layers are cut by
+the excavation face, and Table 73.1 of the manual writes the strength with a
+fixed elevation $y_z$ per layer.  The two readings differ only in the small
+wedge of each layer under the face.
+
+\section{Verification}
+
+\subsection{Automated tests}
+
+\begin{center}\small
+\begin{tabular}{p{0.38\textwidth}p{0.52\textwidth}}
+\toprule
+Test & What it checks \\ \midrule
+\texttt{test\_cu\_profile.py}: layer top & On a layer split into two cells
+  sharing an edge, the top equals the analytic sloping interface. \\
+\dots: strength & $c$ at points in the crust and the clay equals the
+  closed-form profile; datum mode; a profile giving $c<0$ raises an error. \\
+\dots: independent check & For $\phi = 0$ every moment-equilibrium method
+  reduces to $F = R\!\int c\,\mathrm{d}s \,/\! \int \gamma h (x-x_c)\,\mathrm{d}x$.
+  This is evaluated by direct quadrature along the arc, with no slices.
+  Bishop and Fellenius with 400 slices agree to $10^{-4}$ (actual
+  $8\times10^{-6}$).  The constant-$c$ reading is more than 3\,\% lower. \\
+\dots: \#23 model file & $c_u = 15$ at the top and $30$ at the bottom of the
+  lower soil (manual Table 23.1). \\
+\texttt{test\_crack\_and\_support.py}: crack zone & A circle wholly above the
+  crack bottom is rejected with status \texttt{inside\_crack\_zone}; one
+  crossing it is not. \\
+\bottomrule
+\end{tabular}\end{center}
+
+\noindent Result: \input{tables/pytest_summary_2026-11-27c.tex}
+
+\subsection{The models with a cohesion profile}
+
+Grid search with the model's own grid, radius increment and slice count; Slide's
+column of the manual as the target.  \#83 profile~II and \#84 cz-0 have a
+\emph{constant} $c_u$ and are listed as controls.  Before this iteration all
+four \#84 profiles gave the identical 0.7553, because the gradient was read as
+zero.
+
+\input{tables/cu_profile.tex}
+
+\noindent 22 of the 25 comparisons pass.  The three flags:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{\#84 cz-5, GLE} ($-0.0088$): Bishop and Spencer pass on the same
+  surface.  GLE uses the half-sine interslice function; the manual does not
+  state which function its GLE column uses.  Not resolved.
+\item \textbf{\#84 cz-0} (constant $c_u$, unchanged by this iteration):
+  $-0.7$ to $-1.3$\,\%.  Not resolved.
+\item \textbf{\#73} (Bradwell): see below.
+\end{itemize}
+
+\subsection{\#73: a lower surface than the published one}
+
+\begin{itemize}[leftmargin=1.5em]
+\item Before change~3, the grid minimum was 0.991: a circle wholly inside the
+  clay fill, which the model declares cracked to its full depth.  Change~3
+  removes it.
+\item The minimum is now 1.1674, on a circle through the Marsh Clay (constant
+  $c = 300$\,psf, $\phi = 0$) under the cracked fill.  An independent
+  quadrature of that circle gives 1.1667.  The value is correct for the model
+  as read.
+\item Circles through the toe, into the London Clay with its depth profile,
+  give a minimum of 1.774 on a coarse scan.  Slide's circular column gives
+  1.762, so the published mechanism and the profile are reproduced.
+\item Why Slide does not report the Marsh Clay circle is not known.  The
+  search is \emph{not} restricted to hide it; \#73 stays flagged.
+\end{itemize}
+
+\subsection{\#30 and \#31: analysed, not compared}
+
+The manual gives values for two circles, ``A'' and ``B'', with a geosynthetic.
+Slide automatically introduces a tension crack on the reverse-curvature part
+of those circles; the manual's own note gives this as the reason Slide is
+below the original authors.  SlideVibes does not model that crack.  Nothing in
+the model files identifies which file is circle A or B.  The results
+(\#30: 1.35 and 1.43; \#31: 1.08 and 1.03, against published 1.69/1.66 and
+1.18/1.16) are therefore \emph{not} compared and \emph{not} claimed.
+
+\subsection{Effect on the verification set}
+
+Against the batch archived before this iteration
+(\texttt{results/slim/batch\_2026-11-27e\_pre-cu.json}), generated by
+\texttt{verification/compare\_batches.py}.  Change~3 was re-run on all 14
+problems with a tension crack.  Only \#53 ``varying beta'' moved (0.9863 to
+1.1234); it has no published value.
+
+\input{tables/stage3_diff.tex}
+
+\subsection{Coverage after this iteration}
+
+\begin{center}\small
+\input{tables/coverage_2026-11-27c.tex}
+\end{center}
+Passing comparisons rose from 49 to 53, and files analysed with an admissible
+result from 167 to 182.  Of the four new passes, one is the new cohesion
+profile (\#23 Bishop).  Three come from change~4: \#83 profile~II (constant
+$c_u$, analysed before this iteration with the same values) had been compared
+with profile~I's published values and was wrongly flagged.  The coverage
+table counts one primary file per problem, so the \#84 cz-5/10/15 passes
+above are not in its total.  The second report's tables are frozen at their
+state of that report (\texttt{tables/*\_2026-11-27b.tex}, reproduced from the
+archived batch), so that recompiling an old report does not change what it
+says.
+
+\section{Known limitations and unresolved questions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{\#73}: the Marsh Clay circle (Section above).
+\item Depth under a sloping layer top (Section~\ref{sec:method}).
+\item The \texttt{ctype 2} datum above the material top is refused (\#29).
+\item \textbf{Rapid drawdown} (13 files, \#95--\#101): not
+  implemented.
+\item \textbf{Ponded water} (25 files): not implemented, refused.
+\item \#30/\#31: Slide's automatic reverse-curvature crack is not modelled.
+\item Carried over: \#54 pile direction; \#48 Slide column; \#85; Bishop and
+  Janbu tensile-$N'$ warnings.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item Ponded water as a hydrostatic surface pressure, verified against
+  ``submerged slope = dry slope with buoyant unit weight'' (exact for Bishop);
+  25 files.
+\item \#73: compare the Marsh Clay circle with Duncan and Wright's own
+  analysis (strengths and the role of the fill) before drawing a conclusion.
+\item Rapid drawdown: read the documented procedure first; 13 files.
+\item Tensile-$N'$ warnings for Bishop and Janbu.
+\end{enumerate}
+
+\section{References and provenance}
+
+\begin{thebibliography}{9}
+\bibitem{vm} Rocscience Inc. (2022). \emph{Slide2 Slope Stability Verification
+  Manual}, problems \#23, \#29--\#31, \#73, \#83, \#84.  Published values and
+  problem definitions are cited, not redistributed.
+\bibitem{help} Rocscience Inc. \emph{Slide2 help}, Material properties,
+  strength type \emph{Undrained}, cohesion type F(depth),
+  \url{https://www.rocscience.com/help/slide2/}.
+\bibitem{dw} Duncan, J.\,M., Wright, S.\,G. (2005). \emph{Soil Strength and
+  Slope Stability}.  Wiley.  (Source of \#73, \#83, \#84, as cited in
+  \cite{vm}.)
+\end{thebibliography}
+
+\noindent Code: \texttt{slidevibes/geometry.py} (\texttt{Material},
+\texttt{Ground.strength\_at}, \texttt{layer\_top}), \texttt{slimmodel.py}
+(\texttt{cu\_profile}), \texttt{lem.py} (\texttt{in\_crack\_zone}),
+\texttt{slim.py}; drivers \texttt{verification/run\_slim\_batch.py},
+\texttt{rebuild\_batch.py}, \texttt{table\_cu\_profile.py}.
+
+\end{document}

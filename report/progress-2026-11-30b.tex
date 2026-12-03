@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Faster support evaluation, rapid drawdown,\\
+force-equilibrium methods and a GLE correction}
+\author{SlideVibes project}
+\date{30 November 2026 (second report)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner asked for (1) a faster evaluation of supports on
+non-circular surfaces, then (2) item 3: rapid drawdown (\#95--\#101).  Solved
+Slide models \#095, \#097\_1, \#099\_1 (\nolinkurl{slide_runs/2026-11-30}) and,
+supplied during the work, \#096, \#098\_2, \#098\_3, \#099\_2, \#099\_3
+(\nolinkurl{slide_runs/2026-11-30b}) were used to locate differences, never
+to fit behaviour.  On the way: a defect in the GLE interslice function
+(section~5) and a documented input that SlideVibes ignored, the saturated
+unit weight below the water table (section~6).
+
+\section{Faster support evaluation}
+
+\paragraph{Cause.}  Profiling a reinforced path search (\#087-2, 200
+surfaces) showed 83\,\% of the time in \texttt{reinforcement.resolve}: on a
+polyline surface each support's crossing was found by sampling the surface
+height at 401 points along the element (one \texttt{numpy.interp} call each)
+and bisecting.  The next 11\,\% was the material-boundary scan of the slice
+builder, also made of scalar \texttt{numpy} calls on polylines.
+
+\paragraph{Change.}  (a) \texttt{reinforcement.\_polyline\_crossing}: the
+height difference between element and surface is piecewise linear along the
+element, with breaks where the element passes a surface vertex, so the first
+crossing is found exactly from its values at those breaks.  (b)
+\texttt{\_kernels.boundary\_breaks\_poly}: the boundary scan for polyline
+surfaces compiled with numba, the same operations as the Python code.
+
+\paragraph{Checks.}  The exact crossing equals the sampled one to $10^{-9}$ on
+300 random cases (\texttt{tests/test\_support\_crossing.py}); the compiled scan
+returns exactly the Python breaks on 300 random polylines, a third of them
+running along a polygon edge (\texttt{tests/test\_kernels.py}).  All eight
+reinforced path searches give the same factors of safety as before, to every
+printed digit:
+\begin{center}\small
+\begin{tabular}{lrrl}\toprule
+Model & before (s, 8 workers) & now (s, alone) & Janbu / Spencer / GLE (unchanged)\\\midrule
+\#087-2 & 3861 & 106 & 1.0758 / 0.90233 / 0.86525\\
+\#088-2 & 4197 & 162 & 0.99332 / 1.04859 / 1.04719\\
+\#089-2 & 4046 & 146 & 0.99109 / 1.02619 / 0.95560\\
+\#090-2 & 3889 & 118 & 1.01151 / 1.02672 / 0.75786\\
+\#091-2 & 3967 & 109 & 0.78012 / 0.86687 / 0.81874\\
+\#092-2 & 1812 & 38 & 1.1193 / 1.12494 / 1.09894\\
+\#093-2 & 1708 & 39 & 1.16716 / 1.19929 / 1.18413\\
+\#094-2 & 2578 & 135 & 1.09238 / 1.06366 / 0.77713\\\bottomrule
+\end{tabular}\end{center}
+(The earlier times were measured inside the 8-worker batch, the new ones with
+the model alone, so the ratio overstates the gain somewhat; the full batch
+time below is the fair measure.  The GLE values are those before the
+correction of section~5.)
+
+\section{Force-equilibrium methods: Corps of Engineers \#1, \#2, Lowe--Karafiath}
+
+The drawdown models use these limit-equilibrium methods (file key
+\texttt{methods}, a bit mask: 2 Bishop, 16 Corps \#1 --- Slide's solved \#095
+names its method ``corp of eng\#1'' --- 32 Corps \#2, 64 Lowe--Karafiath).
+Source: SLOPE/W ``Stability Modeling'' (2022), sec.~3.8--3.9.  They satisfy
+horizontal force equilibrium only, with the interslice resultant inclined at
+a prescribed angle: \#1 parallel to the line from the entrance to the exit of
+the slip surface; \#2 parallel to the ground surface at the top of the slice;
+Lowe--Karafiath the average of the ground surface and the slice base
+inclinations.  Implemented as the Morgenstern--Price slice march with
+$\lambda f = \tan\theta$ and the root of the closing horizontal force
+(\texttt{lem.force\_inclination\_solve}).  The sources give \#2 and L--K per
+slice; on a boundary between two slices the mean of the two angles is used
+(this project's reading).  Checks: with $\theta = 0$ the method is exactly
+Janbu simplified ($10^{-9}$); results are mirror-invariant; the sign of
+$\theta$ is the one Spencer's $\lambda$ takes on a regular slope
+(\texttt{tests/test\_force\_methods.py}).  On Slide's solved \#099\_1 the
+interslice ratio $X/E = 0.270668$ on every boundary equals the slope of the
+entrance--exit line, $0.270668$.
+
+\section{Rapid drawdown}
+
+\paragraph{Sources.}  Duncan, Wright \& Wong (1990); SLOPE/W ``Stability
+Modeling'' sec.~3.15.3 (stage synopsis and the isotropic-consolidation
+envelope); the Slide2 help, Rapid Drawdown Analysis and Tutorial 13 (list of
+methods, free-draining materials keep their drained strength).  The equations
+on the Slide2 help page are images that could not be read; the USACE manual
+EM~1110-2-1902 could not be fetched (HTTP 403).
+
+\paragraph{Model file.}  \texttt{advanced\_options\_rdd\_method}: 0 Duncan--
+Wright--Wong, 1 Army Corps 2-stage, 2 Lowe--Karafiath, 3 B-bar (agrees with
+every file and its manual chapter); per material \texttt{rd\_undrained},
+\texttt{rd\_cr}, \texttt{rd\_phir}; the after-drawdown water level is the
+\texttt{drawdown line}.
+
+\paragraph{Stages} (\texttt{slidevibes/drawdown.py}).  Stage 1: before
+drawdown (water table, ponded reservoir, effective strengths); each slice's
+consolidation stresses $\sigma'_{fc} = N'/l$ and $\tau_{fc} = (c' + \sigma'_{fc}
+\tan\phi')/F_1$.  Stage 2: after drawdown (drawdown line as water table);
+undrained bases take $s_u$ as a cohesion with $\phi = 0$:
+\begin{itemize}[leftmargin=1.5em]
+\item Corps 2-stage: $s_u = \min(c_R + \sigma'_{fc}\tan\phi_R,\ c' +
+  \sigma'_{fc}\tan\phi')$;
+\item Duncan--Wright--Wong and Lowe--Karafiath: interpolation in $K_c$ between
+  the isotropic-consolidation envelope, $d = c_R\cos\phi_R\cos\phi'/(1-\sin\phi_R)$,
+  $\tan\psi = \sin\phi_R\cos\phi'/(1-\sin\phi_R)$ (SLOPE/W; re-derived here from
+  the Mohr circle and tested), and the effective envelope, with
+  $K_c = (\sigma'_{fc} + \tau_{fc}(1+\sin\phi')/\cos\phi')/(\sigma'_{fc} -
+  \tau_{fc}(1-\sin\phi')/\cos\phi')$ and $K_f = (\sigma'_{fc} +
+  c'\cos\phi')(1+\sin\phi')/((\sigma'_{fc} - c'\cos\phi')(1-\sin\phi'))$.
+\end{itemize}
+Stage 3 (Duncan--Wright--Wong only): where the drained strength at the
+stage-2 effective normal stress is lower than $s_u$, it replaces $s_u$ and
+the analysis is repeated.  Each method runs its own stages.  Fellenius and
+Janbu corrected are not run (Janbu corrected has no base normals consistent
+with its corrected $F$).  Assumptions not in the sources: $\sigma'_{fc} < 0$ is
+taken as 0; $K_c$ is limited to $[1, K_f]$; where $K_f$ is undefined
+($\sigma'_{fc} \le c'\cos\phi'$) the lower envelope is used.  A first version
+also took the lower envelope wherever the isotropic envelope lies above the
+effective one; that gave \#096 1.256 against 1.443 and was removed the same
+day (the drained limit is stage~3's).
+
+\paragraph{Checks against Slide's solved \#095} (Corps 2-stage, Corps \#1, 12
+slices).  The after-drawdown pore pressures equal Slide's to the printed digit
+(325.3, 881.0, 1246.0, \dots\ psf).  With Slide's own interslice inclination
+the stage-2 undrained strengths equal Slide's slice by slice to 0.1\,\%
+(two slices 1--2\,\%) and $F = 1.3443$ against 1.347: this confirms the Corps
+composite envelope read at $\sigma'_{fc}$.  On this circle Slide's $X/E$ is
+$0.35216$ on every boundary, not the entrance--exit slope $0.30490$ (which
+\#099\_1 follows exactly).  The project owner changed the radius in Slide: the
+angle stayed at 19.4$^\circ$ ($X/E = 92442.4/262505 = \tan 19.39996^\circ$).
+The cause is an input SlideVibes did not read: the model sets the Corps \#1
+interslice angle itself (file keys \texttt{corpeng\_check: 1},
+\texttt{corpeng\_val: 19.4}; \#099\_1 has \texttt{corpeng\_check: 0}).  It is
+now read (\texttt{lem.interslice\_inclinations}); only \#095 and \#096 (Bishop,
+unaffected) set it.  \#095: 1.3058 $\to$ 1.3464 against 1.347 ($-0.05$\,\%).
+
+\paragraph{Results of the batch} (with the saturated unit weight of
+section~6; Slide's column of the manual's tables; the model file's own
+method):
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+File & Procedure, method & Slide & SlideVibes & $\Delta$\\\midrule
+\#095 & Corps 2-stage, Corps \#1 & 1.347 & 1.3464 & $-0.05$\,\%\\
+\#096 & DWW 3-stage, Bishop & 1.443 & 1.4385 & $-0.31$\,\%\\
+\#097\_1 & Corps 2-stage, Bishop & 0.823 & 0.8218 & $-0.14$\,\%\\
+\#097\_2 & Lowe--Karafiath, Bishop & 1.047 & 1.0479 & $+0.08$\,\%\\
+\#097\_3 & DWW 3-stage, Bishop & 1.043 & 1.0440 & $+0.10$\,\%\\
+\#098\_1 & Corps 2-stage, Bishop & 0.931 & 0.9314 & $+0.04$\,\%\\
+\#098\_2 & Lowe--Karafiath, Bishop & 1.075 & 1.0842 & $+0.86$\,\%\\
+\#098\_3 & DWW 3-stage, Bishop & 1.039 & 1.0548 & $+1.52$\,\%\\
+\#099\_1 & Corps 2-stage, Corps \#1 & 1.345 & 1.3367 & $-0.62$\,\%\\
+\#099\_2 & Lowe--Karafiath, Lowe--Karafiath & 1.620 & 1.5401 & $-4.93$\,\%\\
+\#099\_3 & DWW 3-stage, Corps \#2 & 1.534 & 1.4496 & $-5.50$\,\%\\
+\bottomrule
+\end{tabular}\end{center}
+On Slide's own critical circles (from the solved files, section~6) the
+stages agree with Slide except \#099\_3, so the remaining
+differences of \#098\_2/3 and \#099\_1/2 come from the search: \#099\_1, for
+example, finds Slide's centre (626.29, 523.42) but a smaller radius (430.77
+against 447.83), the radii tried per centre differing from Slide's.
+
+\paragraph{B-bar} (\#100, \#101; Morgenstern 1963).  The equation in the
+Slide2 help is an image; the project owner transcribed it: $\Delta\sigma_v =
+(\text{weight of removed water})/(\text{slice width})$, $\Delta u = \bar B\,
+\Delta\sigma_v$, $u = u_\text{predrawdown} - \Delta u$.  Implemented
+(\texttt{drawdown.bbar\_pore\_pressure}) on the bases in undrained materials,
+with the removed water the column between the initial level and the higher of
+the final level and the slice top; other materials take the after-drawdown
+pore pressure; then one effective-stress analysis.  For $\bar B = 1$ this gives
+hydrostatic pressure from the final level below it and $u = \gamma_w(y_\text{top}
+- y_\text{base})$ under the face above it (tested).  \#101: Bishop 1.4184
+against Slide's 1.417 ($+0.10$\,\%); \#100 (complete drawdown): 1.2033 against
+1.212 ($-0.71$\,\%; Morgenstern's chart 1.20).  With Slide's solved \#100
+(supplied afterwards): on Slide's critical circle (centre (87.28, 319.95),
+$R = 318.83$) and slices SlideVibes gives 1.2100 against 1.21162 ($-0.13$\,\%);
+the B-bar pore pressures equal Slide's on 24 of 25 slices to five digits (the
+slice over the crest corner: 1064.6 against 1037.8, the slice top taken at
+the corner by us, on the chord by Slide), which confirms the rule.  The batch
+difference is the search, and our minimum is the lower one: centre
+(75.41, 343.70) on the top edge of the model's grid with $R = 343.70$, a
+circle that just touches the model base; Slide's radii per centre stop short of
+it (rule not documented).  (B-bar without a drawdown line, a complete drawdown in the help, is
+still refused.)
+
+\section{GLE: interslice function on the wrong boundary (defect, fixed)}
+
+The slice march computes for slice $i$ the force on its right-hand boundary
+$x_{i+1}$, $X_{i+1} = \lambda f(x_{i+1}) E_{i+1}$, but was given
+$f(x_i)$, the left-hand value: the half-sine was shifted by one slice.
+Spencer ($f = 1$) is unaffected.  Found while writing the force-equilibrium
+methods, which pass one inclination per boundary.  On Slide's solved \#008
+GLE becomes 1.26162 against Slide's 1.26163 (1.25991 before).  \#025's open
+GLE difference is not explained by it (1.0689 $\to$ 1.0677 against 1.009).
+
+\section{Re-run}
+
+\paragraph{Saturated unit weight (found with the solved drawdown files).}
+Slide's slice weights on \#099\_2 were exactly $142/128$ of ours: the model
+file gives the rockfill a second unit weight, \texttt{uwbwt: 142}.  The
+Slide2 help (Unit Weight) defines it: ``The Saturated Unit Weight will be used
+for material BELOW the Water Table'', the other above.  SlideVibes ignored it.
+Now each column is split exactly at the model's Water Table
+(\texttt{Material.gamma\_sat}, \texttt{Ground.weight\_table}); in the
+after-drawdown stage the Water Table stays the initial level while the pore
+pressures come from the drawdown line, which reproduces Slide's slice weights
+on all drawdown files.  Thirteen verification models use it (\#027, \#064--\#066,
+\#098, \#099).  \#027: Bishop 1.4008 $\to$ 1.3960 (published 1.396);
+\#065: $-4.3$\,\% $\to$ $-1.0$\,\% (Janbu passes); \#064's critical circle
+lies above the water table and \#066's passes through a material without a
+saturated weight (unchanged, still $-2$ to $-3$\,\%).
+
+\paragraph{Against Slide's solved drawdown files} (supplied after the first
+run: \nolinkurl{slide_runs/2026-11-30b}), on Slide's own critical circle and
+slices:
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+File & Procedure, method & Slide & SlideVibes & $\Delta$\\\midrule
+\#096 & DWW, Bishop & 1.4434 & 1.4399 & $-0.25$\,\%\\
+\#097\_1 & Corps, Bishop & 0.82341 & 0.82300 & $-0.05$\,\%\\
+\#098\_2 & LK, Bishop & 1.07488 & 1.07385 & $-0.10$\,\%\\
+\#098\_3 & DWW, Bishop & 1.03917 & 1.03762 & $-0.15$\,\%\\
+\#099\_1 & Corps, Corps \#1 & 1.34535 & 1.33693 & $-0.63$\,\%\\
+\#099\_2 & LK, Lowe--Karafiath & 1.62036 & 1.62029 & $-0.00$\,\%\\
+\#099\_3 & DWW, Corps \#2 & 1.53455 & 1.51283 & $-1.42$\,\%\\
+\#095 & Corps, Corps \#1 & 1.34704 & 1.34635 & $-0.05$\,\%\\\bottomrule
+\end{tabular}\end{center}
+Undrained strengths equal Slide's slice by slice (to 0.1\,\%) on \#096 and
+\#098 --- so the $c' > 0$ interpolation is right, and the stage-3 drained
+slices are the same; the Lowe--Karafiath inclinations equal Slide's on every
+boundary of \#099\_2.  The batch differences of \#098\_2/\#098\_3 ($+0.9$/
+$+1.5$\,\%) and \#099\_2 ($-4.9$\,\%) are therefore search differences (our
+searches do not land on Slide's circle).  Open: \#099\_3 --- the Corps \#2
+inclinations equal Slide's except on the first boundary (0.102 against
+0.056), but our stage-1 Corps \#2 base normals give undrained strengths that
+jump from slice to slice where Slide's are smooth.
+
+\paragraph{Batch.}  Full batch of 250 files (3 h 20 min, 8 workers; the
+power-curve models \#044 and \#045 alone took 3 h 10 min and 65 min --- the
+reinforced searches are no longer the bottleneck), then the 13 files with a
+saturated unit weight re-run.  213 analysed (202), 37 skipped, no crash.
+
+\input{tables/stage12_methods_2026-11-30b.tex}
+
+\input{tables/coverage_2026-11-30b.tex}
+
+\noindent Comparisons passing: \textbf{115} of 218 (110 of 211 in report
+2026-11-30a); within 1\,\%: 146 (133).  Problems passing in the ledger:
+\textbf{56} (51): new \#95, \#96, \#97, \#98, \#101 (rapid drawdown).  After
+\#095 (Corps angle from the model) and \#100/\#101 (B-bar) were re-run: 215
+files analysed, 35 skipped.  Method-level
+changes: gained \#007 GLE, \#093 GLE (the GLE correction), \#065 Janbu
+(saturated unit weight), \#095 Corps \#1 and \#096--\#098 Bishop (drawdown); lost \#011 GLE
+(1.0545 $\to$ 1.0512 against 1.059), \#078 GLE (1.1855 $\to$ 1.1769 against
+1.186) and \#091 GLE (0.9650 $\to$ 0.9697 against 0.963) through the GLE
+correction.  On Slide's solved circles the correction is neutral (\#073:
+1295 circles, GLE median and 95th percentile unchanged; \#085: within the
+scatter); the decisive check is \#008, where Slide's own interslice forces
+and $F$ are reproduced.  The three losses are therefore left as open
+discrepancies, not as a reason to revert.
+{\footnotesize\input{tables/methods_diff_2026-11-30b.tex}}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 224 passed (16 new: support crossing, polyline boundary
+kernel, force-equilibrium methods, drawdown envelopes, two drawdown
+regressions, saturated unit weight).
+
+\section{Known limitations and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item \#099\_3: Corps \#2 stage-1 base normals (above).
+\item Search differences on the drawdown models (\#098\_2/3, \#099\_1/2):
+  on Slide's circles the stages agree; our circular search does not reach
+  Slide's circles (radii tried per centre).
+\item GLE losses \#011, \#078, \#091 after the correction.
+\item The power-curve models \#044/\#045 (3 h / 1 h) are now the slowest part
+  of the batch.
+\item \#100 (B-bar) $-0.71$\,\%: our search finds a lower circle touching
+  the model base, which Slide's radius range excludes (on Slide's circle
+  $-0.13$\,\%).
+\item Item 4 (open discrepancies) with the solved files already supplied.
+\end{itemize}
+
+\end{document}

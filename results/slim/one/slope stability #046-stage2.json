@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #046-stage2.slim",
+ "status": "skipped",
+ "name": "slope stability #046-stage2",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 8,
+ "reasons": [
+  "fe_seepage_pore_pressure"
+ ]
+}

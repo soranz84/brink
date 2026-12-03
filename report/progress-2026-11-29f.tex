@@ -1,0 +1,155 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Composite surfaces, general moment equilibrium,\\
+and the water table inside water-pressure grids}
+\author{SlideVibes project}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Report 2026-11-29e explained the \#12 and \#33 discrepancies with Slide's
+own output.  The project owner then (1) adopted the water table as a
+zero-pressure line in water-pressure grids for \#12, and (2) asked for
+composite surfaces (\#22, \#33, \#57).  The project owner supplied solved
+Slide files for \#022-1, \#033 and \#057 (composite) and the Composite
+Surfaces tutorial model (\nolinkurl{slide_runs/2026-11-29b/}; the tutorial
+file holds no results).
+
+\section{Water table inside the grid interpolation (\#12)}
+
+\texttt{poregrid.water\_table\_points}: when a model with a water-pressure
+grid also has a water table, zero-pressure points (head = elevation for a
+total-head grid) are added along the water table at 1/100 of its horizontal
+span.  This is \emph{not} in the Slide2 help; it reproduces Slide's 30 slice
+pore pressures on its \#12 critical circle to 0.084\,kPa (24\,kPa without it;
+the agreement is the same for any spacing up to 1\,m, so the rule amounts to
+``the water table is a zero-pressure line in the interpolation'').  Adopted by
+the project owner on 29 November 2026; marked as such in the code and test
+(\texttt{tests/test\_poregrid.py}).
+
+\section{Composite surfaces}
+
+\paragraph{Definition} (Slide User's Guide, Composite Surfaces Tutorial,
+pp.~83--84): with the option on, ``circular surfaces which extend past the
+lower limits of the External Boundary, will automatically conform to the
+shape of the External Boundary, between the two circle intersection points
+along the lower edge of the boundary''; ``the material strength used for each
+slice along the linear portions of the composite surface, will be the
+strength of the material immediately above each slice base''.  Without it,
+such circles are discarded.  The Slide2 help (Surface Options) states the
+same purpose (circular surfaces that intersect a bedrock surface).
+
+\paragraph{Implementation.}  \texttt{geometry.lower\_boundary} (lower edge of
+the External Boundary polygon), \texttt{geometry.CompositeSurface}
+($y(x) = \max(\text{circle}, \text{lower edge})$; slice edges at the
+arc/boundary transitions and boundary vertices).  The option is read from
+the model (\texttt{composite: 1}); the grid search then admits circles below
+the base.  A circle that does not reach the boundary stays a plain circle
+(identical results).  Without the option, a \emph{specified} circle below the
+model base is now refused (``below model base''); until now it was analysed
+as if the material continued below the model (\#033).  Composite surfaces with
+reinforcement are refused for now (the support crossing assumes a circle).
+
+\paragraph{General moment equilibrium} (\texttt{lem.general\_arms},
+\texttt{lem.\_general\_solve}, \texttt{lem.\_general\_residual};
+Fredlund \& Krahn 1977).  On a composite surface the base normals no longer
+pass through the circle centre.  Moments are taken about the centre with each
+slice's own arms: $r$ (base shear), $a$ (weight), $g$ (total base normal
+force); $\sum S r = \sum W a + \sum (N' + ul) g + M_{\mathrm{loads}}$.
+Fellenius and Bishop use their usual base normals; Spencer and GLE use the
+normals of the force march and replace only the moment residual.  Checks:
+\begin{itemize}[leftmargin=1.5em]
+\item on a circle the general arms reproduce the circular formulas to
+  second order in the slice angle: relative difference $3\times10^{-5}$ at
+  40 slices, $10^{-6}$ at 200, for Fellenius, Bishop, Spencer, GLE;
+\item Spencer's factor of safety on a composite surface is the same, to
+  $10^{-6}$, about three different moment points (full equilibrium is
+  independent of the moment point; an independent check of the arms).
+\end{itemize}
+
+\paragraph{Against Slide, on Slide's own critical surfaces} (from the solved
+files; our slice bases follow Slide's to 0.06--0.3 model units):
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+Problem & Method & Slide & SlideVibes & $\Delta$\\\midrule
+\#022-1 & Bishop & 1.3823 & 1.3811 & $-0.09$\,\%\\
+        & Spencer & 1.3820 & 1.3809 & $-0.08$\,\%\\
+        & GLE & 1.3722 & 1.3729 & $+0.05$\,\%\\
+\#057 composite & Bishop & 1.3917 & 1.3899 & $-0.13$\,\%\\
+        & Spencer & 1.3997 & 1.3977 & $-0.14$\,\%\\
+\#033 & Bishop & 1.3054 & 1.3042 & $-0.09$\,\%\\
+      & Spencer & 1.3247 & 1.3192 & $-0.41$\,\%\\\bottomrule
+\end{tabular}\end{center}
+(same number of slices as Slide; with 200 slices the differences are
+$-0.1$ to $-0.6$\,\%, i.e.\ discretisation).  Fellenius on \#057 is
+$-20$\,\% (also on the plain circle: our Ordinary method differs from Slide's
+where pore pressures act; open, Fellenius is not a ledger method).
+
+\paragraph{A slicing weakness found.}  On \#033, our slice edges include every
+material-boundary crossing; with more crossings than slices the allocation
+leaves the 90\,m flat stretch as one slice, whose weight arm is taken at its
+middle.  The result converges with more slices (above).  To review.
+
+\section{Re-run}
+
+All 250 files in \textbf{33 minutes} (82 for the previous run, before the
+last kernels and sharing the processor): 202 analysed, 48 skipped, no crash
+or parse failure.  Against the previous batch
+(\nolinkurl{results/slim/batch_2026-11-29d_water-grid-powercurve.json}):
+
+\input{tables/stage11_methods_2026-11-29f.tex}
+
+\noindent Each result now records whether its model enables composite
+surfaces (\texttt{composite\_surfaces}; for this batch added afterwards from
+the model files, the run itself predating the field), and a published
+composite value is compared like for like when it does.
+
+\input{tables/coverage_2026-11-29f.tex}
+
+\noindent Comparisons passing: \textbf{97} (92 in report 2026-11-29e);
+within 1\,\%: 118 (112); problems passing in the ledger: \textbf{41} (39).
+New passes: \#22 (composite, Bishop 1.3811 against 1.382; was not compared)
+and \#33 (composite, 1.3042 against 1.305; was $-15$\,\%).  \#57 composite
+file: Bishop 1.3958 against 1.392 ($+0.27$\,\%).  \#12: Bishop 1.0792
+against 1.069 ($+0.95$\,\%, was $-66$\,\%); on Slide's own circle our slice
+inputs equal Slide's and Bishop is $-0.5$\,\%, so the rest is the search.
+\#11: Spencer, GLE and Janbu now pass, Bishop $-0.86$\,\%.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time; every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}, \nolinkurl{results/pass_history.csv}).
+Time: end of the run for the current batch, start of the next run for
+archived ones.}
+\end{figure}
+
+\section{Known limitations and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item Slice allocation when material-boundary crossings outnumber the slices
+  (a single wide slice; \#033); review against convergence.
+\item Fellenius with pore pressure differs from Slide's Ordinary method
+  (\#057: $-20$\,\%); not a ledger method, to explain.
+\item \#12 search (our grid misses Slide's circle); \#58 with the solved
+  file; \#40, \#41 (power curve, $+1$ to $+3$\,\%); \#44 ($-1.0$\,\%).
+\item Composite surfaces with reinforcement; the Composite Surfaces tutorial
+  model once solved.
+\item Non-circular search: the general moment equilibrium implemented here
+  for composite surfaces is the moment part of non-circular Spencer/GLE.
+\end{itemize}
+
+\end{document}

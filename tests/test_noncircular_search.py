@@ -1,0 +1,82 @@
+"""Block search, path search and Monte-Carlo optimisation (non-circular)."""
+import numpy as np
+
+from slidevibes.blocksearch import BlockObject, BlockSearchSpec, generate, is_convex
+from slidevibes.geometry import Ground, Material, Region
+from slidevibes.gridsearch import within_slope_limits
+from slidevibes.pathsearch import PathSearchSpec, generate_path, optimize_surface
+
+SURF = np.array([[0.0, 10.0], [20.0, 10.0], [40.0, 20.0], [70.0, 20.0]])
+POLY = np.array([[0, -5], [70, -5], [70, 20], [40, 20], [20, 10], [0, 10]], float)
+G = Ground(surface=SURF, regions=[Region(Material("s", 18.0, 10.0, 30.0), POLY)], base_y=-5.0)
+LIMS = ((0.0, 70.0),)
+
+
+def test_block_surfaces_respect_objects_and_limits():
+    spec = BlockSearchSpec(samples=200, left=(135.0, 155.0), right=(45.0, 65.0), convex=False,
+                           optimize=False, objects=[
+                               BlockObject("window", np.array([[18, 4], [26, 4], [26, 8], [18, 8]], float)),
+                               BlockObject("point", np.array([[33.0, 6.0]])),
+                               BlockObject("line", np.array([[42.0, 9.0], [48.0, 12.0]]))])
+    rng = np.random.default_rng(1)
+    n = 0
+    for _ in range(400):
+        s = generate(G, spec, LIMS, rng)
+        if s is None:
+            continue
+        n += 1
+        P = s.points
+        assert np.all(np.diff(P[:, 0]) > 0)
+        assert within_slope_limits((P[0, 0], P[-1, 0]), LIMS)
+        assert any(np.allclose(q, [33.0, 6.0]) for q in P)                 # the point
+        assert any(18 <= q[0] <= 26 and 4 <= q[1] <= 8 for q in P[1:-1])   # in the window
+        np.testing.assert_allclose(P[0, 1], G.y_top(np.array([P[0, 0]]))[0], atol=1e-9)
+        np.testing.assert_allclose(P[-1, 1], G.y_top(np.array([P[-1, 0]]))[0], atol=1e-9)
+    assert n > 50
+
+
+def test_convex_only_discards_non_convex_surfaces():
+    spec = BlockSearchSpec(samples=200, left=(100.0, 170.0), right=(10.0, 80.0), convex=True,
+                           optimize=False, objects=[
+                               BlockObject("window", np.array([[15, 0], [30, 0], [30, 8], [15, 8]], float)),
+                               BlockObject("window", np.array([[32, 0], [45, 0], [45, 14], [32, 14]], float))])
+    rng = np.random.default_rng(2)
+    got = [generate(G, spec, LIMS, rng) for _ in range(300)]
+    got = [s for s in got if s is not None]
+    assert got and all(is_convex(s.points) for s in got)
+
+
+def test_path_surfaces_start_in_toe_range_and_turn_upward():
+    spec = PathSearchSpec(samples=100, optimize=False, seg_len=3.0, n_max=25,
+                          start_range=(0.0, 20.0), end_limits=LIMS, toe_left=True)
+    rng = np.random.default_rng(3)
+    ok = [s for s in (generate_path(G, spec, LIMS, rng) for _ in range(500)) if s is not None]
+    assert len(ok) > 20
+    for s in ok:
+        P = s.points
+        assert 0.0 <= P[0, 0] <= 20.0
+        ang = np.arctan2(np.diff(P[:, 1]), np.diff(P[:, 0]))
+        assert np.all(np.diff(ang[:-1]) >= -1e-9)        # turns upward only (last is to the ground)
+
+
+def test_optimisation_never_returns_a_worse_surface():
+    from slidevibes.geometry import PolylineSurface
+    s0 = PolylineSurface(np.array([[10.0, 10.0], [25.0, 5.0], [45.0, 8.0], [55.0, 20.0]]))
+
+    def fs(s):                      # a smooth stand-in objective: depth of the lowest point
+        return float(10.0 + 0.01 * np.sum((s.points[:, 1] - 4.0) ** 2))
+    s1, f1 = optimize_surface(s0, fs, np.random.default_rng(4), 2.0)
+    assert f1 <= fs(s0)
+
+
+def test_polyline_outside_the_model_is_not_a_trial_surface():
+    """A polyline beyond the model's sides or below its base is refused
+    (30 Nov 2026; #075's optimised block search ended on such a surface)."""
+    from slidevibes.geometry import PolylineSurface
+    from slidevibes.lem import surface_ground_interval
+    inside = PolylineSurface(np.array([[10.0, 10.0], [30.0, 2.0], [55.0, 20.0]]))
+    beyond = PolylineSurface(np.array([[-5.0, 10.0], [30.0, 2.0], [55.0, 20.0]]))
+    below = PolylineSurface(np.array([[10.0, 10.0], [30.0, -8.0], [55.0, 20.0]]))
+    assert surface_ground_interval(G, inside) is not None
+    assert surface_ground_interval(G, beyond) is None
+    assert surface_ground_interval(G, below) is None

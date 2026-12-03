@@ -1,0 +1,72 @@
+{
+ "file": "slope stability #047.slim",
+ "status": "ok",
+ "name": "slope stability #047",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "search": "block",
+ "best": {
+  "surface": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    6.280957945783851,
+    6.1
+   ]
+  ],
+  "values": {
+   "janbu": 0.8901769101852555,
+   "bishop": 0.7341252991116743
+  },
+  "critical_by_method": {
+   "janbu": {
+    "surface": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      6.280957945783851,
+      6.1
+     ]
+    ],
+    "F": 0.8901769101852555
+   },
+   "bishop": {
+    "surface": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      4.471492583835815,
+      6.1
+     ]
+    ],
+    "F": 0.7341252991116743
+   }
+  }
+ },
+ "grid": {
+  "search": "block",
+  "surfaces": 5000,
+  "attempted": 5901,
+  "mp_screen": 0.25,
+  "mp_surfaces": 4039,
+  "samples": 5000,
+  "optimize_in_model": false,
+  "convex_only": false,
+  "optimize_max_concave_deg": null
+ },
+ "seconds": 289.09948229789734
+}

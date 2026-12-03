@@ -1,0 +1,160 @@
+{
+ "file": "slope stability #099_1.slim",
+ "status": "ok",
+ "name": "slope stability #099_1",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 3,
+ "n_cells": 12,
+ "ponded_length": 914.205,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "rapid_drawdown": {
+  "method": "ace",
+  "undrained": [
+   "soil2",
+   "soil3"
+  ]
+ },
+ "grid": {
+  "box": [
+   44.5555822135688,
+   318.1,
+   728.945,
+   1002.48941778643
+  ],
+  "nx": 20,
+  "ny": 20,
+  "radii": 11,
+  "focus": [],
+  "attempted": 4851,
+  "valid": 2890,
+  "slivers": 0,
+  "seconds": 197.83151960372925,
+  "slope_limits": [
+   [
+    0.0,
+    1770.0
+   ]
+  ],
+  "outside_limits": 0,
+  "outside_model": 0,
+  "bishop_status_counts": {
+   "converged": 2890
+  },
+  "mp_screen": 0.25,
+  "mp_circles": 419
+ },
+ "best": {
+  "center": [
+   626.2865873320353,
+   523.416825335929
+  ],
+  "radius": 447.82910843923935,
+  "bishop_search": 1.289579157148873,
+  "values": {
+   "bishop": 1.289579157148873,
+   "fellenius": null,
+   "spencer": 1.2996729141617016,
+   "gle": 1.2976055996888645,
+   "janbu": null,
+   "corps1": 1.3439305698724628,
+   "status": {
+    "bishop": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "corps1": "converged"
+   },
+   "drawdown_stages": {
+    "bishop": {
+     "F1": 2.7783815755572334,
+     "F2": 1.289579157148873
+    },
+    "spencer": {
+     "F1": 2.7821727285060946,
+     "F2": 1.2996729141617016
+    },
+    "gle": {
+     "F1": 2.7821022421296098,
+     "F2": 1.2976055996888645
+    },
+    "corps1": {
+     "F1": 3.714191630116963,
+     "F2": 1.3439305698724628
+    }
+   },
+   "n_slices": 25
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     626.2865873320353,
+     523.416825335929
+    ],
+    "radius": 447.82910843923935,
+    "F": 1.289579157148873
+   },
+   "corps1": {
+    "center": [
+     626.2865873320353,
+     523.416825335929
+    ],
+    "radius": 447.82910843923935,
+    "F": 1.3439305698724628
+   },
+   "spencer": {
+    "center": [
+     626.2865873320353,
+     523.416825335929
+    ],
+    "radius": 447.82910843923935,
+    "F": 1.2996729141617016
+   },
+   "gle": {
+    "center": [
+     626.2865873320353,
+     523.416825335929
+    ],
+    "radius": 447.82910843923935,
+    "F": 1.2976055996888645
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.289579157148873,
+   "fellenius": null,
+   "spencer": 1.2996729141617016,
+   "gle": 1.2976055996888645,
+   "janbu": null,
+   "corps1": 1.3439305698724628,
+   "status": {
+    "bishop": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "corps1": "converged"
+   },
+   "drawdown_stages": {
+    "bishop": {
+     "F1": 2.7783815755572334,
+     "F2": 1.289579157148873
+    },
+    "spencer": {
+     "F1": 2.7821727285060946,
+     "F2": 1.2996729141617016
+    },
+    "gle": {
+     "F1": 2.7821022421296098,
+     "F2": 1.2976055996888645
+    },
+    "corps1": {
+     "F1": 3.714191630116963,
+     "F2": 1.3439305698724628
+    }
+   },
+   "n_slices": 25
+  }
+ },
+ "seconds": 226.83650875091553
+}

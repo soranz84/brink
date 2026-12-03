@@ -1,0 +1,72 @@
+{
+ "file": "slope stability #053-varying beta.slim",
+ "status": "ok",
+ "name": "slope stability #053-varying beta",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "search": "block",
+ "best": {
+  "surface": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    41.29174942398851,
+    30.0
+   ]
+  ],
+  "values": {
+   "janbu": 0.939123455438558,
+   "bishop": 0.9508366012827322
+  },
+  "critical_by_method": {
+   "janbu": {
+    "surface": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      41.29174942398851,
+      30.0
+     ]
+    ],
+    "F": 0.939123455438558
+   },
+   "bishop": {
+    "surface": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      41.29174942398851,
+      30.0
+     ]
+    ],
+    "F": 0.9508366012827322
+   }
+  }
+ },
+ "grid": {
+  "search": "block",
+  "surfaces": 5000,
+  "attempted": 5000,
+  "mp_screen": 0.25,
+  "mp_surfaces": 4370,
+  "samples": 5000,
+  "optimize_in_model": false,
+  "convex_only": false,
+  "optimize_max_concave_deg": null
+ },
+ "seconds": 414.41213393211365
+}

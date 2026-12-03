@@ -1,0 +1,176 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Slope Search, geosynthetic pullout and stripping, water against a
+wall face, model-boundary check}
+\author{SlideVibes project}
+\date{1 December 2026 (c)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Follow-up of report (b) with the solved Slide files of \#059, \#072
+case~1(b) (circular and non-circular), \#087-1 and \#092-1
+(\nolinkurl{slide_runs/2026-12-01}).  Five changes, each with its evidence,
+then a full re-run of all 250 model files.
+
+\begin{center}\small\begin{tabular}{lll}\toprule
+Change & Source of the rule & Evidence \\ \midrule
+Slope Search (circular) & Slide2 help (documented) + project choices & \#072-1b, \#076 \\
+Geosynthetic pullout / stripping & Slide2 help (documented) & \#087-1 support output \\
+Water against a vertical face & hydrostatics & \#092-1 \\
+Circle leaving the model through its side & geometry (admissibility) & \#052-3 \\
+Touch tolerance relative to model size & round-off & \#092 spurious split \\
+\bottomrule\end{tabular}\end{center}
+
+\section{Slope Search}
+
+\textbf{Rule.}  The help (``Slope Search'') says that two random points on
+the slope within the Slope Limits are the ends of the slip surface and that
+the third point of the circle is ``generated using the Initial Angle at
+Toe''; it refers to the Path Search for the details, which documents the
+toe-side point in the half of the limits nearest the toe and the initial
+angle between $-45^\circ$ and $\beta-5^\circ$.  Project choices, recorded in
+\texttt{slidevibes/slopesearch.py}: both points uniform in length along the
+ground; the second point uniform from the toe-side point to the far end of
+the limits; the circle passes through both points and is tangent at the
+toe-side point to the initial direction; circles curving the wrong way, or
+leaving the model, are discarded.  The number of surfaces is the model's
+\texttt{samples}; the generator is seeded (seed 20261201) so a run is
+reproducible.  Used in the batch for every model with Slope Search and no
+grid, specified circle or focus point: 5 files (\#072-1b, \#076-wt, \#079, \#081, \#086); the other model files that name Slope Search also define a grid, specified circles or a focus point, which the batch uses.
+
+\textbf{Evidence.}  \#072 case~1(b): on Slide's critical circle the engine
+is $-0.39\,\%$ (report b).  The search result depends on the draw: seed
+20261201 gives 1.4030, two other seeds 1.274 and 1.259; Slide reports
+1.306 from its own draw.  A random search of a few thousand circles is not
+converged here, so \#072 stays flagged; the variation is reported, not
+tuned.  \#076 (water table) now passes with Slope Search (all three methods).
+
+\section{Geosynthetic: tensile, pullout and stripping}
+
+\textbf{Rule} (help, ``Geosynthetic''): the force is the smallest of the
+tensile capacity $F_2 = T\,A/100$, the pullout resistance of the length
+beyond the slip surface $F_1 = 2A/100\int\tau\,\mathrm{d}l$ (only when the
+outer end is not anchored), and the stripping resistance of the length
+inside the sliding mass $F_3$ (connection strength if the face end is
+anchored, plus $2A/100\int\tau\,\mathrm{d}l$).  $\tau = a + \sigma'_v
+\tan\delta$, with $\sigma'_v$ from the soil column above the element
+(including ponded water) minus pore pressure, integrated over 50 segments.
+Anchorage codes: 1 none, 2 slope face, 3 embedded end, 4 both ends; other
+pullout types are refused.  Previously only the tensile limit was applied.
+
+\textbf{Evidence.}  \#087-1, layer 1 on Slide's critical Bishop circle:
+pullout 17.93 (Slide 17.9323), tensile 10 (10), stripping 58.78 (58.7801),
+within 0.8\,\%.  \#031-1 Bishop 1.182 against 1.18 (passes);
+\#031-2 1.1751 against 1.16 ($+1.3\,\%$, tensile governs there, open);
+\#032 and \#039 now pass.
+
+\section{Water against a vertical face at the end of the mass}
+
+\textbf{Finding.}  In \#092-1 the critical circles start on a vertical wall
+face under ponded water.  The ponded-load routine left early when no slice
+top was under water and missed the thrust on the face: $-17\,\%$.
+
+\textbf{Change} (\texttt{lem.ponded\_loads}).  Vertical ground pieces inside
+the mass get the exact hydrostatic thrust $\tfrac12\gamma_w(d_\text{lo}^2 -
+d_\text{hi}^2)$ at the centroid of the pressure trapezium, between the slip
+surface (or the foot of the face) and the water level.  \textbf{Evidence:}
+Bishop on Slide's \#092-1 critical circle 1.0335 against 1.0374; median over
+1911 Slide circles $-0.13\,\%$; \#092 passes (1.0393 against 1.040, our
+search).  Unit test: a face under 2.5\,m of water gets $\tfrac12\gamma_w
+h^2$ at $h/3$.
+
+\section{Circles leaving the model through its side}
+
+Grid search and Slope Search now discard circles that run outside the model
+(below the ground beyond a vertical model side) before evaluation
+(\texttt{gridsearch.circle\_in\_domain}); before, such a circle was cut at
+the side without any shear there.  \#052-3 Bishop had picked one (6\,m
+below the ground at the left side): dry 1.802 (published 1.804), water
+table 1.1748 (1.176); Spencer and GLE pass as well.
+
+\section{Touch tolerance}
+
+The touch test of report (b) used $10^{-7}R$; on a circle with
+$R=51\,308$ a 2.6\,mm gap counted as a touch and gave a spurious piece
+($F=0.236$).  The tolerance is now $10^{-7}$ times the model size.
+
+\section{Engine checks without a code change}
+
+\begin{itemize}[nosep]
+\item \#072 case~1(b) non-circular: on Slide's surfaces Spencer median
+  $+0.09\,\%$ (random surfaces), $+0.9\,\%$ on its optimised toe surfaces.
+  Slide used non-circular Auto Refine (not implemented).
+\item \#085 (tieback): GLE on Slide's published active circle 1.5716 against
+  1.575; Bishop on the passive one 1.3295 against 1.324.  Our Spencer does
+  not converge on those circles while Slide's Spencer (1.884, 1.872) lies
+  far above its GLE; a solved file is needed.
+\item \#087-1 Auto Refine with two sets of slope limits: Slide divided set~1
+  into 3 and set~2 into 7 (midpoints at length 1.583, 4.75, 7.917 and at
+  $x = 9.514 + 2.2286k$) and paired across the sets.  Undocumented; not
+  implemented pending a decision.
+\item \#065, \#066, \#069 (USACE, specified circle, 6--9 slices): all
+  methods 0.6--1.2\,\% below the published values.  Not a slice-count
+  effect (the values converge with more slices, still low).  Each circle is
+  tangent to a horizontal layer boundary; moving $R$ by $10^{-4}$\,ft
+  changes $F$ by up to 0.6\,\% because slice breaks appear or vanish there,
+  but no variant reaches the published value.  Needs Slide's slice data.
+\end{itemize}
+
+\section{Re-run and verification}
+
+All 250 model files re-run from the local copy of the verification models
+(the network copy was unreachable; an earlier attempt failed on all files and
+was discarded, archives intact).  Before = archive before the ponded-face
+change (it also predates the geosynthetic change).
+{\footnotesize\input{tables/methods_diff_2026-12-01c.tex}}
+
+\input{tables/coverage_2026-12-01c.tex}
+
+\noindent Comparisons passing: \textbf{157} (148 in report b; gained
+\#031, \#032 Bishop, \#039 Spencer, \#066 Janbu, \#076 Bishop/Spencer/GLE,
+\#087 GLE, \#092 Bishop; none lost).  Problems passing: \textbf{76} (71;
+gained \#031, \#032, \#039, \#076, \#092; none lost).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 255 passed.  New: geosynthetic pullout and stripping
+against Slide's \#087-1 output; \texttt{tests/test\_slopesearch\_ponded\_face.py}
+(circle from the toe point and angle; wrong curvature refused; reproducible
+search with toe-side ends in the toe half; thrust on a wet vertical face;
+\#052-3 circle outside the model refused).
+
+\section{Open, next}
+
+\begin{itemize}[nosep]
+\item Auto Refine with two sets of slope limits (\#087--\#094): decision
+  needed (rule read from Slide's output, not documented).
+\item Slope Search draw dependence (\#072): refine the random result, or
+  report it as is (decision).
+\item \#065/\#066/\#069: solved Slide files.
+\item \#085 Spencer with a tieback: solved file.
+\item \#031-2 $+1.3\,\%$; \#059 Spencer $-0.8\,\%$ and Ordinary with an
+  active support; non-circular Auto Refine (\#072 non-circular).
+\end{itemize}
+
+\end{document}

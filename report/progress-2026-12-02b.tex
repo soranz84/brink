@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Speed-up without changing a result; the flagged comparisons reviewed:
+reference corrections, Ordinary under seismic load, partly filled tension
+cracks}
+\author{SlideVibes project}
+\date{2 December 2026 (b)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Two requests of the project owner: make the calculations as fast as
+possible, and then concentrate on the method comparisons that do not yet
+pass (``I think they concern Janbu'').  The speed-up had to leave every
+result bit-identical; the review had to explain each flagged comparison
+rather than tune to it.
+
+\section{Speed-up}\label{sec:speed}
+
+The hot loops were compiled with numba (no \texttt{fastmath}; numpy's
+pairwise summation reproduced, so that every sum is bit-identical):
+Bishop on composite surfaces about an axis; the whole power-curve
+(non-linear envelope) fixed point for Bishop, Janbu and Ordinary; the
+per-slice precomputation of the Morgenstern--Price march; the ponded-water
+loads (vectorised); the tension-crack scan; Janbu simplified solved once and
+shared with Janbu corrected; the Spencer/GLE screen of the search run on
+four threads (\texttt{SLIDEVIBES\_MP\_THREADS}).  Every fast path has an
+exact-equality test against its Python path
+(\texttt{tests/test\_speed\_identity.py}, \texttt{tests/test\_kernels.py}).
+
+\begin{center}\small\begin{tabular}{lrrl}\toprule
+Batch (250 files) & CPU (sum of file times) & wall & identical to\\\midrule
+d (before) & 17.7\,h & 148\,min & ---\\
+e (kernels) & 11.6\,h & 108\,min & d, all 250 files\\
+f (+ threaded screen) & 13.1\,h$^{*}$ & 98\,min & e, all 250 files\\\bottomrule
+\end{tabular}\end{center}
+{\footnotesize $^{*}$ 8 processes $\times$ 4 threads on 8 logical cores:
+per-file times include waiting; the slowest file, \#044-powercurve, fell
+from 108 to 65\,min.}
+
+\noindent The batch is now bounded by the total work on 8 cores, no longer
+by one file.  What remains is the Spencer/GLE screen of the power-curve
+files: 1.7 million calls of the moment function inside the $\lambda$ solve,
+a latency-bound march.  Further gains would change the algorithm (for
+example warm-starting the envelope iteration, results change at about
+$10^{-8}$); not done without a decision of the project owner.
+
+\section{The flagged comparisons reviewed}
+
+The ledger flagged 46 of 256 method comparisons (batch f, after the
+reference corrections below).  Each was checked against
+the manual's text and, where the project owner had solved the model in
+Slide2 9.019, against Slide's own values on the same surfaces.
+
+\subsection{Reference values that did not belong to the file compared}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{\#14 and \#15, circular (Tables 14.2, 15.2).}  The model
+  files enable Bishop, Janbu simplified, Janbu corrected and Spencer (model
+  key \texttt{methods: 270}; the bit of each method was read from the
+  solved files, whose results list the methods by name), not GLE, yet the
+  tables list a GLE value.  The four values, labelled Bishop, Spencer, GLE,
+  Janbu corrected, equal in that order Slide's Bishop, Janbu simplified,
+  Janbu corrected and Spencer: our Slide run of \#014-circular gives
+  1.4089, 1.3189, 1.4136, 1.4065 against the table's 1.409, 1.319, 1.414,
+  1.407.  SlideVibes gives 1.4070, 1.3191, 1.4142, 1.4048 (\#15: 0.4204,
+  0.4091, 0.4363, 0.4232 against 0.420, 0.409, 0.437, 0.423).  The
+  benchmark stays the manual as printed, so Spencer, GLE and Janbu corrected
+  of \#14 and \#15 remain \emph{flagged}; the labelling is asked of
+  Rocscience (question 30).  The Janbu simplified value 1.253 of \#14 had
+  been compared with our circular result although it is Table 14.3's
+  (non-circular); it is now attached to \#014-noncircular.
+\item \textbf{\#17.}  Janbu simplified 1.178 and Spencer 1.325 are the
+  non-circular table's (printed ``Table 16.3''); the circular table gives
+  Bishop 1.344 and Ordinary 1.278 (``Original''), against which
+  \#017-circular gives 1.3442 and 1.2777.
+\item \textbf{\#27-4} (11-ft crack with 6\,ft of water) had been given the
+  dry-crack table; the manual's second table numbered 27.4 is now used
+  (Bishop 1.511 \dots\ GLE 1.510).
+\item \textbf{\#51.}  Table 51.2 lists seven Slide values; only three had
+  been transcribed.  Bishop 1.278, Corps \#2 1.422, Lowe--Karafiath 1.288
+  and GLE 1.304 were added.
+\item \texttt{verification/compare\_methods.py} did not map the manual's
+  ``Ordinary'' to the batch's key, so no Ordinary value was ever listed as a
+  change; fixed (\texttt{coverage\_stats.py} already did this).
+\end{itemize}
+
+\subsection{Ordinary method under a seismic load (\#51)}
+
+SlideVibes added the pseudo-static force $k_h W$ only to the driving
+moment.  The Ordinary method resolves every force on a slice normal to its
+base, so $N = W\cos\alpha - k_h W \sin\alpha$ (supports were already
+resolved this way, \#059).  With this form \#51 gives 1.1447 against
+Slide's 1.145 (before: 1.1801, $+3.1$\,\%).  Only Ordinary changes, on the
+seismic files \#004, \#051, \#062-dry-circ and \#062-wet-circ (batch g);
+Bishop, which starts from the
+Ordinary value, changes only in the last digits.  Tests:
+\texttt{tests/test\_ordinary\_seismic.py}.
+
+\subsection{Partly filled tension cracks (\#53, \#27-4, \#56)}
+
+\#53 is a single planar block with a 15\,m tension crack filled to 25\,\% by
+the water table.  The planar-sliding equation (Hoek \& Bray; Priest 1993)
+\[ F = \frac{cA + (W\cos\psi - U - V\sin\psi)\tan\phi}{W\sin\psi + V\cos\psi},
+\quad U = \tfrac12\gamma_w z_w A,\; V = \tfrac12\gamma_w z_w^2 \]
+with $W = 8118.9$\,kN/m, $A = 30$\,m, $z_w = 3.75$\,m gives 1.049 ---
+Slide's and Priest's value --- and without the crack water force $V$
+exactly our 1.0693.  The model reader treated every crack type except
+``filled'' as dry; the files use five: \texttt{dry}, \texttt{filled},
+\texttt{depth} (a given water depth, \#027-4), \texttt{piezo} (water up to
+a piezometric line, \#053) and \texttt{intersect} (water up to where the
+water surface meets the crack: the \#053 variants, \#056).  The three
+partly filled types are now modelled: water height $h$ clipped to the crack,
+force $\gamma_w h^2/2$ at $h/3$ above the crack bottom.  Tests:
+\texttt{tests/test\_crack\_water\_level.py}.
+
+\begin{center}\small\begin{tabular}{llrrr}\toprule
+File & method & before & now & Slide (manual)\\\midrule
+\#053 (piezo) & Janbu simplified & 1.0693 & 1.0490 & 1.049\\
+\#027-4 (depth 6\,ft) & Bishop & 1.5323 & 1.5112 & 1.511\\
+ & Janbu corrected & 1.5445 & 1.5198 & 1.520\\
+ & Corps \#1 & 1.5548 & 1.5320 & 1.532\\
+ & Corps \#2 & 1.5615 & 1.5382 & 1.538\\
+ & Lowe--Karafiath & 1.5448 & 1.5222 & 1.522\\
+ & Spencer & 1.5315 & 1.5103 & 1.510\\
+ & GLE & 1.5315 & 1.5104 & 1.510\\\bottomrule
+\end{tabular}\end{center}
+\noindent The \#053 variants (water table reversed, failure-plane angles
+28--36\textdegree) fall by 1.5--7.5\,\%; the manual shows them only as a
+sensitivity plot (Figure 53.2), not compared.  \#056 (intersect) is
+unchanged: on its critical surface the water surface does not reach the
+crack.
+
+\subsection{Search, not the engine: \#73 and \#74}
+
+On every circle of the solved \#073 (1292) and \#074 (1900) models our
+factors of safety agree with Slide's, all methods within 0.5\,\% (medians
+$\le 0.05$\,\%).  On \#74 Slide's critical circle (centre 501.92, 171.14,
+radius 171.05, its bottom 0.1\,ft above the model base) gives Janbu
+simplified 1.0791 (Slide 1.0789) and Bishop 1.2280 (Slide 1.2281) in
+SlideVibes too; our Auto Refine search does not generate it.  On \#73 our
+search finds lower circles than Slide's.  Both are the open Auto Refine
+re-division rules (questions 1, 2, 5), not Janbu.
+
+\subsection{Non-circular surfaces in a thin weak layer: \#9}
+
+On 400 random surfaces of the solved \#009 the medians agree (0.0 to
+$-0.1$\,\%), but the 95th percentile of $|d|$ is 4--6\,\%; on Slide's critical
+surface SlideVibes is 2.2\,\% (Janbu corrected), 1.0\,\% (Spencer) and
+1.7\,\% (GLE) higher.  The surfaces that disagree are short steep ones near
+the crest or run in the 0.6\,m weak layer, where the material of a slice
+base depends on where the slice boundaries fall: the open slicing rule for
+non-circular surfaces (question 14).  Not changed.
+
+\subsection{Still open}
+
+\#048 and \#049 (Janbu with passive nails and active tiebacks; previous
+report), \#051 Corps \#2 ($-1.6$\,\%; the interslice-angle variants move it
+by at most 0.1\,\%), \#058 Lowe--Karafiath, and the Spencer/GLE comparisons
+of the reinforced walls (\#085--\#094) and \#072.
+
+\section{Batch g: all 250 files with the fixes}
+
+Batch g (all 250 model files, 8 processes, 95\,min wall) differs from
+batch f in exactly 17 files: the seismic files \#004, \#051,
+\#062-dry-circ and \#062-wet-circ (Ordinary; Bishop, Spencer and GLE only
+in the last digits, $\le 2\times10^{-13}$ relative) and the crack files
+\#027-4, \#053 and its eleven variants.  Every other file is bit-identical.
+Against the manual (primary model file per problem; the ledger's rules):
+
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Batch & comparisons & pass & flagged\\\midrule
+f (before this review) & 256 & 210 & 46\\
+g (after) & 256 & 212 & 44\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent Both rows use the corrected reference values, so the table counts
+only the engine changes; the comparisons that changed verdict:
+
+\input{tables/changes_2026-12-02g.tex}
+
+\noindent \#027-4 and \#017-circular are secondary model files of their
+problems (the ledger compares one primary file per problem); their agreement
+is in the crack table above and in the per-problem reports.  The 44 flagged
+comparisons: \#14, \#15 (labels, question 30); \#9 (slicing, question 14);
+\#73, \#74 (search); \#48, \#49 (Janbu with supports); \#51 Corps \#2;
+\#58 Lowe--Karafiath; \#12, \#60, \#76, \#78 (Spencer/GLE, 0.5--1.4\,\%);
+\#72 ($+7.5$\,\%, all methods); the reinforced walls \#85--\#94
+(Spencer/GLE, up to 16\,\%).  Of these, Janbu concerns only
+\#9, \#14, \#15, \#48, \#49, \#73 and \#74; the larger remainder is
+Spencer/GLE.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems whose ledger verdict is pass, per batch (94 after batch g).}
+\end{figure}
+
+\section{Tests}
+
+Full suite (\texttt{python -m pytest}, 3 December 2026): 309 passed,
+none failed or skipped, 197\,s.  New in this iteration:
+\texttt{tests/test\_ordinary\_seismic.py} (base normal with $k_h$; $F$ as
+resisting over driving; $F$ lower with $k_h$) and
+\texttt{tests/test\_crack\_water\_level.py} (dry, the three partly filled
+kinds, clipping to the crack depth, filled unchanged; \#053 Janbu simplified
+1.049 and \#027-4 Bishop 1.511 / Spencer 1.510 on the model files).
+
+\section{Next}
+
+\begin{itemize}[nosep]
+\item Slide-solved \#048 (Janbu simplified, planes 45\textdegree{} and
+  70\textdegree) and \#049 to separate the two Janbu support hypotheses.
+\item Spencer/GLE flagged comparisons; then the Sarma and groundwater
+  verification sets (separate tables).
+\end{itemize}
+
+\end{document}

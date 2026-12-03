@@ -1,0 +1,102 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{microtype}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small SlideVibes verification report VRP-070}
+\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+\newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}
+\newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}
+\newcommand{\nay}{\textbf{not modelled}}
+
+\title{\textbf{SlideVibes Verification Report VRP-070}\\[4pt]
+\large Verification Problem \#70: Submerged slope, homogenous, water table, ponded water}
+\author{SlideVibes project}\date{\today}
+\begin{document}\maketitle\thispagestyle{fancy}\sloppy
+
+\begin{abstract}\noindent
+This report verifies SlideVibes against \emph{Slide} Verification Problem \#70.
+The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#070\_\allowbreak{}-\allowbreak{}\_\allowbreak{}duncan\_\allowbreak{}page088\_\allowbreak{}figure\_\allowbreak{}6-\allowbreak{}27\_\allowbreak{}case1\_\allowbreak{}30ft.slim} and analysed independently.
+Bishop's factor of safety is 1.6031 against the published 1.603 --- \pass.
+Spencer gives 1.5998 against 1.599.
+GLE gives 1.6003 against 1.599.
+\end{abstract}
+
+\section{The problem as published}
+\emph{Slide} Verification Problem \#70 is documented in \S70 of the Slide2 Slope Stability Verification Manual~\cite{roc}.  The published factors of safety quoted below are the manual's own table.
+\begin{center}\begin{tabular}{lr}\toprule Method & Published FoS \\ \midrule
+Bishop simplified & 1.603 \\
+Spencer & 1.599 \\
+GLE (Morgenstern--Price) & 1.599 \\
+\bottomrule\end{tabular}\end{center}
+\section{Model, as read from the published model file}
+The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
+\begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
+Source file & \texttt{slope stability \#070\_\allowbreak{}-\allowbreak{}\_\allowbreak{}duncan\_\allowbreak{}page088\_\allowbreak{}figure\_\allowbreak{}6-\allowbreak{}27\_\allowbreak{}case1\_\allowbreak{}30ft.slim} \\
+Units & imperial (feet, lb, psf) \\
+Failure direction & right to left \\
+Materials & 1 \\
+Mesh cells (material regions) & 4 \\
+Slices (as published) & 25 \\
+Seismic coefficient & none \\
+\bottomrule\end{tabular}\end{center}
+\noindent The material regions come from the model's triangulation: each triangle is one region, so the stratigraphy is reproduced exactly as published rather than approximately.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/problems/vp070.pdf}
+\caption{The published model of Verification Problem \#70: the material regions are those of the model's own mesh;  the governing slip surface found by SlideVibes is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
+\end{figure}
+
+\section{Results}
+Each stated circle was evaluated directly, with no search.
+
+\begin{center}\begin{tabular}{lcccl}\toprule
+Method & Published & SlideVibes & $\Delta$ & Verdict \\ \midrule
+Bishop simplified & 1.603 & 1.6031 & +0.0001 & \pass \\
+Ordinary/Fellenius & -- & 1.5132 & -- & -- \\
+Spencer & 1.599 & 1.5998 & +0.0008 & \pass \\
+GLE (Morgenstern--Price) & 1.599 & 1.6003 & +0.0013 & \pass \\
+Janbu corrected & -- & 1.5804 & -- & -- \\
+Janbu simplified & -- & -- & -- & -- \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
+Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 25 slices:
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Method & $x_c$ & $y_c$ & $R$ \\ \midrule
+Bishop simplified & 49.402 & 88.552 & 76.069 \\
+Ordinary/Fellenius & 53.319 & 75.676 & 65.395 \\
+Spencer & 49.369 & 88.525 & 76.035 \\
+GLE (Morgenstern--Price) & 49.369 & 88.525 & 76.035 \\
+Janbu corrected & 49.638 & 88.725 & 76.290 \\
+\bottomrule\end{tabular}\end{center}
+\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 25 slices (most tensile: slice 25, $N'$ = -76.61 kN/m).
+
+\section{What was verified, and what was not}
+\begin{itemize}[leftmargin=1.5em]
+\item The geometry, material strengths and unit weights are the published model's own numbers, not a reconstruction.
+\item Each limit-equilibrium method was searched for its own critical circle over the same trial circles; the published methods are compared above.
+\item The engine's search radius rule is documented but is not Slide's (proprietary) rule, so the located circle can differ slightly from the manual's; the published-critical-circle column of the earlier reports in this series is the check that removes search from the comparison.
+\item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
+\end{itemize}
+
+\section{Other model files supplied for this problem}
+\begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
+\texttt{slope stability \#070\_\allowbreak{}-\allowbreak{}\_\allowbreak{}duncan\_\allowbreak{}page088\_\allowbreak{}figure\_\allowbreak{}6-\allowbreak{}27\_\allowbreak{}case1\_\allowbreak{}30ft\_\allowbreak{}non-\allowbreak{}circ.slim} & ok & Bishop 1.5615 (analysed) \\
+\texttt{slope stability \#070\_\allowbreak{}-\allowbreak{}\_\allowbreak{}duncan\_\allowbreak{}page088\_\allowbreak{}figure\_\allowbreak{}6-\allowbreak{}27\_\allowbreak{}case2\_\allowbreak{}60ft.slim} & ok & Bishop 1.6031 (analysed) \\
+\texttt{slope stability \#070\_\allowbreak{}-\allowbreak{}\_\allowbreak{}duncan\_\allowbreak{}page088\_\allowbreak{}figure\_\allowbreak{}6-\allowbreak{}27\_\allowbreak{}case2\_\allowbreak{}60ft\_\allowbreak{}non-\allowbreak{}circ.slim} & ok & Bishop 1.5615 (analysed) \\
+\bottomrule\end{tabular}\end{center}
+
+\section{Provenance}
+The published model file is Rocscience's material and is not redistributed with SlideVibes.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by SlideVibes' own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+
+\begin{thebibliography}{9}
+\bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S70.
+\bibitem{bishop} Bishop, A.W.  The use of the slip circle in the stability analysis of slopes. \emph{G\'eotechnique} 5(1), 7--17, 1955.
+\bibitem{spencer} Spencer, E.  A method of analysis of the stability of embankments assuming parallel inter-slice forces. \emph{G\'eotechnique} 17(1), 11--26, 1967.
+\bibitem{mp} Morgenstern, N.R. \& Price, V.E.  The analysis of the stability of general slip surfaces. \emph{G\'eotechnique} 15(1), 79--93, 1965.
+\bibitem{janbu} Janbu, N.  Slope stability computations.  In \emph{Embankment-Dam Engineering, Casagrande Volume}, Wiley, New York, 47--86, 1973.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{graphicx}\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{bad}{RGB}{170,20,20}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Ponded water, a sign error for right-facing slopes,\\
+and two model-reading defects}
+\author{SlideVibes project}
+\date{27 November 2026 (fourth report of the day)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope of this iteration}
+
+\textbf{Ponded water}: water standing above the ground surface (reservoirs,
+submerged slopes), the largest block of refused models with published values.
+Checking the new results found three further defects, listed with their
+fixes in Section~\ref{sec:changes}.  One of them is a sign error that affected
+every right-facing slope with a horizontal force.
+
+\section{Changes made}\label{sec:changes}
+
+\begin{longtable}{p{0.04\textwidth}p{0.42\textwidth}p{0.46\textwidth}}
+\toprule
+\# & Finding & Change \\ \midrule\endhead
+1 & Water standing above the ground was not modelled; models with it were
+  refused. &
+  \texttt{lem.ponded\_loads}: per slice, the hydrostatic pressure
+  $p=\gamma_w(y_w-g)$ on the slice top, normal to the ground (vertical
+  $\gamma_w h_w b$, horizontal $\gamma_w h_w g'\,b$).  The base pore pressure
+  comes from the same water table, as before.  Applied in the batch evaluator
+  and in \texttt{gridsearch.evaluate\_circle}. \\
+2 & \textbf{Sign error.}  On slopes descending to the right, every horizontal
+  force (seismic, water in a crack, horizontal loads, active supports, and
+  now ponded water) had the wrong sign.  It entered the moment sum of Bishop,
+  Fellenius, Spencer and GLE through the wrong arm, and the
+  Morgenstern--Price force balance in the wrong frame.  Janbu (force
+  equilibrium in its own frame) was correct.  So were left-facing slopes,
+  which is why VP1--VP4 verified. &
+  \texttt{lem.\_drive\_arm}: driving arm $=\mathrm{slide\_sign}\,(y_c-y)$.
+  In \texttt{\_mp\_slice\_arrays}, $H=-\mathrm{slide\_sign}\,f_x$ (the
+  march balances forces in a frame pointing against sliding).  Found by a
+  mirror test; with seismic $k_h=0.15$ on a right-facing slope, Bishop
+  \emph{rose} from 2.57 to 4.81 instead of falling to 1.73. \\
+3 & The admission of focus circles ending on the model's side boundary
+  (made for \#61 in the second report) also admitted circles that run into
+  the side boundary \emph{below} the ground surface.  The ground interval is
+  clipped to the model, so such a circle also ``ends'' there.  Its sliding
+  mass is cut off by the boundary.  These circles were not reached before,
+  because the affected files had not been re-run since that change. &
+  An end on the boundary is admitted only if the arc meets the ground surface
+  there.  Otherwise \#037-2 and the \#078 cases would have dropped by 30--35\,\%. \\
+4 & 16 files take their pore pressures from Slide's finite-element seepage
+  analysis (\texttt{water: groundwater}).  Those that were analysed used the
+  drawn water line instead: \#038 gave 0.47 against 1.621, \#071 1.31 against
+  1.141. &
+  Refused as ``pore pressures from a finite-element seepage analysis''.
+  \texttt{water: pore pressure / total head} files stay refused as pore-pressure
+  grids. \\
+5 & \#70, \#71, \#72, \#76 and \#77 have one table per water condition, but
+  one value per problem was used. &
+  Per-file values from Tables 70.2--70.3, 71.2--71.3, 72.2--72.5, 76.2--76.3
+  and 77.2--77.3 (Slide's columns). \\
+6 & A full run killed by low memory left 16 files recorded as
+  ``crash'' (broken worker pool). &
+  \texttt{run\_slim\_batch.py --newer-than} resumes an interrupted full run;
+  the 16 files were re-run.  No crash remains. \\
+\bottomrule
+\end{longtable}
+
+\section{Methods and assumptions}
+
+\paragraph{Ponded water.}  The pressure $p=\gamma_w(y_w-y)$ is hydrostatic on
+the whole boundary of the sliding mass.  On the ground surface it is the
+ponded load; on the slip surface it is the pore pressure.  Evaluated at the
+slice centre and applied at the top of the slice, by the midpoint rule that
+the slice weight and the base pore pressure also use.  Hu factors other than 1
+and water in tension cracks under ponding are not addressed.
+
+\paragraph{Why this is checkable exactly.}  A hydrostatic pressure on a closed
+boundary is equivalent to buoyancy, and the pore pressure on a circular slip
+surface has no moment about its centre.  Hence the total-stress analysis
+must equal a \emph{dry} analysis in which the soil below the water level has
+the buoyant unit weight $\gamma-\gamma_w$.  The reference ground carries no
+water at all, so it shares none of the water code.
+
+\section{Verification}
+
+\subsection{Automated tests}
+
+\begin{center}\small
+\begin{tabular}{p{0.40\textwidth}p{0.50\textwidth}}
+\toprule
+Test (\texttt{tests/test\_mirror\_and\_ponded.py}) & What it checks \\ \midrule
+Mirror image, three loadings & Seismic, a horizontal point load, ponded
+  water: the slope and its mirror give the same $F$ for all five methods
+  ($10^{-6}$; GLE $10^{-3}$, its half-sine is sampled at mirrored slice
+  positions). \\
+Seismic on a right-facing slope & Lowers $F$ for every method (it raised the
+  moment methods before change~2). \\
+Ponded = buoyant, fully submerged and reservoir at the toe & Bishop and
+  Janbu within $10^{-4}$ (they converge to the reference as slices are
+  refined: $4\times10^{-8}$ at 800).  Spencer and GLE within
+  $5\times10^{-3}$ (actual 0.1--0.2\,\%).  Their interslice assumption
+  $X=\lambda f(x) E$ acts on the \emph{total} interslice force in one analysis
+  and on the effective one in the other.  So the two are not the same
+  problem, and an exact match is not expected.  Leaving the water load out
+  is wrong by more than 2\,\%. \\
+\texttt{test\_search\_focus.py}: edge exit & A circle through the model's
+  corner is admitted; a larger one from the same centre, running into the
+  side boundary below the ground, is not. \\
+\bottomrule
+\end{tabular}\end{center}
+
+\noindent Result: \input{tables/pytest_summary_2026-11-27d.tex}
+
+\subsection{Models with ponded water}
+
+Grid search with the model's own grid, Slide's column as the target, circular
+files only.
+
+\input{tables/ponded.tex}
+
+\noindent \#68 passes for all four methods; \#42 (Spencer) and \#69 (Janbu)
+pass.  The others are not verified:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{\#70} is a fully submerged slope, where the water model is
+  \emph{exactly} the buoyant analysis (test above).  The $+1$\,\% is
+  therefore not the water: the manual used Slide's ``auto refine'' search,
+  while this run uses the model's grid, which may not reach the minimum.
+\item \textbf{\#65, \#66} ($-4$ and $-3$\,\%, uniformly for all methods) and
+  \textbf{\#69} ($-1$\,\%): the uniform offset across methods points to an
+  input or geometry difference, not to a method.  Not resolved.
+\item \textbf{\#72 case 1(b)} ($+15$\,\%) and \textbf{\#76 wt} ($+11$\,\%):
+  higher than published; not resolved.  \#72 case 2(b) is $-1$\,\%.
+\end{itemize}
+
+\subsection{Effect on the verification set}
+
+Against the batch archived before this iteration
+(\nolinkurl{results/slim/batch_2026-11-27f_pre-ponded-sign.json}), generated
+by \texttt{verification/compare\_batches.py}.  The full set was re-run.  The
+changes for \#032 and \#039 (right-facing, reinforced) are the sign fix
+(change~2).
+
+\input{tables/stage4_diff.tex}
+
+\begin{center}\small
+\input{tables/coverage_2026-11-27d.tex}
+\end{center}
+Passing comparisons rose from 53 to 62.  Six come from ponded water (\#68
+$\times4$, \#42 Spencer, \#69 Janbu).  Three are \#71: with its seepage file
+refused, its primary file is now the piezometric-line case, which passes
+against its own table (71.3).
+
+\section{Known limitations and unresolved questions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item Finite-element seepage (16 files) is not implemented.  A starting point
+  exists in the project owner's separate strength-reduction FEM code; it has
+  to be reviewed before reuse.
+\item Ponded-water flags listed above (\#65, \#66, \#69, \#70, \#72 1(b),
+  \#76 wt, \#77 wt).
+\item Results reported before this iteration for right-facing slopes with
+  seismic load, a water-filled crack, horizontal loads or active supports
+  came from the sign error.  They are superseded by this batch.
+\item Carried over: \#73; \#84 cz-0; \#30/\#31; \#54; \#48; \#85;
+  Bishop/Janbu tensile-$N'$ warnings; per-method search.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \#70: a finer or refined search around the grid minimum, to separate
+  the search from everything else (the water model is exact there).
+\item \#65/\#66: compare the model as read with the manual's figures (water
+  level, unit weights).
+\item Finite-element seepage, after reviewing the existing FEM code.
+\item Rapid drawdown (13 files).
+\end{enumerate}
+
+\section{References and provenance}
+
+\begin{thebibliography}{9}
+\bibitem{vm} Rocscience Inc. (2022). \emph{Slide2 Slope Stability Verification
+  Manual}, problems \#38, \#42, \#65--\#72, \#76, \#77.  Values cited, not
+  redistributed.
+\bibitem{dw} Duncan, J.\,M., Wright, S.\,G. (2005). \emph{Soil Strength and
+  Slope Stability}.  Wiley.  (Source of \#70--\#77, as cited in \cite{vm}.)
+\end{thebibliography}
+
+\noindent Code: \texttt{slidevibes/lem.py} (\texttt{ponded\_loads},
+\texttt{\_drive\_arm}, \texttt{\_mp\_slice\_arrays}),
+\texttt{gridsearch.py} (\texttt{circle\_in\_domain});
+\texttt{verification/run\_slim\_batch.py}, \texttt{table\_ponded.py}.
+
+\end{document}

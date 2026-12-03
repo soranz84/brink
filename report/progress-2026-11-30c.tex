@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Grid-search radii from the slope surface}
+\author{SlideVibes project}
+\date{30 November 2026 (third report)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Report 2026-11-30b found that every remaining rapid-drawdown difference
+except one was a search difference: on Slide's own critical circles the
+stages agree, but our grid search did not try Slide's radii.  The project owner
+pointed to the Slide2 help page Grid Search and decided (30 Nov 2026) to adopt
+Slide's radius rule, including a detail read from Slide's output (section 2).
+This report records the change and the full re-run.
+
+\section{The radius rule}
+
+\paragraph{Documented} (Slide2 help, Grid Search,
+\nolinkurl{rocscience.com/help/slide2/documentation/slide-model/slip-surfaces/circular-surfaces/grid-search},
+read verbatim 30 Nov 2026): ``the Slope Limits determine the `slope surface'
+\dots\ simply the segments of the External Boundary between the Slope
+Limits.  For each slip center in a grid, suitable Minimum and Maximum radii are
+determined, based on the distances from the slip center to the slope surface
+(see diagram below).  The Radius Increment \dots\ is the number of INTERVALS
+between the minimum and maximum radii circles''.  The diagram
+(\texttt{fig\_gridsearch2.gif}) shows the minimum circle grazing the slope
+surface and the maximum circle through the slope surface's end nearer the
+centre.
+
+\paragraph{From Slide's output} (not in the help; adopted by the project
+owner).  Slide's solved \#099\_1 and \#100 list every radius tried at every
+centre.  At all 441 centres of both models the radii are, to four digits,
+\[
+r_k = d_\text{min} + \Bigl(0.05 + 0.9\,\frac{k}{n}\Bigr)(d_\text{max} -
+d_\text{min}),\qquad k = 0,\dots,n,
+\]
+with $n$ the Radius Increment, $d_\text{min}$ the shortest distance from the
+centre to the slope surface and $d_\text{max}$ the distance to its nearer
+end: the documented range trimmed by 5\,\% at each end.
+
+\paragraph{Implementation.}  \texttt{gridsearch.slope\_surface} (the ground
+between the outermost slope limits, or the whole ground without limits) and
+\texttt{gridsearch.slope\_surface\_radii}; \texttt{GridSpec.radius\_rule =
+"slope\_surface"} is the default, \texttt{"model"} keeps the former rule (from
+grazing the ground to the largest circle inside the model).  Focus objects
+are unchanged.  It applies to the models' own grids and to the substitute
+grids of the models without one.
+
+\paragraph{Checks.}  \texttt{tests/test\_grid\_radii.py}: the radii equal
+Slide's at every centre of \#099\_1 and \#100 to $10^{-6}$ (relative), and a
+hand-computed case.  The searches now find Slide's critical circles:
+\begin{center}\small
+\begin{tabular}{lllrr}\toprule
+Model & Method & Critical circle (ours = Slide's) & SlideVibes & Slide\\\midrule
+\#099\_1 & Corps \#1 & (626.29, 523.42), $R$ 447.83 & 1.34603 & 1.345\\
+\#100 & Bishop & (87.28, 319.95), $R$ 318.83 & 1.21129 & 1.212\\
+\#098\_2 & Bishop & (81.07, 104.45), $R$ 87.29 & 1.07854 & 1.075\\\bottomrule
+\end{tabular}\end{center}
+(Before: 1.3367, 1.2033, 1.0842.)
+
+\paragraph{Two sets of slope limits} (one circle end in each).  The help
+does not say what the slope surface is then.  \#013's model file, as
+published, is set to a non-circular block search without search objects
+(\texttt{mode: 1}, \texttt{search: 0}; Slide reports ``no search objects are
+defined''); SlideVibes had analysed the circular grid that the file also
+holds.  The project owner re-solved it in Slide as a circular grid search
+(\nolinkurl{slide_runs/2026-11-30c}).  At all 441 centres Slide's radii are
+equally spaced from the larger of the distances to the two parts of the slope
+surface (the smallest circle reaching both) to the smaller of their far-end
+distances (the largest ending within both), \emph{without} the 5\,\% trim; an
+empty range gives one circle (\texttt{gridsearch.two\_set\_radii}; equal to
+Slide's to $10^{-6}$, \texttt{tests/test\_grid\_radii.py}).  15 models have two
+sets.  \#013: on Slide's critical circle SlideVibes gives Bishop 1.3080
+against 1.3145 ($-0.5$\,\%) --- the searches now agree and the remaining
+difference is the pore-pressure grid interpolation (as on \#012).
+
+\section{Faster runs}
+
+The project owner asked for faster runs (1 h 31 min).  Profiling showed that
+Spencer/GLE dominate: each evaluation of the moment residual solves for
+$\lambda$, which scanned $E(\lambda)$ in steps of 0.05 from the warm start and
+from 0 in both directions, each scan running to its first sign change or to
+$|\lambda| = 6$ --- about 120 futile marches in the direction away from the
+root.
+\begin{enumerate}[leftmargin=1.5em]
+\item The whole $\lambda$ solve and the moment residual are one compiled call
+  each (\texttt{\_kernels.solve\_lambda}, \texttt{moment\_at},
+  \texttt{moment\_at\_general} for composite/non-circular surfaces); before,
+  Python drove about ten compiled pieces per call.
+\item The scans run lazily: the four scans advance one step at a time, always
+  the one that could still produce the bracket with the smallest $|\lambda|$,
+  and a bracket is tried as soon as no scan can produce a nearer one.  The
+  brackets, their order and the roots are those of the full scans, so the
+  result is identical (checked on 3240 random cases, 139 without a root, and
+  by the kernel tests against the Python reference).
+\item Power-curve strength: the iteration on the base normal stresses stops at
+  a relative change of $10^{-6}$ instead of $10^{-9}$; on \#044 F changes by
+  $2\times10^{-9}$.
+\item The batch starts the slowest models first (by the previous run's
+  times), so the workers are not idle at the end.
+\end{enumerate}
+Measured on a tenth of \#042's grid, alone: 103.0 s $\to$ 90.5 s (1) $\to$
+76.2 s (2); a twentieth of \#044-powercurve: 116 s $\to$ 80 s (3).  Full
+batch: \textbf{58 min} (from 1 h 31 min), and all 250 models identical in
+status and headline value to $10^{-6}$ with the run before (3)--(4).  A first
+run with (1) and (4) only took 98 min: eight heavy models at once on four
+physical cores slowed the longest one down; (2) and (3) removed that.  The
+slowest models are now \#044-powercurve (53 min), \#057-composite (40 min)
+and \#045-powercurve (30 min).
+
+\section{Re-run}
+
+215 analysed, 35 skipped, no crash.  Against the batch before the radius
+rules (report 2026-11-30b), 70 models changed and 180 are unchanged.
+
+\input{tables/stage12_methods_2026-11-30c.tex}
+
+\input{tables/coverage_2026-11-30c.tex}
+
+\noindent Comparisons passing: \textbf{117} of 218 (115 in report
+2026-11-30b); within 1\,\%: 146 (146).  Problems passing in the ledger:
+\textbf{60} (56).  Gained: \#11, \#44, \#74, \#84, \#99, \#100.  Lost:
+\#13, \#83.
+
+\paragraph{Where it gains and where it loses.}  Slide's rules describe its
+\emph{grid search}.  On the models searched on their own grid they bring our
+circles onto Slide's: \#011 Bishop 1.0281 $\to$ 1.0321 (1.037), \#044 Spencer
+1.5204 $\to$ 1.5361 (1.536), \#099 Corps \#1, \#100 Bishop.  The losses are
+on models that Slide solves with Auto Refine or Slope Search, which we run on
+a substitute grid (\#014, \#074, \#083, \#086, \#091, \#093): there the rule is
+only another substitute, and it gains as often as it loses; and on \#013,
+where the search now agrees with Slide's and the pore-pressure grid is the
+remaining difference.
+{\footnotesize\input{tables/methods_diff_2026-11-30c.tex}}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: 236 passed (new: \texttt{test\_grid\_radii.py} with
+Slide's radii of \#099\_1, \#100 and \#013; the compiled moment residuals
+against the Python reference; the slope-limit filter test now runs on the
+former radius rule explicitly, as it tests the filter on a fixed set of
+circles).
+
+\section{Known limitations and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item The models Slide searches with Auto Refine / Slope Search are still
+  searched on a substitute grid (Auto Refine was implemented as documented on
+  28 Nov and not adopted; report 2026-11-28c).  Solved files listing Slide's
+  circles would allow the same check as for the grid radii.
+\item Pore-pressure grid interpolation (\#012, \#013: $-0.5$\,\% on Slide's
+  circle).
+\item \#075 non-circular: Spencer/GLE accept an implausible root (0.08 against
+  Janbu 0.52) --- not new, found in this run.
+\item \#099\_3 (Corps \#2 stage-1 normals), GLE \#011/\#078.
+\item Speed: the remaining large costs change results if reduced (e.g. the
+  25\,\% Spencer/GLE screen); not done without a decision.
+\end{itemize}
+
+\end{document}

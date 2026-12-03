@@ -1,0 +1,108 @@
+{
+ "file": "slope stability #008.slim",
+ "status": "ok",
+ "name": "slope stability #008",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 8,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified_noncircular": [
+  {
+   "surface": [
+    [
+     41.85,
+     27.75
+    ],
+    [
+     44.0,
+     26.5
+    ],
+    [
+     63.5,
+     27.0
+    ],
+    [
+     73.31,
+     40.0
+    ]
+   ],
+   "values": {
+    "bishop": 1.2505779497007579,
+    "fellenius": 1.2348934161601626,
+    "spencer": 1.2774337958515372,
+    "gle": 1.2616368590257274,
+    "janbu": 1.2944482561767257,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -12.54 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -20.12 kN/m)"
+     ]
+    },
+    "n_slices": 25,
+    "n_supports": 0,
+    "support_force": 0.0
+   }
+  }
+ ],
+ "best": {
+  "surface": [
+   [
+    41.85,
+    27.75
+   ],
+   [
+    44.0,
+    26.5
+   ],
+   [
+    63.5,
+    27.0
+   ],
+   [
+    73.31,
+    40.0
+   ]
+  ],
+  "values": {
+   "bishop": 1.2505779497007579,
+   "fellenius": 1.2348934161601626,
+   "spencer": 1.2774337958515372,
+   "gle": 1.2616368590257274,
+   "janbu": 1.2944482561767257,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -12.54 kN/m)"
+    ],
+    "gle": [
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -20.12 kN/m)"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 0.1191103458404541
+}

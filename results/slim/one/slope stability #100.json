@@ -1,0 +1,121 @@
+{
+ "file": "slope stability #100.slim",
+ "status": "ok",
+ "name": "slope stability #100",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 2,
+ "ponded_length": 300.016,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "rapid_drawdown": {
+  "method": "bbar",
+  "undrained": [
+   "soil1"
+  ]
+ },
+ "grid": {
+  "box": [
+   -19.5654454446531,
+   106.261726511972,
+   217.869460603234,
+   343.696632559859
+  ],
+  "nx": 20,
+  "ny": 20,
+  "radii": 11,
+  "focus": [],
+  "attempted": 4851,
+  "valid": 3932,
+  "slivers": 2,
+  "seconds": 47.57844853401184,
+  "slope_limits": [
+   [
+    0.0,
+    373.387
+   ]
+  ],
+  "outside_limits": 0,
+  "outside_model": 0,
+  "bishop_status_counts": {
+   "converged": 3932
+  },
+  "mp_screen": 0.25,
+  "mp_circles": 1094
+ },
+ "best": {
+  "center": [
+   87.28026227689611,
+   319.95314195507024
+  ],
+  "radius": 318.8307776163028,
+  "bishop_search": 1.210909670214143,
+  "values": {
+   "bishop": 1.210909670214143,
+   "fellenius": null,
+   "spencer": 1.2165908443835878,
+   "gle": 1.2163549772688342,
+   "janbu": null,
+   "status": {
+    "bishop": "converged",
+    "spencer": "converged",
+    "gle": "converged"
+   },
+   "drawdown_stages": {
+    "bishop": {},
+    "spencer": {},
+    "gle": {}
+   },
+   "n_slices": 25
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     87.28026227689611,
+     319.95314195507024
+    ],
+    "radius": 318.8307776163028,
+    "F": 1.210909670214143
+   },
+   "spencer": {
+    "center": [
+     63.536771672107385,
+     343.696632559859
+    ],
+    "radius": 343.42268432332605,
+    "F": 1.2165908443835878
+   },
+   "gle": {
+    "center": [
+     63.536771672107385,
+     343.696632559859
+    ],
+    "radius": 343.42268432332605,
+    "F": 1.2163549772688342
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.210909670214143,
+   "fellenius": null,
+   "spencer": 1.217698759751721,
+   "gle": 1.2175000870465222,
+   "janbu": null,
+   "status": {
+    "bishop": "converged",
+    "spencer": "converged",
+    "gle": "converged"
+   },
+   "drawdown_stages": {
+    "bishop": {},
+    "spencer": {},
+    "gle": {}
+   },
+   "n_slices": 25
+  }
+ },
+ "seconds": 80.38372778892517
+}

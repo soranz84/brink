@@ -1,0 +1,16 @@
+{
+ "file": "slope stability #102_2.slim",
+ "status": "skipped",
+ "name": "slope stability #102_2",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 7,
+ "reasons": [
+  "fe_seepage_pore_pressure",
+  "non_mohr_coulomb_strength"
+ ]
+}

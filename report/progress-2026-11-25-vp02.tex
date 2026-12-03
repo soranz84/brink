@@ -1,0 +1,405 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!50!black,citecolor=black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SlideVibes verification report VRP-02}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\definecolor{okgreen}{RGB}{0,120,60}
+\definecolor{warnamber}{RGB}{160,100,0}
+\newcommand{\pass}{\textcolor{okgreen}{\textbf{PASS}}}
+\newcommand{\warn}{\textcolor{warnamber}{\textbf{PARTIAL}}}
+
+\title{\textbf{SlideVibes Verification Report VRP-02}\\[4pt]
+\large Verification Problem \#2: ACADS 1(b) --- Homogeneous Slope with a\\
+Water-Filled Tension Crack (\emph{Slide} Verification Problem \#2)}
+\author{SlideVibes project}
+\date{25 November 2025}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+This report documents the second verification case for SlideVibes, an
+open-source limit-equilibrium slope-stability engine: \emph{Slide Verification
+Problem \#2}, the ACADS 1(b) homogeneous slope with a water-filled tension
+crack, from the Slide verification manual~\cite{rocscience2022}.  The problem
+requires (i)~finding the crack depth from the Craig formula printed in the
+manual ($z_c = 2c/\gamma\sqrt{k_a} = 3.81$~m), (ii)~truncating circular trial
+surfaces at the crack and applying the hydrostatic crack thrust to the sliding
+mass, and (iii)~searching a $20\times20$ centre grid with 11 radii per centre
+(4851 surfaces).  Bishop's, Spencer's and the general limit equilibrium methods
+reproduce the published factors of safety (1.596, 1.592, 1.592) within
+$2\times10^{-3}$; Janbu's corrected method returns 1.51 against a published
+1.489 (+1.5\%), the largest residual in this case and the only one we flag as
+unresolved.  The published critical circle, its crack location, and its
+Bishop FoS are all reproduced to published precision.
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+\hrule
+
+\section{Purpose and scope}
+
+This is the second report in the SlideVibes verification series
+(\emph{verification problem} = reproduce a published result of a commercial
+code; see VRP-01 for the first case, overall methodology, and the shared
+numerical infrastructure).  Scope: exactly the published problem statement,
+nothing more.  No claim is made about other problems, other codes, or design
+use of the software.
+
+\section{The problem as published}
+
+\subsection{Statement (from the Slide verification manual)}
+
+\begin{quote}
+``Problem \#2 has the same slope geometry as verification problem \#1, with the
+addition of a tension crack zone\ldots a suitable tension crack depth is
+required and water is assumed to have filled the tension crack.  The tension
+crack depth can be estimated from the following equations [Craig
+(1997)]: Depth $= (2c/\gamma) / \sqrt{k_a}$, $k_a = (1-\sin\phi)/(1+\sin\phi)$.
+In order to locate the critical slip surfaces, a slip center search grid of
+$20\times20$ intervals was used, with 11 circles per grid point, generating a
+total of 4851 slip surfaces.  Grid located at (31,\,49), (47,\,49), (31,\,34),
+and (47,\,34).  Tolerance is 0.0001.''
+\end{quote}
+
+\subsection{Geometry and material}
+
+Identical slope to VP1 --- (20,\,25) -- (30,\,25) -- (50,\,35) -- (70,\,35),
+base at $y = 20$~m --- but with stiffer soil and a water-filled tension crack:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+parameter & symbol & value & unit \\
+\midrule
+cohesion & $c'$ & 32.0 & kPa \\
+friction angle & $\phi'$ & 10.0 & deg \\
+unit weight & $\gamma$ & 20.0 & kN/m$^3$ \\
+pore pressure & \multicolumn{3}{l}{none in the slope body; crack fully water-filled} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The manual's Figure 2.1 shows a hatched ``tension crack zone'' approximately
+4~m deep over the whole slope (flat at $y = 21$ on the left flat, $y = 31$ on
+the crest).  The Craig depth is
+\begin{equation}
+z_c = \frac{2c'}{\gamma\sqrt{k_a}}, \qquad
+k_a = \frac{1-\sin\phi'}{1+\sin\phi'} = \tan^2\!\left(45^\circ - \tfrac{\phi'}{2}\right),
+\qquad z_c = \frac{2(32)}{20 \times 0.8391} = 3.81~\text{m},
+\end{equation}
+consistent with the figure (the printed $4$~m is $z_c$ rounded).  SlideVibes
+adopts $z_c = 3.81$~m (the manual's formula) as the base case; the sensitivity
+to the exact value is reported in Sect.~\ref{sec:discussion}.
+
+\subsection{Published results (manual, Table 2.2)}
+\label{sec:published}
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Method & Factor of safety \\
+\midrule
+Bishop (simplified) & 1.596 \\
+Spencer             & 1.592 \\
+GLE (Morgenstern--Price) & 1.592 \\
+Janbu corrected     & 1.489 \\
+\midrule
+Reference FoS (Giam) & 1.65 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The published Bishop critical circle has centre (37.562,\,43.223), radius
+$R = 20.228$~m, arc endpoints (28.782,\,25.000) and (53.776,\,31.130); the
+slip surface enters at the toe and exits \emph{inside the tension crack zone}
+at 3.87~m below the crest surface, leaving a 3.87~m vertical crack from
+31.130~m to 35.000~m, water-filled.
+
+\section{How the tension crack is modelled in SlideVibes}
+\label{sec:model}
+
+The manual specifies the crack depth formula and shows the geometry, but does
+not publish the algorithm Slide uses internally.  SlideVibes implements the
+standard engineering treatment of a tension crack:
+
+\paragraph{Boundary of the sliding mass.}  For a trial circle, the interval
+below the ground surface is found as usual.  The arc is then truncated at the
+first point (scanning from the toe toward the crest) at which its depth below
+the surface equals $z_c$; the mass boundary continues vertically from that
+point (the \emph{crack face}) to the surface.  Slices span only the
+``competent'' part of the arc; the crack face replaces the arc inside the
+zone.
+
+\paragraph{Water thrust.}  With the crack full of water, the resultant
+horizontal force on the crack face is $U = \tfrac{1}{2}\gamma_w z_c^2$
+($\gamma_w = 9.81$~kN/m$^3$), applied at $z_c/3$ above the crack bottom, i.e.\
+\begin{equation}
+U = \tfrac{1}{2}(9.81)(3.814)^2 = 71.3 \text{ kN/m}, \qquad
+y_{\text{app}} = y_{\text{arc}} + z_c/3 .
+\end{equation}
+For the published circle this acts at $y \approx 32.5$~m, directed downslope.
+The load enters every method as an external horizontal point load:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Bishop\slash Fellenius}: added to the driving moment about the
+        circle centre, $M_{\text{ext}} = (y_{\text{app}} - y_c)F_x$
+        ($F_x = -U$ for a left-facing slope), i.e.\ the denominator becomes
+        $\sum W\sin\alpha + M_{\text{ext}}/R$;
+  \item \textbf{Janbu}: added to the global horizontal equilibrium,
+        $\sum S/\cos\alpha = \sum W\tan\alpha - \sum F_x$ with $\sum F_x = -U$;
+  \item \textbf{Spencer/GLE} (Morgenstern--Price): per-slice horizontal load in
+        the interslice march, plus the same external moment in the moment
+        residual.
+\end{itemize}
+The sign convention was verified against the degenerate case $U \to 0$
+(recovering the VP1 machinery exactly) and by the requirement that $F$ must
+decrease when water is added (it does: Bishop 1.671 $\to$ 1.594 on the
+published circle).
+
+\paragraph{Janbu correction.}  $f_0 = 1 + b_1(d/L - 1.4(d/L)^2)$ with
+$b_1 = 0.5$ (c--$\phi$ soil), $d$ the maximum perpendicular distance of the
+arc from the arc chord, $L$ the chord length (unchanged from VP1; the chord is
+taken between the arc endpoints, i.e.\ between toe exit and arc--crack
+intersection).
+
+\section{Results}
+
+\subsection{Headline comparison}
+
+\begin{table}[h]
+\centering
+\caption{Factor of safety against the published values. ``Grid best'' is the
+minimum over the 4851-surface grid (Spencer/GLE/Janbu evaluated on the circles
+within Bishop FoS $+0.01$ of the grid minimum); ``refined'' adds a local
+minimisation from the grid best; ``published circle'' evaluates the circle
+reported in the manual (Sect.~\ref{sec:published}).}
+\begin{tabular}{lccccc}
+\toprule
+Method & Slide (published) & Grid best & Refined & Published circle \\
+\midrule
+Bishop & 1.596 & 1.5939 & 1.5895 & 1.5948 \\
+Spencer & 1.592 & 1.5894 & 1.5852 & 1.5908 \\
+GLE (half-sine M--P) & 1.592 & 1.5899 & 1.5856 & 1.5913 \\
+Janbu corrected & 1.489 & 1.4914 & 1.5060 & 1.5127 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bishop, Spencer and GLE agree with the published values to
+$\le 2\times10^{-3}$ on every row.  Janbu corrected agrees to $2.4\times10^{-2}$
+($1.5\%$); see Sect.~\ref{sec:discussion}.
+
+On the published circle, our truncation places the arc--crack intersection at
+$x = 53.82$~m, $y = 31.19$~m --- the manual reports $(53.776,\,31.130)$,
+i.e.\ within 6~cm.  Using $z_c = 3.87$~m (rather than the Craig-formula value
+3.81~m) reproduces the published point to the millimetre
+($x = 53.777$, $y = 31.130$); FoS is insensitive to the difference
+(Table~\ref{tab:sens}).
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity of the published-circle factors of safety to the crack
+depth convention (arc--crack truncation at depth $z_c$ below the surface).}
+\label{tab:sens}
+\begin{tabular}{lccccc}
+\toprule
+$z_c$ & Bishop & Spencer & GLE & Janbu corr. & arc--crack exit \\
+\midrule
+3.81 m (Craig formula, used throughout) & 1.5948 & 1.5908 & 1.5913 & 1.5127 & (53.819, 31.186) \\
+3.87 m (matches published exit point)    & 1.5940 & 1.5899 & 1.5905 & 1.5110 & (53.777, 31.130) \\
+4.00 m (zone depth printed in figure)    & 1.5922 & 1.5882 & 1.5887 & 1.5074 & (53.679, 31.000) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Slice-count convergence of Bishop FoS at the grid-best circle
+(centre (38.200, 42.250), $R = 19.107$~m).}
+\label{tab:convergence}
+\begin{tabular}{ccccc}
+\toprule
+slices & 20 & 40 & 80 & 160 \\
+\midrule
+FoS & 1.5934 & 1.5938 & 1.5939 & 1.5939 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/vp02_geometry.pdf}
+\caption{SlideVibes' critical surface (red, solid; refined Bishop) against the
+published Bishop surface (blue, dashed).  Both terminate where the arc reaches
+the crack depth below the ground surface; the near-vertical dashed/solid
+segments are the crack faces.  The blue dashed line parallel to the surface is
+the bottom of the tension-crack zone ($y = $ surface $-$ $z_c$).}
+\label{fig:geometry}
+\end{figure}
+
+\subsection{Grid-search details}
+
+Of 4851 attempted surfaces, 4832 were geometrically admissible and all gave a
+finite Bishop FoS.  The grid minimum is 1.5939 (centre (38.200, 42.250),
+$R = 19.107$~m); Spencer 1.5894 and GLE 1.5899 at the same circle, Janbu
+1.4914 at (37.400, 40.750), $R = 17.762$~m.  The distribution over the grid is
+dominated by large non-critical values (median 2.32; maximum $\sim
+1.2\times10^{4}$ for near-grazing circles); the minimum is again the only
+robust order statistic.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/vp02_radius_scan.pdf}
+\caption{Bishop FoS against circle radius for the grid centre nearest to the
+published critical centre.  The flat optimum near the published value (dashed
+line) is symptomatic of this problem's shallow FoS basin; the grid optimum
+(1.5939) and the published value (1.596) differ by less than the rounding of
+the published data.}
+\label{fig:scan}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why not bit-identical to Slide.}  Same three sources as VP1
+(Sect.~5 of VRP-01): the proprietary rule for the 11 radii per grid centre,
+the three-decimal published FoS, and non-public solver internals --- plus, for
+this problem, the unpublished detail set of the tension-crack implementation.
+The specific ambiguity: a tension-crack ``zone'' is shown in the manual figure
+(4~m deep) and a crack depth formula is given (3.81~m), but the manual does not
+state where in the zone the arc is allowed to terminate nor how the arc is
+stitched to the vertical crack beyond stating that the surface ``passes
+through'' the crack zone.  We implemented the standard convention (terminate at
+depth $z_c$, vertical crack to the surface, hydrostatic load on the crack
+face).  The published exit point (depth 3.87~m) and our default (3.81~m)
+differ by 6~cm and move no FoS by more than 0.003 (Table~\ref{tab:sens}), so
+the convention is not material at the precision of the published data.
+
+\paragraph{Janbu corrected: the one flag.}  Janbu corrected returns 1.513
+against a published 1.489 ($+0.024$, $+1.6\%$).  Bishop, Spencer and GLE all
+agree with the published values to better than $2\times10^{-3}$, so the
+discrepancy is isolated to the Janbu chain: Janbu simplified (1.417) and the
+$f_0$ correction (1.067).  Neither convention change we tried (chord vs.\
+horizontal-run for $L$, perpendicular vs.\ vertical for $d$) moves the result
+by more than $\sim$1\%; the published value would imply $f_0 \approx 1.051$
+instead of our 1.067, or a correspondingly different $d/L$ definition.  The
+residual is small, of the order of the semi-empirical nature of $f_0$, and we
+do not tune it away --- it is reported, not hidden.  The same caveat applies,
+at somewhat smaller magnitude, to VP1 (0.9915 vs 0.990).
+
+\paragraph{What was verified.}  (a)~Geometry: arc/truncation reproduces the
+published exit to 6~cm (3~mm with $z_c = 3.87$~m).  (b)~Bishop, Spencer, GLE:
+$\leq 2\times10^{-3}$ absolute, grid \emph{and} published circle, four
+different circle locations.  (c)~Grid protocol reproduces the published grid
+FoS to $2\times10^{-3}$.  (d)~Slice convergence $< 10^{-4}$ between 80 and
+160 slices.  (e)~The water model is sign-verified: removing the crack water
+raises FoS (1.594 $\to$ 1.671).
+
+\paragraph{What was not verified.}
+\begin{itemize}[leftmargin=1.6em]
+\item The internal truncation/cracking logic of Slide (undocumented); we
+  verified only against the published outputs.
+\item Janbu corrected is within 1.6\% --- \warn\ not a pass at VP1's tolerance.
+\item Multi-material cracks, crack through layered ground, and tension cracks
+  with partial filling (water above/below crack bottom) are not exercised.
+\item Pore pressures in the slope body: none (total-stress problem), as
+  published.
+\end{itemize}
+
+\section{Conclusions}
+
+SlideVibes reproduces Slide Verification Problem \#2 to within $2\times10^{-3}$
+in Bishop, Spencer and GLE, on both the grid protocol and the published
+critical circle, and the published crack geometry to within 6~cm.  The
+Janbu-corrected factor of safety is reproduced to 1.6\% and is flagged as the
+one imperfect reproduction, attributable to the undocumented $f_0$ internals.
+This closes the ACADS 1(a)/(b) pair.  Next: VP3 (ACADS 1(c), three-layer
+homogeneous slope), which exercises multi-material weight integration --- a
+capability VP1/VP2 could not reach.
+
+\appendix
+\section{Reproduction}
+\begin{verbatim}
+python -m pytest tests/ -q                 # 13 passed (~50 s)
+python verification/run_vp02.py            # writes results/vp02.json (~2 min)
+python verification/make_figures_vp02.py
+latexmk -pdf report/progress-2026-11-25-vp02.tex
+\end{verbatim}
+Raw results: \texttt{results/vp02.json} (all 4832 finite grid FoS values
+included).
+
+\section{Verification-status ledger}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Item & Status \\
+\midrule
+Geometry / crack truncation & \pass\ (exit within 6 cm of published) \\
+Bishop simplified & \pass\ (grid 1.594, published circle 1.595 vs 1.596) \\
+Spencer (constant $\lambda$) & \pass\ (1.589/1.591 vs 1.592) \\
+GLE (half-sine $\lambda$) & \pass\ (1.590/1.591 vs 1.592) \\
+Janbu corrected & \warn\ (1.511--1.513 vs 1.489; +1.6\%) \\
+Grid search protocol (4851 surfaces) & \pass\ ($\Delta$FoS $= 2\times10^{-3}$) \\
+Water-pressure path (crack) & \pass\ (sign-verified; Bishop 1.671 $\to$ 1.594) \\
+Pore-pressure path (slope body) & not exercised by this problem \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{rocscience2022}
+Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}.  Rocscience
+Inc., Toronto, 2022.  \S2, pp.~24--27.  (Source of the published problem data
+and Table 2.2.)
+
+\bibitem{giam1989}
+Giam, P.S.K. \& Donald, I.B.  Example problems for testing soil slope
+stability programs. \emph{Civil Engineering Research Report No.~8/1989}, Monash
+University, 1989.  ISSN 01556282.
+
+\bibitem{craig1997}
+Craig, R.F.  \emph{Soil Mechanics}, 6th ed.  Spon Press, London, 1997.
+(Tension-crack depth, as quoted in the manual.)
+
+\bibitem{bishop1955}
+Bishop, A.W.  The use of the slip circle in the stability analysis of slopes.
+\emph{G\'eotechnique} 5(1), 7--17, 1955.
+
+\bibitem{spencer1967}
+Spencer, E.  A method of analysis of the stability of embankments assuming
+parallel inter-slice forces.  \emph{G\'eotechnique} 17(1), 11--26, 1967.
+
+\bibitem{morgenstern1965}
+Morgenstern, N.R. \& Price, V.E.  The analysis of the stability of general
+slip surfaces.  \emph{G\'eotechnique} 15(1), 79--93, 1965.
+
+\bibitem{janbu1973}
+Janbu, N.  Slope stability computations.  In Hirschfeld, R.C. \& Poulos, S.J.
+(eds.), \emph{Embankment-Dam Engineering, Casagrande Volume}, John Wiley \&
+Sons, New York, 47--86, 1973.
+
+\bibitem{fellenius1936}
+Fellenius, W.  Calculation of the stability of earth dams.  \emph{Transactions
+of the 2nd Congress on Large Dams}, Washington, 4, 445--463, 1936.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #029.slim",
+ "status": "skipped",
+ "name": "slope stability #029",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 35,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 9,
+ "reasons": [
+  "undrained_strength_profile"
+ ]
+}

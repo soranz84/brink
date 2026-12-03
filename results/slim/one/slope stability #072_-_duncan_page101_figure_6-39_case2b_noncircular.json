@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #072_-_duncan_page101_figure_6-39_case2b_noncircular.slim",
+ "status": "skipped",
+ "name": "slope stability #072_-_duncan_page101_figure_6-39_case2b_noncircular",
+ "units": "imperial",
+ "direction": "left to right",
+ "slices": 10,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 4,
+ "n_cells": 21,
+ "reasons": [
+  "noncircular_search"
+ ]
+}

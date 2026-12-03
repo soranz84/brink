@@ -1,0 +1,105 @@
+{
+ "file": "slope stability #033.slim",
+ "status": "ok",
+ "name": "slope stability #033",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 5,
+ "n_cells": 15,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": true,
+ "specified": [
+  {
+   "center": [
+    327.62964142805,
+    386.404902239701
+   ],
+   "radius": 115.5041041942,
+   "values": {
+    "bishop": 1.3052043715297603,
+    "fellenius": 1.018767522454316,
+    "spencer": 1.3223498113604655,
+    "gle": 1.2673669471556168,
+    "janbu": 1.261116265119093,
+    "corps1": NaN,
+    "corps2": 1.4402018597933925,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged",
+     "corps1": "mp_denominator_below_0.2",
+     "corps2": "converged"
+    },
+    "n_slices": 25,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  },
+  {
+   "center": [
+    327.934045134976,
+    394.281059999446
+   ],
+   "radius": 123.706318908016,
+   "values": {
+    "bishop": 1.30627220727159,
+    "fellenius": 1.041073829743308,
+    "spencer": 1.3199889978955646,
+    "gle": 1.2710285058680852,
+    "janbu": 1.268443424584353,
+    "corps1": 1.4182685144961995,
+    "corps2": 1.3383394101218713,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged",
+     "corps1": "converged",
+     "corps2": "converged"
+    },
+    "n_slices": 25,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   327.62964142805,
+   386.404902239701
+  ],
+  "radius": 115.5041041942,
+  "values": {
+   "bishop": 1.3052043715297603,
+   "fellenius": 1.018767522454316,
+   "spencer": 1.3223498113604655,
+   "gle": 1.2673669471556168,
+   "janbu": 1.261116265119093,
+   "corps1": NaN,
+   "corps2": 1.4402018597933925,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged",
+    "corps1": "mp_denominator_below_0.2",
+    "corps2": "converged"
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "interval": null
+ },
+ "seconds": 0.32109713554382324
+}

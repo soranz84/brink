@@ -1,0 +1,529 @@
+{
+ "1": {
+  "bishop": 0.987,
+  "spencer": 0.986,
+  "gle": 0.986,
+  "janbu": 0.99
+ },
+ "2": {
+  "bishop": 1.596,
+  "spencer": 1.592,
+  "gle": 1.592,
+  "janbu": 1.489
+ },
+ "3": {
+  "bishop": 1.405,
+  "spencer": 1.375,
+  "gle": 1.374,
+  "janbu": 1.357
+ },
+ "4": {
+  "bishop": 1.016,
+  "spencer": 0.991,
+  "gle": 0.989,
+  "janbu": 0.965
+ },
+ "5": {
+  "bishop": 1.948,
+  "spencer": 1.948,
+  "gle": 1.948,
+  "janbu": 1.949
+ },
+ "6": {
+  "bishop": 2.208,
+  "spencer": 2.292,
+  "gle": 2.301,
+  "janbu": 2.073
+ },
+ "7": {
+  "spencer": 1.258,
+  "gle": 1.246,
+  "janbu": 1.275,
+  "_surface": "noncircular",
+  "_surface_sec": "7.2: 'its corresponding critical non-circular failure surface is calculated' (block search)",
+  "_erratum": "Table 7.2 of the manual lists Bishop 1.258, Spencer 1.246, GLE 1.275, Janbu corrected 1.258, but Figure 7.2 on the same page shows Spencer 1.258, and Slide's own solved model (slide_runs/2026-11-29c) gives Spencer 1.25792, GLE 1.24601, Janbu corrected 1.27539: the table's values are shifted by one row. Corrected 29 Nov 2026 to the figure and the solved model; no Bishop value (non-circular surface)."
+ },
+ "8": {
+  "spencer": 1.277,
+  "gle": 1.262,
+  "janbu": 1.294
+ },
+ "9": {
+  "spencer": 0.76,
+  "gle": 0.72,
+  "janbu": 0.734,
+  "_surface": "noncircular",
+  "_surface_sec": "9.2: 'The noncircular critical slip surface ... block search'"
+ },
+ "10": {
+  "bishop": 1.498,
+  "spencer": 1.5,
+  "gle": 1.5,
+  "janbu": 1.457
+ },
+ "11": {
+  "bishop": 1.037,
+  "spencer": 1.065,
+  "gle": 1.059,
+  "janbu": 1.077
+ },
+ "12": {
+  "bishop": 1.069,
+  "spencer": 1.079,
+  "gle": 1.077,
+  "janbu": 1.138
+ },
+ "13": {
+  "bishop": 1.314,
+  "spencer": 1.334,
+  "gle": 1.336,
+  "janbu": 1.306
+ },
+ "14": {
+  "bishop": 1.409,
+  "spencer": 1.319,
+  "gle": 1.414,
+  "janbu": 1.407,
+  "janbu_simpl": 1.253
+ },
+ "15": {
+  "bishop": 0.42,
+  "spencer": 0.409,
+  "gle": 0.437,
+  "janbu": 0.423,
+  "janbu_simpl": 0.396
+ },
+ "16": {
+  "bishop": 1.118,
+  "janbu_simpl": 1.046,
+  "janbu": 1.131,
+  "spencer": 1.118
+ },
+ "17": {
+  "bishop": 1.344,
+  "janbu_simpl": 1.178,
+  "spencer": 1.325
+ },
+ "18": {
+  "spencer": 1.01,
+  "_surface": "noncircular",
+  "_surface_sec": "18.4 Table 18.2: 'Noncircular - using Random search with Monte-Carlo optimization'"
+ },
+ "19": {
+  "spencer": 1.398,
+  "_surface": "noncircular",
+  "_surface_sec": "19.4: 'Noncircular - using Random search with Monte-Carlo optimization, convex surfaces only'"
+ },
+ "20": {
+  "bishop": 1.087,
+  "spencer": 1.093
+ },
+ "21": {},
+ "22": {
+  "ordinary": 1.3,
+  "spencer": 1.382,
+  "_surface": "composite",
+  "_surface_sec": "22.2/22.4: composite circular surface (Table 22.2)",
+  "bishop": 1.382,
+  "gle": 1.372
+ },
+ "23": {
+  "ordinary": 1.37,
+  "bishop": 1.192
+ },
+ "24": {
+  "ordinary": 1.439,
+  "bishop": 1.439
+ },
+ "25": {
+  "spencer": 1.051
+ },
+ "26": {
+  "spencer": 0.94
+ },
+ "27": {
+  "bishop": 1.396,
+  "janbu": 1.391,
+  "spencer": 1.402
+ },
+ "28": {},
+ "29": {
+  "janbu_simpl": 1.127,
+  "janbu": 1.168,
+  "spencer": 1.157,
+  "gle": 1.16
+ },
+ "30": {},
+ "31": {},
+ "32": {},
+ "33": {},
+ "34": {},
+ "35": {},
+ "36": {},
+ "37": {
+  "_sec": "37.4 Table 37.1: required reinforcement force 351 kN (XSTABL 345) and Fr 1.96 (2.044); a back analysis, no factor of safety of the slope to compare",
+  "_ledger": {
+   "label": "no FoS",
+   "value": null
+  }
+ },
+ "38": {},
+ "39": {
+  "spencer": 0.975
+ },
+ "40": {
+  "janbu_simpl": 0.944,
+  "_erratum": "Table 40.2 labels 0.944 \"Janbu Corrected\"; Slide 9.019 solved model (slide_runs/2026-11-30) gives Janbu simplified 0.944299 and Janbu corrected 1.01803 on the same surface (1 Dec 2026)"
+ },
+ "41": {
+  "bishop": 1.656,
+  "janbu_simpl": 1.563
+ },
+ "42": {
+  "spencer": 1.925
+ },
+ "43": {},
+ "44": {
+  "janbu_simpl": 0.921,
+  "spencer": 0.96,
+  "_note": "problem-level values are the power-curve rows; per-file values in published_by_file.json"
+ },
+ "45": {
+  "janbu_simpl": 2.559,
+  "spencer": 2.662,
+  "_note": "problem-level values are the power-curve rows; per-file values in published_by_file.json"
+ },
+ "46": {
+  "spencer": 2.534
+ },
+ "47": {
+  "janbu_simpl": 0.89
+ },
+ "48": {},
+ "49": {},
+ "50": {},
+ "51": {
+  "ordinary": 1.145,
+  "janbu_simpl": 1.112,
+  "spencer": 1.293,
+  "bishop": 1.278,
+  "corps2": 1.422,
+  "lowe_karafiath": 1.288,
+  "gle": 1.304,
+  "_sec": "51.4 Table 51.2, Slide column (Bishop, Corps 2, Lowe-Karafiath and GLE added 2 Dec 2026; previously only Ordinary, Janbu simplified and Spencer were transcribed)"
+ },
+ "52": {
+  "ordinary": 1.934,
+  "spencer": 2.017
+ },
+ "53": {},
+ "54": {},
+ "55": {
+  "spencer": 1.3
+ },
+ "56": {
+  "spencer": 1.29
+ },
+ "57": {
+  "spencer": 1.4,
+  "ordinary": 1.257
+ },
+ "58": {
+  "spencer": 1.145,
+  "bishop": 1.147,
+  "janbu_simpl": 1.061,
+  "lowe_karafiath": 1.175,
+  "ordinary": 1.129,
+  "_sec": "58.4 Table 58.3 circular, Slide column (Bishop, Janbu simplified, Lowe-Karafiath added 1 Dec 2026)"
+ },
+ "59": {
+  "spencer": 0.596,
+  "ordinary": 0.859
+ },
+ "60": {
+  "spencer": 1.009,
+  "bishop": 0.997,
+  "janbu_simpl": 1.041,
+  "lowe_karafiath": 1.021,
+  "ordinary": 0.997,
+  "_sec": "60.4 Table 60.3 circular, Slide column (Bishop, Janbu simplified, Lowe-Karafiath added 1 Dec 2026)"
+ },
+ "61": {
+  "janbu_simpl": 1.348,
+  "spencer": 1.468,
+  "_note": "problem-level values are the power-curve rows; per-file values in published_by_file.json"
+ },
+ "62": {},
+ "63": {
+  "spencer": 0.991,
+  "_surface": "noncircular",
+  "_surface_sec": "63.2: 'a path search with Monte-Carlo optimization'"
+ },
+ "64": {
+  "bishop": 2.447,
+  "spencer": 2.445,
+  "gle": 2.447,
+  "janbu": 2.43
+ },
+ "65": {
+  "bishop": 2.716,
+  "spencer": 2.736,
+  "gle": 2.744,
+  "janbu": 2.65
+ },
+ "66": {
+  "bishop": 2.307,
+  "spencer": 2.307,
+  "gle": 2.309,
+  "janbu": 2.29
+ },
+ "67": {
+  "bishop": 1.332,
+  "spencer": 1.328,
+  "gle": 1.327,
+  "janbu": 1.345
+ },
+ "68": {
+  "bishop": 1.241,
+  "spencer": 1.241,
+  "gle": 1.244,
+  "janbu": 1.385
+ },
+ "69": {
+  "bishop": 2.011,
+  "spencer": 2.026,
+  "gle": 2.027,
+  "janbu": 1.83
+ },
+ "70": {
+  "bishop": 1.603,
+  "spencer": 1.599,
+  "gle": 1.599
+ },
+ "71": {
+  "bishop": 1.141,
+  "spencer": 1.141,
+  "gle": 1.141
+ },
+ "72": {
+  "bishop": 1.149,
+  "spencer": 1.158,
+  "gle": 1.161
+ },
+ "73": {
+  "bishop": 1.762,
+  "janbu_simpl": 1.628,
+  "janbu": 1.736,
+  "spencer": 1.758,
+  "_sec": "73.4 Table 73.2, Slide circular column (was Duncan & Wright's until 28 Nov 2026)"
+ },
+ "74": {
+  "_sec": "74.4 Table 74.2, Slide circular column (was the Duncan & Wright reference column until 28 Nov 2026)",
+  "bishop": 1.228,
+  "janbu_simpl": 1.079,
+  "janbu": 1.174,
+  "spencer": 1.201
+ },
+ "75": {
+  "bishop": 1.468,
+  "gle": 1.466,
+  "spencer": 1.464
+ },
+ "76": {
+  "bishop": 1.068,
+  "spencer": 1.075,
+  "gle": 1.074
+ },
+ "77": {
+  "_sec": "77.4 Table 77.2 case 1, Slide circular column (was Duncan & Wright's until 28 Nov 2026)",
+  "bishop": 1.658,
+  "spencer": 1.724
+ },
+ "78": {
+  "bishop": 1.126,
+  "spencer": 1.2,
+  "gle": 1.186
+ },
+ "79": {
+  "bishop": 1.412,
+  "spencer": 1.4,
+  "gle": 1.404
+ },
+ "80": {
+  "bishop": 2.549,
+  "spencer": 2.545,
+  "gle": 2.55
+ },
+ "81": {
+  "bishop": 1.23,
+  "spencer": 1.209,
+  "gle": 1.217
+ },
+ "82": {
+  "bishop": 1.533,
+  "spencer": 1.54,
+  "gle": 1.54
+ },
+ "83": {
+  "bishop": 1.313,
+  "spencer": 1.285,
+  "gle": 1.294
+ },
+ "84": {
+  "bishop": 0.761,
+  "spencer": 0.756,
+  "gle": 0.762
+ },
+ "85": {
+  "bishop": 1.531,
+  "spencer": 1.884,
+  "gle": 1.575
+ },
+ "86": {
+  "bishop": 1.629,
+  "spencer": 1.62,
+  "gle": 1.622
+ },
+ "87": {
+  "bishop": 1.04,
+  "spencer": 1.097,
+  "gle": 1.168
+ },
+ "88": {
+  "bishop": 1.045,
+  "spencer": 1.043,
+  "gle": 1.043
+ },
+ "89": {
+  "bishop": 0.976,
+  "spencer": 0.971,
+  "gle": 0.971
+ },
+ "90": {
+  "bishop": 1.004,
+  "spencer": 1.002,
+  "gle": 1.004
+ },
+ "91": {
+  "bishop": 0.985,
+  "spencer": 0.964,
+  "gle": 0.963
+ },
+ "92": {
+  "bishop": 1.037,
+  "spencer": 1.111,
+  "gle": 1.111
+ },
+ "93": {
+  "bishop": 0.958,
+  "spencer": 0.957,
+  "gle": 0.956
+ },
+ "94": {
+  "bishop": 1.04,
+  "spencer": 1.129,
+  "gle": 1.194
+ },
+ "95": {
+  "_sec": "95.4 Table 95.2, Army Corps of Eng. 2-stage rapid drawdown",
+  "_ledger": {
+   "label": "RD Corps 2-stage",
+   "value": 1.347
+  }
+ },
+ "96": {
+  "_sec": "96.4 Table 96.2, Duncan-Wright-Wong 3-stage rapid drawdown",
+  "_ledger": {
+   "label": "RD DWW 3-stage",
+   "value": 1.443
+  }
+ },
+ "97": {
+  "_sec": "97.4 Table 97.2 (Slide): Corps 2-stage 0.823, Lowe-Karafiath 1.047, DWW 3-stage 1.043",
+  "_ledger": {
+   "label": "RD Corps 2-stage",
+   "value": 0.823
+  }
+ },
+ "98": {
+  "_sec": "98.4 Table 98.2 (Slide): Corps 2-stage 0.931, Lowe-Karafiath 1.075, DWW 3-stage 1.039",
+  "_ledger": {
+   "label": "RD Corps 2-stage",
+   "value": 0.931
+  }
+ },
+ "99": {
+  "_sec": "99.4 Table 99.2 (Slide): Corps 2-stage 1.345, Lowe-Karafiath 1.620, DWW 3-stage 1.534. (Until 28 Nov 2026 this entry held 0.97/1.086/1.017, which are #105's MMO values, filed under #99 by an extraction error.)",
+  "_ledger": {
+   "label": "RD Corps 2-stage",
+   "value": 1.345
+  }
+ },
+ "100": {
+  "_sec": "100.4 Table 100.2 (Slide), B-bar rapid drawdown",
+  "_ledger": {
+   "label": "RD B-bar",
+   "value": 1.212
+  }
+ },
+ "101": {
+  "_sec": "101.4 Table 101.2 (Slide), B-bar rapid drawdown",
+  "_ledger": {
+   "label": "RD B-bar",
+   "value": 1.417
+  }
+ },
+ "103": {
+  "_sec": "103 Results: MMO / uni-modal results shown in Figure 103.3 only, no table",
+  "_ledger": {
+   "label": "figures only",
+   "value": null
+  }
+ },
+ "104": {
+  "_sec": "104 Table 104.1, No Seismic scenario, uni-modal (MMO 1.359)",
+  "spencer": 1.36
+ },
+ "105": {
+  "_sec": "105 Table 105.1, uni-modal column (Janbu simplified 0.938 not recorded: the ledger's Janbu is corrected)",
+  "bishop": 0.976,
+  "spencer": 1.084,
+  "gle": 1.015
+ },
+ "106": {
+  "_sec": "106.2 Table 106.1, Slide2, no pile (spacing scenarios: 2 -> 1.54, 3 -> 1.43, 4 -> 1.33, 6 -> 1.25)",
+  "bishop": 1.14
+ },
+ "107": {
+  "_sec": "107 Table 107.4, equivalent cohesion method, grid search (circular); mesh method 1.378/1.392/1.394",
+  "bishop": 1.373,
+  "spencer": 1.386,
+  "gle": 1.387
+ },
+ "108": {
+  "_sec": "108 Table 108.4, equivalent cohesion method, grid search (circular); mesh method 1.835/1.839/1.837",
+  "bishop": 1.787,
+  "spencer": 1.791,
+  "gle": 1.791
+ },
+ "109": {
+  "_sec": "109 Table 109.2, block search (non-circular)",
+  "bishop": 1.799,
+  "spencer": 1.803,
+  "gle": 1.804
+ },
+ "110": {
+  "_sec": "110 Results: Figure 110.3 only (support force check 312.5 = 5*125/2), no FoS table",
+  "_ledger": {
+   "label": "figures only",
+   "value": null
+  }
+ },
+ "111": {
+  "_sec": "111: hand calculation of helical anchor capacity, no factor of safety",
+  "_ledger": {
+   "label": "no FoS",
+   "value": null
+  }
+ }
+}

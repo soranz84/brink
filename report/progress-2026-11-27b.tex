@@ -1,0 +1,316 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{graphicx}\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{bad}{RGB}{170,20,20}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Solver status, support force application, and the causes of the low minima}
+\author{SlideVibes project}
+\date{27 November 2026 (second report of the day)}
+
+\begin{document}
+\maketitle
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope of this iteration}
+
+The first report of 27 November 2026 made every solver return \texttt{nan}
+instead of an inadmissible number.  It left three items open, which are
+the scope of this report:
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Structured solver status.}  A bare \texttt{nan} says that a
+  solve failed but not why.  The GUI and the reports need the reason.
+\item \textbf{Verification Problem \#48}, a nailed wall with six specified
+  failure planes, compared plane by plane with the manual's Table 48.3.
+\item \textbf{The low minima.}  Several models (\#28, \#72, \#76, \#77 and the
+  ``infinite slope'' variants of \#79/\#81) gave factors of safety far below
+  the published values.
+\end{enumerate}
+
+Investigating items 2 and 3 found nine further defects or missing features in
+the engine and in the model reader.  Each is listed in Section~\ref{sec:changes}
+with the change and the test.  Several are gaps that the engine cannot yet
+model (water standing on the slope, undrained strength varying with depth,
+non-Mohr--Coulomb envelopes, the pile force direction).  Models that
+need them are now \emph{refused} rather than analysed incorrectly.
+
+\section{Changes made}\label{sec:changes}
+
+\begin{longtable}{p{0.04\textwidth}p{0.42\textwidth}p{0.46\textwidth}}
+\toprule
+\# & Finding & Change \\ \midrule\endhead
+1 & A failed solve returned \texttt{nan} with no reason. &
+  \texttt{SolveStatus} and \texttt{Solution(F, status, iterations, warnings)}
+  in \texttt{lem.py}; a \texttt{*\_solve} form for every method; the grid
+  search counts statuses per circle; the per-problem reports state why no
+  admissible surface was found. \\
+2 & The Morgenstern--Price check for a tensile effective base normal $N'$
+  unpacked the closing interslice force instead of $N'$, so \emph{it never
+  ran} (the README claimed it did). &
+  \texttt{\_march\_flat} returns $N'$; a tensile $N'$ is recorded as a
+  \emph{warning} on a converged solution, not a rejection (the published VP1
+  GLE circle has $N'=-0.03$\,kN/m on its 0.9\,kN crest slice out of 948\,kN). \\
+3 & Every support was applied as an \emph{active} force, whatever the
+  model declared. &
+  \texttt{reinforcement.apply\_supports}: active = external force; passive =
+  normal component as a force plus the tangential component as extra base
+  shear resistance (mobilised with $1/F$, like cohesion). \\
+4 & A specified surface whose end lies exactly at the toe of a vertical face
+  was extended through the foundation to the model base (\#48). &
+  \texttt{PolylineSurface.with\_ends\_on\_ground} leaves an end that is
+  already on the ground. \\
+5 & The sliding direction was guessed from the geometry; the guess was wrong
+  on 35 of the 250 models. & The model's declared \texttt{direction:} is
+  used; the guess is only a fallback and the source is recorded. \\
+6 & The grid search minimised the bare slope (no external loads, supports or
+  seismic coefficient, different slicing) and only the chosen circle saw the
+  loads.  Spencer/GLE also missed distributed loads. &
+  The search calls the same evaluation that produces the reported value;
+  every method gets the distributed loads. \\
+7 & Search \emph{focus} objects declared in the model were ignored. &
+  Point focus: every circle passes through the point.  Tangent line focus:
+  every circle is tangent to the line segment.  Object types whose meaning is
+  not documented are refused. \\
+8 & Water standing above the ground surface (reservoir, ponding) supplied
+  the pore pressure on the slice bases but not its weight on the slope, which
+  biases $F$ low. & Not implemented.  Models with ponded water over more than
+  0.5\,\% of the model width are \emph{refused} (37 files have ponding; 25
+  of them were not already skipped for another reason). \\
+9 & Material \texttt{type: 3} (\emph{infinite strength}, a slip-surface
+  exclusion zone in Slide's documented feature list) was read as
+  $c=\varphi=0$, i.e.\ as the \emph{weakest} material (\#60, \#79/\#81
+  ``inf-s''). & Regions of type 3 are marked excluded; a trial surface whose
+  slice base passes through one is not a candidate (status
+  \texttt{crosses\_infinite\_strength}). \\
+10 & Undrained strength varying with depth (\texttt{type: 1},
+  \texttt{ctype} 1/2 with a rate \texttt{dc}$\neq0$) was read as a constant
+  $c_u$; power-curve and discrete-function envelopes (types 11, 13) as
+  $c=\varphi=0$.  Evidence: \#84 cz-0, cz-5, cz-10 and cz-15 all gave the
+  identical 0.7553. & These materials are \emph{refused} (22 more files);
+  constant $c_u$ (\texttt{dc}$=0$) is still analysed. \\
+\bottomrule
+\end{longtable}
+
+\section{Methods, assumptions and inputs}
+
+\paragraph{Solver status.}  The statuses are \texttt{converged},
+\texttt{no\_driving\_mass}, \texttt{not\_converged}, \texttt{non\_positive\_F},
+\texttt{trivial\_root} ($F<10^{-6}$), \texttt{m\_alpha\_nonpositive},
+\texttt{no\_root\_in\_range}, \texttt{admissibility\_unchecked} and
+\texttt{invalid\_geometry}.  $F$ is \texttt{nan} unless the status is
+\texttt{converged}.  \texttt{STATUS\_MESSAGES} holds plain-language text for
+the GUI.  The trivial-root threshold $10^{-6}$ is a chosen value, not a
+derived one.
+
+\paragraph{Support force application.}  Following the support tutorial of the
+Slide user's guide \cite{slidetut}, with $R$ the resisting and $D$ the driving
+force along the base and the support force resolved into $T_N$ (normal to the
+base) and $T_S$ (along it):
+\[
+F_\text{active}=\frac{R+T_N\tan\varphi}{D-T_S},\qquad
+F_\text{passive}=\frac{R+T_N\tan\varphi+T_S}{D}.
+\]
+In the model file \texttt{fa: 0} is active and \texttt{fa: 1} passive
+(confirmed on \#85, whose two cases differ only in that flag).  Nails and
+tiebacks act along their axis.  The force direction of a \emph{micro-pile} is
+not documented in the material available to the project (see
+Section~\ref{sec:lim}).
+
+\paragraph{Search focus.}  The verification manual \cite{vm} uses a focus point
+so that the examined surfaces ``pass through the toe'' (\#37, \#59; also \#20).
+The model files store a focus line with the flag \texttt{tangent: yes}.  With
+focus objects, the search makes one circle per centre per object, and the
+radius increment is not used.  For a line, a centre whose perpendicular foot
+falls outside the segment contributes no circle.  This rule is our own
+reading and is stated so it can be checked.
+
+\paragraph{Acceptance rule} (unchanged): $|\Delta|\le\max(0.005,\ 0.5\,\%)$ of
+the published value.
+
+\section{Verification}
+
+\subsection{Automated tests}
+
+\begin{center}\small
+\begin{tabular}{p{0.38\textwidth}p{0.52\textwidth}}
+\toprule
+Test file & What it checks \\ \midrule
+\texttt{test\_solver\_admissibility.py} & Each status is produced by a
+  constructed case (no driving mass, non-convergence, $F\le0$, trivial root,
+  no root in range); the float wrappers equal \texttt{Solution.F}; VP1 Spencer
+  0.986 with no warning, GLE 0.986 with one tension warning. \\
+\texttt{test\_support\_application.py} & Rigid block on a plane, active and
+  passive, four support inclinations: the engine equals the closed form above
+  to $10^{-9}$ (relative).  Passive $<$ active when $F>1$. \\
+\texttt{test\_model\_inputs.py} & Direction mapping; a toe end is not
+  extended, an interior end is; ponded-water detection. \\
+\texttt{test\_search\_focus.py} & Point and tangent-line radii; the grid
+  search makes only circles through the point / tangent to the line. \\
+\bottomrule
+\end{tabular}\end{center}
+
+\noindent Result: \input{tables/pytest_summary_2026-11-27b.tex}
+
+\subsection{Verification Problem \#48: plane by plane}
+
+The model stores the six failure planes of Table~48.3 \cite{vm}.  They were
+evaluated with Janbu (force equilibrium, $f_0=1$ on a plane) and the nails
+both as declared (passive) and, for comparison, as active
+(\texttt{verification/make\_figure\_vp048.py}).
+
+\begin{center}\small
+\input{tables/vp048_planes.tex}
+\end{center}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\textwidth]{figs/vp048_planes.pdf}
+\caption{\#48: factor of safety against failure-plane angle.  Slide and
+Sheahan (2003) values are transcribed from Table~48.3 of the verification
+manual; SlideVibes values are computed.}
+\end{figure}
+
+From $60^\circ$ to $70^\circ$, SlideVibes (passive) agrees with the original
+reference (Sheahan 2003) to within 0.05\,\% (0.33\,\% at $55^\circ$; at the
+flatter planes it lies between Slide and Sheahan), and a hand calculation of the
+rigid block at $70^\circ$ gives 0.8867.  Slide's column is up to 3.9\,\%
+higher.  The model's method bitmask (262) selects Bishop, Janbu simplified
+and Janbu corrected, and the manual does not say which of these Table~48.3
+reports.  The difference is \emph{not} tuned away.  It is recorded as unexplained
+against Slide and agreeing with the original reference.  The companion
+problem \#47 now gives 0.8871 against 0.890 ($-0.33\,\%$, passes), and
+Sheahan's value is 0.887.
+
+\subsection{Verification Problem \#54 (pile): result withdrawn}
+
+The earlier ledger listed \#54 ``with pile'' as passing (Bishop 1.1954 against
+1.193).  That value came from applying a \emph{passive} pile as an active
+force.  On the published critical circle the result depends on the
+undocumented pile force direction:
+
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+Pile force direction & passive (as declared) & active \\ \midrule
+along the pile axis & 1.1776 & 1.1954 \\
+tangential to the slip surface & 1.2038 & 1.2287 \\
+perpendicular to the pile & 1.1728 & 1.1838 \\
+\midrule published (Slide, Bishop) & \multicolumn{2}{c}{1.193} \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent The axial direction is kept.  The problem is reported as
+\textbf{not verified}.  The grid search with the passive pile now finds a
+lower circle than the published one (Table~\ref{tab:diff}).
+
+\subsection{The low minima, case by case}
+
+Bishop (Janbu where only Janbu applies) on the primary model files that motivated
+item~3, before this iteration and now.  ``Refused'' means that the model needs
+a capability the engine lacks, so no value is reported.
+
+\begin{center}\small
+\begin{tabular}{lccl}\toprule
+Model & before & now & cause \\ \midrule
+\#28 Example 1, layer 2 & 0.2725 & 1.1275 & focus line ignored (published 1.128) \\
+\#28 Example 3, layer 2 & 0.6739 & 2.2435 & focus line ignored \\
+\#29 & 0.0886 & refused & $c_u$ varying with depth; ponded water \\
+\#60 & 0.557 & 1.1412 & infinite-strength zone read as $c=\varphi=0$; focus point \\
+\#72 case 1a & 0.4943 & refused & ponded water (also wrong direction) \\
+\#76 & 0.3359 & refused & ponded water (also wrong direction) \\
+\#77 & no surface & refused & ponded water (also wrong direction) \\
+\#79 inf-s & 0.2486 & 1.5382 & infinite-strength zone read as $c=\varphi=0$ \\
+\#81 inf-s & 0.1137 & 1.1752 & infinite-strength zone read as $c=\varphi=0$ \\
+\#84 cz-5 & 0.7559 & refused & $c_u$ varying with depth read as constant \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent No published value is attached to the ``inf-s'' variants in the
+project's transcription of the manual, so their new values are not claimed as
+verified.  \#60 remains flagged against the published Spencer 1.009; Spencer
+finds no root on its critical circle, which carries a 5.2\,MN/m passive
+support.
+
+\subsection{Effect on the verification set}
+
+The full set was re-run with changes 1--6
+(\texttt{results/slim/batch\_run\_2026-11-27b.log}).  The models that declare
+a search focus, carry ponded water or use the affected material types were
+then re-run with changes 7--10; \texttt{results/slim/batch.json} is assembled
+from the per-file results.
+The tables below (generated by \texttt{verification/compare\_batches.py})
+count the statuses and list every model whose status or headline value
+changed against the batch archived before this iteration
+(\texttt{results/slim/batch\_2026-11-27\_before-status-passive-direction.json}).
+``M'' is the method of the headline value (B Bishop, J Janbu).
+
+\phantomsection\label{tab:diff}
+\input{tables/stage2_diff.tex}
+
+\subsection{Coverage after this iteration}
+
+\begin{center}\small
+\input{tables/coverage_2026-11-27b.tex}
+\end{center}
+
+\section{Known limitations and unresolved questions}\label{sec:lim}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Ponded water} is not modelled.  The 37 affected files (including
+  \#29, \#42, \#65, \#66, \#68--\#70, \#72, \#76, \#77, \#92, \#102) are
+  refused.  Values reported for them before this iteration are void.
+\item \textbf{Micro-pile force direction} is undocumented; \#54 is not
+  verified.
+\item \textbf{\#48}: the method behind Slide's Table~48.3 column is not stated.
+\item \textbf{\#85} (passive support) is analysed only on the Janbu
+  non-circular path and remains far from the published Bishop values.
+\item \textbf{Search focus}: the reading of a tangent focus line (no circle
+  when the perpendicular foot is off the segment) is ours.  Slide may handle
+  the ends differently.
+\item Bishop and Janbu do not yet warn on a tensile base normal; only
+  Morgenstern--Price does.
+\item The trivial-root threshold $F<10^{-6}$ is a chosen value.
+\item \textbf{Depth-varying $c_u$, power-curve and discrete-function
+  envelopes} are refused (Table in the campaign summary).  Values reported
+  for \#23, \#29, \#30, \#31, \#73, \#83 (profile with $c_u$ gradient) and
+  \#84 cz-5/10/15 before this iteration are void.
+\item The coverage counts fell (Table above): files that were analysed with
+  a wrong material, a missing water load or an ignored search constraint are
+  now refused or re-analysed.  More files pass the acceptance rule than
+  before (49 against 37 comparisons), on fewer analysed files.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item Ponded water as a hydrostatic surface pressure normal to the ground,
+  verified against the identity ``fully submerged slope = dry slope with
+  buoyant unit weight'' (exact for Bishop), then the 37 refused files.
+\item Undrained strength varying with depth (\texttt{dc}, \texttt{cdatum}):
+  needs the slice-base depth below the ground or the datum; 29 files.
+\item Tensile-$N'$ warnings for Bishop and Janbu.
+\item \#85: Bishop on the specified circular surfaces with passive supports.
+\item A desktop GUI view of \texttt{Solution.status} and warnings.
+\end{enumerate}
+
+\section{References and provenance}
+
+\begin{thebibliography}{9}
+\bibitem{vm} Rocscience Inc. (2022). \emph{Slide2 Slope Stability Verification
+  Manual}.  Published values and problem definitions are cited, not
+  redistributed.
+\bibitem{slidetut} Rocscience Inc. \emph{Slide Tutorial Manual}, support
+  tutorial (active and passive support force application), pp.~146--148.
+\bibitem{sheahan} Sheahan, T.\,C. (2003), as tabulated in \cite{vm},
+  Table~48.3.
+\end{thebibliography}
+
+\noindent Code: \texttt{slidevibes/lem.py}, \texttt{reinforcement.py},
+\texttt{gridsearch.py}, \texttt{geometry.py}, \texttt{slim.py},
+\texttt{slimmodel.py}; drivers in \texttt{verification/}.  Data: the
+published \texttt{.slim} model files of the Slide2 verification set, used
+only as numerical inputs.
+
+\end{document}

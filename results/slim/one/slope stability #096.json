@@ -1,0 +1,107 @@
+{
+ "file": "slope stability #096.slim",
+ "status": "ok",
+ "name": "slope stability #096",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 12,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 23,
+ "ponded_length": 294.5,
+ "direction_source": "model",
+ "composite_surfaces": true,
+ "rapid_drawdown": {
+  "method": "dww",
+  "undrained": [
+   "soil1",
+   "soil2"
+  ]
+ },
+ "specified": [
+  {
+   "center": [
+    169.5,
+    210.0
+   ],
+   "radius": 209.9,
+   "values": {
+    "bishop": 1.4433928008789187,
+    "fellenius": null,
+    "spencer": 1.4470835898849814,
+    "gle": 1.4449265982086485,
+    "janbu": null,
+    "status": {
+     "bishop": "converged",
+     "spencer": "converged",
+     "gle": "converged"
+    },
+    "drawdown_stages": {
+     "bishop": {
+      "F1": 2.212086495627325,
+      "F2": 1.5237775271631646,
+      "F3": 1.4433928008789187,
+      "stage3_drained_slices": 3
+     },
+     "spencer": {
+      "F1": 2.216599080493949,
+      "F2": 1.5259828517166678,
+      "F3": 1.4470835898849814,
+      "stage3_drained_slices": 3
+     },
+     "gle": {
+      "F1": 2.216240514596954,
+      "F2": 1.5258077480068915,
+      "F3": 1.4449265982086485,
+      "stage3_drained_slices": 3
+     }
+    },
+    "n_slices": 12
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   169.5,
+   210.0
+  ],
+  "radius": 209.9,
+  "values": {
+   "bishop": 1.4433928008789187,
+   "fellenius": null,
+   "spencer": 1.4470835898849814,
+   "gle": 1.4449265982086485,
+   "janbu": null,
+   "status": {
+    "bishop": "converged",
+    "spencer": "converged",
+    "gle": "converged"
+   },
+   "drawdown_stages": {
+    "bishop": {
+     "F1": 2.212086495627325,
+     "F2": 1.5237775271631646,
+     "F3": 1.4433928008789187,
+     "stage3_drained_slices": 3
+    },
+    "spencer": {
+     "F1": 2.216599080493949,
+     "F2": 1.5259828517166678,
+     "F3": 1.4470835898849814,
+     "stage3_drained_slices": 3
+    },
+    "gle": {
+     "F1": 2.216240514596954,
+     "F2": 1.5258077480068915,
+     "F3": 1.4449265982086485,
+     "stage3_drained_slices": 3
+    }
+   },
+   "n_slices": 12
+  },
+  "interval": null
+ },
+ "seconds": 0.213395357131958
+}

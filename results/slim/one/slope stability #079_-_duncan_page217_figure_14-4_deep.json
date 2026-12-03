@@ -1,0 +1,156 @@
+{
+ "file": "slope stability #079_-_duncan_page217_figure_14-4_deep.slim",
+ "status": "ok",
+ "name": "slope stability #079_-_duncan_page217_figure_14-4_deep",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 5,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "grid": {
+  "box": [
+   26.0,
+   36.5,
+   104.0,
+   54.5
+  ],
+  "nx": 20,
+  "ny": 20,
+  "radii": "focus",
+  "focus": [
+   {
+    "type": "line_tangent",
+    "a": [
+     20.0,
+     0.1
+    ],
+    "b": [
+     105.0,
+     0.1
+    ]
+   }
+  ],
+  "attempted": 261,
+  "valid": 259,
+  "slivers": 0,
+  "seconds": 4.013662815093994,
+  "slope_limits": [
+   [
+    0.0,
+    130.0
+   ]
+  ],
+  "outside_limits": 0,
+  "outside_model": 0,
+  "bishop_status_counts": {
+   "converged": 259,
+   "m_alpha_below_0.2": 2
+  },
+  "edge_moves": {
+   "boxes": [
+    {
+     "box": [
+      26.0,
+      36.5,
+      104.0,
+      54.5
+     ],
+     "bishop_min": 1.4141289087274573
+    }
+   ],
+   "bracketed": true
+  },
+  "mp_screen": 0.25,
+  "mp_circles": 183
+ },
+ "best": {
+  "center": [
+   57.2,
+   48.2
+  ],
+  "radius": 48.1,
+  "bishop_search": 1.4141289087274573,
+  "values": {
+   "bishop": 1.4141289087274573,
+   "fellenius": 1.321141542539124,
+   "spencer": 1.4043188656908794,
+   "gle": 1.410546655387481,
+   "janbu": 1.3535669804865607,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     57.2,
+     48.2
+    ],
+    "radius": 48.1,
+    "F": 1.4141289087274573
+   },
+   "fellenius": {
+    "center": [
+     57.2,
+     46.4
+    ],
+    "radius": 46.3,
+    "F": 1.321141542539124
+   },
+   "janbu": {
+    "center": [
+     57.2,
+     41.9
+    ],
+    "radius": 41.8,
+    "F": 1.3535669804865607
+   },
+   "spencer": {
+    "center": [
+     57.2,
+     48.2
+    ],
+    "radius": 48.1,
+    "F": 1.4043188656908794
+   },
+   "gle": {
+    "center": [
+     57.2,
+     48.2
+    ],
+    "radius": 48.1,
+    "F": 1.410546655387481
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.4141289087274573,
+   "fellenius": 1.3220316283834028,
+   "spencer": 1.4043188656908794,
+   "gle": 1.410546655387481,
+   "janbu": 1.3644766158637713,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 6.242245674133301
+}

@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #038-1 (h=61m).slim",
+ "status": "skipped",
+ "name": "slope stability #038-1 (h=61m)",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 7,
+ "reasons": [
+  "fe_seepage_pore_pressure"
+ ]
+}

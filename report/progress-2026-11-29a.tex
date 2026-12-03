@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large An engine check against Slide's own results for \#73,\\
+and a slip-surface defect it found}
+\author{SlideVibes project}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner ran Slide on the two \#73 models and supplied the solved
+files.  A solved file contains Slide's results file (\texttt{.s01}), which
+lists every circle the search analysed with its factor of safety for each
+method (1295 valid circles for \#73).  These were used as reference values:
+our engine was run on the same circles.  The order in which Slide generated
+them was not used.
+
+\section{Engine check on Slide's circles}
+
+\texttt{verification/compare\_slide\_circles.py} evaluates every circle
+with the batch's own evaluator (same tension crack, water, slicing) and
+compares it with Slide's value (\texttt{verification/slide\_s01.py} reads
+the file).
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{before the fix} & \multicolumn{2}{c}{after the fix} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & median $\Delta$ & 95th pct.\ $|\Delta|$ & median $\Delta$ & 95th pct.\ $|\Delta|$ \\ \midrule
+Bishop & $-0.07$\,\% & 87\,\% & $-0.05$\,\% & 0.32\,\% \\
+Janbu corrected & $-0.02$\,\% & 74\,\% & $-0.04$\,\% & 0.40\,\% \\
+Spencer & $0.00$\,\% & 86\,\% & $+0.02$\,\% & 0.32\,\% \\
+GLE & $-0.04$\,\% & 86\,\% & $0.00$\,\% & 0.35\,\% \\
+\bottomrule\end{tabular}\\[2pt]
+{\footnotesize Circles with Slide factor of safety below 2.5 (784--1110 per method).}
+\end{center}
+
+\paragraph{The defect.}  The disagreeing circles all left the slope at its
+toe corner.  Slide's critical circle (centre 129.58, 123.57, radius 157.75)
+leaves the steep lowest face at $x=97.44$, is above the ground for about
+0.7\,m and dips back in under the flat ground beyond the toe.
+\texttt{circle\_ground\_interval} scanned the arc at 100 points (spacing
+1.3\,m here), missed the gap and extended the sliding mass to the model edge
+at $x=145$: Bishop 3.28 against Slide's 1.762.  The scan now includes the
+ground-surface vertices.  Over one straight ground segment, ground minus arc
+is concave, so it cannot become negative between two positive ends: every
+such gap contains a vertex and is found.  A test covers this circle.
+
+\section{\#73 itself}
+
+Our minimum stays at 1.167, on a circle (centre 63.8, 66.0, radius 68.91)
+that starts at the bottom of the crack zone like all of Slide's circles and
+leaves the slope on the lower bench at (76.3, $-1.8$), inside the slope
+limits.  None of Slide's 1295 circles comes near it.  On every circle Slide
+did analyse we agree within a few tenths of a per cent, so the difference is
+most likely that Slide's search did not reach this mechanism.  This is not
+verified until Slide's factor of safety on that circle is known; the project
+owner has been asked to compute it.
+
+\section{Effect on the verification set}
+
+The full set was re-run (the fix changes the engine).  Against the batch
+before it (\nolinkurl{results/slim/batch_2026-11-28c_pre-interval-fix.json}):
+
+\input{tables/stage7_methods_2026-11-29.tex}
+
+\noindent No comparison crossed the acceptance limit: 71 of 184 pass, as
+before; 87 are within 1\,\% (85 before).  \#027 moved from $+12$\,\% to
+$-0.6$\,\% for Bishop, Spencer and Janbu; \#060 Spencer from 1.183 to 0.996
+(published 1.009).
+
+\section{Next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item Slide's factor of safety on our \#73 circle.
+\item The same check on solved \#085 and \#092 files, if supplied.
+\end{itemize}
+
+\noindent Data: \nolinkurl{slide_runs/2026-11-28/} (solved files and the
+circle-by-circle comparison, outside the repository); code:
+\texttt{slidevibes/geometry.py} (\texttt{circle\_ground\_interval}),
+\texttt{verification/slide\_s01.py}, \texttt{compare\_slide\_circles.py}.
+
+\end{document}

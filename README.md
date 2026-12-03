@@ -1,0 +1,280 @@
+# SlideVibes
+
+An open-source limit-equilibrium (LEM) slope-stability engine, built from scratch
+and verified against the published verification problems of commercial software.
+The first verification target is **Slide Verification Problem #1** (the ACADS 1(a)
+homogeneous slope); see `report/` for the verification report.
+
+> **Status.** Research code under verification. Not yet certified for design
+> use. See `report/overview.pdf` for exactly what has and
+> has not been verified, problem by problem.
+
+
+## What is here
+
+```
+slidevibes/           the package
+  geometry.py        ground surface, materials, circular trial surfaces
+  lem.py             Fellenius, Bishop simplified, Morgenstern-Price (Spencer / GLE)
+  gridsearch.py      Slide-style centre-grid + radius search for the critical circle
+verification/
+  run_vp01.py        reproduces Slide Verification Problem #1 end-to-end
+  run_vp02.py        reproduces Slide Verification Problem #2 (tension crack)
+  run_vp03.py        reproduces Slide Verification Problem #3 (three layers)
+  make_figures_vp01.py / _vp02.py / _vp03.py
+tests/               pytest suite (identities + published-value checks)
+report/              LaTeX report of the verification study
+results/             machine-readable results (JSON) used by the report
+```
+
+## Quick start
+
+```bash
+pip install -e .[dev]
+pip install -e .[fast]     # optional: numba-compiled Spencer/GLE kernels
+python -m pytest tests/ -q
+python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
+```
+
+numba is optional. With it, the Morgenstern–Price slice march, the λ scan and
+the λ root (Brent's method, ported from SciPy's BSD-licensed `brentq`) run as
+compiled kernels; without it the pure-Python code runs. Both paths give
+bit-identical factors of safety (`tests/test_kernels.py`; the port is checked
+against `scipy.optimize.brentq` itself).
+
+## Methods implemented
+
+| Method | Status | Notes |
+|---|---|---|
+| Fellenius (ordinary method of slices) | implemented | diagnostic only |
+| Bishop simplified | implemented, verified | fixed-point, tol 1e-12 |
+| Spencer (Morgenstern–Price, constant λ) | implemented, verified | |
+| GLE / Morgenstern–Price (half-sine λ) | implemented, verified | |
+| Janbu simplified + corrected (f₀) | implemented, verified | d = arc-to-chord perpendicular, L = chord length |
+| Tension crack (depth or polyline, dry or water-filled) | implemented, verified | VP2 / #2, #56 |
+| Reinforcement (tieback, nail, geosynthetic, pile) | implemented; active/passive verified against the block closed form | #54 pile **not verified**: passive 1.1776 vs 1.193 (pile force direction undocumented, see the progress report) |
+| Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3 %); #48 0.8869 vs Slide 0.922 (−3.8 %) but vs the original reference (Sheahan 2003) 0.887 |
+| External point / distributed surface loads | implemented | `loads.py`; covered only through #47/#48 |
+| Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3 %, #27 +0.3 % |
+| Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #13 pass; #12 open (see progress-2026-11-29e) |
+| Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2 % |
+| Non-circular surfaces: Spencer/GLE (any moment point), block search, path search, Monte-Carlo optimisation | implemented, verified on Slide's solved models | #7, #9, #18, #19, #46, #63 pass; Bishop only with a model axis |
+| Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27 % |
+| Pseudo-static seismic (k_h) | implemented, verified | VP4: 1.0156/0.9911/0.9867 vs 1.016/0.991/0.989 |
+| Non-circular surfaces (specified polyline) | implemented, validated | Janbu only; see below |
+| Undrained strength increasing with depth (below the layer top, or below a datum) | implemented, verified | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
+| Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0 % except #99_3 (−1.4 %); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7 %) |
+| Force-equilibrium methods Corps of Engineers #1/#2, Lowe–Karafiath | implemented (drawdown models) | #99_1/#99_2 inclinations equal Slide's |
+| Saturated unit weight below the water table | implemented, verified | Slide2 help, Unit Weight; #27 1.3960 vs 1.396 |
+| Discrete strength functions, SHANSEP, Hoek–Brown | **not implemented** | models using them are refused |
+| Ponded water / reservoir load on the slope | implemented, verified | equals buoyant-weight analysis (Bishop/Janbu 1e-4, Spencer/GLE 0.2 %) |
+| Mirror symmetry of horizontal forces | verified | seismic, point load, ponded water; all methods |
+| Infinite-strength (slip-surface exclusion) zones | implemented | surfaces through them are not candidates |
+| Search focus (point / tangent line) | implemented | #028 Example 1: 1.1275 vs 1.128 |
+| Search *over* non-circular surfaces (block / path) | **not implemented** | |
+| Spencer / GLE on a non-circular surface | **not implemented** | needs the general moment arms |
+
+## Verification so far
+
+**VP1 — ACADS 1(a), homogeneous slope** (detailed study of 25 Nov 2026: `report/progress-2026-11-25-vp01.pdf`; current result: `report/vp001.pdf`)
+
+| Method (published) | SlideVibes | Δ |
+|---|---|---|
+| Bishop 0.987 | 0.9864 | −0.0006 |
+| Spencer 0.986 | 0.9856 | −0.0004 |
+| GLE 0.986 | 0.9855 | −0.0005 |
+| Janbu corrected 0.990 | 0.9915 | +0.0015 |
+| Grid-search Bishop | 0.9868 | −0.0002 |
+
+**VP2 — ACADS 1(b), water-filled tension crack** (detailed study of 25 Nov 2026: `report/progress-2026-11-25-vp02.pdf`; current result: `report/vp002.pdf`)
+
+| Method (published) | SlideVibes | Δ |
+|---|---|---|
+| Bishop 1.596 | 1.5948 (grid 1.5939) | −0.001 |
+| Spencer 1.592 | 1.5908 | −0.001 |
+| GLE 1.592 | 1.5913 | −0.001 |
+| Janbu corrected 1.489 | 1.5127 | +0.024 |
+
+**VP3 — ACADS 1(c), three-layer slope** (detailed study of 25 Nov 2026: `report/progress-2026-11-25-vp03.pdf`; current result: `report/vp003.pdf`)
+
+| Method (published) | SlideVibes | Δ |
+|---|---|---|
+| Bishop 1.405 | 1.4038 (grid 1.4074) | −0.001 |
+| Spencer 1.375 | 1.3736 | −0.001 |
+| GLE 1.374 | 1.3722 | −0.002 |
+| Janbu corrected 1.357 | 1.3772 | +0.020 |
+
+Janbu corrected is the one method landing outside 0.5 % on two of the three
+cases; see the reports §5. It is a semi-empirical correction-factor issue and is
+not tuned away.
+
+Two engine defects found by VP3 and fixed (both covered by tests):
+slice edges now align to material boundaries (slice-count sensitivity fell from
+1.5 % to 2e-5), and the Morgenstern–Price solver is seeded from Bishop.
+(An earlier version of this README said the Morgenstern–Price solver also
+rejected roots with a tensile base normal.  That check unpacked the wrong
+quantity and never ran; since 27 Nov 2026 it runs and records a tensile N' as a
+*warning* on the solution, see "Solver contract" below.)
+
+## Verification campaign against the Rocscience Slide2 set
+
+`verification/run_slim_batch.py` reads the published `.slim` model files and
+drives SlideVibes from the same numerical inputs Slide used (vertices,
+triangulated materials, water table, grid box, radius increment).  All results
+live in one folder, `report/`: `overview.pdf` is the campaign summary with the
+problem-by-problem ledger (each row links to its report), `vpNNN.pdf` is one
+standalone report per problem, and `progress-<date>.pdf` are the dated
+progress reports.  `report/figs/` and `report/tables/` hold generated inputs.
+
+    python verification/run_slim_batch.py --dir <slim dir> --jobs 8 --supported-only --resume
+    python verification/make_reports.py
+    cd report && for f in *.tex; do latexmk -pdf -interaction=nonstopmode $f; done && latexmk -c
+
+Status (batch of 30 Nov 2026, each method searched for its own critical circle; counts generated by
+`verification/coverage_stats.py`): 250 model files across 102 of the manual's 111 problems (#103–#109 come as `.slmd` files, not read yet; #110–#111 have no model file); 215
+files analysed with an admissible result, 0 analysed with no admissible
+surface, 35 skipped for a missing feature (non-circular search of a kind not
+implemented 17, finite-element seepage pore pressures 16, non-Mohr–Coulomb
+envelopes other than the power curve 3, circle meeting the ground beyond its
+horizontal diameter 2, cohesion datum below the material top 1;
+a file can have several), never approximated.  99 problems have an admissible
+result; 67 pass in the ledger.  Of 218 method-level comparisons against a
+published value, 140 fall within 0.5 % and 160 within 1 %; 141 meet the
+ledger's acceptance rule |Δ| ≤ max(0.005, 0.5 %).
+Every published value is compared with a result on the same surface type.
+Since 30 Nov 2026: rapid drawdown, the force-equilibrium methods, the
+saturated unit weight, an exact support/surface crossing (reinforced
+non-circular searches 25–45× faster) and a corrected GLE interslice function.  See
+`report/progress-2026-11-30e.pdf` for the latest changes and open
+discrepancies, and
+`report/overview.pdf` for the problem-by-problem ledger.
+
+**Per-method search.** In a grid search each method reports its own minimum
+over the grid, as Slide does: Bishop, Fellenius and Janbu corrected on every
+circle; Spencer and GLE on every circle whose Bishop F is within 25 % of the
+Bishop minimum (checked to give the same minima as all circles on nine
+models, `verification/check_mp_screen.py`).  A full batch takes about 1 h
+(30 Nov 2026; 4-core laptop, numba, 8 workers, slowest models first; #44 alone
+takes 53 min).  The radii at each centre follow the Slide2 help
+(Grid Search): from the distances to the slope surface (the ground between the
+slope limits), Radius Increment + 1 circles, the range trimmed by 5 % at each
+end as in Slide's output (adopted 30 Nov 2026; with two sets of slope limits:
+no trim, from reaching both sets to ending within both; equal to Slide's radii
+at all 441 centres of three solved models); `verification/progress.py` shows a progress bar.  Models
+that Slide solves with auto-refine or slope search mostly carry no grid; they
+are searched on a centre grid synthesised from the slope (`synth_grid`), a
+different search over the same circular mechanism.  (Until 28 Nov 2026 the
+reinforced ones, #85–#94, went to a planar-wedge sweep instead; withdrawn.)
+Slide's search method is read from the `circularsearch:` key
+(`SlimModel.circular_search`).
+
+**Auto Refine search.** `slidevibes/autorefine.py` implements Slide's
+circular Auto Refine search as its online help documents it (equal divisions
+along the slope, circles through division midpoints with tangent angles at
+k/n of the chord-to-vertical range, best 50 % of divisions kept per
+iteration), plus an in-model and a failure-direction check.  It is **not
+used by the batch** (`USE_AUTO_REFINE = False`): on 31 models it meets the
+acceptance rule on 6, the synthesised grid on 15
+(`verification/check_autorefine.py`, report `progress-2026-11-28c`).  The
+documentation does not fix how divisions are ranked or how non-adjacent kept
+divisions are joined, and those rules are not inferred from Slide's output.
+
+**Solver contract.** Every solver returns `nan` when it has no admissible,
+converged answer: no driving mass, no convergence within `max_iter`, F ≤ 0, or
+collapse onto the trivial root F = 0.  The grid search never selects such a
+value, and the reports print *rejected* rather than a number.
+
+Each method also has a `*_solve` form (`bishop_solve`, `fellenius_solve`,
+`janbu_simplified_solve`, `janbu_corrected_solve`, `morgenstern_price_solve`)
+returning `Solution(F, status, iterations, warnings)`.  `status` is a
+`SolveStatus` saying *why* a solve failed (`no_driving_mass`, `not_converged`,
+`non_positive_F`, `trivial_root`, `m_alpha_nonpositive`, `no_root_in_range`,
+`admissibility_unchecked`, `invalid_geometry`, `mp_denominator_below_0.2`);
+`STATUS_MESSAGES` gives the
+plain-language text for the GUI.  `F` is `nan` unless the status is
+`converged`.  A converged Morgenstern–Price solution with a tensile effective
+base normal on some slices carries a warning rather than being rejected (the
+published VP1 GLE circle has N' = −0.03 kN/m on its crest slice).  It is
+rejected (`mp_denominator_below_0.2`) when, at the root, a slice's
+base-normal denominator D = m_α + λf(cos α tan φ/F − sin α) is below 0.2,
+the Whitman & Bailey (1967) m_α limit extended with the interslice
+inclination: such roots are artefacts of the force march (N' of millions of
+kN/m), and a per-method minimum otherwise seeks them out.  The solver also
+checks moment equilibrium at the returned root.  The batch
+records every method's status and the per-circle status counts of the search,
+and the per-problem reports state why a model has no admissible surface.
+
+**Support force application.** Slide models declare each support *active* or
+*passive* (`fa: 0` / `fa: 1`, confirmed on #85's active and passive cases).
+Following the definitions in the Slide user's guide (support tutorial): an
+active support is an external force on the slice whose base it crosses; a
+passive support contributes its normal component as a force and its
+tangential component T_S as extra base shear resistance, mobilised with 1/F
+like cohesion.  Both are checked against the rigid-block closed form
+(`tests/test_support_application.py`).  Until 27 Nov 2026 every support was
+treated as active.
+
+**Search focus.**  A focus point declared in the model makes every trial
+circle pass through it; a focus line marked tangent makes every circle tangent
+to it (Slide2 verification manual #20, #37, #59).  Ignored before 27 Nov 2026,
+which let the search reach circles the model excludes (#028, #077, #079 ...).
+
+**Ponded water.**  Water standing above the ground surface (reservoir,
+ponding) presses on the slope with p = γw (y_w − y), normal to the ground.
+`lem.ponded_loads` applies it per slice (vertical γw h_w b, horizontal
+γw h_w g′ b at the slice top); the base pore pressure comes from the same water
+table.  Check: the total-stress analysis equals a dry analysis with buoyant
+unit weight below the water level — to 1e-4 for Bishop and Janbu (exact in the
+limit), 0.2 % for Spencer/GLE, whose interslice assumption acts on total
+rather than effective interslice forces (`tests/test_mirror_and_ponded.py`).
+
+**Horizontal forces on right-facing slopes (fixed 27 Nov 2026).**  On a slope
+descending to the right, Bishop, Fellenius, Spencer and GLE applied every
+horizontal force — seismic, water in a crack, horizontal loads, active
+supports — with the wrong sign (moment arm, and the Morgenstern–Price force
+balance).  Left-facing slopes, including VP1–VP4, were correct.  Found by a
+mirror test: a slope and its mirror image must give the same F.
+
+**Failure direction.** The sliding direction is the model's declared
+`direction:`; the geometric guess (steepest ground segment) is only a
+fallback.  The guess was wrong on 35 of the 250 models before 27 Nov 2026.  Before 27 Nov
+2026 some of these were reported as results; see
+`report/progress-2026-11-27a.pdf` and
+`verification/compare_batches.py` for the model-by-model effect.
+
+    python verification/compare_batches.py OLD.json results/slim/batch.json report/tables/admissibility_diff.tex
+    python verification/coverage_stats.py      # writes report/tables/coverage.tex, passes.tex
+
+## Non-circular slip surfaces
+
+`slidevibes.geometry.PolylineSurface` is a general slip surface: slices are cut
+vertically and each base is the chord between the surface's two points at the
+slice edges, exactly as for a circle, so the slice machinery is shared.
+
+Validated by two anchors that need no other software:
+
+* **Closed form for a plane.** On a straight surface every method reduces to
+  `F = [cL + W cos(alpha) tan(phi)] / [W sin(alpha)]`.  Bishop, Fellenius and
+  Janbu (f0 = 1 for a plane) all return the analytic value to 1e-9 at 5, 10, 40,
+  200 and 300 slices.
+* **A circle described as a polyline.** Sampling the verified ACADS 1(a) circle
+  and analysing it as non-circular returns the circular results to 1.4e-8.
+
+Only **Janbu simplified/corrected** is available for a general surface.
+Morgenstern--Price/Spencer in this engine take moments about a circle centre;
+on a non-circular surface that moment equation is not the correct one (it needs
+the base-force moment arms of the general formulation), so no value is reported
+rather than a wrong one.  Bishop and Fellenius likewise have no centre to take
+moments about.
+
+## Provenance and licensing
+
+The numerical engine is derived from the author's research codebase for
+limit-equilibrium slope stability (the `slip` project, same authorship),
+cleaned up, reviewed and re-verified for this project. It is released under
+the MIT license. Verification targets values *published* in the Rocscience
+Slide2 Slope Stability Verification Manual (© Rocscience Inc., 2022); the manual itself is
+not redistributed here. Numerical methods are from the primary literature
+(Fellenius 1936; Bishop 1955; Morgenstern & Price 1965; Spencer 1967), see the
+report's bibliography. SlideVibes is an independent implementation and is not
+affiliated with Rocscience Inc. or with the ACADS survey authors.

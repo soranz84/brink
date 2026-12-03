@@ -1,0 +1,134 @@
+{
+ "file": "slope stability #025.slim",
+ "status": "ok",
+ "name": "slope stability #025",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 30,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 3,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified_noncircular": [
+  {
+   "surface": [
+    [
+     0.7734713652366316,
+     1.339692327421203
+    ],
+    [
+     0.7735,
+     1.3397
+    ],
+    [
+     7.6036,
+     3.1698
+    ],
+    [
+     8.47945554743779,
+     3.46714659157453
+    ],
+    [
+     9.30901221674076,
+     3.87625986184759
+    ],
+    [
+     10.078079083405,
+     4.39014125876503
+    ],
+    [
+     10.7735,
+     5.0
+    ],
+    [
+     15.7735,
+     10.0
+    ]
+   ],
+   "values": {
+    "bishop": 1.0605663290373082,
+    "fellenius": 1.0551255886595212,
+    "spencer": 1.051398988650596,
+    "gle": 1.0677512757893135,
+    "janbu": 1.0382267476600486,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "warnings": {
+     "gle": [
+      "tensile effective base normal on 2 of 30 slices (most tensile: slice 1, N' = -4.719 kN/m)"
+     ]
+    },
+    "n_slices": 30,
+    "n_supports": 0,
+    "support_force": 0.0
+   }
+  }
+ ],
+ "best": {
+  "surface": [
+   [
+    0.7734713652366316,
+    1.339692327421203
+   ],
+   [
+    0.7735,
+    1.3397
+   ],
+   [
+    7.6036,
+    3.1698
+   ],
+   [
+    8.47945554743779,
+    3.46714659157453
+   ],
+   [
+    9.30901221674076,
+    3.87625986184759
+   ],
+   [
+    10.078079083405,
+    4.39014125876503
+   ],
+   [
+    10.7735,
+    5.0
+   ],
+   [
+    15.7735,
+    10.0
+   ]
+  ],
+  "values": {
+   "bishop": 1.0605663290373082,
+   "fellenius": 1.0551255886595212,
+   "spencer": 1.051398988650596,
+   "gle": 1.0677512757893135,
+   "janbu": 1.0382267476600486,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "gle": [
+     "tensile effective base normal on 2 of 30 slices (most tensile: slice 1, N' = -4.719 kN/m)"
+    ]
+   },
+   "n_slices": 30,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 0.18217086791992188
+}

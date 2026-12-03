@@ -1,0 +1,68 @@
+{
+ "file": "slope stability #067-circular.slim",
+ "status": "ok",
+ "name": "slope stability #067-circular",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 10,
+ "rinc": 5,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 8,
+ "ponded_length": 0.0,
+ "direction_source": "model (overrides geometry)",
+ "composite_surfaces": false,
+ "specified": [
+  {
+   "center": [
+    101.0,
+    359.0
+   ],
+   "radius": 278.0,
+   "values": {
+    "bishop": 1.3319957958620081,
+    "fellenius": 1.3109370097708926,
+    "spencer": 1.327767537132672,
+    "gle": 1.327385707226544,
+    "janbu": 1.3452801950876179,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "n_slices": 10,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   101.0,
+   359.0
+  ],
+  "radius": 278.0,
+  "values": {
+   "bishop": 1.3319957958620081,
+   "fellenius": 1.3109370097708926,
+   "spencer": 1.327767537132672,
+   "gle": 1.327385707226544,
+   "janbu": 1.3452801950876179,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 10,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "interval": null
+ },
+ "seconds": 0.05663442611694336
+}

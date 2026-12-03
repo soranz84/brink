@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #076_-_duncan_page128_figure_7-19_non-circ.slim",
+ "status": "skipped",
+ "name": "slope stability #076_-_duncan_page128_figure_7-19_non-circ",
+ "units": "imperial",
+ "direction": "left to right",
+ "slices": 10,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 3,
+ "reasons": [
+  "fe_seepage_pore_pressure"
+ ]
+}

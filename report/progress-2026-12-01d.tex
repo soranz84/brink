@@ -1,0 +1,437 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Moment arm and ponded loads (\#065--\#069); two-set Auto Refine;
+base strength floored at zero; passive supports in Bishop; circles meeting
+the ground more than twice; reverse curvature; 93 problems pass}
+\author{SlideVibes project}
+\date{1 December 2026 (d)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner solved four more models in Slide2 9.019
+(\nolinkurl{slide_runs/2026-12-01b}): the USACE embankments \#065, \#066,
+\#069 (one specified circle each, 6--9 slices, ponded water) and \#085 with a
+passive support.  Their per-slice output located two engine differences and
+explained the \#085 Spencer value.  The project owner also decided that Auto
+Refine with two sets of slope limits is implemented as observed in Slide's
+output, and that Slope Search stays as documented.
+
+\section{Water whose edge lies inside a slice}
+
+\textbf{Finding} (\#069, slice 8 of 9, 41\,ft wide).  The water surface meets
+the ground inside the slice.  Slide's slice weight includes the water above
+the ground: 4992\,lb more than the soil; our ponded load on that slice was
+762\,lb.  The load was the pressure at the midpoint of each straight ground
+piece times its width, wrong when the piece is only partly under water (the
+pressure is then triangular, not trapezoidal).  A slice whose centre is dry
+but whose end is under water was skipped altogether.
+
+\textbf{Change} (\texttt{lem.ponded\_loads}).  Each ground piece is cut also
+at the water-table vertices and where the water surface meets the ground, so
+every piece is wholly wet or dry; the resultant of the linear pressure is the
+mean end pressure times the width, applied at the centroid of the pressure
+trapezium.  The exact thrust on a vertical face is counted once per face (a
+crossing cut a face into two pieces in a first version; caught by the unit
+test of report c).  \textbf{Evidence:} the total vertical water load per
+slice equals Slide's weight difference (38\,143 against 38\,146\,lb on the
+last slice); Janbu corrected, which uses force equilibrium only, then agrees
+with Slide to 0.01\,\% on \#065, \#066 and \#069.
+
+\section{Moment arm of the slice weight}
+
+\textbf{Finding.}  With Janbu exact, Bishop, Spencer and GLE were still
+0.4--0.7\,\% low.  From Slide's slice output (base shear and normal forces,
+weights) the resisting and driving sums can be formed:  Slide's driving term
+is $\sum W\,(x_\text{mid}-x_c)/R$ (98\,543 on \#065, 749\,653 against
+749\,655 on \#069), i.e.\ the weight acts on the slice centreline and the
+base shear at the radius $R$: the moment equation of Bishop (1955) and of
+Fredlund and Krahn (1977).  Its $m_\alpha$ uses the chord inclination (equal
+to Slide's printed $m_\alpha$ to four digits).  SlideVibes used
+$\sum W \sin\alpha_\text{chord}$, i.e.\ the shear arm $R\cos(\theta/2)$ of
+the chord, consistent for the weight but not for the external moments, which
+were divided by $R$.  The two forms differ by $O((b/R)^2)$: negligible with
+25 or more slices, 0.5\,\% with 40\,ft slices on $R=280$\,ft.
+
+\textbf{Change} (\texttt{SliceSet.arm}, \texttt{drive\_sin}).  Circles take
+the published form in Bishop, Fellenius, Spencer and GLE (the compiled
+kernels are unchanged; the difference is added to the moment residual).
+Non-circular and composite surfaces keep the chord-exact arms, so that
+Spencer and GLE remain independent of the moment point there (tested).
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Model (Slide's own circle) & Slide Bishop & ours before & ours now & Janbu now \\ \midrule
+\#065 & 2.71949 & 2.68867 ($-1.13\,\%$) & 2.71655 ($-0.11\,\%$) & $-0.06\,\%$ \\
+\#066 & 2.30712 & 2.28335 ($-1.03\,\%$) & 2.30779 ($+0.03\,\%$) & $+0.12\,\%$ \\
+\#069 & 2.01064 & 1.98521 ($-1.26\,\%$) & 2.01055 ($-0.00\,\%$) & $-0.01\,\%$ \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent The remaining $-0.11\,\%$ on \#065 is slicing: the circle is
+tangent to a layer boundary and Slide puts a slice edge at the tangent point;
+with Slide's edges the difference is $+0.01\,\%$.  A break at a point where
+the circle only touches a boundary is round-off, not a rule, and is not
+copied (support question 15).  A break within round-off of the end of the
+mass made a zero-width slice; such breaks are now dropped.
+
+\section{\#085: Spencer in Slide does not converge on the critical circles}
+
+Slide's \#085 (passive support, Auto Refine, 4500 circles) returns no Spencer
+value ($-111$) on most circles, including all circles near the Bishop
+(1.324) and GLE (1.378) minima; the published Spencer 1.872 is the lowest
+over the few circles where it converged.  Where both converge we agree
+(Spencer median $-0.00\,\%$ on 120 circles, GLE $-0.01\,\%$ on 140, Bishop
+$+0.02\,\%$ on 1576).  Our Spencer converges on the critical circles near
+the Bishop value (1.33).  The published Spencer of \#085 is therefore not a
+minimum of the method; the flag is explained, not tuned (support question
+18).  Our search: Bishop 1.3212 against 1.324 (passes).
+
+\section{Auto Refine with two sets of slope limits}
+
+Decision of the project owner: implement as observed
+(\texttt{autorefine.\_auto\_refine\_sets}, flagged as not documented).  From
+Slide's \#087-1 and \#092-1: the divisions are laid over each set separately
+(3 on the 9.5-long first set, 7 on the 15.6-long second), equal length along
+the surface within a set; circles join divisions of different sets.  Our
+first iteration reproduces Slide's division midpoints exactly, and 194 of
+Slide's first 250 listed circles exactly (the rest are its second
+iteration).  Not reproduced: the split of the kept divisions in later
+iterations (Slide: 3, 3, 2, 1, 1, the same pattern as in the one-set \#014;
+support question 2); we divide each set's kept length again, the sets
+sharing the divisions as in the first iteration.  The slope-limit points are
+now located on the surface by position, not by $x$ alone (a limit at the top
+of a wall, $(8.4, 15)$, was placed at its foot).
+
+\textbf{Results} (full re-run, our search minimum / published, each method
+its own minimum):
+
+\begin{center}\small\begin{tabular}{llll}\toprule
+Model & Bishop & Spencer & GLE \\ \midrule
+\#087-1 & 1.040 / 1.040 ($-0.0\,\%$) & 1.047 / 1.097 ($-4.5\,\%$) & 1.048 / 1.168 ($-10.3\,\%$) \\
+\#088-1 & 1.048 / 1.045 ($+0.3\,\%$) & 1.051 / 1.043 ($+0.8\,\%$) & 1.050 / 1.043 ($+0.7\,\%$) \\
+\#089-1 & 0.983 / 0.976 ($+0.7\,\%$) & 0.979 / 0.971 ($+0.8\,\%$) & 0.979 / 0.971 ($+0.8\,\%$) \\
+\#090-1 & 1.005 / 1.004 ($+0.1\,\%$) & 1.000 / 1.002 ($-0.2\,\%$) & 1.002 / 1.004 ($-0.2\,\%$) \\
+\#091-1 & 0.983 / 0.985 ($-0.2\,\%$) & 0.963 / 0.964 ($-0.1\,\%$) & 0.963 / 0.963 ($-0.0\,\%$) \\
+\#092-1 & 1.038 / 1.037 ($+0.1\,\%$) & 1.132 / 1.111 ($+1.9\,\%$) & 1.085 / 1.111 ($-2.4\,\%$) \\
+\#093-1 & 0.957 / 0.958 ($-0.1\,\%$) & 0.948 / 0.957 ($-1.0\,\%$) & 0.948 / 0.956 ($-0.8\,\%$) \\
+\#094-1 & 1.040 / 1.040 ($-0.0\,\%$) & 1.048 / 1.129 ($-7.1\,\%$) & 1.048 / 1.194 ($-12.2\,\%$) \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent Bishop is within 0.7\,\% on all eight; it passes the ledger rule
+($\max(0.005, 0.5\,\%)$) on all but \#089 ($+0.007$).  On \#087-1 and \#094-1 our Spencer
+and GLE minima lie far below the published ones, while on Slide's own
+circles our Spencer/GLE are only $+0.35$/$+0.57\,\%$ above Slide's.  So we
+find low Spencer/GLE circles where Slide reports none.  \textbf{Settled by
+Slide's solved \#087-1 and \#094-1 with Spencer and GLE}
+(\nolinkurl{slide_runs/2026-12-01d}): of the circles with a Slide Bishop
+factor below 1.15 (1267 and 1355), Slide's Spencer converged on 3 and 1, its
+GLE on none.  Ours converges on about 765 (Spencer) and 245 (GLE) of
+them, at 0.987 to 1.0 times Bishop; minimum 1.048 against the published
+1.097 (\#087) and 1.129 (\#094).  On the circles where both converge we
+agree: Spencer $+0.35/+0.27\,\%$, GLE $+0.57/+0.43\,\%$ (121/87 and 151/109
+circles), Bishop $-0.02\,\%$ (1872/1921).  As on \#085, the published Spencer
+and GLE minima of these walls are the minima over the circles where Slide
+converged, not minima of the methods.  The values are explained, not tuned
+(support question 17).  Slide does accept steep interslice forces: at its
+\#087-1 Spencer minimum $X/E = 1.48$, with tensile interslice normals.
+
+\section{Inclined model base (\#020)}
+
+\textbf{Finding.}  On Slide's solved \#020 our engine agrees on every circle
+(Bishop median $+0.00\,\%$, 95th percentile $0.04\,\%$ on 1512 circles), but
+our search minimum (1.0689) is a circle that Slide rejects with error code
+$-103$, ``slip surface / non-slope External Boundary intersections'' (Slide2
+help, summary of error codes).  The model's lower boundary rises from
+$(0,0)$ to $(150,15)$; the trial-circle check compared the arc only with the
+lowest base point ($y=0$).
+
+\textbf{Change} (\texttt{geometry.arc\_above\_base}).  The arc is checked
+against the lower edge of the External Boundary (exactly: on each edge
+segment the arc minus the line is convex).  On Slide's 1673 circles the
+check separates its 86 code-$-103$ circles from its 1531 valid ones without
+exception.  Slope Search applies the same check (it had none).  \#020 now
+finds Slide's critical circle: Bishop 1.0866 (Slide 1.08669, published
+1.087).
+
+\section{Janbu simplified, and published values filed under the wrong method}
+
+The model's \texttt{methods} key is a bit mask; Slide's solved files give
+1 Ordinary, 2 Bishop, 4 Janbu simplified, 8 Spencer, 16 Corps~\#1, 32 Corps
+\#2, 64 Lowe--Karafiath, 128 GLE, 256 Janbu corrected.  Janbu simplified is
+now reported (as its own minimum) whenever the model asks for it.  Several
+published values had been compared with the wrong method:
+
+\begin{itemize}[nosep]
+\item \#40: Table 40.2 labels 0.944 ``Janbu Corrected''; Slide's solved
+  model gives Janbu simplified 0.944299 and corrected 1.01803 on the same
+  surface: an erratum of the manual, recorded with the value.  Ours: 0.94429
+  and 1.01802.
+\item \#43, \#53: the tables give Janbu simplified (compared with Janbu
+  corrected until now); \#49 publishes both.
+\item \#58, \#60: the circular tables also list Bishop, Janbu simplified and
+  Lowe--Karafiath, now compared.
+\item \#50: Table 50.3 gives no method; the model runs Janbu corrected only
+  (Slide: 1.57675 and 1.41738 on the two surfaces).  The ledger had filed
+  1.577 as Bishop; now Janbu corrected, minimum 1.417 (ours 1.41738).
+\end{itemize}
+
+\noindent Janbu's correction factor on a power-curve soil: Slide uses
+$b_1 = 0.50$ (c--$\varphi$) for $\tau = 2\sigma^{0.7}$ (\#040, $f_0 =
+1.07808$ at $d/L = 0.2306$); we used 0.31 (frictional).  A curved envelope
+now counts as c--$\varphi$: its tangent at any positive stress has a positive
+intercept.
+
+\section{\#012: Ordinary under high pore pressure; the $m_\alpha$ check}
+
+On Slide's solved \#012 (water-pressure grid, high pore pressures) two
+differences remained after the engine check.
+
+\textbf{Ordinary method.}  SlideVibes used $N' = W\cos\alpha - u\,l$; Slide's
+Ordinary follows $N' = (W - u\,b)\cos\alpha = W\cos\alpha - u\,l\cos^2\alpha$
+(Turnbull and Hvorslev 1967), the other published variant, which does not
+collapse when pore pressures are high.  On Slide's 3606 circles: median
+$-0.12\,\%$, 95th percentile 1.1\,\% (the same scatter as Bishop on those
+circles, $-0.22\,\%$ and 1.7\,\%, from the pore-pressure grid), against
+$-50\,\%$ before.  Changed (\texttt{lem.fellenius\_solve}, also on general
+surfaces); dry models are unaffected.
+
+\textbf{$m_\alpha < 0.2$.}  Our Bishop minimum (1.0543) was a circle that
+Slide rejects with error code $-112$: $m_\alpha = \cos\alpha + \sin\alpha
+\tan\varphi/F < 0.2$ on the final iteration (Slide2 help; project setting
+``Check m\_alpha $<$ 0.2'', on in all 250 verification models).  The check
+is now applied to Bishop and Janbu (Spencer and GLE had the equivalent check
+on their extended denominator).  \#012 now finds Slide's critical circle:
+Bishop 1.0630 (Slide 1.06859, $-0.52\,\%$; the pore-grid residual, question
+22).
+
+\section{Passive supports in Bishop, and bases in tension (\#031-1, \#085, \#087-1)}
+
+The project owner solved \#031-1 (a passive horizontal geotextile on a
+specified circle).  Slide: Bishop 1.17634, ``Passive Support Moment = 820''
+($= 200\,\text{kN} \times 4.1\,\text{m}$, the force times its lever arm
+about the centre), and no support effect on any slice's base normal.  We
+had $+1.0\,\%$.
+
+\textbf{Passive support.}  SlideVibes split a passive force into $T_N$ (a
+load on the slice) and $T_S$ (extra base shear, which also entered the
+slice's normal force through its vertical component).  Slide applies the
+whole force vector to the slice it crosses (its vertical part enters the
+slice's vertical equilibrium) and puts its moment about the centre on the
+resisting side.  This agrees with the documented passive formula and is
+now used in Bishop and Ordinary on circles (\texttt{lem.\_passive\_form}).
+Evidence: \#085 (passive tieback), Bishop on all 1531 of Slide's circles,
+5th--95th percentile $0.00\,\%$; \#031-1 1.17737 (Slide 1.17634, the
+difference is slicing).  Janbu, Spencer and GLE keep the split, which is the
+documented formula exactly in force equilibrium (rigid-block tests); no
+Slide evidence covers them.
+
+\textbf{Bases in tension: the shear strength is floored at zero.}  On
+\#087-1 our Bishop was then uniformly $-2\,\%$: our moment sums equalled
+Slide's printed ones (driving 5741.35, passive support moment 2258.6)
+except the soil resistance.  Slide prints zero frictional strength on the
+slices whose base normal is negative ($c'=0$ there); with that its
+resisting moment is reproduced exactly.  The first reading (no friction
+where the total normal $N' + u\,l$ is tensile; adopted by the project owner
+as an observed rule) fitted \#087-1 and \#012 but put \#023 $+23\,\%$ above
+Slide on its critical circle: there a steep cohesive end slice has
+$N' = -966$ and keeps its negative friction, because $c'l + N'\tan\varphi =
+299 > 0$.  The rule that fits all four solved models is that the base shear
+strength $c'l + N'\tan\varphi$ is floored at zero (\texttt{lem.STRENGTH\_FLOOR};
+Bishop, Ordinary, Janbu, also on general surfaces, and the compiled kernels).
+A mass whose summed resistance is non-positive before the floor is still
+rejected.  Not applied to Spencer/GLE: on \#087-1's critical circles no
+variant brought them closer to Slide; open (support question 19).
+
+\begin{center}\small\begin{tabular}{llrr}\toprule
+Model (Slide's circles) & Method & before & now \\ \midrule
+\#087-1 (1858) & Bishop & $-2.03\,\%$, p95 6.85\,\% & $-0.02\,\%$, p95 0.10\,\% \\
+\#092-1 (1912) & Bishop & -- & $-0.02\,\%$, p95 0.10\,\% \\
+\#085 pas.\ (1531) & Bishop & $+0.02\,\%$, p95 0.6\,\% & $-0.00\,\%$, p95 0.00\,\% \\
+\#023 (2478) & Bishop, Ordinary & -- & $-0.00\,\%$, p95 0.03\,\% \\
+\#012 (2753) & Bishop, Janbu, Ordinary & $-0.22\,\%$, p95 1.4\,\% & $-0.12\,\%$, p95 0.27\,\% \\
+\#059 (611) & Ordinary, Bishop & & $-0.01\,\%$, $-0.02\,\%$ \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent Medians of our value against Slide's on the same circles (p95:
+95th percentile of the absolute difference).  Much of what was attributed to
+\#012's pore-pressure grid was negative base strength.  Consequences recorded
+in the tests: on a cohesive plane the crest slices are in tension, so Bishop
+lies slightly above the closed form (cohesionless closed-form and support
+tests stay exact); the ponded-water/buoyant identity is exact for
+cohesionless soil only.
+
+\section{Circles meeting the ground more than twice; reverse curvature}
+
+\textbf{Several runs.}  A circle on \#087-1 that cuts the bench in front of
+the wall and the ground from the wall to the crest bounds two sliding
+masses.  We analysed the bench run (chosen as the longest), with all
+geotextile crossings of the whole circle: $F = 16.5$ against Slide's 1.128 on
+the wall-to-crest run.  Now (\texttt{geometry.circle\_ground\_runs},
+\texttt{gridsearch.run\_within\_limits}): every run whose ends satisfy the
+Slope Limits is analysed and the lowest value kept (as for touching arcs);
+the searches fall back to another run when the longest one fails the
+limits; supports count only where they cross the analysed run, on the lower
+arc.  That circle: 1.12886 (Slide 1.12831).  Which run Slide picks without
+limits (\#072) remains support question 11.
+
+\textbf{Reverse curvature.}  214 of the 250 models set Slide's ``Create
+Tension Crack For Reverse Curvature Surfaces'' (\texttt{reverse\_curvature:
+1}; Slide2 help, error code $-114$): a circle still below the ground at the
+end of its lower half ends at the horizontal diameter and the mass is closed
+by a vertical crack.  SlideVibes rejected such circles; Slide's \#092-1
+analyses 207 of its 1922 circles so.  Now honoured (dry crack;
+\texttt{Ground.reverse\_curvature}).  On those circles of \#087-1 and
+\#092-1: median $-0.04\,\%$; a group of small circles beside the wall whose
+crack lies just behind the crest step is 15--18\,\% low (open; counting the
+geotextiles crossing the crack face raises them only part of the way).
+Deep circles through the whole reinforced block ($F$ 3.5--6) are 4--5\,\%
+low (geosynthetic capacities on long embedments; open).
+
+\textbf{Pieces cut off by the side of the model.}  The full re-run showed two
+losses caused by the run analysis: on \#070 a sliver at the left edge of the
+model (x 0 to 0.014\,ft, the arc still below the ground where it leaves the
+External Boundary) gave $F = 0.07$ against the published 1.60, and on \#082 a
+piece from x 140 to the right edge (200) gave 1.11 against 1.53.  Such a
+piece is not a mass bounded by the ground surface and the slip surface; it is
+now rejected (\texttt{geometry.circle\_ground\_runs}).  Where the longest run
+is such a piece (the bench run of the \#087-1 circle above starts at the model
+edge, $x=0$), the remaining run is analysed.  A circle whose \emph{only} run
+is cut off by the side is still analysed as before (unchanged; open).  The
+twelve problems with a multi-piece critical circle were re-run with this
+rule.
+
+\section{Ordinary method with an active tieback (\#059); Ordinary values
+compared; Spencer root bracketing}
+
+\textbf{\#059 Ordinary.}  Slide's slice output of its Ordinary critical
+circle shows the printed base normal is the total force $N' + u\,l$ with
+$N' = (W - u\,b)\cos\alpha$ (slice 20: 2515 against 2515.2), and on the
+tieback's slice the full projection of the tieback force normal to the base
+is added (8302 against 8299\,lb).  The Ordinary method resolves forces
+normal to the base; SlideVibes took only the vertical part of point loads.
+Support forces are now resolved normal to the base (both components); other
+loads keep the vertical path (no evidence for them).  Ordinary on Slide's
+critical circle 0.85999 (Slide 0.859125, was 0.752); over its 611 circles
+median $-0.01\,\%$, 95th percentile 0.16\,\%.  Support question 16 is
+answered and removed.
+
+\textbf{Ordinary values were never compared.}  The published Ordinary values
+(\#21--\#24, \#51, \#52, \#57--\#60) are stored as \texttt{ordinary}, the
+batch's method as \texttt{fellenius}; the two keys never met.  They are now
+compared (after the other methods in the ledger order, so headline methods
+are unchanged).
+
+\textbf{Spencer root bracketing.}  On Slide's \#087-1 Spencer critical
+circle our Spencer failed (``no root in range'') after Bishop changed: the
+moment residual is finite only in a window about 0.01 wide below the root,
+and the 31-point grid around the Bishop seed missed it.  The search now
+locates the edge of the finite region (bisection) and tests the sign there.
+Spencer on that circle: 1.09257 (Slide 1.09721).  With passive supports
+Spencer and GLE keep the $T_N$/$T_S$ split: the full-vector form mobilised
+with $1/F$ moved GLE closer ($+0.78\,\%$ against $+1.46\,\%$) and Spencer
+away ($-1.15\,\%$ against $-0.42\,\%$); open.
+
+\section{Automatic axis for Bishop on non-circular surfaces}
+
+Bishop and Ordinary on a non-circular surface need an axis.  The help says
+Slide2 computes one for each surface when the model defines none, without
+giving the rule.  In all five solved files without a model axis (\#025,
+\#026, \#040, \#043, \#050) it lies on the perpendicular bisector of the
+line joining the surface's ends, above it, at a distance equal to that
+line's length (to $10^{-8}$).  Decision of the project owner: adopt as an
+observed rule (\texttt{run\_slim\_batch.auto\_axis}, flagged; support
+question 23).  With it, Bishop on \#040 is 1.02416, as Slide.  Until now no
+Bishop was reported on such surfaces.
+
+\section{Re-run and verification}
+
+All 250 model files were re-run with every change of this report
+(\texttt{results/slim/batch\_2026-12-01g.json}); the twelve problems with a
+multi-piece critical circle were then re-run with the side-cut rule and
+merged (\texttt{batch\_2026-12-01h.json}).  No crash, read error or parse
+failure.  Against report c's batch: \textbf{93 problems pass (84 before), 206
+method comparisons (188)}; gained \#012, \#015, \#016, \#022, \#023, \#030,
+\#036, \#043, \#082; none lost.  The intermediate full run had lost \#070 and
+\#082 to slivers cut off by the model side (Section on runs); both are
+recovered.
+
+\textbf{Values that moved away from the published ones} (all changed values
+were checked): mostly by less than 1\,\%.  The large ones are Spencer/GLE on
+the non-circular wall files (\#094-2 Spencer 1.074 $\to$ 0.721 against a
+published 1.075; \#091-2 GLE 0.511 $\to$ 0.465; \#087-2).  The solver is
+unchanged on the earlier critical surfaces (it returns the stored values
+exactly).  The search now reaches surfaces where Spencer and GLE come out at
+about half of Bishop and Janbu (\#094-2: 0.72 against 1.54).  Negative base
+strength does not explain it (two slices, 1\,\% of the resistance).  The same
+pattern was in the earlier batch (\#087-2 Spencer 0.84).
+
+\textbf{Slide's solved \#094-2} (5033 non-circular surfaces): Spencer
+converged on 1276, GLE on 3673, Bishop on 4917; minima 1.0658, 1.0511,
+0.9876.  Where Slide's Spencer converged, Spencer/Bishop is never below 0.948.
+On a sample of 344 of its surfaces (the 40 lowest per method and 300 random)
+ours agrees in the median (Bishop $+0.03\,\%$, Spencer $+0.44\,\%$, GLE
+$+0.26\,\%$; 5th--95th percentiles $-4$ to $+3\,\%$ for Bishop).  Our 0.721
+surface is not among Slide's.  On it the moment residual has a single root,
+at $\lambda = 2.38$; between $F = 0.79$ and 2.9 there is none, so there is no
+solution with small $\lambda$.  Our rule (the root with the smallest
+$|\lambda|$) takes the only one.  The other low non-circular roots are alike
+(\#091-2 GLE $\lambda = 1.73$, \#087-2 Spencer $\lambda = 1.36$).  A limit on
+$\lambda$ alone does not separate them from Slide's accepted solutions
+($\lambda = 1.48$ above).  An admissibility check is needed (for example the
+interslice shear against the strength on the interslice plane, or the
+thrust-line position: the acceptability criteria of Morgenstern and Price);
+this is a decision for the project owner.  Until then these values remain
+flagged in the ledger and are not counted as verified.
+
+{\footnotesize\input{tables/methods_diff_2026-12-01h.tex}}
+
+\input{tables/coverage_2026-12-01d.tex}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Problems passing (ledger verdict) against time, every batch
+re-evaluated with the current ledger rules.}
+\end{figure}
+
+\section{Tests}
+
+\texttt{pytest}: \textbf{270 passed} (226\,s).  New: moment-arm
+convergence with slice count; USACE \#065/\#069 on Slide's circles; two-set
+Auto Refine division midpoints (\#087-1); \#087-1 Bishop with tension and
+passive geotextiles; \#031-1 passive horizontal geotextile; \#059 Ordinary with
+the tieback; \#023 strength floor; \#087-1 run choice; \#092-1 reverse
+curvature; a run cut off by the side of the model; \#012 $m_\alpha$ check;
+\#040 Janbu simplified and automatic axis; inclined base.  Tests whose closed
+form assumed negative base strength were changed to cohesionless soil, with
+the reason stated in each.
+
+\section{Open, next}
+
+\begin{itemize}[nosep]
+\item \#087--\#094: Spencer/GLE with passive geotextiles $+0.35$/$+0.57\,\%$
+  above Slide on its circles (no strength floor there, for lack of evidence;
+  support question 19); small reverse-curvature circles beside the wall
+  15--18\,\% low; deep circles through the reinforced block 4--5\,\% low.
+\item A circle whose only run below the ground is cut off by the side of the
+  model is still analysed.
+\item \#065: slice break at a tangent point (question 15).
+\item Spencer/GLE on non-circular reinforced surfaces at half of Bishop/Janbu
+  (\#087-2, \#091-2, \#094-2): single steep-$\lambda$ roots; admissibility
+  check to be decided.
+\item Auto Refine: re-division of kept divisions (questions 1, 2, 5).
+\item Slope Search stays as documented; \#072 remains flagged (draw
+  dependence).
+\end{itemize}
+
+\end{document}

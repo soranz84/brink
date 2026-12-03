@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Like-for-like comparisons, water surfaces,\\
+water-pressure grids and the power-curve envelope}
+\author{SlideVibes project}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Report 2026-11-29d classified the failing comparisons.  The project owner
+asked for (1) the corrections that need no engine change, then (2) the two
+small documented features: water-pressure grids and the power-curve
+strength envelope.  Correcting the comparisons exposed an engine defect
+(piezometric lines ignored), which was fixed first.  All sources are the
+Slide2 Slope Stability Verification Manual and the Slide2 online help
+(\url{https://www.rocscience.com/help/slide2/}, pages named below, read on
+29 November 2026); no behaviour was inferred from Slide's results.
+
+\section{Comparisons that were not like for like}
+
+\paragraph{Published values on another surface type.}  A field
+\texttt{\_surface} in \texttt{results/published*.json} now records, with the
+manual's words, a published value obtained on a non-circular surface or on
+Slide's composite circular surface: \#7 (7.2, block search), \#9 (9.2), \#18
+(Table 18.2, ``Noncircular -- Random search with Monte-Carlo
+optimization''), \#19 (19.4, the same, convex surfaces only), \#63 (63.2,
+path search), \#22 (22.2/22.4, composite circle) and the composite-surface
+file of \#57.  SlideVibes' value on a plain circle is not compared with such
+a value: the ledger shows it with ``n/s'' (not the same surface) and the
+coverage counts list these pairs separately.  When a problem has a
+like-for-like file, the ledger takes that one (\#57: the no-composite
+file).  Until now these pairs counted as failures.
+
+\paragraph{Wrong published values.}  For \#44, \#45 and \#61 the
+problem-level entry held the manual's power-curve rows while the primary file
+is the Mohr--Coulomb model.  Per-file entries were added from the manual's
+tables (checked on the page images): \#44 M--C Spencer 1.536, Janbu simpl.\
+1.469 (Table 44.2), \#45 2.794 / 2.662 (Table 45.2), \#61 1.366 / 1.291
+(Table 61.3); and the power-curve and ``iteration results'' files have their
+own rows.  \#57 no-composite: Table 57.3 (Spencer 1.422, Bishop 1.417); \#22
+cases 1--3: Table 22.2, Slide column.
+
+\section{Defect found: piezometric lines and per-material water surfaces}
+
+With the like-for-like value, \#57 failed by $+64$\,\%.  On Slide's own
+critical circle (centre $(36.451, 201.910)$, $R = 116.891$, read from the
+manual's Figure~57.3) our crack truncation matched Slide's exactly, but the
+model had no water at all: \#057's water is a \emph{piezometric line}
+assigned to each material, and the reader ignored piezometric lines.  A
+survey of all 250 files found three silent approximations:
+\begin{enumerate}[leftmargin=1.5em]
+\item piezometric lines ignored (\#009, \#033, \#053, \#057, \#058);
+\item the water table applied to every material, including materials whose
+  water surface is None (\#020, \#027-1/2, \#028);
+\item ``Auto Hu'' treated as $H_u = 1$ (\#027, \#028).
+\end{enumerate}
+
+\paragraph{Documentation.}  Slide2 help, \emph{Water Parameters}: each
+material names its Water Surface (the Water Table, a Piezo Line by ID, or
+None: ``Pore pressure will be zero''); $u = \gamma_w\,h\,H_u$ with $h$ the
+vertical distance from the base of a slice up to the surface ($u = 0$ when
+negative); Custom $H_u$ is a value, Auto $H_u = \cos^2\alpha$ with $\alpha$
+the inclination of the water surface above the point; ``If a Water Surface is
+not defined above a given slice, then the safety factor calculation for that
+particular slip surface will not proceed''.  \emph{Add Piezometric Line}:
+``Pore pressure calculation for a Piezo Line is exactly the same as for a
+Water Table''; ponded water is a feature of the water table only
+(\emph{Add Water Table}).
+
+\paragraph{Implementation} (\texttt{Ground.water\_lines},
+\texttt{Region.water\_surface}, \texttt{Region.hu};
+\texttt{slimmodel.\_water\_assignment}).  Model-file keys: \texttt{wtable: 1}
+the water table, \texttt{piezo: N} line $N$, \texttt{water} the $H_u$
+value, \texttt{hutype: 1} Auto (consistent over all 250 files).  The
+per-material path is used only when a model needs it; a model whose drained
+materials all use the water table with $H_u = 1$ keeps the previous code
+path.  A slice whose material's water surface does not extend over it gives
+no slices and no factor of safety.  On Slide's \#57 circle: Bishop 1.4159
+(published 1.417), Spencer 1.4194 (1.422), before 2.32.
+
+\section{Water-pressure grids}
+
+\texttt{slidevibes/poregrid.py}.  Slide2 help, \emph{Groundwater Method},
+\emph{Water Pressure Grid}, \emph{Interpolation Method}: grid values are a
+total head ($u = \gamma_w(H - y)$), a pressure head or a pore pressure;
+negative interpolated pore pressures are set to zero, and so are pore
+pressures above a water table if one is defined; the grid is on or off per
+material.  Implemented interpolations, the two the models use (the manual
+states TIN for \#10 and thin plate spline for \#11--\#13, identifying the
+file codes \texttt{interp: 3} and \texttt{0}):
+\begin{itemize}[leftmargin=1.5em]
+\item thin plate spline (Franke 1985): the exact interpolant
+  $f = a_0 + a_1x + a_2y + \sum_i w_i r_i^2\ln r_i$;
+\item TIN: Delaunay triangulation, linear on the containing triangle;
+  outside the convex hull the documented secondary method, the local thin
+  plate spline through the 10 nearest points, then inverse distance
+  ($1/\lVert P-P_i\rVert^2$ weights).
+\end{itemize}
+Tests: exact at the data, reproduces a plane, agrees with SciPy's
+independent \texttt{RBFInterpolator} to $10^{-9}$; TIN linear on its
+triangles; secondary method; head types and clipping; repeated points
+refused.
+
+\section{Power-curve strength}
+
+Slide2 help, \emph{Power Curve}: $\tau = a(\sigma_n + d)^b + c +
+\sigma_n\tan\theta_w$; all models here have $\theta_w = 0$ (a non-zero
+waviness angle is refused).  The file keys \texttt{pca}--\texttt{pcd} match
+the manual's $a$--$d$ (\#61, Table 61.1).
+
+\paragraph{Solution} (\texttt{lem.\_with\_envelope}).  The strength of a
+power-curve slice depends on its base normal stress, which depends on $F$.
+Each method is solved with the power-curve slices replaced by their secant
+equivalent at the current normal stress ($c_{eq} = \tau(0)$, $\tan\phi_{eq}
+= (\tau(\sigma) - \tau(0))/\sigma$, exact at $\sigma$); the method's own base
+normal forces give the next stresses; repeat to a relative change of
+$10^{-9}$.  At convergence every power-curve base carries exactly
+$\tau(\sigma_n)$ at the normal stress of that method's solution, whatever
+linearisation was iterated, so no Slide-specific procedure is assumed.
+Base normals: Fellenius $W\cos\alpha - ul$; Bishop and Janbu (vertical slice
+equilibrium) $(W - ul\cos\alpha - cl\sin\alpha/F)/(\cos\alpha +
+\sin\alpha\tan\phi/F)$; Spencer/GLE from the force march.
+\emph{Assumptions (project):} where a base normal is tensile the strength is
+$\tau(0)$ (warning); Janbu's $b_1$ treats a power-curve slice as cohesive if
+$\tau(0) > 0$ and frictional if $a > 0$.
+Tests: $b = 1$, $d = 0$ reproduces Mohr--Coulomb ($\tan\phi = a$) for all
+five methods to $10^{-8}$; a curved envelope's solution is self-consistent
+(one more linear solve at the converged stresses returns the same $F$).
+
+\section{Speed: more compiled kernels, identical results}
+
+Profiling the Bishop/Fellenius/Janbu path (evaluated on every circle) showed
+the time spread over numpy call overhead.  Compiled with numba
+(\texttt{slidevibes/\_kernels.py}), each doing the same floating-point
+operations in the same order as the Python code it replaces:
+\begin{itemize}[leftmargin=1.5em]
+\item the Bishop and Janbu-simplified fixed-point iterations; their sums
+  reproduce numpy's pairwise summation (\texttt{np\_sum}, equal to
+  \texttt{np.sum} for every length 0--1000 tested);
+\item the circle/ground intersection (\texttt{ground\_interval}), with
+  numpy-identical \texttt{linspace} and \texttt{interp} (66\,918
+  interpolations and 3000 \texttt{linspace} calls compared, all equal);
+\item the material-boundary breaks and the material lookup (ray casting).
+\end{itemize}
+Equivalence, kernels on against off: 24\,000 random circles on 8 model
+geometries (interval), 12\,000 (breaks, up to 31 materials), 180\,762 points
+(material lookup, including points on vertices and edges), and complete
+evaluations (5 methods, interval, status) on 7 models: all bit-identical.
+Tests: \texttt{tests/test\_kernels.py}.
+
+\paragraph{A crash found and fixed.}  The first version of the pairwise sum
+was recursive; numba's on-disk cache of a recursive function crashed the
+interpreter (access violation) whenever it was \emph{reloaded} in a new
+process, while the compiling process ran correctly.  The sum is now
+evaluated with an explicit stack (same addition tree), and a test starts
+fresh interpreters to exercise the cache reload.
+
+\noindent Per circle on \#042 (idle machine, single process), results
+identical to the morning's and to the pure-Python path:
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+ & morning of 29 Nov & now & factor\\\midrule
+Bishop + Fellenius + Janbu & 8.1\,ms & 1.2\,ms & 6.8\\
+Spencer + GLE & 78\,ms & 3.0\,ms & 26\\\bottomrule
+\end{tabular}
+\end{center}
+The test suite (198 tests) runs in 75\,s (184\,s before).
+
+\section{Re-run}
+
+All 250 files (run of 19:18, before the last two kernels; they change no
+value): 202 analysed (193 before), 48 skipped, no crash or parse failure;
+82\,min, sharing the processor with the equivalence checks.  Against the
+previous batch (\nolinkurl{results/slim/batch_2026-11-29c_slope-limits.json}):
+
+\input{tables/stage10_methods_2026-11-29e.tex}
+
+\input{tables/coverage_2026-11-29e.tex}
+
+\noindent Comparisons passing: \textbf{92} (76 in report 2026-11-29d,
+78 after the corrections of section 2 alone); within 1\,\%: 112 (98).
+Problems passing in the ledger: 39 (33); 6 marked n/s (other surface type).
+
+\paragraph{New passes:} \#10 and \#13 (water-pressure grids, all four
+methods), \#27 (Auto Hu: $-0.6 \to +0.3$\,\%), \#45 and \#61 (M--C rows
+now compared), \#57 like for like (Bishop $-0.30$, Spencer $-0.33$\,\%).
+
+\paragraph{Power curve against published values} (the problems'
+power-curve files; not the ledger's primary files): Spencer \#044 0.9581
+(0.960, $-0.2$\,\%), \#045 2.6622 (2.662), \#061 1.4672 (1.468).  \#041
+Bishop $+1.2$\,\% and \#040 Janbu $+2.6$\,\% are open.
+
+\paragraph{Progress over time.}  Figure~\ref{fig:passhist} (generated by
+\texttt{verification/pass\_history.py}; data in
+\nolinkurl{results/pass_history.csv}) counts the verification problems whose
+ledger verdict is pass, for every archived batch, with the ledger's
+\emph{current} rules and published values (so the curve reflects the engine,
+not changes of bookkeeping; the counts of earlier reports, made with the rules
+of their day, differ).  The time is that of the batch file: the end of the run
+for the current batch, the start of the next run for an archived one.  The
+figure is regenerated and included in every progress report.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time.}
+\label{fig:passhist}
+\end{figure}
+
+\section{Discrepancies explained with Slide's own output}
+
+The project owner supplied solved Slide files for \#12, \#33 and \#58
+(\nolinkurl{slide_runs/2026-11-29b/}).  Their \texttt{.s01} result file holds,
+for the global minimum of each method, the slice geometry and per-slice
+data (weight, pore pressure, base strength, base normal force).  These are
+used only to locate differences.
+
+\paragraph{\#12 (grid, $-66$\,\%): the water table inside the
+interpolation.}  On Slide's critical circle our pore pressures agree with
+Slide's to about 1\,\% in the middle of the surface, but not near the water
+table ($y = 10$): first slice 32.4\,kPa against Slide's 8.4.  Adding the
+water table to the grid as zero-pressure points every 1\,m reproduces all
+30 of Slide's slice pore pressures to 0.11\,kPa (rms 0.03; every 5\,m: 3.96,
+every 2\,m: 1.74; the three water-table vertices alone: no change).  The
+Slide2 help documents only that pore pressures \emph{above} the water table
+are set to zero (\emph{Water Pressure Grid}; \emph{Knowledge Base,
+Groundwater}), not that the water table enters the interpolation.
+\textbf{Adopted by the project owner} after this analysis
+(\texttt{poregrid.water\_table\_points}: zero-pressure points along the water
+table at 1/100 of its span, 0.4\,m on \#12; any spacing $\le 1$\,m agrees with
+Slide to 0.09\,kPa).  It rests on Slide's output, not on documentation, and is
+marked so in the code.  Spot check (not yet in the batch above):
+\#12 Bishop 1.0792 ($+0.95$\,\%, was $-66$\,\%), Spencer $+3.8$\,\%; on Slide's
+own circle our slice pore pressures, weights and strengths equal Slide's and
+Bishop is 1.0631 against 1.0686, so the remaining difference of the minimum is
+the search (our grid does not reach Slide's circle).  \#10 still passes
+(Bishop $-0.08$\,\%), \#11 improves (Spencer, GLE, Janbu now within 0.5\,\%,
+Bishop $-0.86$\,\%), \#13 unchanged.
+
+\paragraph{\#33 ($-15$\,\%): composite surface.}  On Slide's circle our
+slice weights, pore pressures and strengths equal Slide's (pore pressure to
+0.01\,kPa).  But the model declares composite surfaces, and Slide's slice
+bases between $x \approx 260$ and 390 follow the bottom of the model
+($y \approx 289$) where the circle would leave it ($y_{min} = 270.9$).  Our
+engine analysed the specified circle below the model base: a surface outside
+the model, a defect for specified circles (the grid search rejects such
+circles).  To do: refuse a specified circle that leaves the model, and
+implement composite surfaces (also needed by \#22 and \#57).
+
+\paragraph{\#58 (tieback wall):} not yet analysed with the solved file.
+
+\section{Known limitations and next steps}
+\begin{itemize}[leftmargin=1.5em]
+\item Composite surfaces (documented in the Slide2 help?  to be checked)
+  for \#22, \#33, \#57; meanwhile refuse specified circles below the model.
+\item \#12: decision on the water table inside the grid interpolation.
+\item \#58 with the solved file; \#40, \#41 (power curve, $+1$ to $+3$\,\%);
+  \#44 Mohr--Coulomb ($-1.0$\,\%).
+\item Non-circular search with general-surface Spencer/GLE.
+\end{itemize}
+
+\end{document}

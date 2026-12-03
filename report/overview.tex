@@ -1,0 +1,463 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+\title{\textbf{SlideVibes: verification campaign against the Rocscience Slide2 set}\\[4pt]
+\large overview and problem-by-problem ledger}
+\author{SlideVibes project}\date{\today}
+\begin{document}
+\maketitle
+\sloppy
+
+\section{What this is}
+
+The verification set is the 111-problem Rocscience Slide2 Slope Stability
+Verification Manual.  Instead of reconstructing each model from a drawing, this
+campaign reads the \emph{published model files} (\texttt{.slim}, a ZIP archive
+holding a plain-text model description) and drives SlideVibes from the same
+numerical inputs Slide used: the same vertices, the same triangulated material
+assignment, the same unit weights, the same water table, the same centre grid
+and the same number of radii per centre.
+
+Of the manual's 111 problems, 102 (\#1--\#102) come with a \texttt{.slim}
+model file and are analysed here.  \#103--\#109 come as \texttt{.slmd} files
+(a newer multi-scenario container, six files; \#108 and \#109 share one),
+which this reader does not read yet.  \#110 and \#111 come with no model file.
+These nine are listed in the ledger with that reason and are not counted as
+verified or failed.
+
+Everything sits in one folder, \texttt{report/}: this overview, one
+standalone report per problem (\texttt{vpNNN.pdf}, linked from the ledger in
+Section~\ref{sec:ledger}) and the dated progress reports
+(\texttt{progress-<date>.pdf}).
+
+\section{Coverage}
+Generated from \texttt{results/slim/batch.json} by
+\texttt{verification/coverage\_stats.py}, using the ledger's own rules (one
+primary model file per problem; a comparison needs a published value and an
+admissible SlideVibes value; methods Bishop, Spencer, GLE, Janbu corrected,
+Janbu simplified and Ordinary; the last two since 1 December 2026 (d), when
+published values filed under another key were found never to have been
+compared).
+Earlier versions of this table were typed by hand and disagreed with the
+README; they are superseded.
+\input{tables/coverage.tex}
+
+\section{The methods}
+
+Fellenius (ordinary), Bishop simplified, Spencer, GLE (Morgenstern--Price with
+the half-sine interslice function) and Janbu simplified with Janbu's correction
+are implemented; Janbu simplified is also reported on its own where the model
+selects it (since 1 December 2026, \texttt{progress-2026-12-01d.pdf}).  On
+circles the weight acts on the slice centreline and the base shear at the
+radius (the moment equation of Bishop 1955 and Fredlund--Krahn 1977; read off
+Slide's \#065/\#069 slice output).  The shear strength of a slice base is
+floored at zero (Bishop, Ordinary, Janbu): an observed rule adopted by the
+project owner, reproducing Slide on every circle of \#087-1, \#092-1, \#023
+and \#012; not applied to Spencer/GLE.  The Ordinary method resolves support
+forces normal to the base (\#059), and since 3 December 2026 also the
+pseudo-static seismic force (\#051; \texttt{progress-2026-12-02b.pdf}).  A Bishop result whose $m_\alpha$ falls
+below 0.2 is reported as rejected, as Slide does (same report).  Since 28 November 2026 (\texttt{progress-2026-11-28a.pdf})
+each method in a grid search reports its \emph{own} minimum over the grid, as
+Slide does, rather than its value on Bishop's critical circle.  Spencer and
+GLE are evaluated on the circles within 25\,\% of the Bishop minimum, a
+screen checked to be exact on nine models.  A Spencer/GLE root is rejected
+when a slice's base-normal denominator falls below 0.2 (the Whitman--Bailey
+$m_\alpha$ limit, extended with the interslice inclination): such roots are
+artefacts of the force march, and a per-method minimum otherwise seeks them
+out.  Models that Slide solves with Auto Refine or Slope Search carry no
+grid of their own.  \emph{Auto Refine} is implemented as the Slide2 help
+documents it (since 30 November 2026, \texttt{progress-2026-11-30d.pdf}),
+for one set of slope limits; with two sets it is not documented and is
+implemented as observed in Slide's \#087-1 and \#092-1 output (decision of the
+project owner; flagged; \texttt{progress-2026-12-01d.pdf}).  \emph{Slope Search}
+is implemented from the help's description since 1 December 2026
+(\texttt{progress-2026-12-01c.pdf}): two random points on the slope within the
+limits and an Initial Angle at Toe, with the undocumented choices recorded;
+being random, its minimum depends on the seed (fixed, so runs are
+reproducible).  Other models without a grid use a centre grid synthesised from
+the slope: a different search over the same circular mechanism, not Slide's.
+When its minimum lies on the edge of the box, the box is moved by half its
+span and the search repeated (at most six moves;
+\texttt{progress-2026-11-29c.pdf}).  The \emph{Minimum Depth} filter of a
+model's search is applied as documented (since 1 December 2026,
+\texttt{progress-2026-12-01a.pdf}).  A circle that touches the ground surface
+at a vertex inside its extent (a focus point at a wall toe) bounds separate
+sliding masses; each is analysed and the lowest value kept
+(\texttt{progress-2026-12-01b.pdf}).  Grid search and Slope Search discard
+circles that leave the model through its side before reaching the ground
+(\texttt{progress-2026-12-01c.pdf}).  Water standing against a vertical face
+at the end of the sliding mass loads that face hydrostatically (same
+report).  A circle that meets the ground more than twice bounds several
+sliding masses: each whose ends satisfy the Slope Limits is analysed and the
+lowest value kept; a piece cut off by the side of the model is not a sliding
+mass.  Slide's ``tension crack for reverse curvature'' option (set in 214 of
+the 250 models) is honoured: a circle still below the ground at the end of
+its lower half ends there with a vertical dry crack (both since 1 December
+2026, \texttt{progress-2026-12-01d.pdf}).  Every grid search discards trial
+circles whose ends lie outside the model's Slope Limits (one or two sets), as
+the Slide User's Guide documents (since 29 November 2026,
+\texttt{progress-2026-11-29d.pdf}).  Pore pressures follow each
+material's own water surface (water table or piezometric line, with its Hu
+coefficient or Auto Hu), or a water-pressure grid interpolated as the model
+states (thin plate spline or TIN); the power-curve strength envelope is
+solved by iterating on the base normal stress (all three since 29 November
+2026, \texttt{progress-2026-11-29e.pdf}).  A published value obtained on a
+non-circular or composite surface is not compared with a circular result
+(``n/s'' in the ledger).  Where a model enables composite surfaces, a circle
+reaching below the External Boundary conforms to its lower edge, and every
+method takes moments about the circle centre with each slice's own lever arms
+(since 29 November 2026, \texttt{progress-2026-11-29f.pdf}).  Until 28 November 2026 the reinforced ones
+among them (\#85--\#94) were analysed as a planar wedge instead, a different
+mechanism; its minimum was a face sliver (0.918 on six problems) and is
+withdrawn.  Bishop uses exact vertical
+equilibrium of each slice --- the cohesion term is retained in the base normal,
+which matters: the commonly quoted textbook form drops it and is 10\,\% low on
+a high-cohesion slope.  Slice bases are the chords between the slice's two arc
+points, and slice edges are placed on material boundaries and on their
+crossings with the trial circle.
+
+\section{Results that verify}
+Every method-level comparison that meets the ledger's acceptance rule
+\[ |\Delta| \le \max\bigl(0.005,\ 0.5\,\%\ \text{of the published value}\bigr) \]
+on the primary model file of each problem.  Generated from the batch by
+\texttt{verification/coverage\_stats.py}; an earlier hand-typed version of this
+table listed \#84 ($-0.67\,\%$, outside the rule) and stale values for \#15 and
+\#78, and is superseded.
+\input{tables/passes.tex}
+
+\section{Results that do not, and why}
+
+They are reported, not hidden.  Six classes:
+
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{No admissible solution.}  The solvers return \texttt{nan} when
+  the trial mass has no driving moment, the iteration does not converge, the
+  factor of safety is $\le 0$, or the iteration collapses onto the trivial root
+  $F=0$; the search never selects such a value, and the reports print
+  \emph{rejected} or ``no valid surface'' rather than a number.  Until
+  26--27 November 2026 several of these were printed as results (\texttt{inf},
+  $0.0000$, $-932$, $-2.8\times10^{18}$); see the progress report
+  \texttt{progress-2026-11-27a.pdf}.  Admissible values are always
+  shown, however far from the published value, and flagged.
+\item \textbf{Low minima: three causes found and fixed or refused} (second
+  progress report of 27 November 2026,
+  \texttt{progress-2026-11-27b.pdf}).  (a) The sliding direction was
+  guessed from the geometry and was wrong on 35 files (all of \#72, \#74,
+  \#76, \#77 among them); the declared direction is now used.  (b) Search
+  \emph{focus} objects declared in the models (a point the circles pass
+  through, a line they are tangent to) were ignored; they are now honoured.
+  (c) Water standing above the ground surface (reservoirs) supplied pore
+  pressure but not its weight on the slope.  These files were first refused;
+  since the fourth report of 27 November 2026 the water load is modelled
+  (\texttt{progress-2026-11-27d.pdf}) and verified against the buoyant-weight
+  identity.  That report also corrects a sign error for horizontal forces on
+  right-facing slopes, and refuses the 16 files whose pore pressures come
+  from a finite-element seepage analysis (\#038, \#071 and others had been
+  analysed with the drawn water line).  The earlier
+  explanation ``search scope, suspected'' is superseded by these findings.
+\item \textbf{A lower surface than the published one --- explained.}  On
+  \#73 (Bradwell) our search found a circle in the Marsh Clay at 1.167 that
+  Slide does not report (\texttt{progress-2026-11-27c.pdf}).  Slide's solved
+  file showed why: the model's search sets a \emph{Minimum Depth} of 20\,ft,
+  a documented filter that SlideVibes did not apply.  With it, Bishop gives
+  1.7534 against 1.762 (\texttt{progress-2026-12-01a.pdf}).
+\item \textbf{Geometry this builder mis-reduces.}  The dam and embankment
+  sections (\#6, \#65--\#68, \#80, \#83) involve interior boundaries and stepped
+  faces; the ground-surface recovery and the synthesised centre box are not
+  reliable there.
+\item \textbf{Non-circular problems.}  \#7, \#8 and \#9 are weak-layer
+  mechanisms that the manual solves with block and path searches; they are
+  reported as not modelled.
+\item \textbf{The flagged comparisons reviewed (2--3 December 2026,
+  \texttt{progress-2026-12-02b.pdf}).}  Of 46 flagged comparisons, two were
+  engine errors, now fixed: partly filled tension cracks were treated as dry
+  (\#53 Janbu simplified 1.0490 against 1.049; \#27-4 all seven methods
+  within 0.001), and the Ordinary method left the seismic force out of the
+  base normal (\#51 1.1447 against 1.145).  Several were bookkeeping: the
+  published values of \#14, \#17, \#27-4 and \#51 had been attached to the
+  wrong model file or table, or transcribed incompletely.  In Tables 14.2
+  and 15.2 the method labels appear shifted (the four values equal Slide's
+  own Bishop, Janbu simplified, Janbu corrected and Spencer of the same
+  file); these stay flagged against the printed manual until Rocscience
+  answers (question 30).  \#73 and \#74 agree with Slide on every circle
+  Slide analysed (within 0.5\,\%) and differ only in the Auto Refine search;
+  \#9 differs on short steep surfaces in a thin weak layer (non-circular
+  slicing, question 14).  41 comparisons remain flagged (batch h, 3 Dec);
+  Janbu concerns only \#9, \#14, \#15, \#73, \#74 (\#48 and \#49 pass
+  since the Janbu support rule below), the rest is Spencer/GLE (mostly the
+  reinforced walls \#85--\#94), \#51 Corps \#2, \#58 Lowe--Karafiath and
+  \#72 (Slide's random search: our engine gives 1.3058 on Slide's critical
+  circle, Slide 1.30615; our search's minimum is 1.4075).  \#85 Spencer
+  ($-16.5\,\%$) is Slide's Spencer not converging on 959 circles near our
+  minimum; where both converge our minimum is 1.8829 (published 1.884).
+\end{enumerate}
+
+\section{What the engine still lacks}
+By number of model files skipped in the current batch (a file can be skipped
+for more than one reason; generated by \texttt{verification/coverage\_stats.py}).
+Tension-crack polylines and reinforcement, listed here in earlier versions,
+are now implemented and no longer cause skips.
+\input{tables/skips.tex}
+Model files analysed with no admissible surface (every trial circle has no
+driving mass, a non-positive $F$, or no convergence; the per-problem reports
+give the per-circle status counts): \input{tables/novalid.tex}
+These are open defects or unsupported mechanisms, not results.
+
+\section{Capabilities added for this campaign}
+
+Two capabilities were implemented during the campaign and are covered by the
+per-problem reports:
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Tension-crack polylines.}  Slide defines a crack as a polyline
+  giving the bottom of the crack zone, with the crack either \texttt{dry} or
+  \texttt{filled}, or partly filled: to a given depth, to a piezometric
+  line, or to where the water surface meets the crack (since 3 December
+  2026, \texttt{progress-2026-12-02b.pdf}; force $\gamma_w h^2/2$ at $h/3$
+  above the crack bottom).  A trial surface is truncated where it crosses that line on
+  the crest side, and the hydrostatic thrust of a filled crack acts on the
+  vertical face left by the truncation.  On Verification Problem \#2 this
+  reproduces the published exit point (x = 53.777, depth 3.87 m) and gives
+  Bishop 1.5941 against the published 1.596.
+\item \textbf{Reinforcement.}  Grouted tiebacks, soil nails, geosynthetics and
+  piles are resolved at the slip-surface crossing: the available force is the
+  minimum of the tensile, plate/connection and pullout capacities (divided by
+  the out-of-plane spacing), or the pile's lateral shear; it is applied at the
+  crossing, directed toward the anchored end, and carried through vertical
+  equilibrium, the horizontal force balance and the moment about the centre.
+  Each support is applied as the model declares it: an \emph{active} support
+  is an external force; a \emph{passive} one contributes its normal component
+  as a force and its tangential component as extra base shear resistance
+  (Slide user's guide, support tutorial), checked against the rigid-block
+  closed form.  Until 27 November 2026 every support was applied as active.
+  A grouted tieback anchors only over its bond length, measured from its end
+  (Slide2 help; since 1 December 2026).  The force acts along the element
+  (\texttt{fo\_flag} 1) or along the bisector of the element and the
+  slip-surface tangent (\texttt{fo\_flag} 3, read from the solved \#087-1;
+  other codes are refused).  A geosynthetic takes the smallest of its
+  tensile capacity, the pullout resistance of the length beyond the slip
+  surface (unless that end is anchored) and the stripping resistance of the
+  length inside the mass (connection strength if the face end is anchored,
+  plus interface shear), with the interface shear from the vertical
+  effective stress (Slide2 help; since 1 December 2026, reproduced on
+  Slide's \#087-1 support output within 0.8\,\%).  Since 2 December 2026
+  (\texttt{progress-2026-12-02.pdf}; observed rules adopted by the project
+  owner from Slide's solved \#091-2): a geotextile force acts in the sense
+  that resists sliding, also where the slip surface crosses the layer just
+  behind its anchored face end (anchors, nails and piles keep the sense
+  given by their geometry, as Slide's solved \#058 with a specified circle
+  confirms: Bishop 1.44454 against Slide's 1.44769); and Bishop and Ordinary on a non-circular surface
+  with a defined axis apply a passive support as on circles, its full force on
+  its slice and its moment on the resisting side.
+  Since 3 December 2026 (\texttt{progress-2026-12-03.pdf}; observed in
+  Slide's solved \#048 and \#049, not documented; adopted by the project
+  owner): \emph{Janbu} applies a passive support with its full vector on its
+  slice and only its horizontal component on the resisting side
+  (\texttt{lem.JANBU\_PASSIVE\_HORIZONTAL}; \#48 0.9222 against 0.922, \#49
+  1.4459/1.4791 against 1.446/1.479); a \emph{micro-pile} with
+  \texttt{mpforcedirection: 0} acts parallel to the slip surface against
+  sliding (\texttt{reinforcement.PILE\_PARALLEL\_TO\_SURFACE}; other codes
+  refused).  \#54 (passive micro-pile), not used to find either rule, now
+  gives Bishop 1.1932 against the published 1.193.  (An earlier version of
+  this summary quoted 1.1954, which treated the pile as active.)
+\item \textbf{Invalid surfaces.}  Since 3 December 2026 two checks of the
+  Slide2 help (``Summary of Error Codes'') are applied before a surface is
+  solved: average slice width below $10^{-4}$ times the horizontal extent of
+  the soil region ($-106$) and $|$driving moment or force$|<0.1$ ($-108$).
+  Such surfaces are reported as not admissible instead of returning values
+  such as $F=4.4\times10^{13}$ (\#72).
+\end{itemize}
+
+\section{Non-circular slip surfaces}
+
+A general slip surface is now supported: \texttt{PolylineSurface} describes the
+surface as a polyline, the surface is extended along its end segments until it
+daylights, slices are cut vertically and each base is the chord between the
+surface's two points at the slice edges --- the same construction as for a
+circle, so the slice machinery is shared and the surface is the only thing that
+changes.
+
+It is validated by two anchors that need no other software:
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{A plane, against its closed form.}  On a straight slip surface
+  every slice has the same base inclination, so Bishop, Fellenius and Janbu
+  (whose correction factor is exactly 1 for a plane, since the surface is its
+  own chord) all reduce to
+  $F = [cL + W\cos\alpha\tan\varphi']/[W\sin\alpha]$.  The engine returns the
+  analytic value to $10^{-9}$ at 5, 10, 40, 200 and 300 slices.
+\item \textbf{A circle described as a polyline.}  Sampling the verified ACADS
+  1(a) critical circle and analysing it as a non-circular surface returns the
+  circular results to $1.4\times10^{-8}$ (Fellenius, Bishop and Janbu).  This
+  ties the general machinery to the verifications of VRP-01--03 instead of to
+  itself.
+\end{itemize}
+
+\paragraph{Which methods are available.}  Janbu simplified and corrected,
+and (since 29 November 2026) Spencer and GLE with the general moment arms of
+the base forces, whose factor of safety does not depend on the moment point.
+Bishop and Fellenius are evaluated about the axis point the model
+defines; without one, about the point Slide's five solved files show (on the
+perpendicular bisector of the chord joining the surface ends, a chord length
+above it; undocumented, adopted by the project owner as an observed rule,
+1 December 2026).  Block and path searches
+are implemented as documented (29 November 2026), with the Convex Surfaces
+Only option of the path search and the concave-angle checks of Optimize
+Surfaces since 2 December 2026; Slide's non-circular Auto Refine is not.
+
+\paragraph{Status of the non-circular verification problems.}  The model files
+were re-read from a local copy and the encoding was confirmed: a specified
+non-circular surface is a named object with a \texttt{vertices: [ids]} list, the
+same convention as the water table and the tension crack.  The published
+Verification Problem \#8 (ACADS 3(b), a four-point surface through a weak seam
+tabulated in the manual) is reproduced: Janbu corrected gives 1.2952 against a
+published 1.294, a difference of $\Delta = +0.0012$, with the surface points
+matching Table 8.2 of the manual exactly.  The other non-circular models in the
+set are either planar reinforced walls whose published value belongs to a swept
+failure-plane angle (\#48), or problems whose driving mechanism is a block or
+path search that this engine does not attempt; those are reported as not
+verified rather than as matches.
+
+\section{Honest status}
+
+This is a working verification pipeline with a verified core, not a completed
+verification of the whole manual.  The counts in Section~1 and the passing
+comparisons in Section~2 are generated from the current batch.  Results that
+disagree with the published value remain in the ledger and are flagged; the
+largest open blocks are the non-circular searches and finite-element
+seepage (both refused; rapid drawdown is analysed since 30 November 2026,
+\texttt{progress-2026-11-30b.pdf}), the geotextile walls \#087--\#094
+(Spencer/GLE with passive geotextiles $+0.4$--$0.6\,\%$ above Slide; small
+reverse-curvature circles beside the wall 15--18\,\% low; deep circles
+through the reinforced block 4--5\,\% low), the searches whose rules are not
+documented (Auto Refine with two sets of slope limits, implemented as
+observed; non-circular Auto Refine), and the random Slope Search, whose
+minimum depends on the draw (\#72).  The USACE embankments (\#65, \#66,
+\#69), 0.6--1.2\,\% low until 1 December 2026, agree within 0.11\,\% since the
+moment-arm and ponded-load corrections.  As of 2 December 2026:
+93 problems and 206 method comparisons pass
+(\texttt{progress-2026-12-02.pdf}); as of 3 December 2026, after the
+reference corrections and two engine fixes, 94 problems and 212 of 256
+method comparisons (\texttt{progress-2026-12-02b.pdf}); after the Janbu and
+micro-pile support rules and the invalid-surface checks (batch h), 96
+problems and 215 of 256 (\texttt{progress-2026-12-03.pdf}).  Spencer and GLE on the non-circular
+reinforced walls found surfaces at about half of Bishop until 2 December
+2026: they were concave surfaces made by our optimiser, which the models'
+Convex Surfaces Only and Maximum Concave Angle settings exclude (now
+applied).  \#087-2 and \#094-2 Spencer remain 18--22\,\% low, and our path
+search does not reach Slide's critical surfaces on these walls (Bishop
+5--13\,\% high on five of eight); these values stay flagged.  The
+published Spencer/GLE minima of the circular \#087 and \#094 are where Slide
+happens to converge: near the Bishop minimum Slide's Spencer converged on 3
+and 1 of about 1300 circles, its GLE on none (solved files, 1 December
+2026).
+
+Every claim in the per-problem reports is traceable to a run recorded in
+\texttt{results/slim/batch.json}.  Nothing in this campaign is a validation
+against observed failure, and nothing is a certification for design use.
+
+\section{Solved Slide files used as references}
+
+Where the documentation is silent, the project owner solved models in Slide2
+(\texttt{slide\_runs/<date>/}).  A results file lists every surface Slide
+analysed with its factors of safety, so our engine can be checked surface by
+surface, independently of any search, and a model setting's effect can be
+read off.  Such files are used as reference values and to identify which
+\emph{documented} rule applies; undocumented behaviour seen in them is
+recorded, not copied, and the open points are collected in
+\texttt{slide\_runs/questions\_for\_rocscience\_support.md}.
+
+\begin{center}\small\begin{tabular}{p{0.2\textwidth}p{0.72\textwidth}}\toprule
+File & What it established \\ \midrule
+\#073 & Auto Refine circle generation reproduced; Minimum Depth filter (help). \\
+\#059 & circle through the toe vertex: two sliding masses; tieback bond length
+(help); Bishop/Spencer within 0.4\,\% on 601 surfaces. \\
+\#072 case 1(b) circ. & engine $-0.4\,\%$ on Slide's critical circle; the
+gap is the search (Slope Search, random; implemented, result depends on the
+draw). \\
+\#072 case 1(b) non-circ. & Spencer median $+0.09\,\%$ on random surfaces,
+$+0.9\,\%$ on the optimised toe surfaces (open). \\
+\#087-1 & support force orientation code 3 = bisector (documented option);
+geosynthetic pullout and stripping forces reproduced within 0.8\,\%; Auto
+Refine with two sets of slope limits read off (undocumented). \\
+\#092-1 & ponded water against the wall face was missing ($-17\,\%$ on every
+surface); fixed.  Reverse-curvature tension crack (207 of its 1922 circles);
+Bishop median $-0.02\,\%$ (1 Dec d). \\
+\#065, \#066, \#069 & moment arm of the slice weight; ponded water whose edge
+lies inside a slice; all methods within 0.11\,\% on Slide's circle. \\
+\#085 & Slide's Spencer does not converge near the minimum (published
+Spencer not a minimum); Bishop exact on 1531 circles. \\
+\#087-1 (again) & base shear strength floored at zero; passive geotextiles
+in Bishop as full vectors; circles meeting the ground four times; two-set
+Auto Refine read off.  Bishop median $-0.02\,\%$ on 1858 circles. \\
+\#023, \#012 & strength floor (not a no-friction-in-tension rule); \#012
+all methods median $-0.12\,\%$. \\
+\#059 (again) & Ordinary with an active tieback: support resolved normal to
+the base; $-0.01\,\%$ on 611 circles. \\
+\#031-1 & passive horizontal geotextile in Bishop: $+0.09\,\%$. \\
+\#087-1, \#094-1 with Spencer/GLE & Slide's Spencer/GLE converge on almost
+no circle near the Bishop minimum (published minima explained); agreement
+where both converge $+0.3$--$0.6\,\%$. \\
+\#094-2 & 5033 non-circular surfaces: Bishop/Spencer/GLE medians within
+0.5\,\%; Slide's Spencer never below 0.95 times Bishop (our steep-$\lambda$
+roots open). \\
+\#025, \#026, \#040, \#043, \#050 & automatic axis for Bishop on
+non-circular surfaces. \\
+\#091-2 (four variants, 2 Dec) & without the geotextiles our Bishop, Spencer
+and GLE equal Slide's on its critical surfaces (medians $-0.01$ to
+$-0.12\,\%$ on 300 surfaces); support forces identical layer by layer; a
+geotextile force resists sliding; Bishop about the axis with the moment form
+of passive supports (0.7747 vs 0.7746, 2.5162 vs 2.5163).  Spencer/GLE with
+passive supports open. \\
+\#058 specified circle (2 Dec) & active anchors keep their sense on a steep
+arc (Slide's forces equal ours); a point load's vertical part takes its
+moment at its own $x$ (ponded water at the slice's mid-$x$): Bishop
+$-0.003\,\%$, Ordinary $-0.007\,\%$. \\
+\#091-2 surface A (2 Dec) & one layer: rule 1 confirmed; Spencer's support
+effect as the passive split, GLE's not.  A concave surface is rejected
+($-121$): the walls' convexity settings now applied. \\
+\#048, \#049 (3 Dec) & Janbu with passive nails: full support vector on the
+slice, horizontal component resisting; micro-pile force parallel to the slip
+surface (both observed, adopted; \#54 confirms). \\
+\#072 case 1(b) circ.\ (3 Dec) & engine agrees on 3397 circles; accept/reject
+decisions agree on 4997 of 5000 surfaces with the $-106$/$-108$ checks (two
+$-108$ and one $-107$ unexplained); 1.306 is one circle of Slide's random
+search. \\
+\#085 (3 Dec) & Slide's Spencer $-111$ on 959 circles; where both converge
+our minimum is 1.8829 (published 1.884). \\
+\#087-2 (3 Dec) & support forces equal Slide's; on Slide's Spencer-minimum
+surface Bishop agrees (1.0777), Spencer/GLE 3\,\% low (1.0436/1.0465 against
+1.07484/1.07506): Spencer/GLE with supports on non-circular surfaces open.
+The last surfaces in Slide's file are its ``surface altering'' optimisation
+(not implemented). \\
+\bottomrule\end{tabular}\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing (ledger verdict) against time, every
+batch re-evaluated with the current ledger rules
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Problem-by-problem ledger}\label{sec:ledger}
+One row per problem, generated by \texttt{verification/make\_reports.py} from
+the batch; the last column links to the problem's report.  \emph{rejected}: the
+model was analysed but the solver returned no admissible factor of safety; no
+number is reported for it.  An admissible value is always shown, however far
+from the published one, and flagged if it disagrees.  \emph{Method} names the
+method whose value is shown: Bishop on circular surfaces, Janbu corrected where
+the surface is non-circular.
+\input{tables/ledger.tex}
+
+\section{Provenance}
+
+The \texttt{.slim} model files are Rocscience's material and are not
+redistributed with SlideVibes.  They were read at run time from a user-supplied
+directory; only the numerical inputs they contain were used, and every analysis
+was performed by SlideVibes' own code.  The manual's published factors of
+safety are cited, not copied.
+
+\end{document}

@@ -1,0 +1,100 @@
+{
+ "file": "slope stability #051.slim",
+ "status": "ok",
+ "name": "slope stability #051",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 100,
+ "rinc": 10,
+ "seismic": 0.1,
+ "n_materials": 4,
+ "n_cells": 11,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified": [
+  {
+   "center": [
+    18.0582696079943,
+    66.7444717444717
+   ],
+   "radius": 86.0,
+   "values": {
+    "bishop": 1.2776312995341124,
+    "fellenius": 1.1446902127013567,
+    "spencer": 1.293370840456003,
+    "gle": 1.3042025384461053,
+    "janbu": 1.1997968264095826,
+    "corps1": 1.2699840050584967,
+    "corps2": 1.3988024295744859,
+    "lowe_karafiath": 1.2871546719505838,
+    "janbu_simpl": 1.112416026625938,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu_simpl": "converged",
+     "janbu": "converged",
+     "corps1": "converged",
+     "corps2": "converged",
+     "lowe_karafiath": "converged"
+    },
+    "warnings": {
+     "corps2": [
+      "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
+     ],
+     "lowe_karafiath": [
+      "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -343.1 kN/m)"
+     ]
+    },
+    "n_slices": 100,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   18.0582696079943,
+   66.7444717444717
+  ],
+  "radius": 86.0,
+  "values": {
+   "bishop": 1.2776312995341124,
+   "fellenius": 1.1446902127013567,
+   "spencer": 1.293370840456003,
+   "gle": 1.3042025384461053,
+   "janbu": 1.1997968264095826,
+   "corps1": 1.2699840050584967,
+   "corps2": 1.3988024295744859,
+   "lowe_karafiath": 1.2871546719505838,
+   "janbu_simpl": 1.112416026625938,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged",
+    "corps1": "converged",
+    "corps2": "converged",
+    "lowe_karafiath": "converged"
+   },
+   "warnings": {
+    "corps2": [
+     "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
+    ],
+    "lowe_karafiath": [
+     "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -343.1 kN/m)"
+    ]
+   },
+   "n_slices": 100,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "interval": null
+ },
+ "seconds": 0.11267447471618652
+}

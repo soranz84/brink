@@ -1,0 +1,326 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Reinforcement on non-circular surfaces (\#091-2): the sense of the
+force, Bishop about the axis, load arms and convex surfaces}
+\author{SlideVibes project}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Report 1\,December\,(d) left Spencer and GLE on the non-circular
+geosynthetic walls (\#087-2, \#091-2, \#094-2) at about half of Bishop and
+asked whether an admissibility check should reject them.  The project owner
+solved four variants of \#091-2 in Slide2 9.019
+(\nolinkurl{slide_runs/2026-12-02}): the model itself; the model without the
+reinforcement; and one specified non-circular surface, with and without the
+reinforcement.  They show that the engine's equations agree with Slide and that
+the differences come from how the reinforcement is applied.  The project owner
+decided to adopt the two rules below as observed behaviour.
+
+\section{Without reinforcement the engine agrees with Slide}
+
+With the 15 geosynthetic layers deleted, our values on Slide's critical
+surfaces (rebuilt from its slice output) are
+
+\begin{center}\begin{tabular}{lccc}\toprule
+ & Bishop & Spencer & GLE\\\midrule
+Slide & 0.33162 & 0.30359 & 0.30461\\
+SlideVibes, same surface & 0.3316 & 0.30362 & 0.30465\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent and on a sample of 300 of Slide's 5018 surfaces the median
+differences are $-0.01\,\%$ (Bishop), $-0.12\,\%$ (Spencer) and $-0.06\,\%$
+(GLE).  The Spencer and GLE equations on non-circular surfaces, the slicing
+and the automatic axis are therefore not the cause.
+
+\section{The reinforcement forces}
+
+On Slide's three critical surfaces of the reinforced model our support forces
+equal Slide's layer by layer: 2, 14 and 14 layers crossed, 20.00, 135.61 and
+136.21\,kN/m, with the same pull-out reductions and directions (bisector
+orientation).  The magnitudes are not the cause either.
+
+\section{Rule 1: a reinforcement force resists sliding}
+
+Where a slip surface cuts a geosynthetic layer close to its anchored face end
+(the lowest layers of \#091-2, cut 0.2--0.8\,m behind the wall face), the
+sliding mass holds the long back part of the layer.  A force pointing towards
+the anchored part then acts on the mass in the direction it slides, and lowers
+the factor of safety.  Physically a sheet in that position is slack.  Slide
+applies the force the other way.  On the specified surface (which crosses only
+those two layers):
+
+\begin{center}\begin{tabular}{lccc}\toprule
+ & Bishop & Spencer & GLE\\\midrule
+Slide, without reinforcement & 2.4114 & 3.4526 & 3.2206\\
+Slide, with reinforcement & \textbf{2.5163} & 3.6141 & 3.4307\\\midrule
+SlideVibes, without reinforcement & 2.4104 & 3.4576 & 3.2300\\
+SlideVibes before: force towards the anchored part & 2.3546 & 3.3786 & 3.1539\\
+SlideVibes, layers ignored & 2.4104 & 3.4576 & 3.2300\\
+SlideVibes, force resisting sliding (rule 1) & 2.4650 & 3.5354 & 3.3049\\
+SlideVibes, rules 1 and 2 & \textbf{2.5162} & 3.5354 & 3.3049\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent The rule (\texttt{reinforcement.RESIST\_SLIDING}): after its
+orientation (parallel or bisector) is set, the force on the mass is reversed if
+it has a component along the direction of sliding at the crossing: the
+slip-surface tangent taken in the sense of the motion (horizontal part towards
+the model's sliding direction; on a circle, the rotation that moves the base
+that way).  The rule is not in the Slide help (support question 28).
+
+\paragraph{Scope: geotextiles only.}  The first full batch applied the rule
+to every support except piles.  It moved \#058 (slope 4) from a pass to a
+failure: the new critical circle meets the ground twice, and its short,
+steep second run crosses the two active anchors.  The anchors dip into the
+slope, so their force towards the tip has a component along the (downward)
+motion there; reversed, they push the mass, and Bishop on that circle falls
+from 1.4445 to 1.097, below Slide's published minimum of 1.147.  The
+evidence for the rule is geosynthetic layers only, so it now applies to
+geotextiles only (\texttt{RESIST\_SLIDING\_KINDS}); anchors, nails and
+piles keep the sense given by their geometry, as before.  The two batch
+runs are compared in Section~\ref{sec:results}.
+
+\paragraph{Confirmed by Slide.}  The project owner then solved \#058 with
+that circle specified (centre 131.3512, 128.7158, radius 87.7318;
+\nolinkurl{slide_runs/2026-12-02/slope stability #058-slope4 slip specified.slim}).
+Slide analyses the run behind the wall (200, 74.088)--(217.664, 113), as we
+do, and applies both crossed anchors towards their tips: $F_x = 37\,587.7$,
+$F_y = -13\,680.9$ per 40\,000\,kN/m, our unreversed direction
+$(0.940, -0.342)$.
+
+\begin{center}\begin{tabular}{lcc}\toprule
+ & Bishop & Ordinary\\\midrule
+Slide & 1.44769 & 1.65609\\
+SlideVibes (rule 1 for geotextiles only) & 1.44454 ($-0.22\,\%$) & 1.65304 ($-0.18\,\%$)\\
+SlideVibes, upper anchor reversed & 1.097 & 1.0027\\
+SlideVibes, exact load arm (Section~\ref{sec:arm}) & \textbf{1.44765} ($-0.003\,\%$) & \textbf{1.65597} ($-0.007\,\%$)\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent Slide returns no result ($-111$) for Janbu simplified, Spencer and
+Lowe-Karafiath on this circle.  Our Spencer has no solution either, but our
+Janbu simplified (1.5645) and Lowe-Karafiath (1.5737, with tensile base
+normals) converge; why Slide rejects them is asked in support question 28.
+The remaining $-0.2\,\%$ in Bishop and Ordinary is explained in
+Section~\ref{sec:arm}.
+
+\section{Rule 2: Bishop about the axis with passive supports}
+
+On circles the passive support is applied as Slide applies it in Bishop and
+Ordinary (report 1\,December\,(d), \#085, \#031-1, \#087-1): the full force
+acts on its slice (its vertical part enters the slice's vertical equilibrium)
+and its moment is put on the resisting side.  On non-circular surfaces the
+engine still used the split of the force into a normal part and extra base
+shear.  The same moment form is now used about the axis point
+(\texttt{lem.\_passive\_form}, \texttt{lem.\_general\_solve}):
+\[
+F = \frac{\sum S_i\,r_i - M_P}{\sum W_i a_i + \sum (N'_i + u_i l_i)\,g_i + M_L - M_P},
+\]
+with $r$, $a$, $g$ the arms of the base shear, the weight and the base normal
+about the axis (Fredlund and Krahn 1977), $M_L$ the moment of the other loads
+and $M_P$ the (driving-positive) moment of the passive support forces.
+Composite surfaces keep the split (no evidence).
+
+\begin{center}\begin{tabular}{lccc}\toprule
+Slide's critical surface for & Slide Bishop & split (before) & moment form\\\midrule
+Bishop (2 layers) & 0.7746 & 0.7720 & \textbf{0.7747}\\
+Spencer (14 layers) & 0.845 & 0.8308 & \textbf{0.8458}\\
+GLE (14 layers) & 0.858 & 0.8410 & \textbf{0.8575}\\
+specified surface (2 layers, rule 1) & 2.5163 & 2.4650 & \textbf{2.5162}\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Spencer and GLE with reinforcement: not resolved}
+
+On the specified surface the two layers raise Slide's Spencer by 0.162 and
+GLE by 0.210.  The split form (rule 1 applied) gives $+0.078$ and $+0.075$;
+applying the support as an external (active) force gives $+0.365$ and
+$+0.326$.  Slide lies between them.  On Slide's Spencer critical surface
+Slide gives 0.797 (Bishop 0.845), the split form 0.917, the active form 0.793;
+on its GLE critical surface (0.858) our Spencer and GLE have no solution in
+either form.  How Slide enters a passive support in the Spencer and GLE
+equations is not documented (support question 18).  Spencer and GLE values on
+reinforced surfaces stay flagged.
+
+\section{Full verification batch}\label{sec:results}
+
+All 250 model files were re-run (217 analysed, 33 skipped as before; no
+crash).  The first run applied rule 1 to all supports
+(\nolinkurl{results/slim/batch_2026-12-02a_resist-all-kinds.json}):
+92 problems and 203 method comparisons passed, \#058 (slope 4) lost Bishop
+and Janbu simplified (Bishop 1.1493 $\to$ 1.0970, published 1.147).  With
+rule 1 restricted to geotextiles, the seven model files of \#047, \#048,
+\#058 and \#085 were re-run (\nolinkurl{results/slim/batch_2026-12-02.json}).
+Against the previous batch (1 December, h):
+
+\input{tables/changes_2026-12-02.tex}
+
+\noindent \#058 is back to 1.1493.  \#047 and \#048 (passive nails,
+non-circular surfaces about an axis) change by rule 2; their published value
+is Janbu, which is unchanged.  \#085 passive non-circular: Bishop 1.2637
+$\to$ 1.2539 (published 1.245).  The non-circular geosynthetic walls change by
+both rules; their minima come from our non-circular search, which does not
+reproduce Slide's (the Bishop differences to the published values decrease
+for \#090-2, \#092-2, \#093-2 and increase for \#087-2, \#088-2, \#089-2,
+\#094-2), so they are not evidence for or against the rules.  Among the
+ledger's comparisons only \#094 GLE moves (1.0482 $\to$ 1.0484, still a
+failure); \textbf{93 problems and 206 method comparisons pass}, as before.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems passing against time
+(\texttt{verification/pass\_history.py}).}
+\end{figure}
+
+\section{Moment arm of a point load's vertical part}\label{sec:arm}
+
+On the \#058 specified circle, Slide's slice weights, cohesions, pore
+pressures and effective base normals equal ours (weights to 0.006\,\%).
+Slide's slicing differs slightly: it distributes the 30 slices over the
+segments between break points by largest remainders (10, 4, 6, 9, 1; ours 10,
+3, 6, 9, 2), which changes Bishop by only $+0.0002$ here and is not adopted.
+Splitting Bishop into resisting and driving moments shows the difference: the
+moment of the two anchors implied by Slide's factor is exactly their moment
+about the centre at the crossing points, 6194.8\,kN (per unit $R$); ours was
+6132.5.  Our engine adds a point load's vertical part to its slice's weight,
+which carries the moment arm of the slice's mid-$x$; the anchors' vertical
+parts (13\,681\,kN each) act 0.17 and 0.23\,m from those mid-points.
+
+\texttt{lem.\_loads\_by\_slice} now adds the difference on circles, so that
+the load's moment is taken at its own $x$.  Ponded water is excluded: a first
+full batch with it included moved the USACE embankments up (\#066 by
+$+0.5\,\%$, lost Bishop and Spencer), and on Slide's solved circles the
+mid-$x$ arm is the one that fits for ponded water:
+
+\begin{center}\begin{tabular}{lcccc}\toprule
+ & \#058 anchors & \#087-1 geotextiles & \#065 ponded & \#069 ponded\\\midrule
+Slide & 1.44769 & 1.04029 & 2.71949 & 2.01064\\
+mid-$x$ arm (before) & 1.44454 & 1.03982 & 2.71655 & 2.01055\\
+exact arm, except ponded (adopted) & \textbf{1.44765} & \textbf{1.04039} & \textbf{2.71655} & \textbf{2.01055}\\
+exact arm, also ponded & 1.44765 & 1.04039 & 2.72226 & 2.01260\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent (\texttt{lem.EXACT\_ARM\_ROLES}; composite and non-circular surfaces
+unchanged.)
+
+\section{One geotextile layer (\#091-2, surface A)}
+
+The project owner solved a specified surface crossing only the lowest layer,
+0.27\,m behind its face end ((6,\,6.6) (7.91,\,5.59) (10.26,\,5.28)
+(13.03,\,5.32) (15.55,\,5.85) (17,\,7.97) (17.59,\,10.47) (18.1,\,12.99)
+(18.45,\,15)), with and without the reinforcement:
+
+\begin{center}\begin{tabular}{lccc}\toprule
+ & Bishop & Spencer & GLE\\\midrule
+Slide, without & 2.07281 & 2.62612 & 2.54601\\
+SlideVibes, without & 2.0725 & 2.6279 & 2.5487\\
+Slide, with & 2.10701 & 2.65692 & 2.59087\\
+SlideVibes, rule 1 & \textbf{2.1066} & 2.6599 & 2.5798\\
+SlideVibes, force not reversed & 2.0384 & 2.5957 & 2.5174\\
+SlideVibes, as active & 2.1301 & 2.7256 & 2.6407\\\midrule
+effect of the layer: Slide & $+0.0342$ & $+0.0308$ & $+0.0449$\\
+effect: SlideVibes passive split & $+0.0341$ & $+0.0320$ & $+0.0311$\\
+effect: SlideVibes active & $+0.0576$ & $+0.0977$ & $+0.0920$\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent Rule 1 is confirmed with one layer.  Spencer's support effect agrees
+with the passive split; GLE's does not (support question 18).  A second
+surface (B) proposed to isolate a mid-layer crossing was rejected by Slide
+with code $-121$, ``Concave failure surface, only convex surfaces have been
+defined as being allowed'' (Slide2 help, Summary of Error Codes): it had a
+concave kink.
+
+\section{Convex surfaces in the path search and its optimisation}
+
+That rejection pointed to the search.  The eight wall models \#087-2 to
+\#094-2 use the path search with \emph{Convex Surfaces Only} (help, Path
+Search and Block Search: a surface with an external angle below
+180$^\circ$ at any vertex is discarded) and \emph{Optimize Surfaces} with
+\emph{Use checks} and a \emph{Maximum Concave Angle} of 2$^\circ$ (help,
+Optimize Surfaces).  Our path generator only makes convex surfaces, but our
+optimiser did not check convexity: the critical surfaces it returned were
+concave by up to 69$^\circ$, and they include all the Spencer/GLE minima at
+about half of Bishop.  Both documented checks are now applied
+(\texttt{pathsearch.max\_concave\_angle}, \texttt{optimize\_concave\_limit}).
+Two points are the project's reading and are asked in support question 29:
+the limit applies when the search's convex option is set, and an unticked
+Maximum Concave Angle means 0$^\circ$.  The model's \emph{Total Concave
+Angle} is not documented in the help text read and is not applied.
+
+\section{Full batch with these changes}\label{sec:batchd}
+
+All 250 files (217 analysed, no crash;
+\nolinkurl{results/slim/batch_2026-12-02d.json}), against the morning's
+batch:
+
+\input{tables/changes_2026-12-02d.tex}
+
+\noindent \textbf{93 problems and 206 method comparisons pass}, as before; no
+pass is gained or lost.  The non-circular walls against the manual's
+non-circular column ($|d|$ before $\to$ after):
+
+\begin{center}\small\begin{tabular}{lccc}\toprule
+ & Bishop & Spencer & GLE\\\midrule
+\#087-2 & 8.0 $\to$ 8.3\,\% & 18.0 $\to$ 22.1\,\% & 11.2 $\to$ 16.9\,\%\\
+\#088-2 & 3.1 $\to$ 0.7\,\% & 0.9 $\to$ 2.0\,\% & 1.0 $\to$ 2.1\,\%\\
+\#089-2 & 2.4 $\to$ 2.5\,\% & 5.7 $\to$ 3.1\,\% & 3.3 $\to$ 3.2\,\%\\
+\#090-2 & 4.8 $\to$ 11.3\,\% & 27.7 $\to$ 8.4\,\% & 25.7 $\to$ 11.5\,\%\\
+\#091-2 & 0.9 $\to$ 0.1\,\% & 6.3 $\to$ 6.1\,\% & 33.9 $\to$ 13.3\,\%\\
+\#092-2, \#093-2 & unchanged (9--20\,\% high) & & \\
+\#094-2 & 5.2 $\to$ 5.5\,\% & 31.2 $\to$ 18.3\,\% & 0.9 $\to$ 0.4\,\%\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent The extreme Spencer/GLE minima are gone except on \#087-2 and
+\#094-2 Spencer.  The remaining differences are mostly the search: our
+Bishop minima are 5--13\,\% above Slide's on five of the eight walls, so our
+path search does not reach Slide's critical surfaces (its later segment
+angles are not documented, see \texttt{pathsearch.py}).  These walls are not
+ledger primaries; the ledger is unchanged.
+
+\section{Tests}
+
+\texttt{tests/test\_support\_noncircular.py} (11 tests): a layer crossed near
+its face end is reversed, a layer crossed far from it is not; the rotation
+sense on a circle; Slide's Bishop on the specified surface with (2.5163) and
+without (2.41144) the reinforcement, tolerance 0.1\,\%; Bishop on Slide's
+three critical surfaces (0.7746, 0.845, 0.858), tolerance 0.15\,\%; an
+active anchor crossed by a steep slip surface keeps its sense (the \#058
+case); Slide's \#058 specified circle (Bishop and Ordinary within
+0.05\,\%); surface A with and without the layer (Bishop 0.05\,\%, Spencer
+0.2\,\%); the concave-angle measure and the limit read from \#091-2.  Full
+suite: \textbf{281 passed}.
+
+\section{Open, next}
+
+\begin{itemize}[nosep]
+\item The path search does not reach Slide's critical surfaces on the walls
+  (Bishop 5--13\,\% high on five of eight); \#087-2 and \#094-2 Spencer
+  remain 18--22\,\% low.
+\item Spencer/GLE with passive supports (question 18; one layer: Spencer as
+  the split, GLE not); the low Spencer/GLE
+  minima of \#087-2, \#091-2 and \#094-2 are all on reinforced surfaces; the
+  admissibility check (report d) waits until this is settled.
+\item Rule 1 is observed on two geotextile layers of one model; \#058
+  shows that it does not apply to anchors; the support question 28
+  asks Slide for the documented rule.
+\item Ordinary on non-circular surfaces with supports follows rule 2 for the
+  moment but not the \#059 normal-force rule (no evidence on non-circular
+  surfaces).
+\item From report d: deep and reverse-curvature circles beside the walls;
+  \#065 tangent break; Auto Refine re-division (questions 1, 2, 5); Slope
+  Search (\#072).
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,194 @@
+"""Path search and Monte-Carlo surface optimisation (non-circular surfaces).
+
+Path search -- Slide2 help, "Path Search" (read 29 Nov 2026).  Documented
+there and implemented as stated:
+
+* start points random on the slope surface, in the range of the Slope Limits
+  closest to the toe (one set of limits: its half nearest the toe; two sets:
+  the set nearest the toe);
+* the first segment at a random "Initial Angle at Toe" between 45 degrees
+  below the horizontal and (beta - 5) degrees, beta the slope angle at the
+  start point, always from the toe toward the crest;
+* segments of length ``segment_length`` (help: "approximately 0.3H, where H
+  is the maximum height of the slope" is recommended; used here);
+* the end point must meet the ground within the Slope Limits, else the
+  surface is discarded; at most ``n_slices`` segments.
+
+How Slide chooses the later segment angles is not documented (the help says
+the algorithm is modelled on XSTABL's "Irregular Surface Search", with
+modifications).  Here each later segment turns upward from the previous one
+by a random angle in [0, 30] degrees, which keeps the surface kinematically
+admissible (no reversal of direction).  This is the project's own choice; the
+search is checked by the minimum it finds, not by the surfaces it draws.
+
+Optimisation -- Slide2 help, "Optimize Surfaces", Monte Carlo ("random
+walking", Greco 1996): one vertex of the current surface is moved in a
+random direction; a lower factor of safety replaces the surface, otherwise
+the next vertex is tried; the step is reduced by the Step Reduction Factor
+(0.5) when no vertex improves; the search stops when the step falls below
+a tolerance or after the maximum number of iterations.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from .blocksearch import _ray_to_ground
+from .geometry import PolylineSurface
+
+
+class PathSearchSpec:
+    def __init__(self, samples: int, optimize: bool, seg_len: float, n_max: int,
+                 start_range: tuple, end_limits: tuple, toe_left: bool,
+                 convex: bool = False):
+        self.samples, self.optimize, self.seg_len = samples, optimize, seg_len
+        self.n_max, self.start_range, self.end_limits = n_max, start_range, end_limits
+        self.toe_left = toe_left
+        # "Convex Surfaces Only" (Slide2 help, Path Search: "the effect on both
+        # the Block Search and the Path Search is the same": a non-convex
+        # surface is discarded).  Read since 2 Dec 2026.
+        self.convex = convex
+
+
+def max_concave_angle(pts: np.ndarray) -> float:
+    """Largest concave angle (degrees) between adjacent segments: where the
+    slope of the surface decreases from left to right, i.e. the external
+    angle is below 180 degrees (Slide2 help, Block Search).  0 for a convex
+    surface."""
+    a = np.degrees(np.arctan2(np.diff(pts[:, 1]), np.diff(pts[:, 0])))
+    d = np.diff(a)
+    return float(max(0.0, -d.min())) if d.size else 0.0
+
+
+def optimize_concave_limit(model, search_convex: bool) -> float | None:
+    """Concave-angle limit for surfaces made by Optimize Surfaces, or None.
+
+    Slide2 help, Optimize Surfaces: with "Use checks" the optimisation uses
+    the Surface Options settings of the search, among them Concave Surfaces;
+    "Maximum Concave Angle" then allows concave angles up to that value ("If
+    this checkbox is not selected, then concave angles will not be allowed").
+    Applied here when the search's Convex Surfaces Only option is set
+    (project reading, 2 Dec 2026; support question 29).  The model's
+    "Total Concave Angle" is not documented in the help text read and is not
+    applied."""
+    kv = {}
+    for l in model.raw_sections.get("optimize surfaces", []):
+        if ":" in l:
+            k, v = l.split(":", 1)
+            kv[k.strip()] = v.strip()
+    if not search_convex or kv.get("use_checks", "0") != "1":
+        return None
+    if kv.get("use_max_concave_angle", "0") == "1":
+        return float(kv.get("max_concave_angle", "0"))
+    return 0.0
+
+
+def read_path_search(model, ground, limits: tuple, n_slices: int) -> PathSearchSpec:
+    kv = {}
+    for l in model.raw_sections.get("path search", []):
+        if ":" in l:
+            k, v = l.split(":", 1)
+            kv[k.strip()] = v.strip()
+    xs = ground.surface[:, 0]
+    if not limits:
+        limits = ((float(xs[0]), float(xs[-1])),)
+    rngs = [tuple(sorted(r)) for r in limits]
+    # the toe is the lower end of the slope within the limits
+    lo_x, hi_x = min(r[0] for r in rngs), max(r[1] for r in rngs)
+    toe_left = float(ground.y_top(np.array([lo_x]))[0]) < float(ground.y_top(np.array([hi_x]))[0])
+    if len(rngs) == 1:
+        a, b = rngs[0]
+        start = (a, 0.5 * (a + b)) if toe_left else (0.5 * (a + b), b)
+    else:
+        start = min(rngs, key=lambda r: r[0]) if toe_left else max(rngs, key=lambda r: r[1])
+    H = float(ground.surface[:, 1].max() - ground.surface[:, 1].min())
+    return PathSearchSpec(samples=int(float(kv.get("samples", 100))),
+                          optimize=kv.get("optimize", "0") == "1",
+                          seg_len=0.3 * H, n_max=n_slices, start_range=start,
+                          end_limits=tuple(rngs), toe_left=toe_left,
+                          convex=kv.get("convex", "0") == "1")
+
+
+def _slope_angle(ground, x: float, toe_left: bool) -> float:
+    """Slope angle (degrees, rising away from the toe) of the ground at x."""
+    S = ground.surface
+    i = int(np.clip(np.searchsorted(S[:, 0], x, side="right") - 1, 0, len(S) - 2))
+    dx, dy = S[i + 1, 0] - S[i, 0], S[i + 1, 1] - S[i, 1]
+    a = math.degrees(math.atan2(dy, dx))
+    return a if toe_left else -a
+
+
+def generate_path(ground, spec: PathSearchSpec, limits, rng) -> PolylineSurface | None:
+    from .gridsearch import within_slope_limits
+    s = 1.0 if spec.toe_left else -1.0          # +1: moving toward +x from the toe
+    x0 = spec.start_range[0] + rng.random() * (spec.start_range[1] - spec.start_range[0])
+    p = np.array([x0, float(ground.y_top(np.array([x0]))[0])])
+    beta = _slope_angle(ground, x0, spec.toe_left)
+    ang = -45.0 + rng.random() * ((beta - 5.0) + 45.0)     # local angle, toward the crest
+    pts = [p]
+    for k in range(spec.n_max):
+        a = math.radians(ang)
+        d = np.array([s * math.cos(a), math.sin(a)])
+        q = p + spec.seg_len * d
+        # does this segment leave the soil?  (first ground crossing along it)
+        if k > 0 or ang > 0:
+            hit = _ray_to_ground(ground, p, math.degrees(math.atan2(d[1], d[0])))
+            if hit is not None and np.hypot(*(hit - p)) <= spec.seg_len:
+                pts.append(hit)
+                P = np.array(pts)
+                if not spec.toe_left:
+                    P = P[::-1]
+                if np.any(np.diff(P[:, 0]) <= 1e-9):
+                    return None
+                if limits and not within_slope_limits((P[0, 0], P[-1, 0]), limits):
+                    return None
+                if spec.convex and max_concave_angle(P) > 1e-9:
+                    return None
+                return PolylineSurface(P)
+        if q[1] > float(ground.y_top(np.array([q[0]]))[0]) + 1e-9 and k == 0:
+            return None                          # first segment out of the soil
+        if q[1] < ground.base_y:
+            return None
+        pts.append(q)
+        p = q
+        ang = min(ang + rng.random() * 30.0, 89.0)
+    return None
+
+
+def optimize_surface(surf: PolylineSurface, fs, rng, step0: float,
+                     max_iter: int = 600, tol: float = 1e-4, reduction: float = 0.5,
+                     ground=None):
+    """Monte-Carlo random walking (help: Optimize Surfaces; Greco 1996).
+    ``fs(surface) -> F or None``.  Inner vertices move in a random direction;
+    with ``ground``, the two end points move along the ground surface (the
+    surface's exits).  Returns (surface, F)."""
+    best = surf
+    fbest = fs(surf)
+    if fbest is None:
+        return surf, None
+    step = step0
+    it = 0
+    while step > tol * max(1.0, step0) and it < max_iter:
+        improved = False
+        idx = list(range(1, len(best.points) - 1))
+        if ground is not None:
+            idx = [0] + idx + [len(best.points) - 1]
+        for i in idx:
+            it += 1
+            P = best.points.copy()
+            if i in (0, len(P) - 1):
+                x = P[i, 0] + step * (1.0 if rng.random() < 0.5 else -1.0)
+                P[i] = (x, float(ground.y_top(np.array([x]))[0]))
+            else:
+                th = rng.random() * 2 * math.pi
+                P[i] = P[i] + step * np.array([math.cos(th), math.sin(th)])
+            if np.any(np.diff(P[:, 0]) <= 1e-9):
+                continue
+            cand = PolylineSurface(P)
+            f = fs(cand)
+            if f is not None and f < fbest - 1e-9:
+                best, fbest, improved = cand, f, True
+        if not improved:
+            step *= reduction
+    return best, fbest

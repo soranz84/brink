@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{graphicx}\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Each method's own critical circle, and a rule against\\
+artefact Spencer/GLE roots}
+\author{SlideVibes project}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope of this iteration}
+
+Until now the grid search found the critical circle with Bishop's method and
+reported every other method on that one circle.  Slide reports, for each
+method, the minimum over all the circles of its search; the tutorial notes
+that each method's critical surface may differ.  This iteration does the
+same for the grid search (111 analysed files use it).  It is step~1 of
+``search as Slide does''; Slide's auto-refine search (34 files) and slope
+search (25 files) are not implemented yet.
+
+Making the minimum per method exposed artefact Spencer/GLE roots, which a
+minimum over thousands of circles seeks out.  A rule against them, chosen by
+the project owner from two measured options, is part of this iteration.
+
+\section{Changes made}\label{sec:changes}
+
+\begin{longtable}{p{0.04\textwidth}p{0.42\textwidth}p{0.46\textwidth}}
+\toprule
+\# & Finding & Change \\ \midrule\endhead
+1 & The grid search reported Fellenius, Janbu, Spencer and GLE on Bishop's
+  critical circle. &
+  \texttt{run\_slim\_batch.py}: Bishop, Fellenius and Janbu corrected are
+  evaluated on every grid circle and each reports its own minimum.  Spencer
+  and GLE are evaluated on every circle with Bishop $F\le1.25\,F_{B,\min}$
+  (the screen, Section~\ref{sec:screen}).  Each method's critical circle is
+  recorded (\texttt{critical\_by\_method}), as are all methods on Bishop's
+  circle. \\
+2 & Spencer/GLE on thousands of circles per model was too slow. &
+  \texttt{lem.py}: the $F$ root is found by Brent's method instead of
+  bisection; the $\lambda$ bracket scan uses a vectorised copy of the force
+  march (\texttt{\_E\_vec}, tested bit-identical to the scalar march).  The
+  full batch still takes about 5\,h with 8 workers, 4--5 times longer than
+  before. \\
+3 & A bracketing step could close onto a jump of the moment residual (when
+  $\lambda$ switches branch) and return it as a root: on a \#002 circle,
+  $F=1.8244$ with relative residual $1.7\times10^{-4}$; the root on the
+  followed branch is 1.8256. &
+  After the root is found, moment equilibrium is checked:
+  $|r|\le10^{-5}\sum|W|$, otherwise \emph{not converged}.  The final
+  $\lambda$ is warm-started from the iterate nearest the root. \\
+4 & \textbf{Artefact roots.}  With the minimum taken per method, Spencer/GLE
+  minima came from circles where the force march passes near a zero of a
+  slice's base-normal denominator.  Example (a \#082 circle): Bishop 1.787,
+  Spencer 1.792, but GLE 1.523 with $N'=-2.2\times10^{7}$\,kN/m on one
+  slice. &
+  New status \texttt{mp\_denominator\_below\_0.2}: a Spencer/GLE root is
+  rejected if $D<0.2$ on any slice (Section~\ref{sec:D}).  Bishop is
+  unchanged. \\
+5 & Long runs: progress was not visible, and the per-method change was not
+  visible in the Bishop-only batch comparison. &
+  \texttt{verification/progress.py} (progress bar);
+  \texttt{compare\_methods.py} (every method with a published value);
+  \texttt{check\_mp\_screen.py}, \texttt{table\_screen.py}. \\
+\bottomrule
+\end{longtable}
+
+\section{Methods and assumptions}
+
+\subsection{The Spencer/GLE screen}\label{sec:screen}
+
+Evaluating Spencer and GLE on every circle would multiply the run time
+again.  They are evaluated on every circle whose Bishop factor is within
+25\,\% of the Bishop minimum.  On a circle, Spencer and GLE are normally
+within a few per cent of Bishop, so their minima lie inside this set.  This
+was checked on nine models by evaluating Spencer and GLE on \emph{every}
+circle (\texttt{check\_mp\_screen.py}).  The minima over the kept circles are
+identical to the minima over all circles in every case.  The last column is
+Bishop's factor on the circle of the Spencer or GLE minimum, relative to the
+Bishop minimum; the largest is 1.070 (\#043), well inside 1.25.  The check
+was run before the denominator rule of Section~\ref{sec:D}, which only
+removes roots and does not change which circles are screened.
+
+\input{tables/screen_check_2026-11-28a.tex}
+
+\subsection{The base-normal denominator rule}\label{sec:D}
+
+The march solves each slice's effective normal force $N'$ and interslice
+shear $X=\lambda f(x)E$ together.  The combined denominator of $N'$ is
+\[
+D = m_\alpha + \lambda f\left(\frac{\cos\alpha\tan\phi}{F} - \sin\alpha\right),
+\qquad m_\alpha=\cos\alpha+\frac{\sin\alpha\tan\phi}{F},
+\]
+Bishop's $m_\alpha$ extended with the interslice inclination ($D=m_\alpha$ at
+$\lambda=0$).  Where $D\to0$, $N'$ grows without bound.  Whitman and Bailey
+\cite{wb}, also cited in \cite{dw}, regard results with $m_\alpha<0.2$ as
+unreliable.  The same limit is applied to $D$ at the converged root
+(\texttt{lem.MP\_D\_MIN}).
+
+\paragraph{Why this rule and not a tension limit.}  A first rule, ``reject if
+a slice's tensile $N'$ exceeds the slice's own weight'', was tried and
+withdrawn before any run.  Crest and toe slices are thin, so physical end
+tension routinely exceeds their weight.  The rule would have rejected the
+solutions that match published values on \#024, \#036, \#044 and \#082.
+Measured values:
+
+\begin{center}\small
+\begin{tabular}{p{0.36\textwidth}rp{0.17\textwidth}p{0.19\textwidth}}\toprule
+Solutions & min $D$ & tensile $N'$ / weight of mass & $F$ vs Bishop on the same circle \\ \midrule
+Physical (\#024, \#036, \#044, \#052, \#078, \#082 Spencer) & $\ge0.35$ & $\le0.035$ & within 1\,\% \\
+Artefacts (\#082, \#044, \#015 GLE) & $-0.027$ to $0.016$ & 3.5 to 504 & $-10$ to $-15$\,\% \\
+Artefact (\#015 Spencer) & 0.217 & 0.16 & $-11$\,\% \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent The rule is taken from the literature, not fitted to these
+values.  It rejects three of the four artefacts measured.  The fourth, \#015
+Spencer ($D=0.217$), remains and is listed as a discrepancy.
+
+\section{Verification}
+
+\subsection{Automated tests}
+
+\begin{center}\small
+\begin{tabular}{p{0.40\textwidth}p{0.50\textwidth}}
+\toprule
+Test (\texttt{tests/test\_mp\_solver.py}) & What it checks \\ \midrule
+Vectorised march, two interslice functions & \texttt{\_E\_vec} equals the
+  scalar march exactly, over 481 values of $\lambda$ and four $F$. \\
+Converged solution, two interslice functions & Satisfies moment and force
+  equilibrium, and is within 5\,\% of Bishop. \\
+Artefact root rejected & The \#082 circle above: GLE returns
+  \texttt{mp\_denominator\_below\_0.2}; Spencer converges and equals Bishop
+  within 1\,\%. \\
+Physical crest tension kept & The \#036 critical circle: Spencer and GLE
+  converge although the crest slice carries more tension than it weighs. \\
+\bottomrule
+\end{tabular}\end{center}
+
+\noindent Result: \input{tables/pytest_summary_2026-11-28a.tex}
+
+\subsection{Effect on the verification set}
+
+Every comparison whose value changed, against the batch archived before this
+iteration (\nolinkurl{results/slim/batch_2026-11-27g_pre-per-method.json}),
+generated by \texttt{verification/compare\_methods.py}.  ``--'' means no
+admissible value.  The full set was re-run.
+
+\input{tables/stage5_methods_2026-11-28a.tex}
+
+\begin{center}\small
+\input{tables/coverage_2026-11-28a.tex}
+\end{center}
+
+\noindent Passing comparisons rose from 62 to 68, with none lost; within
+1\,\%, from 75 to 81.
+\begin{itemize}[leftmargin=1.5em]
+\item Janbu corrected now passes on \#002, \#003 and \#004.  Its own critical
+  circle differs from Bishop's.
+\item Spencer and GLE on \#005 had no admissible value on Bishop's circle;
+  they now pass on their own circles.
+\item \#078 GLE passes (1.1855 against 1.186) only with the denominator rule.
+  Without it, the minimum was an artefact root (1.1265).  \#082 GLE failed
+  without the rule (artefact 1.5227) and is back at 1.5418, which is within
+  1\,\% but not within 0.5\,\% of 1.540.
+\end{itemize}
+
+\section{Known limitations and unresolved questions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{\#015 Spencer} (0.3771 against 0.409): an artefact root that the
+  denominator rule does not catch ($D=0.217$; Bishop on the same circle
+  0.424).  Not reported as verified.
+\item \textbf{\#058, \#060, \#078 Spencer}: Spencer has no root on Bishop's
+  critical circle.  On \#078 case 1(a), Bishop $=$ Fellenius $=$ GLE
+  $=1.1265$ (a $\phi=0$ case), but $E(\lambda)$ stays positive at that $F$
+  until a pole near $\lambda=0.35$, so no $\lambda$ satisfies force
+  equilibrium.  The reported Spencer minima (0.744, 1.183, 1.271) come from
+  other circles and are far from the published values.  Slide's critical
+  Spencer circles are not known, so the cause is not resolved.
+\item \#058: Bishop itself is 0.71 against the published Spencer 1.145; this
+  gap existed before this iteration.
+\item \#006 GLE: now \emph{not converged} under the equilibrium check
+  (change~3); the old value (2.3137) did not pass either.
+\item Auto-refine search (34 files) and slope search (25 files) are still
+  run on the model's grid.  So the per-method minimum is Slide's method only
+  for the files that use a grid search.
+\item Full runs take about 5\,h.  Claude Code's background-job memory guard
+  killed two runs; both were resumed (\texttt{--newer-than}), and no file is
+  left as \emph{crash}.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item Step 2: Slide's auto-refine search (34 files), once its published
+  description has been read in full.
+\item Step 3: slope search (25 files).  Step 4: the reverse-curvature tension
+  crack option.
+\item Spencer without a root on \#078: compare with a published Spencer
+  formulation on that circle.
+\end{enumerate}
+
+\section{References and provenance}
+
+\begin{thebibliography}{9}
+\bibitem{vm} Rocscience Inc. (2022). \emph{Slide2 Slope Stability Verification
+  Manual}.  Values cited, not redistributed.
+\bibitem{wb} Whitman, R.\,V., Bailey, W.\,A. (1967). Use of computers for slope
+  stability analysis. \emph{Journal of the Soil Mechanics and Foundations
+  Division}, ASCE, 93(SM4), 475--498.
+\bibitem{dw} Duncan, J.\,M., Wright, S.\,G. (2005). \emph{Soil Strength and
+  Slope Stability}.  Wiley.
+\end{thebibliography}
+
+\noindent Code: \texttt{slidevibes/lem.py} (\texttt{morgenstern\_price\_solve},
+\texttt{\_E\_vec}, \texttt{MP\_D\_MIN}); \texttt{verification/run\_slim\_batch.py},
+\texttt{check\_mp\_screen.py}, \texttt{table\_screen.py},
+\texttt{compare\_methods.py}, \texttt{progress.py}.  Results:
+\nolinkurl{results/slim/batch.json}; archives
+\nolinkurl{batch_2026-11-27g_pre-per-method.json} and
+\nolinkurl{batch_2026-11-28a_per-method-before-D-rule.json};
+\nolinkurl{results/screen_check/screen_check_2026-11-27.jsonl}.
+
+\end{document}

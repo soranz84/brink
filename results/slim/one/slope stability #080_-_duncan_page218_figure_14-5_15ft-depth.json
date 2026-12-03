@@ -1,0 +1,68 @@
+{
+ "file": "slope stability #080_-_duncan_page218_figure_14-5_15ft-depth.slim",
+ "status": "ok",
+ "name": "slope stability #080_-_duncan_page218_figure_14-5_15ft-depth",
+ "units": "imperial",
+ "direction": "right to left",
+ "slices": 25,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 6,
+ "n_cells": 13,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "specified": [
+  {
+   "center": [
+    142.0,
+    147.0
+   ],
+   "radius": 101.801118521528,
+   "values": {
+    "bishop": 1.3981800691809094,
+    "fellenius": 1.2360475703419538,
+    "spencer": 1.359749973593752,
+    "gle": 1.357604637132622,
+    "janbu": 1.3639734077354693,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "n_slices": 25,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "interval": null
+  }
+ ],
+ "best": {
+  "center": [
+   142.0,
+   147.0
+  ],
+  "radius": 101.801118521528,
+  "values": {
+   "bishop": 1.3981800691809094,
+   "fellenius": 1.2360475703419538,
+   "spencer": 1.359749973593752,
+   "gle": 1.357604637132622,
+   "janbu": 1.3639734077354693,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "interval": null
+ },
+ "seconds": 0.04533195495605469
+}

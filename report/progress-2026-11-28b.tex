@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large A wrong mechanism for \#85--\#94, and the ledger's published values}
+\author{SlideVibes project}
+\date{28 November 2026 (second report of the day)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+The project owner pointed out that many rows of the overview's
+problem-by-problem ledger showed no published factor of safety.  Tracing
+them found two display and transcription defects, and one analysis defect:
+22 files had been analysed with the wrong failure mechanism.
+
+\section{Changes made}
+
+\begin{longtable}{p{0.04\textwidth}p{0.42\textwidth}p{0.46\textwidth}}
+\toprule
+\# & Finding & Change \\ \midrule\endhead
+1 & \textbf{Wrong mechanism.}  Reinforced models with no grid
+  (\#085--\#094, 22 files) were analysed as a swept planar wedge.  Slide
+  searched them with circles (auto refine or slope search, read from the
+  model's \texttt{circularsearch} key), and the manual tabulates circular and
+  non-circular results.  The wedge minimum was a sliver along the face that
+  crosses no reinforcement (\#087: $\theta=84^\circ$, 0.918; the same 0.918 on
+  six different problems), reported as \emph{ok}. &
+  The wedge is used only when the model declares a grid search without a
+  grid (\#047).  The 22 files use the synthesised circular grid, like the 64
+  other analysed files without a grid.  New \texttt{SlimModel.circular\_search()}
+  reads Slide's circular search method (0 grid, 1 slope search, 2 auto
+  refine).  The neighbouring \texttt{search} key is not read: its values
+  contradict file names and results. \\
+2 & The ledger showed only Bishop, or Janbu when Bishop was absent, so every
+  problem whose manual table gives only Spencer or GLE printed ``--''. &
+  The ledger shows the first method (Bishop, Spencer, GLE, Janbu corrected)
+  with both values.  If SlideVibes has none for the published method, the
+  published value is still shown, marked n/c. \\
+3 & Published values never transcribed: \#30--\#32, \#34, \#38, \#95--\#101,
+  \#104--\#109.  One entry was wrong: \#99 held \#105's values (0.97, 1.086,
+  1.017). &
+  Transcribed from the manual; tables that the text extraction scrambles
+  were read from the page image.  \#30 and \#32: each file is matched to its
+  circle by recomputing the overturning moment the manual tabulates (\#30:
+  525 and 635 against 523 and 633; \#32 within 1\,\%).  So \textbf{\#030-1
+  is circle B}, not A.  \#31 gives no moments, so its A/B assignment follows
+  the file numbering and is marked as an assumption.  Rapid-drawdown values
+  (\#95--\#101) are shown with their procedure and are never compared with an
+  LEM method. \\
+4 & Problems with no factor of safety published: \#37 (required
+  reinforcement force), \#103 and \#110 (figures only), \#111 (hand
+  calculation of anchor capacity). &
+  Labelled as such in the ledger. \\
+\bottomrule
+\end{longtable}
+
+\section{Verification}
+
+\#085--\#094 were re-run (22 files); all other results are unchanged.
+Comparisons against the batch before this change
+(\nolinkurl{results/slim/batch_2026-11-28b_pre-wedge-fix.json}):
+
+\input{tables/stage6_methods_2026-11-28b.tex}
+
+\begin{center}\small
+\input{tables/coverage_2026-11-28b.tex}
+\end{center}
+
+\noindent Passing comparisons: 68 $\to$ 71 (\#086 Bishop, Spencer and GLE).
+The number of comparisons rose from 152 to 184: the new published values,
+and \#085--\#094 now have values for the published methods.
+
+\section{Known limitations and unresolved questions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \#087--\#091, \#093, \#094 are 1--8\,\% \emph{above} the published
+  values: our search does not reach Slide's minimum.  Slide used auto refine
+  there, which is step~2 of the search work.
+\item \#085: Bishop $+17$\,\%, GLE $+42$\,\%, and no Spencer root.  That is
+  more than a search difference; not resolved.
+\item \#092: 17\,\% \emph{below} published (Bishop 0.861 against 1.037).  A
+  lower circle exists in our search; not resolved.
+\item \#047 is still analysed with the wedge.  Its manual description has
+  not been checked against that mechanism.
+\item The first report of today (28a) says that auto-refine and slope-search
+  models are ``still run on the model's grid''.  Most carry no grid and are
+  run on the synthesised grid.
+\end{itemize}
+
+\section{Next steps}
+
+Step 2: Slide's auto-refine search, once its help-system description is
+available.  Then \#085 and \#092.
+
+\noindent Code: \texttt{slidevibes/slim.py} (\texttt{circular\_search}),
+\texttt{verification/run\_slim\_batch.py}, \texttt{make\_reports.py}
+(\texttt{headline\_published}); data: \nolinkurl{results/published.json},
+\nolinkurl{results/published_by_file.json}.
+
+\end{document}

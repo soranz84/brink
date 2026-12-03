@@ -1,0 +1,108 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report}\\[4pt]
+\large Slide's Auto Refine search: implemented from its documentation,\\
+not adopted; and corrected reference values}
+\author{SlideVibes project}
+\date{28 November 2026 (third report of the day)}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Step~2 of ``search as Slide does'': Slide's Auto Refine search for circular
+surfaces, used by the models whose \texttt{circularsearch} key is 2.  The
+only description available is Rocscience's online help page ``Auto Refine
+Search'' (circular), with its figure and two formulas; the PDF manuals refer
+to it.  The program itself was not used.
+
+\section{What was implemented}
+
+\texttt{slidevibes/autorefine.py}, following the help page:
+\begin{enumerate}[leftmargin=1.5em]
+\item The ground surface between the Slope Limits is divided into $x$
+  divisions of equal length \emph{along} the surface.
+\item For each pair of divisions, circles pass through both midpoints; the
+  tangent at the upper point $B$ sweeps from the chord $BA$ to the vertical,
+  the range divided equally into $y$ angles.
+\item Each division's average safety factor over its circles is recorded; the
+  best 50\,\% of the divisions form the next slope polyline; $z$ iterations,
+  no convergence test.  Circles: $y\,x(x-1)/2$ per iteration (4500 for the
+  defaults), checked by a test.
+\end{enumerate}
+Two checks that the help does not state but that are needed for a valid
+trial surface: the circle must stay inside the model (without it, \#082 gave
+0.76: circles leaving through the base and the right boundary), and it must
+slide in the model's failure direction (\#074 spans both faces of an
+embankment; wrong-direction circles with near-zero driving moment gave
+Bishop values up to $10^{17}$ and the ranking left the critical face).
+
+\paragraph{Evidence for the angles.}  The help says only that the range ``is
+divided equally'', with ``a small offset'' at the ends.  The critical circles
+printed in the manual's figures lie at exactly 0.9000 (\#074), 0.7000 (\#082)
+and 0.4000 (\#075) of the range from the chord: $k/10$.  The implementation
+uses $k/y$; which end of the range carries the offset is not determined.
+
+\section{Result: not adopted}
+
+On the 31 simple Auto Refine models with a published Bishop value
+(\texttt{verification/check\_autorefine.py}), the acceptance rule is met by
+6 with this implementation and by 15 with the synthesised centre grid that
+the batch uses.  On Slide's own critical circles our engine reproduces
+Slide's values (\#074 Spencer 1.1968 against 1.201, Janbu corrected 1.173
+against 1.174), so the difference is the search path.  On \#075 the
+implementation reaches Slide's value (Spencer 1.4653 against 1.464).  On
+\#074 and \#082 it never generates Slide's critical circle; the nearest
+generated circles are 33 and 8 length units away, in the first iteration.
+The help does not define how a division's average is formed, nor how
+non-adjacent kept divisions form the new polyline.  Recovering those rules
+from Slide's outputs would mean reproducing undocumented behaviour, which
+this project does not do.  The search is kept, tested and switched off
+(\texttt{USE\_AUTO\_REFINE = False} in \texttt{run\_slim\_batch.py}).
+
+\section{Corrected reference values}
+
+Checking \#074 found that its stored values were the Duncan~\&~Wright
+reference column (Bishop 1.22, Janbu corrected 1.16, Spencer 1.19), not
+Slide's (1.228, 1.174, 1.201).  An audit of \#70--\#84 against the manual's
+tables found:
+\begin{itemize}[leftmargin=1.5em]
+\item \#074: wrong column; corrected.  Bishop no longer passes (1.2218
+  against 1.228, $\Delta=-0.0062$, just outside 0.5\,\%); Spencer now passes
+  (1.1969 against 1.201).  Passing comparisons stay at 71 of 184.
+\item \#073, \#077: the per-problem entries held Duncan~\&~Wright's column,
+  but per-file entries with Slide's values took precedence, so comparisons
+  were right; corrected anyway.
+\item \#075, \#078 (six cases), \#079, \#080, \#081: only the first case was
+  stored, so the other cases' files were compared with the first case's
+  values in their per-file reports.  Every case and the non-circular columns
+  are now stored per file.
+\end{itemize}
+
+\section{Next steps}
+
+\begin{itemize}[leftmargin=1.5em]
+\item Slope search (step~3) has the same kind of documentation; it should be
+  judged the same way before it replaces the grid.
+\item Open from the second report: \#085, \#092, \#047.
+\end{itemize}
+
+\noindent Code: \texttt{slidevibes/autorefine.py}, \texttt{tests/test\_autorefine.py},
+\texttt{verification/check\_autorefine.py}; comparison
+\nolinkurl{results/autorefine_check_2026-11-28.jsonl}; data:
+\nolinkurl{results/published.json}, \nolinkurl{results/published_by_file.json}.
+Source of the algorithm: Rocscience, Slide2 online help, ``Auto Refine
+Search'' (circular) and ``Auto Refine Search'' (non-circular), read 28
+November 2026.
+
+\end{document}

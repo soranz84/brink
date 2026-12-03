@@ -63,6 +63,7 @@ class SolveStatus(str, Enum):
     INVALID_GEOMETRY = "invalid_geometry"
     MP_DENOMINATOR = "mp_denominator_below_0.2"
     M_ALPHA_BELOW = "m_alpha_below_0.2"
+    MP_INTERSLICE_SHEAR = "interslice_shear_exceeds_strength"
 
 
 #: Plain-language explanation of each status, for reports and the GUI.
@@ -100,6 +101,12 @@ STATUS_MESSAGES = {
         "with the interslice inclination, is below 0.2 (Whitman & Bailey 1967 "
         "criterion); the base normal force there is unreliable, typically a "
         "huge tension, so the root is not accepted as an equilibrium"),
+    SolveStatus.MP_INTERSLICE_SHEAR: (
+        "at the root, the interslice shear force on some slice boundary exceeds "
+        "the shear strength available on that vertical boundary, mobilised at the "
+        "same factor of safety ((c h + E' tan phi) / F); the soil cannot transmit "
+        "it, so the root is not an admissible equilibrium (Morgenstern & Price "
+        "1965; Duncan & Wright)"),
 }
 
 
@@ -171,6 +178,10 @@ class SliceSet:
     #: :func:`_passive_form`
     passive: tuple | None = None
     passive_shear: np.ndarray | None = None
+    #: (ground, x, y_base) of the interior slice boundaries, for the
+    #: interslice strength check of Morgenstern--Price roots
+    #: (:data:`MP_INTERSLICE_STRENGTH`); None when not built by build_slices.
+    sides: tuple | None = None
     @property
     def drive_sin(self) -> np.ndarray:
         """Factor of the slice weight in the moment equation about the circle
@@ -1076,7 +1087,9 @@ def build_slices(
     arm = None
     if hasattr(circle, "xc") and hasattr(circle, "R") and getattr(circle, "points", None) is None:
         arm = -ground.slide_sign * (x_mid - circle.xc) / circle.R
+    xb = (x_mid + 0.5 * b)[:-1]          # interior slice boundaries
     return SliceSet(
+        sides=(ground, xb, np.asarray(circle.y_lower(xb), float)),
         arm=arm,
         x_mid=x_mid,
         b=b,
@@ -2178,6 +2191,101 @@ INTERSLICE_X = "x"
 #: solution (Whitman & Bailey 1967 m_alpha limit, applied to D).
 MP_D_MIN = 0.2
 
+#: Interslice strength check of Morgenstern--Price roots (3 Dec 2026; option
+#: (b) of the project owner, OFF by default -- see below).  On every interior
+#: slice boundary the interslice
+#: shear X must not exceed the shear strength of the vertical boundary
+#: mobilised at the same F:
+#:     |X| <= (C + max(E - U, 0) tan(phi)_avg) / F,
+#: with C = integral of c over the boundary height, tan(phi)_avg its
+#: height-average, U the pore-water force on the boundary and E the
+#: interslice normal force (compression positive).  Morgenstern & Price
+#: (1965) and Duncan & Wright (Soil Strength and Slope Stability) list this
+#: among the acceptability conditions of a solution.  Found necessary on
+#: strongly concave optimised surfaces (#015, #083 profile-II, #085 active):
+#: roots there need 2.5-8 times the interslice shear of the other solutions
+#: and violate it on 21-62 % of the boundaries; every other solution on the
+#: same models satisfies it with a margin of 1.47 or more.
+#: NOT applied by default: the published ACADS 1(a) / VP #1 GLE solution
+#: (0.986, matching the manual) violates it by about 6 % on 11 boundaries in
+#: the compressed middle of the mass (lambda = -0.525 with the half-sine
+#: function: X/E about 0.53 against about 0.50 available).  The spurious roots
+#: violate it more (smallest margin 0.00-0.70 against 0.94), but a threshold
+#: between them would be tuned on a handful of cases.  Kept as an option and
+#: as a diagnostic (tests/test_interslice_strength.py).
+MP_INTERSLICE_STRENGTH = False
+#: Gauss-Legendre points per boundary for the strength integrals
+_SIDE_GAUSS = np.polynomial.legendre.leggauss(8)
+
+
+def _side_strength(sl: "SliceSet"):
+    """(h, C, tan_phi_avg, U) on the interior slice boundaries of ``sl``, or
+    None.  C = int c dz, U = int max(u, 0) dz over the boundary height."""
+    if sl.sides is None:
+        return None
+    ground, xb, yb = sl.sides
+    if xb.size == 0:
+        return None
+    yt = ground.y_top(xb)
+    h = np.maximum(yt - yb, 0.0)
+    g, w = _SIDE_GAUSS
+    zs = yb[:, None] + 0.5 * h[:, None] * (g[None, :] + 1.0)
+    X = np.repeat(xb[:, None], g.size, axis=1)
+    try:
+        c, t = ground.strength_at(X.ravel(), zs.ravel())
+        u = ground.pore_pressure_at(X.ravel(), zs.ravel())
+    except ValueError:
+        return None
+    c, t, u = (np.asarray(a, float).reshape(zs.shape) for a in (c, t, u))
+    u = np.where(np.isfinite(u), np.maximum(u, 0.0), 0.0)
+    half = 0.5 * h
+    C = half * (c * w).sum(axis=1)
+    T = 0.5 * (t * w).sum(axis=1)              # average of tan(phi) over the height
+    U = half * (u * w).sum(axis=1)
+    return h, C, T, U
+
+
+def _march_EX(arrays, F, lam, f_bounds):
+    """Interslice forces (E, X) on every boundary at (F, lambda), the march of
+    :func:`_march_flat_py` keeping them (in the march frame)."""
+    ca, sa, W, u, c, t, l, H = (np.asarray(arrays[k], float)
+                                for k in ("cos_a", "sin_a", "W", "u", "c", "t", "l", "H"))
+    fb = np.asarray(f_bounds, float)
+    n = ca.size
+    E = np.zeros(n + 1)
+    X = np.zeros(n + 1)
+    invF = 1.0 / F
+    for i in range(n):
+        A = ca[i] + sa[i] * t[i] * invF
+        B = c[i] * l[i] * invF
+        R0 = W[i] + X[i] - u[i] * ca[i] * l[i] - B * sa[i]
+        P = (ca[i] * t[i] * invF - sa[i]) / A
+        k = lam * fb[i]
+        C = E[i] + B * ca[i] - u[i] * sa[i] * l[i] + P * R0 + H[i]
+        X[i + 1] = k * C / (1.0 + k * P)
+        N = (R0 - X[i + 1]) / A
+        S = B + t[i] * N * invF
+        E[i + 1] = E[i] + S * ca[i] - (N + u[i] * l[i]) * sa[i] + H[i]
+    return E, X
+
+
+def _interslice_admissible(sl: "SliceSet", arrays, F, lam, f_slice) -> bool:
+    """True if no interior boundary carries more interslice shear than its
+    strength mobilised at F (see :data:`MP_INTERSLICE_STRENGTH`); True when
+    the boundary data are unavailable (the check is then not applied)."""
+    side = _side_strength(sl)
+    if side is None or side[0].size != arrays["cos_a"].size - 1:
+        return True
+    h, C, T, U = side
+    E, X = _march_EX(arrays, F, lam, f_slice)
+    Ei, Xi = E[1:-1], X[1:-1]
+    # the march frame's positive axis points against sliding; a compressive
+    # interslice force is then -slide_sign * E (checked on #015 and #083)
+    Ec = -sl.slide_sign * Ei
+    avail = (C + np.maximum(Ec - U, 0.0) * T) / F
+    tol = 1e-9 * max(1.0, float(np.sum(np.abs(arrays["W"]))))
+    return bool(np.all(np.abs(Xi) <= avail + tol))
+
 
 #: search the edge of the finite region of the moment residual for a
 #: bracket (1 Dec 2026, #087-1); see morgenstern_price_solve
@@ -2458,6 +2566,8 @@ def morgenstern_price_solve(
         _D = (_ca + _sa * _t / root) + lam * f_slice * (_ca * _t / root - _sa)
         if float(np.min(_D)) < MP_D_MIN:
             return Solution.fail(SolveStatus.MP_DENOMINATOR, it), float('nan')
+        if MP_INTERSLICE_STRENGTH and not _interslice_admissible(sl, arrays, root, lam, f_slice):
+            return Solution.fail(SolveStatus.MP_INTERSLICE_SHEAR, it), float('nan')
         # (Until 27 Nov 2026 this unpacked the closing interslice force E as if it
         # were N', so the base-normal check never ran.)
         # A tensile N' on a few slices is reported as a warning, not a rejection:

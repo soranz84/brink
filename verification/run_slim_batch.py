@@ -34,12 +34,12 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from brink.slimmodel import UnsupportedModel, cu_profile  # noqa: E402
 
-#: model directory: the local copy beside the project if present (1 Dec 2026:
-#: the network share became unreachable mid-run), else the network share
-_LOCAL_DIR = Path(__file__).resolve().parents[2] / "Slope Stability Verification"
-DEFAULT_DIR = (str(_LOCAL_DIR) if _LOCAL_DIR.is_dir() else
-               "<network-share>/"
-               "261125_slidevibe/Slope Stability Verification")
+#: directory of the Rocscience verification models (not distributed with
+#: brink): environment variable BRINK_VERIFICATION_MODELS, else the folder
+#: "Slope Stability Verification" beside the repository
+DEFAULT_DIR = os.environ.get(
+    "BRINK_VERIFICATION_MODELS",
+    str(Path(__file__).resolve().parents[2] / "Slope Stability Verification"))
 OUT = Path(__file__).resolve().parent.parent / "results" / "slim"
 #: Spencer/GLE are evaluated on the grid circles whose Bishop F is within this
 #: fraction of the Bishop minimum (see the grid-search block in analyse()).

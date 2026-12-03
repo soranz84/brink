@@ -16,6 +16,7 @@ the reason; nothing is filled in.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import re
 import sys
@@ -689,7 +690,9 @@ def make_problem_figure(pid, entry, models_dir, figs_dir, subtitle):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", default="../Slope Stability Verification")
+    ap.add_argument("--models", default=os.environ.get(
+        "BRINK_VERIFICATION_MODELS",
+        str(Path(__file__).resolve().parents[2] / "Slope Stability Verification")))
     args = ap.parse_args()
     batch = json.loads(RES.read_text())
     published = {int(k): norm_pub(v) for k, v in json.loads(PUB.read_text()).items()} \

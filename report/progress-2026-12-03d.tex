@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{brink progress report}\\[4pt]
+\large An interslice strength check for spurious Morgenstern--Price roots
+(tried, kept off); MCP server registered; JOSS paper drafted}
+\author{brink project}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{brink is a developing engineering tool under verification.
+It does not replace qualified engineering judgement or independent review.}
+
+\section{Purpose and scope}
+
+Option (b) of the project owner for the spurious Spencer/GLE minima on
+strongly concave optimised surfaces (\texttt{progress-2026-12-03c.pdf}): an
+admissibility check of the Morgenstern--Price root grounded in mechanics,
+rather than a limit on the optimiser.  The verification numbers are
+unchanged by this report: the check is off by default.
+
+\section{The spurious roots}
+
+At the root, slice by slice (interslice normal $E$, shear $X$, base normal
+$N'$, denominator $D$; $W$ the weight of the sliding mass):
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Root & $\lambda$ & min $D$ & $\sum N'<0$ & $\max|X|$\\\midrule
+\#015, good surfaces (Spencer, GLE) & $-0.23$ & 0.63--0.77 & $-0.02\,W$ & $0.025\,W$\\
+\#015 Spencer 0.321 & $+1.10$ & 0.20 & $-0.20\,W$ & $0.196\,W$\\
+\#015 GLE 0.368 & $+0.77$ & 0.23 & $-0.09\,W$ & $0.084\,W$\\
+\#083 II, good surfaces & $-0.03$ to $-0.08$ & 0.66--0.77 & 0 & 0.01--$0.03\,W$\\
+\#083 II GLE 0.846 & $+0.19$ & 0.33 & 0 & $0.091\,W$\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent The spurious roots carry 3--8 times the interslice shear of the
+other solutions on the same model, with $\lambda$ of the opposite sign.
+
+\section{The check (\texttt{lem.MP\_INTERSLICE\_STRENGTH})}
+
+Morgenstern \& Price (1965) and Duncan \& Wright list among the conditions
+for an acceptable solution that the interslice shear must not exceed the
+shear strength available on the vertical slice boundary.  Implemented with
+the strength mobilised at the same $F$:
+\[ |X_j| \le \frac{C_j + \max(E_j - U_j, 0)\,\overline{\tan\phi}_j}{F}, \]
+$C_j=\int c\,dz$, $\overline{\tan\phi}_j$ the height average and
+$U_j=\int \max(u,0)\,dz$ over boundary $j$ (8-point Gauss--Legendre through
+the layers, from the ground's own strength and pore-pressure functions);
+$E$ compressive positive.  Tests: \texttt{tests/test\_interslice\_strength.py}
+(integrals on a two-layer ground with a water table against hand values).
+
+\paragraph{Effect on the spurious roots.}  Rejected: \#015 Spencer 0.321,
+\#083 profile-II GLE 0.846, and \#085 active Spencer 1.516 (manual 2.016).
+Not rejected: \#015 GLE 0.368 and \#085 active GLE 1.106, whose boundaries
+have enough cohesion to carry the shear although their interslice normal
+forces are strongly tensile ($E'=-963$ and $-2461$\,kN).
+
+\paragraph{Why it stays off.}  The published ACADS 1(a) / Verification
+Problem \#1 GLE solution (0.986, as published) violates the strict check by
+about 6\,\% on 11 boundaries in the compressed middle of the mass: with the
+half-sine function $\lambda=-0.525$ gives $X/E\approx0.53$ where the
+mobilised boundary strength allows about 0.50.  A check that rejects a
+correct, published solution cannot be the default.  The spurious roots
+violate it more strongly (smallest margin 0.00--0.70 against VP1's 0.94),
+but a threshold between them would be tuned on a handful of cases, which
+the project rules exclude.  The check is kept as an option and diagnostic;
+nothing in the verification results changes.
+
+\paragraph{Remaining options} (project owner):
+(a) limit the concave angle of optimised surfaces (a project choice, Slide's
+rule for models without the convexity setting being undocumented);
+(c) keep the values flagged until Rocscience answers;
+(d) report Spencer/GLE minima together with a diagnostic (e.g.\ $\lambda$,
+max $|X|/W$, the strict-check margin) so that a user sees when a minimum
+rests on an unusual interslice force distribution, without rejecting it.
+
+\section{MCP server registered}
+
+\texttt{brink} is installed in editable mode (\texttt{pip install -e
+.[mcp]}) and registered in Claude Code for this project
+(\texttt{claude mcp add brink -- python -m brink mcp}); \texttt{claude mcp
+list} reports it connected.  The editable install points at the working
+folder; after the folder is renamed it must be reinstalled.
+
+\section{JOSS paper drafted}
+
+\texttt{paper/paper.md} and \texttt{paper/paper.bib} (about 1250 words:
+Summary, Statement of need, State of the field, Software design,
+Verification, Research impact, AI usage disclosure, Acknowledgements).
+Author data are placeholders; references whose DOI or details could not be
+verified are marked in the \texttt{.bib}.  JOSS requirements not met yet:
+public repository; six months of public development history; demonstrated
+research use; continuous integration, releases, contribution guidelines;
+packaging on PyPI; the open issue above.
+
+\section{Tests}
+
+\input{tables/pytest_2026-12-03d.tex}
+
+\section{Known limitations}
+
+\begin{itemize}[nosep]
+\item Spurious Spencer/GLE minima on strongly concave optimised surfaces
+  remain in the results of \#015, \#083 profile-II and \#085 active
+  (non-circular files; not counted as verified).
+\item The local working folder is still named \texttt{slidevibes}; the
+  rename is blocked while this session runs in it.
+\end{itemize}
+
+\end{document}

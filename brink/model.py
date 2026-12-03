@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.1"
+FORMAT_VERSION = "0.2"
 
 
 @dataclass
@@ -52,6 +52,7 @@ class Model:
     ground: object             # brink.geometry.Ground
     source: str = ""
     warnings: list[str] = field(default_factory=list)
+    supports: list = field(default_factory=list)   # brink.reinforcement.Support
 
 
 def schema() -> dict:
@@ -117,8 +118,17 @@ def _fill_defaults(d: dict) -> None:
         s.setdefault("radii", 11)
         s.setdefault("min_area", 0.5)
         s.setdefault("spencer_gle_screen", 0.25)
+        s.setdefault("refine", False)
+        s.setdefault("refine_evaluations", 200)
     if "water" in d:
         d["water"].setdefault("unit_weight_water", 9.81)
+    if "reliability" in d:
+        r = d["reliability"]
+        r.setdefault("method", "spencer")
+        r.setdefault("monte_carlo_samples", 0)
+        r.setdefault("seed", 0)
+        for v in r["variables"]:
+            v.setdefault("distribution", "lognormal")
 
 
 def _increasing(P, path, what, issues):
@@ -180,9 +190,83 @@ def _semantic_issues(d: dict) -> list[Issue]:
                                 f"slope limits [{a:g}, {b:g}] extend beyond the ground surface "
                                 f"(x = {S[0, 0]:g} to {S[-1, 0]:g})",
                                 "keep the slope limits within the ground surface"))
+    rel = d.get("reliability")
+    if rel is not None:
+        if d["brink"] == "0.1":
+            issues.append(Issue("brink", "'reliability' needs input format 0.2", "set brink: \"0.2\""))
+        meth = rel.get("method", "spencer")
+        if meth not in d["analysis"]["methods"]:
+            issues.append(Issue("reliability/method", f"'{meth}' is not among analysis.methods",
+                                f"add '{meth}' to analysis.methods or choose one of them"))
+        seen = set()
+        for i, v in enumerate(rel["variables"]):
+            if v["parameter"] == "ru":
+                if "ru" not in (d.get("water") or {}):
+                    issues.append(Issue(f"reliability/variables/{i}", "'ru' is random but the model has no water.ru",
+                                        "give water: {ru: <mean>} or remove this variable"))
+                key = ("ru",)
+            else:
+                if v.get("material") not in names:
+                    issues.append(Issue(f"reliability/variables/{i}/material",
+                                        f"material '{v.get('material')}' is not defined",
+                                        f"use one of: {', '.join(sorted(names))}"))
+                    continue
+                if v["parameter"] == "cohesion" and d["materials"][v["material"]]["cohesion"] <= 0 \
+                        and v.get("distribution", "lognormal") == "lognormal":
+                    issues.append(Issue(f"reliability/variables/{i}", "a lognormal variable needs a positive mean "
+                                        "(the material's cohesion is 0)", "remove the variable or use a normal one"))
+                key = (v["parameter"], v["material"])
+            if key in seen:
+                issues.append(Issue(f"reliability/variables/{i}", "the same parameter is random twice",
+                                    "list each parameter once"))
+            seen.add(key)
+    sup = d.get("supports") or []
+    if sup and d["brink"] == "0.1":
+        issues.append(Issue("brink", "'supports' needs input format 0.2",
+                            "set brink: \"0.2\""))
+    for i, n in enumerate(sup):
+        hx, hy = n["head"]
+        if not (S[0, 0] <= hx <= S[-1, 0]):
+            issues.append(Issue(f"supports/{i}/head", f"nail head x = {hx:g} m is outside the ground "
+                                f"surface (x = {S[0, 0]:g} to {S[-1, 0]:g})",
+                                "put the head on the slope face"))
+            continue
+        gy = float(np.interp(hx, S[:, 0], S[:, 1]))
+        if abs(hy - gy) > 0.05:
+            issues.append(Issue(f"supports/{i}/head",
+                                f"nail head ({hx:g}, {hy:g}) is not on the ground surface "
+                                f"(ground at x = {hx:g}: y = {gy:g})",
+                                f"set the head's y to {gy:g}, or move it onto the slope face"))
     if not issues:
         issues += _coverage_issues(d, S, base)
+    if not issues and sup:
+        g = build_ground(d)
+        for i, s in enumerate(build_supports(d, g)):
+            tx, ty = s.tip
+            if not (S[0, 0] <= tx <= S[-1, 0]) or ty <= base or ty >= float(np.interp(tx, S[:, 0], S[:, 1])):
+                issues.append(Issue(f"supports/{i}/length",
+                                    f"the nail's tip ({tx:.3g}, {ty:.3g}) is not inside the soil body",
+                                    "shorten the nail or reduce its inclination"))
     return issues
+
+
+def build_supports(d: dict, ground) -> list:
+    """Soil nails of the input as :class:`brink.reinforcement.Support`
+    (passive, force parallel to the nail).  The nail points into the slope:
+    away from the direction the slope descends (``ground.slide_sign``)."""
+    from .reinforcement import Support
+    out = []
+    for i, n in enumerate(d.get("supports") or []):
+        a = np.radians(float(n["inclination"]))
+        L = float(n["length"])
+        hx, hy = (float(v) for v in n["head"])
+        tip = (hx - ground.slide_sign * L * np.cos(a), hy - L * np.sin(a))
+        out.append(Support(head=(hx, hy), tip=(float(tip[0]), float(tip[1])), kind="nail",
+                           tensile=float(n["tensile_capacity"]),
+                           plate=float(n.get("plate_capacity", float("inf"))),
+                           bond=float(n["bond_strength"]), spacing=float(n["spacing"]),
+                           active=False, name=n.get("name", f"nail {i + 1}")))
+    return out
 
 
 def _coverage_issues(d, S, base) -> list[Issue]:
@@ -259,5 +343,6 @@ def load(source) -> Model:
     issues = _semantic_issues(data)
     if issues:
         raise ModelError(issues)
-    return Model(data=data, sha256=hashlib.sha256(raw).hexdigest(), ground=build_ground(data),
-                 source=name)
+    ground = build_ground(data)
+    return Model(data=data, sha256=hashlib.sha256(raw).hexdigest(), ground=ground,
+                 source=name, supports=build_supports(data, ground))

@@ -194,7 +194,10 @@ def test_morgenstern_price_statuses_and_tension_warning(slices):
     gle = morgenstern_price_solve(slices, "half_sine", f_seed=fb)
     assert sp.ok and sp.F == pytest.approx(0.986, abs=5e-3) and not sp.warnings
     assert gle.ok and gle.F == pytest.approx(0.986, abs=5e-3)
-    assert len(gle.warnings) == 1 and "tensile effective base normal" in gle.warnings[0]
+    # the tension warning, and (since 3 Dec 2026) the interslice strength
+    # diagnostic (ratio 0.93; tests/test_interslice_strength.py)
+    assert len(gle.warnings) == 2 and "tensile effective base normal" in gle.warnings[0]
+    assert gle.warnings[1].startswith("interslice shear exceeds")
     # a mass that does not drive has no equilibrium in the bracket
     s = morgenstern_price_solve(replace(slices, sin_a=-slices.sin_a, arm=-slices.arm), "constant", f_seed=None)
     assert s.status is SolveStatus.NO_ROOT_IN_RANGE and np.isnan(s.F)

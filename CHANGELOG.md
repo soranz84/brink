@@ -25,10 +25,12 @@ independent review.
   (Morgenstern & Price 1965) as a warning when below 1.
 
 ### Interface for agents
-- Input format 0.1: YAML validated against a JSON Schema
+- Input format 0.2: YAML validated against a JSON Schema
   (`brink/schema/model.schema.json`): SI units, ground polyline,
-  Mohr–Coulomb regions, water table or r_u, one circle or a circular grid
-  search.
+  Mohr–Coulomb regions, water table or r_u, soil nails, one circle or a
+  circular grid search with optional multi-start local refinement, and a
+  reliability section (FORM with a search check at the design point and an
+  optional Monte Carlo check). Format 0.1 models are read unchanged.
 - Command line `brink validate | run | plot | schema | mcp`, the library
   `brink.api`, figures of the model and the result, an MCP server and an
   agent skill (`skills/brink`).

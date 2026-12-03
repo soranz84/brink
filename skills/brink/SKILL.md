@@ -62,6 +62,20 @@ If the brink MCP server is connected, use its tools instead of the shell:
 - Look at the critical surface (`critical_surface`: centre, radius, x_left,
   x_right). A tiny surface at the toe or a surface reaching the model edge
   may not be the mechanism the user cares about; say so.
+- The grid alone can miss the minimum by several per cent. For design, for
+  any comparison against a target, and in optimisation, set `refine: true`
+  (the result shows the grid value and the refined one in
+  `search.refine`); if a design is close to its target, check it once more
+  with a finer grid before reporting it.
+- A Spencer/GLE result may carry the warning *interslice shear exceeds the
+  boundary strength* with a ratio. Close to 1 (e.g. 0.9) is common in
+  accepted solutions; well below 1 (e.g. under 0.5) means the solution may
+  not be physically admissible: compare with Bishop on the same surface and
+  say so.
+- With nails, read `critical_surface.support_forces`: which nails cross the
+  surface, their force (kN per m run) and what limits it (`tensile`,
+  `plate`, `pullout`). A nail that does not reach beyond the critical surface
+  contributes nothing.
 - Exit codes: 0 all converged; 1 invalid input; 2 analysed but some method did
   not converge; 3 internal error (report it as a brink failure, with the
   error text, and do not present any result).
@@ -84,10 +98,10 @@ their code or standard, not brink's. Do not describe a feature as verified
 unless the user's question is about a case listed as verified in the
 repository's `report/overview.pdf`.
 
-## Input format 0.1 (SI units: m, kPa, kN/m3, degrees; y up)
+## Input format 0.2 (SI units: m, kPa, kN/m3, degrees; y up)
 
 ```yaml
-brink: "0.1"
+brink: "0.2"
 title: Cut slope, section A
 units: SI
 geometry:
@@ -112,8 +126,24 @@ analysis:
     y: [25, 50]
     intervals: [20, 20]
     radii: 11
+    refine: true               # local refinement after the grid (recommended for design)
     # slope_limits: [5, 45]    # both ends of a slip surface within this x range
 ```
+
+Soil nails (format 0.2), one entry per row, heads on the ground surface:
+
+```yaml
+supports:
+  - {type: soil_nail, name: upper, head: [12.5, 11.25], inclination: 15, length: 8,
+     spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}   # optional: plate_capacity
+```
+
+A nail is passive and pulls along its axis with min(tensile_capacity,
+plate_capacity, bond_strength x its length beyond the slip surface) divided by
+the spacing. `inclination` is in degrees below the horizontal, pointing into the
+slope; capacities are per nail (kN, kN per m). Ask the user whether the
+capacities are characteristic or design (factored) values, and say which they
+are in the report.
 
 Rules the validator enforces, so you can get them right the first time:
 - The regions must cover everything between the ground surface and `base_y`.
@@ -127,10 +157,35 @@ Rules the validator enforces, so you can get them right the first time:
 What `gle` means: the general limit-equilibrium (Morgenstern-Price) method with
 a half-sine interslice force function. `spencer` uses a constant function.
 
-## Not available in format 0.1
+Reliability (format 0.2): the model's values are the means; list the random
+parameters with their coefficients of variation. brink runs FORM on the limit
+state F - 1 = 0 of one method on the critical circle found at the means.
 
-Non-circular slip surfaces, external loads, reinforcement (anchors, nails,
-geotextiles, piles), tension cracks, seismic loading, rapid drawdown,
+```yaml
+reliability:
+  method: spencer            # must be among analysis.methods
+  target_beta: 3.8
+  variables:
+    - {parameter: cohesion, material: soil, distribution: lognormal, cov: 0.3}
+    - {parameter: tan_friction_angle, material: soil, distribution: lognormal, cov: 0.15}
+    - {parameter: unit_weight, material: soil, distribution: normal, cov: 0.03}
+    - {parameter: ru, distribution: normal, cov: 0.3}
+  monte_carlo_samples: 0     # e.g. 2000 for a Monte Carlo check near beta = 0-2
+```
+
+Report `reliability.beta`, `probability_of_failure`, `design_point`, `alpha`,
+the `governing_surface` and the reliability `status`. brink searches the
+critical surface again at the design point; when another surface fails there it
+repeats FORM on that surface (`rounds`, `surface_updates`) and the lowest beta
+governs. If `search_check_consistent` is false, beta is only an upper bound and
+must not be reported as the reliability of the design. `meets_target` is true
+only when beta reaches the target and the check is consistent; never claim a
+target is met otherwise.
+
+## Not available in format 0.2
+
+Non-circular slip surfaces, external loads, reinforcement other than soil
+nails (anchors, geotextiles, piles), tension cracks, seismic loading, rapid drawdown,
 anisotropic or non-linear strength, finite-element seepage, probabilistic
 analysis. The engine has some of these, but the input format does not expose
 them yet. If the user needs one, say that brink cannot model it yet; do not

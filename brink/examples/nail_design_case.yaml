@@ -1,0 +1,46 @@
+# Nail-design case of the brink applications (3 Dec 2026): the soil-nailed
+# 2:1 slope of the "slip" benchmark (H = 10 m, phi' = 22 deg, unit weight
+# 20 kN/m3, r_u = 0.25, firm base 5 m below the toe, four nail rows at 15 deg,
+# 1.5 m apart out of plane), with the effective cohesion lowered from 10 to
+# 4 kPa so that the slope without nails is not stable (Spencer 0.878 with this
+# search).  Design capacities as in slip: tensile 349.7 kN per nail (32 mm,
+# 500 MPa / 1.15), pull-out 31.4 kN per m (150 kPa / 1.5 on a 100 mm hole).
+# Random variables (reliability) as in slip.  Nail lengths 8 m here are only a
+# starting point; the longest length of each row that stays above the firm
+# base: upper 40, middle 40, lower 32.5, toe 23 m.
+brink: "0.2"
+title: Nail design case (slip benchmark slope, c' = 4 kPa)
+units: SI
+geometry:
+  ground_surface: [[-60, 10], [0, 10], [20, 0], [60, 0]]
+  base_y: -5
+materials:
+  soil: {unit_weight: 20, cohesion: 4, friction_angle: 22}
+regions:
+  - material: soil
+    polygon: [[-60, 10], [0, 10], [20, 0], [60, 0], [60, -5], [-60, -5]]
+water:
+  ru: 0.25
+supports:
+  - {type: soil_nail, name: upper,  head: [3, 8.5],  inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+  - {type: soil_nail, name: middle, head: [8, 6],    inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+  - {type: soil_nail, name: lower,  head: [13, 3.5], inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+  - {type: soil_nail, name: toe,    head: [18, 1],   inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+analysis:
+  methods: [spencer, bishop]
+  slices: 40
+  surface:
+    type: grid_search
+    x: [-10, 30]
+    y: [0, 40]
+    intervals: [16, 16]
+    radii: 13
+    refine: true
+reliability:
+  method: spencer
+  target_beta: 3.8
+  variables:
+    - {parameter: cohesion, material: soil, distribution: lognormal, cov: 0.3}
+    - {parameter: tan_friction_angle, material: soil, distribution: lognormal, cov: 0.15}
+    - {parameter: unit_weight, material: soil, distribution: normal, cov: 0.03}
+    - {parameter: ru, distribution: normal, cov: 0.3}

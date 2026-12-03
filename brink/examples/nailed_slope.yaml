@@ -1,0 +1,36 @@
+# Soil-nailed 45-degree cut (soil and nails after the benchmark of the "slip"
+# project, with a steeper face): H = 10 m, c' = 10 kPa, phi' = 22 deg, unit
+# weight 20 kN/m3, r_u = 0.25, firm base 5 m below the toe.  Four rows of
+# nails at 15 deg below the horizontal, 1.5 m apart out of plane, heads on the
+# slope face.  Bare slope (no nails): Bishop 0.785, Spencer 0.785 (brink 0.1.0,
+# this grid).
+# Design capacities (partial factors as in slip):
+#   tensile: 32 mm bar, f_y = 500 MPa / 1.15  -> 349.7 kN
+#   pull-out: bond 150 kPa / 1.5 on a 100 mm hole -> 100 kPa x pi x 0.1 m = 31.4 kN/m
+brink: "0.2"
+title: Soil-nailed 45-degree cut, H = 10 m
+units: SI
+geometry:
+  ground_surface: [[-60, 10], [0, 10], [10, 0], [60, 0]]
+  base_y: -5
+materials:
+  soil: {unit_weight: 20, cohesion: 10, friction_angle: 22}
+regions:
+  - material: soil
+    polygon: [[-60, 10], [0, 10], [10, 0], [60, 0], [60, -5], [-60, -5]]
+water:
+  ru: 0.25
+supports:
+  - {type: soil_nail, name: upper,  head: [1.5, 8.5], inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+  - {type: soil_nail, name: middle, head: [4, 6],     inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+  - {type: soil_nail, name: lower,  head: [6.5, 3.5], inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+  - {type: soil_nail, name: toe,    head: [9, 1],     inclination: 15, length: 8, spacing: 1.5, tensile_capacity: 349.7, bond_strength: 31.4}
+analysis:
+  methods: [bishop, spencer]
+  slices: 40
+  surface:
+    type: grid_search
+    x: [-8, 16]
+    y: [11, 35]
+    intervals: [15, 14]
+    radii: 13

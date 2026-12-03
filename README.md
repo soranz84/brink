@@ -81,11 +81,18 @@ the critical surface, the search statistics, the settings used, warnings
 and the SHA-256 of the input file. Exit codes: 0 all methods converged,
 1 invalid input, 2 some method did not converge, 3 internal error.
 
-Format 0.1 covers SI units, a ground polyline, Mohr–Coulomb materials in
-polygonal regions, a water table or r_u, and circular slip surfaces (one
-circle or a grid search) with Ordinary, Bishop, Janbu corrected, Spencer and
-GLE (half-sine). Non-circular surfaces, loads, supports and the other
-features of the engine are not in the format yet.
+Format 0.2 covers SI units, a ground polyline, Mohr–Coulomb materials in
+polygonal regions, a water table or r_u, soil nails, and circular slip
+surfaces (one circle or a grid search, optionally refined locally from
+several starts) with Ordinary, Bishop, Janbu corrected, Spencer and GLE
+(half-sine). An optional `reliability` section runs FORM on the limit state
+F − 1 = 0: the critical surface is searched again at the design point, and if
+another surface fails there FORM is repeated on it and the lowest β governs;
+a Monte Carlo check is optional. Non-circular surfaces, loads, other
+reinforcement and the other features of the engine are not in the format
+yet. Examples: `brink/examples/acads_1a.yaml` (a benchmark),
+`brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
+(soil nails and reliability).
 
 ### MCP server
 

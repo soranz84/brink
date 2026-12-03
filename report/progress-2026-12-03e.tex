@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{brink progress report}\\[4pt]
+\large Input format 0.2: soil nails, a refined search, reliability (FORM)
+with surface updates; the nail-design application and the agent sessions}
+\author{brink project}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{brink is a developing engineering tool under verification.
+It does not replace qualified engineering judgement or independent review.}
+
+\section{Purpose and scope}
+
+Preparation of the applications of the Computers and Geotechnics paper as
+decided by the project owner: a slope whose factor of safety is below 1 is
+reinforced with soil nails, first to a factor of safety, then to a target
+reliability index $\beta=3.8$, as in the owner's \emph{slip} project; an AI
+agent designs the nails through brink's MCP server, and COBYLA is the
+classical baseline.  Set-up B of the owner: slip's benchmark slope with the
+cohesion lowered so that the slope without nails is not stable.  The
+verification results of the campaign are unchanged by this report.
+
+\section{Soil nails in the input format}
+
+A \texttt{supports} entry of type \texttt{soil\_nail} gives the head (on the
+slope face), the inclination below the horizontal, the length, the
+out-of-plane spacing and the capacities per nail.  The nail is passive and
+pulls along its axis with
+\[ T = \min(T_\mathrm{tensile},\,T_\mathrm{plate},\,q_\mathrm{bond}\,L_\mathrm{beyond})/s, \]
+$L_\mathrm{beyond}$ the length beyond the slip surface and $s$ the spacing:
+the engine's reinforcement model of the verification campaign
+(\texttt{reinforcement.resolve}, \texttt{apply\_supports}).  The grid search
+evaluates every circle with the nails, so that it minimises the reported
+problem; results list each nail's force and the governing mode.  Validation:
+head on the ground surface, tip inside the soil body.
+
+\section{Local refinement of the search (\texttt{refine})}
+
+On the nailed slope the grid minimum depended on the grid by up to 5\,\%
+(1.085 and 1.087 against a refined 1.031); on the bare 45$^\circ$ cut two
+grids gave 0.785 and 0.813.  After the grid, each method is minimised by
+Nelder--Mead over centre and radius from several starts (every method's best
+grid circle and the next-best Bishop circles), and every method is evaluated
+on every refined circle: a single start stopped 2.8\,\% above a circle that
+another method found.  Refined circles pass the same filters as grid circles.
+Two different grids now give the same nailed result (Bishop 1.0307, Spencer
+1.0331); on the bare cut the spread fell from 3.5 to 0.8\,\%.
+
+\section{Reliability (FORM) with surface updates}
+
+The limit state is $g=F-1$ of one method (Spencer by default) on a
+representative slip surface; the model's values are the means; normal or
+lognormal independent variables (cohesion, $\tan\phi'$, unit weight, $r_u$).
+FORM by the HLRF iteration (Hasofer \& Lind 1974; Rackwitz \& Fiessler 1978).
+The representative surface is checked: at the design point the critical
+surface is searched again.  On the nail-design case with nails 25, 25, 25 and
+23\,m, FORM on the critical circle at the means gives $\beta=4.22$, but at its
+design point a deeper circle behind the nails has $F=0.963$.  brink therefore
+repeats FORM on that surface (at most three times) and the lowest $\beta$
+governs: 3.97, with a consistent check ($F=1.003$).  A $\beta$ whose check
+remains inconsistent is reported as an upper bound and never as meeting a
+target.  Tests: exact $\beta$ for a linear limit state and for a lognormal
+resistance, Monte Carlo against an exact $P_f$, the surface update above.
+
+\paragraph{Limitation.}  On the 45$^\circ$ cut with 8\,m nails FORM gave
+$\beta=0.082$ and Monte Carlo (2000 samples) 0.154 (95\,\%: 0.098--0.209):
+near $\beta\approx0$ FORM is approximate.  Its accuracy at $\beta\approx3.8$
+has not been checked; importance sampling at the design point is the planned
+check.
+
+\section{The application case (set-up B)}
+
+\texttt{brink/examples/nail\_design\_case.yaml}: slip's 2:1 slope, $H=10$\,m,
+$\phi'=22^\circ$, $\gamma=20$\,kN/m$^3$, $r_u=0.25$, base 5\,m below the toe,
+four nail rows at 15$^\circ$, 1.5\,m apart, design capacities 349.7\,kN
+(tensile) and 31.4\,kN/m (pull-out), with $c'=4$\,kPa instead of 10.  Spencer
+without nails: 0.878.  The longest nails above the base are 40, 40, 32.5 and
+23\,m; with them $F=1.78$ and $\beta=4.23$ (consistent), so both targets are
+attainable.  The 45$^\circ$ cut first proposed could not reach either target
+with nails of at most 15\,m ($F=1.42$ with all rows at 15\,m), which is why
+set-up B was chosen.
+
+\section{Agent sessions and the baseline}
+
+\texttt{experiments/agent\_sessions/run\_session.py} runs a fresh headless
+Claude Code instance per session: only the Skill tool and brink's MCP server,
+project settings only (no personal settings or memories), a cost cap, the
+full event stream recorded, never edited.  Tasks: A1--A3 (ACADS 1(a) as
+stated, without the unit weight, with a misplaced grid), B1 (nails,
+Spencer $F\ge1.5$), B2 (nails, $\beta\ge3.8$); at most 40 analyses each.
+\texttt{experiments/nail\_design/cobyla\_baseline.py} runs COBYLA on B1 and B2
+with the same model and budget; final designs will be re-evaluated with one
+reference search.
+
+\paragraph{Smoke test (A3, one session, USD 0.26).}  The agent ran the
+misplaced grid ($F=1.102$), passed on brink's warning that the critical
+centre lay on the grid's edge, extended the grid with refinement and found
+$F=0.985$ (published 0.987), and reported both runs with their input hashes
+and the disclaimer.  No other session has been run.
+
+\section{Tests}
+
+\input{tables/pytest_2026-12-03f.tex}
+
+\section{Next}
+
+\begin{itemize}[nosep]
+\item Run the COBYLA baselines and the agent sessions (A1--A3, B1, B2; a few
+  repeats each) after the project owner's go-ahead (cost).
+\item Check FORM at $\beta\approx3.8$ by importance sampling.
+\item Fill the applications of the paper from the recorded runs.
+\end{itemize}
+
+\end{document}

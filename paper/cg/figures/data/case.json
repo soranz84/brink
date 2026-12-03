@@ -1,0 +1,290 @@
+{
+ "bare": {
+  "spencer": 0.8781041336124049,
+  "circle": {
+   "type": "circle",
+   "center": [
+    19.008282254045845,
+    26.06236985907369
+   ],
+   "radius": 26.08123131778268,
+   "x_left": -1.539975617880271,
+   "x_right": 20.000000147790765,
+   "slices": 40
+  }
+ },
+ "fs": {
+  "lengths": [
+   9.756706129044478,
+   21.29930446491206,
+   24.245690800038545,
+   4.0
+  ],
+  "spencer": 1.5000992946477971,
+  "circle": {
+   "type": "circle",
+   "center": [
+    13.522816773238914,
+    21.323077466115596
+   ],
+   "radius": 24.56733482485428,
+   "x_left": -8.27951927354124,
+   "x_right": 25.72446861908059,
+   "slices": 40,
+   "support_forces": [
+    {
+     "name": "upper",
+     "point": [
+      -5.794,
+      6.1437
+     ],
+     "force_kN_per_m": 13.658894815790719,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 0.6524949752766267
+    },
+    {
+     "name": "middle",
+     "point": [
+      -2.9237,
+      3.073
+     ],
+     "force_kN_per_m": 209.12898381899473,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 9.990238080525227
+    },
+    {
+     "name": "lower",
+     "point": [
+      0.8871,
+      0.2543
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 11.705446620851113
+    }
+   ]
+  }
+ },
+ "beta": {
+  "lengths": [
+   17.892191842159857,
+   28.40136984874728,
+   24.799596014826847,
+   23.0
+  ],
+  "spencer": 1.7429829228928515,
+  "circle": {
+   "type": "circle",
+   "center": [
+    12.422319080617216,
+    19.698548619961926
+   ],
+   "radius": 24.69854714415434,
+   "x_left": -10.292354276130798,
+   "x_right": 27.32149400091736,
+   "slices": 40,
+   "support_forces": [
+    {
+     "name": "upper",
+     "point": [
+      -7.8516,
+      5.5923
+     ],
+     "force_kN_per_m": 139.3693427988424,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 6.657771152810944
+    },
+    {
+     "name": "middle",
+     "point": [
+      -5.2541,
+      2.4486
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 14.67969641616519
+    },
+    {
+     "name": "lower",
+     "point": [
+      -1.8293,
+      -0.4735
+     ],
+     "force_kN_per_m": 197.76192016593325,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 9.447225485633755
+    },
+    {
+     "name": "toe",
+     "point": [
+      2.8352,
+      -3.0634
+     ],
+     "force_kN_per_m": 152.81894775359532,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 7.300268204789586
+    }
+   ]
+  },
+  "beta": 3.814203426078077,
+  "rounds": [
+   {
+    "surface": {
+     "center": [
+      12.422319080617216,
+      19.698548619961926
+     ],
+     "radius": 24.69854714415434
+    },
+    "status": "ok",
+    "beta": 3.990341005025896,
+    "design_point": {
+     "soil.cohesion": 2.978718680031596,
+     "soil.tan_friction_angle": 0.2608039897774621,
+     "soil.unit_weight": 20.243144047155486,
+     "ru": 0.4462215101789195
+    },
+    "alpha": {
+     "soil.cohesion": -0.21488047192224316,
+     "soil.tan_friction_angle": -0.7166795031865987,
+     "soil.unit_weight": 0.10155525006060147,
+     "ru": 0.6556549425450957
+    },
+    "form": {
+     "iterations": 7,
+     "evaluations": 35,
+     "converged": true
+    },
+    "design_point_search_check": {
+     "factor_of_safety": 0.9742245312278447,
+     "consistent": false,
+     "critical_surface": {
+      "type": "circle",
+      "center": [
+       8.985208257114516,
+       29.95542322265469
+      ],
+      "radius": 34.95542274253003,
+      "x_left": -19.714315486326004,
+      "x_right": 27.00059608710333,
+      "slices": 40,
+      "support_forces": [
+       {
+        "name": "middle",
+        "point": [
+         -10.615,
+         1.0121
+        ],
+        "force_kN_per_m": 191.11554827581983,
+        "governed_by": "pullout",
+        "length_beyond_surface_m": 9.129723643749356
+       },
+       {
+        "name": "lower",
+        "point": [
+         -6.0457,
+         -1.6033
+        ],
+        "force_kN_per_m": 106.3832108162223,
+        "governed_by": "pullout",
+        "length_beyond_surface_m": 5.0820005166985185
+       },
+       {
+        "name": "toe",
+        "point": [
+         -0.0044,
+         -3.8243
+        ],
+        "force_kN_per_m": 91.27851094342255,
+        "governed_by": "pullout",
+        "length_beyond_surface_m": 4.360438420864135
+       }
+      ]
+     }
+    }
+   },
+   {
+    "surface": {
+     "center": [
+      8.985208257114516,
+      29.95542322265469
+     ],
+     "radius": 34.95542274253003
+    },
+    "status": "ok",
+    "beta": 3.814203426078077,
+    "design_point": {
+     "soil.cohesion": 3.0719136378311735,
+     "soil.tan_friction_angle": 0.2653823651200607,
+     "soil.unit_weight": 20.138428368300332,
+     "ru": 0.439794397053771
+    },
+    "alpha": {
+     "soil.cohesion": -0.19728945902238199,
+     "soil.tan_friction_angle": -0.7191882475979167,
+     "soil.unit_weight": 0.06048810757963464,
+     "ru": 0.6634653892382993
+    },
+    "form": {
+     "iterations": 7,
+     "evaluations": 35,
+     "converged": true
+    },
+    "design_point_search_check": {
+     "factor_of_safety": 1.0000002717605654,
+     "consistent": true,
+     "critical_surface": {
+      "type": "circle",
+      "center": [
+       8.984976005339444,
+       29.954777679354194
+      ],
+      "radius": 34.95477704235432,
+      "x_left": -19.71421014790709,
+      "x_right": 27.00018436562317,
+      "slices": 40,
+      "support_forces": [
+       {
+        "name": "middle",
+        "point": [
+         -10.615,
+         1.0121
+        ],
+        "force_kN_per_m": 191.11502097969276,
+        "governed_by": "pullout",
+        "length_beyond_surface_m": 9.129698454443922
+       },
+       {
+        "name": "lower",
+        "point": [
+         -6.0458,
+         -1.6033
+        ],
+        "force_kN_per_m": 106.38201798180097,
+        "governed_by": "pullout",
+        "length_beyond_surface_m": 5.081943534162467
+       },
+       {
+        "name": "toe",
+        "point": [
+         -0.0045,
+         -3.8243
+        ],
+        "force_kN_per_m": 91.27692120322492,
+        "governed_by": "pullout",
+        "length_beyond_surface_m": 4.360362477861063
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "governing": {
+   "center": [
+    8.985208257114516,
+    29.95542322265469
+   ],
+   "radius": 34.95542274253003
+  }
+ }
+}

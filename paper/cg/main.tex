@@ -9,6 +9,12 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
+\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.7}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,frame=single}
@@ -186,7 +192,17 @@ into a usable research assistant \citep{Bran2024ChemCrow,Boiko2023Coscientist};
 in mechanics, agents operate finite-element codes
 \citep{Ni2024MechAgents,Li2026ModSolAgent}, and benchmarks show how often they
 fail \citep{Mudur2025FEABench}. The Model Context Protocol standardises how
-an agent discovers and calls tools \citep{MCP2025Spec}. What these studies
+an agent discovers and calls tools \citep{MCP2025Spec}. In slope stability, the open-source XSLOPE
+(\url{https://xslope.org}) combines limit equilibrium, finite-element seepage
+and strength reduction, Taylor-series, Monte Carlo and response-surface
+reliability, a desktop application with an AI assistant that writes and runs
+Python against its solvers, and a broad verification against commercial
+benchmark sets scored in 3\,\% bands. brink is narrower in features; it differs in
+exposing the engine to agents through a typed tool protocol with a schema
+instead of generated code, in a per-method acceptance rule of 0.5\,\% with
+every remaining difference classified, in first-order reliability with a
+check of the representative slip surface at the design point, and in
+reporting recorded agent sessions against a classical baseline. What these studies
 leave open for geotechnics is the engine side: how a safety-relevant analysis
 engine should report its own failures so that an agent cannot silently pass
 on an invalid result.
@@ -252,6 +268,13 @@ analysis \citep{Zhang2011SystemReliability}.
 
 \subsection{Agent configuration}
 \label{sec:agent}
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{figs/fig_workflow.tex}}
+\caption{Agent-driven analysis. The agent reaches the engine only through four MCP tools. Inside the engine, each stage makes its own failures explicit (orange): invalid input is not run, a critical centre on the edge of the search region and weak interslice admissibility are reported, a factor of safety is returned only with a converged status, and a reliability index is accepted only when no other slip surface fails at its design point. Results, warnings and the input hash return to the agent, which reports to the engineer.}
+\label{fig:workflow}
+\end{figure*}
+
 Agents reach the engine only through an MCP server with four tools: the
 input schema, validation, a figure of the model, and a run that returns the
 result as structured data, as tables and as a figure. A separate instruction
@@ -298,7 +321,7 @@ inputs (an importer reads the model files; the files are third-party material
 and not redistributed). A method-level comparison passes when
 $|F-F_\mathrm{pub}|\le\max(0.005,\,0.005F_\mathrm{pub})$ on one primary model
 file per problem. 100 problems yield an admissible result, 95 pass, and 214 of
-256 comparisons meet the rule (Fig.~\ref{fig:history}). Where the
+256 comparisons meet the rule (Fig.~\ref{fig:verification}). Where the
 documentation was silent, solved reference files were compared surface by
 surface; on circles of solved models the median differences of Bishop's
 factor of safety were between $-0.01$ and $-0.12\,\%$, so the engine agrees
@@ -312,27 +335,26 @@ each flagged method locally around brink's critical circle
 \caption{The 42 comparisons outside the acceptance rule, classified by local
 minimisation around brink's critical circle.}
 \label{tab:flags}
-\begin{tabular*}{\tblwidth}{@{}lrl@{}}
+\small
+\begin{tabular}{@{}p{0.42\columnwidth}rp{0.44\columnwidth}@{}}
 \toprule
 Class & $n$ & Interpretation\\
 \midrule
 Refined minimum meets the reference & 12 & search resolution\\
-brink below the reference & 16 & conventions, or reference not converged\\
-Refined minimum below the reference & 6 & reference search missed lower surfaces\\
+brink below the reference & 16 & conventions, or the reference did not converge\\
+Refined minimum below the reference & 6 & the reference search missed lower surfaces\\
 Refinement does not reach the reference & 4 & engine or convention (open)\\
-Non-circular, not classified & 4 & \\
+Non-circular, not classified & 4 & (open)\\
 \bottomrule
-\end{tabular*}
+\end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figs/pass_history.pdf}
-\caption{Verification problems passing, per batch run of the campaign (25
-November to 3 December 2026). Each step is an explained change of the engine
-or of the bookkeeping.}
-\label{fig:history}
-\end{figure}
+\includegraphics[width=\textwidth]{figs/fig_verification.pdf}
+\caption{Deviation of brink from the published factor of safety for every method-level comparison of the verification set (one primary model file per problem; symmetric logarithmic axis). Blue: within the acceptance rule $|F-F_\mathrm{pub}|\le\max(0.005,0.005F_\mathrm{pub})$, which for $F<1$ is wider than the shaded $\pm0.5\,\%$ band. The other markers are the comparisons outside the rule, by the class found by local minimisation around brink's critical circle (Table~\ref{tab:flags}).}
+\label{fig:verification}
+\end{figure*}
 
 \subsection{Benchmark sessions (RQ1)}
 \label{sec:res-a}
@@ -346,6 +368,13 @@ find hard \citep{Patil2025BFCL}. In A3 every agent ran the given grid
 ($F=1.102$), passed on the warning that the critical centre lay on the grid
 edge, widened the search with refinement and reported $F=0.985$, with both
 input hashes. No session reported a number that the engine had not returned.
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_a3.pdf}
+\caption{Session A3 (ACADS 1(a)). The given grid of centres (dashed) excludes the critical centre; its minimum ($F=1.102$) lies on the grid's corner, and brink warns. The agent widened the grid, added refinement and found $F=0.985$ (published 0.987). Both runs are re-computed here from the models recorded in the session transcript.}
+\label{fig:a3}
+\end{figure}
 
 \begin{table}[t]
 \caption{Benchmark sessions (three each; claude-opus-5-5).}
@@ -364,9 +393,23 @@ Reported $F$ (Bishop) & 0.986 & -- & 1.102 $\to$ 0.985\\
 
 \subsection{Nail design to a factor of safety (RQ2)}
 \label{sec:res-b1}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_case.pdf}
+\caption{The design case: a 2:1 slope with Spencer $F=0.878$ without nails (dashed circle), and the COBYLA designs for (a) $F\ge1.5$ and (b) $\beta\ge3.8$ with their critical (a) and governing (b) circles. The reliability target engages the toe row to its maximum length above the firm base and moves the governing mechanism behind the nails.}
+\label{fig:case}
+\end{figure*}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_b1_paths.pdf}
+\caption{Every analysis of the B1 design runs: total nail length per metre run against Spencer's factor of safety, for COBYLA (40 analyses) and the completed agent sessions; circles mark the shortest design meeting the target.}
+\label{fig:b1}
+\end{figure}
+
 COBYLA used its 40 analyses and reached $F=1.500$ with 39.5\,m of nail per
 metre run (lengths 9.8, 21.3, 24.2 and 4.0\,m): it lengthens the middle and
-lower rows and leaves the toe row at its minimum. \todo{agent sessions B1
+lower rows and leaves the toe row at its minimum (Fig.~\ref{fig:case}a). \todo{agent sessions B1
 (first session: 41.9\,m/m, $F=1.502$, 19 analyses), reference evaluation of
 all designs, table and figure}
 
@@ -377,7 +420,14 @@ mean factor of safety of 1.74: the reliability target requires about 60\,\%
 more nail than $F\ge1.5$ and engages the toe row to its maximum.
 \todo{agent sessions B2 and reference evaluation}
 
-The surface update matters (RQ3). For nails of 25, 25, 25 and 23\,m, FORM on
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_surface_update.pdf}
+\caption{Surface update in the reliability analysis of a nailed design (25, 25, 25, 23\,m): the critical circle at the means (blue) gives $\beta=4.22$, but at its design point a deeper circle behind the nails (orange) has $F=0.963$; FORM on that circle gives the governing $\beta=3.97$.}
+\label{fig:update}
+\end{figure}
+
+The surface update matters (RQ3, Fig.~\ref{fig:update}). For nails of 25, 25, 25 and 23\,m, FORM on
 the critical circle at the means gives $\beta=4.22$; at its design point a
 deeper circle behind the nails has $F=0.963$. FORM on that circle gives
 $\beta=3.97$, with a consistent check ($F=1.003$). A design check on the

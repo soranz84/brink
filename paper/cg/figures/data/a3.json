@@ -1,0 +1,67 @@
+[
+ {
+  "surface": {
+   "type": "grid_search",
+   "x": [
+    35,
+    43.7
+   ],
+   "y": [
+    55,
+    62.6
+   ],
+   "intervals": [
+    10,
+    10
+   ],
+   "radii": 11
+  },
+  "F": 1.102379409101554,
+  "circle": {
+   "type": "circle",
+   "center": [
+    35.0,
+    55.0
+   ],
+   "radius": 27.45891476369742,
+   "x_left": 35.08241785004457,
+   "x_right": 53.814675123610336,
+   "slices": 50
+  },
+  "warnings": [
+   "bishop: the critical centre (35, 55) lies on the edge of the search grid; the minimum may lie outside it. Extend the grid in that direction and run again."
+  ]
+ },
+ {
+  "surface": {
+   "type": "grid_search",
+   "x": [
+    25,
+    50
+   ],
+   "y": [
+    36,
+    66
+   ],
+   "intervals": [
+    25,
+    30
+   ],
+   "radii": 21,
+   "refine": true
+  },
+  "F": 0.9851690749735246,
+  "circle": {
+   "type": "circle",
+   "center": [
+    29.533376680389015,
+    53.66269893265148
+   ],
+   "radius": 28.666490972508825,
+   "x_left": 30.000012360483005,
+   "x_right": 51.29277403462605,
+   "slices": 50
+  },
+  "warnings": []
+ }
+]

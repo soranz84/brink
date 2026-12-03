@@ -1,0 +1,34 @@
+% Workflow of an agent-driven analysis with brink (TikZ; included by main.tex)
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!55, rounded corners=2pt, align=center, inner sep=3pt, minimum height=8mm, fill=white},
+  eng/.style={box, fill=blue!5, draw=blue!45!black!60, text width=27mm},
+  chk/.style={draw=orange!80!black, fill=orange!8, rounded corners=1.5pt, align=left, inner sep=2pt, font=\scriptsize, text width=31mm},
+  arr/.style={-{Stealth[length=2mm]}, black!65, line width=0.6pt},
+  back/.style={-{Stealth[length=2mm]}, orange!80!black, line width=0.6pt, dashed},
+  node distance=4mm and 5mm]
+  \node[box, text width=17mm] (user) {Engineer\\task in words};
+  \node[box, text width=26mm, right=of user] (agent) {LLM agent\\(skill: reporting rules)};
+  \node[box, text width=24mm, right=of agent] (mcp) {MCP tools\\schema $\cdot$ validate\\plot $\cdot$ run};
+  \node[eng, right=7mm of mcp, yshift=12mm] (val) {Validation\\(every issue, with a fix)};
+  \node[eng, below=3mm of val] (srch) {Search\\grid $+$ refinement};
+  \node[eng, below=3mm of srch] (solv) {Solvers\\Bishop, Spencer, GLE, \ldots};
+  \node[eng, below=3mm of solv] (rel) {Reliability\\FORM $+$ surface update};
+  \node[chk, right=4mm of val] (c1) {invalid input $\Rightarrow$ no run, path and hint};
+  \node[chk, right=4mm of srch] (c2) {critical centre on grid edge $\Rightarrow$ warning};
+  \node[chk, right=4mm of solv] (c3) {not converged $\Rightarrow$ status, no $F$; weak interslice admissibility $\Rightarrow$ warning};
+  \node[chk, right=4mm of rel] (c4) {other surface fails at design point $\Rightarrow$ FORM repeated, lowest $\beta$; else upper bound};
+  \draw[arr] (user) -- (agent);
+  \draw[arr] (agent) -- (mcp);
+  \draw[arr] (mcp.east) -- ++(3.5mm,0) |- (val.west);
+  \draw[arr] (val) -- (srch);
+  \draw[arr] (srch) -- (solv);
+  \draw[arr] (solv) -- (rel);
+  \foreach \a/\b in {val/c1, srch/c2, solv/c3, rel/c4} \draw[orange!80!black, line width=0.5pt] (\a) -- (\b);
+  \node[box, text width=30mm, below=11mm of mcp] (res) {Result: $F$ or status, warnings, settings, input hash; tables; figure};
+  \draw[arr] (rel.west) -| ([xshift=3.5mm]res.east) -- (res.east);
+  \draw[arr] (res.west) -| (agent.south);
+  \node[box, text width=17mm, below=11mm of user] (rep) {Report to the engineer};
+  \draw[arr] (agent.south west) |- ([yshift=-1mm]rep.north east);
+  \node[font=\scriptsize, text=orange!80!black, align=center] at ([yshift=-5mm]c4.south) {failure made explicit inside the engine};
+\end{tikzpicture}

@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{SlideVibes progress report (afternoon)}\\[4pt]
+\large Spencer and GLE with passive supports on non-circular surfaces
+(observed rule, adopted); \#72 with five random seeds; GitHub repository}
+\author{SlideVibes project}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{SlideVibes is a developing engineering tool under
+verification. It does not replace qualified engineering judgement or
+independent review.}
+
+\section{Purpose and scope}
+
+Continues the morning report (\texttt{progress-2026-12-03.tex}) with the
+solved Slide2 files the project owner supplied in the afternoon: \#087-2 with
+and without supports, Slide's Spencer-minimum surface \#5031 entered as a
+specified surface, and \#72 case 1(b) with five random seeds.  The project
+owner adopted the observed Spencer/GLE rule on 3 December 2026.
+
+\section{Spencer and GLE with passive supports, non-circular surfaces
+(\texttt{lem.MP\_PASSIVE\_HORIZONTAL})}
+
+\paragraph{Evidence.}  For \#087-2 the \texttt{.s01} file holds Slide's
+per-slice data on each method's critical surface (base normal force,
+mobilised shear, interslice forces, support forces).  Taking those
+quantities and summing the equilibrium of every slice (base normal
+$(-\sin\alpha,\cos\alpha)$, shear $(\cos\alpha,\sin\alpha)$ for a mass
+sliding towards $-x$) gives:
+\begin{itemize}[nosep]
+\item without supports, zero residual on every slice (checks the sign
+  conventions);
+\item with supports, on surface \#5031: the full support vectors act on
+  their slices, and the overall horizontal residual equals
+  $(1-1/F)\sum H$ to within 0.001\,kN (Spencer 8.550 against 8.549\,kN,
+  GLE 8.572 against 8.573\,kN);
+\item the moment closes when the support moment about Slide's axis point
+  (1.6507, 19.8013) is divided by $F$: residual $-0.69$\,kN\,m.
+\end{itemize}
+So Slide places the support forces on the resisting side of \emph{both}
+equations: horizontal components divided by $F$ in the force balance, and
+their moment about the surface's axis divided by $F$ in the moment balance.
+This agrees with the two rules adopted this morning (Bishop: moment about
+the axis resisting; Janbu: $H$ resisting).  It is observed, not documented
+in the material available to the project; question 34 to Rocscience asks
+for confirmation.
+
+\paragraph{Implementation.}  In Morgenstern--Price (Spencer and GLE) on a
+non-circular, non-composite surface with an axis point: the support vectors
+are applied to their slices as for an active support, and a horizontal
+force $-(1-1/F)\sum H$ is added on the crest slice along the line
+$y = y_a - M_{\rm sup}/\sum H$, so that it removes $(1-1/F)$ of the
+supports' horizontal force and moment about the axis.  $F$ is found by a
+damped fixed point $F \leftarrow \tfrac12 F + \tfrac12 F_{\rm MP}(F)$
+(tolerance $10^{-10}$, at most 200 iterations; non-convergence is reported,
+not hidden).  Circles and Bishop/Janbu are unchanged.
+
+\paragraph{Results on Slide's surfaces.}
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+\#087-2, surface \#5031 & Slide & SlideVibes (rule) & before (split)\\\midrule
+Bishop  & 1.07772 & 1.0777 & 1.0777\\
+Spencer & 1.07484 & 1.0749 & 1.0436\\
+GLE     & 1.07506 & 1.0751 & 1.0465\\\bottomrule
+\end{tabular}\end{center}
+On all random surfaces of the solved \#087-2 on which both programs return
+a value, the share within 0.5\,\% rises from 50 to 67\,\% (Spencer) and
+from 52 to 74\,\% (GLE); the 95th percentile of $|d|$ falls from 17.9 to
+2.0\,\% (Spencer) and from 10.8 to 1.2\,\% (GLE).
+
+\paragraph{Known discrepancy.}  On \#091-2's ``surface A'' (one
+geosynthetic layer crossed 0.27\,m behind its face end) Spencer is 2.6690
+against Slide's 2.65692 (+0.45\,\%); the earlier split rule gave Slide's
+value within 0.2\,\%.  The test records both (regression value with the
+rule, Slide's value with the flag off); the tolerance was not widened.
+Slide's critical surfaces of \#091-2 cannot decide this: their interslice
+ratios are exactly $\lambda=-0.1$ (Spencer) and 0 (GLE), and neither state
+satisfies moment equilibrium.
+
+\paragraph{Tests.}  \texttt{tests/test\_mp\_passive\_noncircular.py}
+(surface \#5031: Bishop 1.07772, Spencer 1.07484, GLE 1.07506) and
+\texttt{tests/test\_support\_noncircular.py} (surface A as above).
+
+\section{Batch i: the wall problems rerun}
+
+The 22 model files of \#85--\#94 were rerun with the rule (8 processes,
+60\,min).  The ledger (primary model file per problem) is \emph{unchanged}:
+215 of 256 comparisons pass, 96 problems, because the primary files of
+these problems are the circular ones.  The non-circular columns of the
+manual's tables are secondary files; against them:
+
+\input{tables/noncirc_walls_2026-12-03i.tex}
+
+\noindent 5 of 30 pass (batch h: 3).  Of the 20 Spencer/GLE comparisons, 14 move
+towards the manual, 3 are unchanged (\#85 active, \#88-2 GLE) and 3 move
+away (\#88-2 and \#91-2 Spencer, \#94-2 GLE).  Two observations, not yet resolved:
+\begin{itemize}[nosep]
+\item Bishop moved in \#087-2, \#089-2 and \#094-2 although the rule does
+  not touch Bishop.  The non-circular optimiser runs per method with one
+  shared random stream, so a change in Spencer's optimisation changes the
+  random numbers Bishop's receives.  The differences (e.g.\ \#089-2: +1.1 to
+  +4.8\,\%) show how far the optimised minimum depends on the random
+  numbers; per-method streams would make each method reproducible on its
+  own.
+\item The remaining differences are mostly in which surface the search
+  finds (Bishop on these files is off by up to 13\,\%, without supports
+  being the cause), and in Slide's surface-altering optimisation, which
+  SlideVibes does not implement.
+\end{itemize}
+
+\section{\#72 case 1(b): five random seeds}
+
+The project owner solved \#72 in Slide with \texttt{random\_seed} 1--5.
+Slide's Bishop minimum is 1.347, 1.308, 1.308, 1.287 and 1.306: all tiny
+toe circles with both ends between $x=723$ and 754.  SlideVibes reproduces
+each of the five critical circles within 0.04\,\% (Bishop).  Our search's
+minimum is 1.4075.  Slide places about 30 of its 5000 circles at the toe,
+SlideVibes about 8.  For a given seed Slide's search is deterministic.  The
+engine is therefore correct here; the gap is the sampling of the Slope
+Search, whose rule for drawing the two end points is not documented
+(question 10 to Rocscience).  \#72 stays flagged.
+
+\section{Repository}
+
+The code is in the private GitHub repository \texttt{soranz84/brink}
+(branch \texttt{main}), under the MIT licence the owner created on GitHub.
+No Rocscience model files (\texttt{.slim}, \texttt{.sli}, \texttt{.s01}) or
+manuals are tracked (checked after the push); report PDFs and logs are
+ignored and are rebuilt locally.  The package is still named
+\texttt{slidevibes}; the rename to brink is a separate step.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{figs/pass_history.pdf}
+\caption{Verification problems whose ledger verdict is pass, per batch (96
+after batch i).}
+\end{figure}
+
+\section{Tests}
+
+\input{tables/pytest_2026-12-03b.tex}
+
+\section{Known limitations and open questions}
+
+\begin{itemize}[nosep]
+\item The Spencer/GLE rule is observed on one solved file; \#091-2 surface
+  A differs by +0.45\,\% (question 34).
+\item The optimiser's shared random stream couples the methods' results.
+\item Slide's Slope Search sampling (\#72) and surface-altering
+  optimisation are not reproduced.
+\end{itemize}
+
+\section{Next}
+
+\begin{itemize}[nosep]
+\item Per-method random streams in the non-circular optimiser (small;
+  needs a rerun of the non-circular files).
+\item Remaining Spencer/GLE flags (\#12, \#60, \#76, \#78, the walls).
+\item The rename to brink; the Sarma and groundwater verification sets.
+\end{itemize}
+
+\end{document}

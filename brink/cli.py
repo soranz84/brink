@@ -1,7 +1,7 @@
 """brink command line, designed to be driven by an agent.
 
     brink validate MODEL.yaml                 check a model; JSON report on stdout
-    brink run MODEL.yaml [-o OUT.json] [--figure OUT.png]
+    brink run MODEL.yaml [-o OUT.json] [--figure OUT.png] [--tables OUT.md]
                                               analyse; JSON result on stdout or to OUT
     brink plot MODEL.yaml -o OUT.png          figure of the model (input)
     brink schema                              print the input JSON Schema
@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     r.add_argument("model", help="model file, or - for stdin")
     r.add_argument("-o", "--output", help="write the result JSON here instead of stdout")
     r.add_argument("--figure", help="also write a figure of the result (png, pdf, svg)")
+    r.add_argument("--tables", help="also write Markdown tables of the result (.md)")
     p = sub.add_parser("plot", help="figure of the model")
     p.add_argument("model", help="model file, or - for stdin")
     p.add_argument("-o", "--output", required=True, help="figure file (png, pdf, svg)")
@@ -82,13 +83,18 @@ def main(argv=None) -> int:
             return 0
         from .analysis import run
         res = run(m)
+        if args.tables:
+            from .tables import markdown
+            Path(args.tables).write_text(markdown(m, res), encoding="utf-8")
+            res["tables"] = args.tables
         if args.figure:
             from .plot import result_figure
             res["figure"] = result_figure(m, res, args.figure)
         _dump(res, args.output)
         if args.output:
             _dump({"status": res["status"], "output": str(args.output),
-                   **({"figure": res["figure"]} if args.figure else {})})
+                   **({"figure": res["figure"]} if args.figure else {}),
+                   **({"tables": res["tables"]} if args.tables else {})})
         return 0 if res["status"] == "ok" else 2
     except Exception as e:  # noqa: BLE001 - reported, never hidden
         _dump({"brink_version": __version__, "status": "internal_error",

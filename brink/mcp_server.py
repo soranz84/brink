@@ -86,10 +86,13 @@ def build_server():
         """Analyse a model. Returns the result JSON (per method: the factor
         of safety only if converged, else null with status and message; the
         critical surface; search statistics; settings; warnings; brink
-        version and input hash) and, if `figure`, a PNG of the result. A grid
+        version and input hash), the same as Markdown tables to show the user, and, if
+        `figure`, a PNG of the result. A grid
         search of a few thousand circles takes from seconds to minutes."""
         res = await anyio.to_thread.run_sync(lambda: api.run(model))
         out = [json.dumps(res, indent=1, allow_nan=False)]
+        if res.get("status") in ("ok", "partial", "failed"):
+            out.append(api.tables(model, res))
         if figure and res.get("status") in ("ok", "partial", "failed"):
             out.append(Image(data=await anyio.to_thread.run_sync(
                 lambda: _png(lambda p: api.plot(model, res, p))), format="png"))

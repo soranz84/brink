@@ -103,3 +103,14 @@ def test_surface_update_on_the_nail_design_case():
     assert rel["rounds"][0]["beta"] == pytest.approx(4.22, abs=0.02)
     assert rel["beta"] == pytest.approx(3.97, abs=0.02) and rel["beta"] < rel["rounds"][0]["beta"]
     assert rel["meets_target"] is True
+
+
+def test_importance_sampling_linear_limit_state():
+    """g = 3.5 - u1: P_f = Phi(-3.5) = 2.33e-4; importance sampling at the
+    design point (3.5, 0) estimates it within its own 95 % interval with a
+    few thousand samples (crude Monte Carlo would need millions)."""
+    from brink.reliability import importance_sampling
+    r = importance_sampling(lambda u: 3.5 - u[0], [3.5, 0.0], samples=4000, seed=2)
+    p = norm.cdf(-3.5)
+    assert abs(r["probability_of_failure"] - p) <= 1.96 * r["cov"] * r["probability_of_failure"] + 1e-12
+    assert r["beta"] == pytest.approx(3.5, abs=0.05) and r["cov"] < 0.05

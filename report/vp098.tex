@@ -4,20 +4,20 @@
 \usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
 \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small SlideVibes verification report VRP-098}
+\fancyhead[L]{\small brink verification report VRP-098}
 \fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
 \definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
 \newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}
 \newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}
 \newcommand{\nay}{\textbf{not modelled}}
 
-\title{\textbf{SlideVibes Verification Report VRP-098}\\[4pt]
+\title{\textbf{brink Verification Report VRP-098}\\[4pt]
 \large Verification Problem \#98: Embankment dam, (5) materials, rapid drawdown, water table}
-\author{SlideVibes project}\date{\today}
+\author{brink project}\date{\today}
 \begin{document}\maketitle\thispagestyle{fancy}\sloppy
 
 \begin{abstract}\noindent
-This report verifies SlideVibes against \emph{Slide} Verification Problem \#98.
+This report verifies brink against \emph{Slide} Verification Problem \#98.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#098\_\allowbreak{}1.slim} and analysed independently.
 Bishop's factor of safety is 0.9311 against the published 0.931 --- \pass.
 \end{abstract}
@@ -44,16 +44,16 @@ Grid intervals & $20\times20$, 11 radii per centre \\
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figs/problems/vp098.pdf}
-\caption{The published model of Verification Problem \#98: the material regions are those of the model's own mesh;  the governing slip surface found by SlideVibes is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
+\caption{The published model of Verification Problem \#98: the material regions are those of the model's own mesh;  the governing slip surface found by brink is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
 \end{figure}
 
 \section{Results}
 The critical circle was located by running the model's own centre grid and keeping the Bishop minimum; the search examined 4741 circles of which 3982 were admissible.
 
-\paragraph{Rapid drawdown.}  Army Corps of Engineers (1970) 2-stage procedure (model file), staged as in \texttt{slidevibes/drawdown.py}: stage 1 before drawdown (water table, effective strengths) gives each slice's consolidation stresses; stage 2 after drawdown (drawdown line) uses undrained strengths, as a cohesion with $\phi = 0$, on the bases in the undrained materials (soil2, soil3, soil4).  Each method runs its own stages; Fellenius and Janbu corrected are not run.
+\paragraph{Rapid drawdown.}  Army Corps of Engineers (1970) 2-stage procedure (model file), staged as in \texttt{brink/drawdown.py}: stage 1 before drawdown (water table, effective strengths) gives each slice's consolidation stresses; stage 2 after drawdown (drawdown line) uses undrained strengths, as a cohesion with $\phi = 0$, on the bases in the undrained materials (soil2, soil3, soil4).  Each method runs its own stages; Fellenius and Janbu corrected are not run.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
-Method & Published & SlideVibes & $\Delta$ & Verdict \\ \midrule
+Method & Published & brink & $\Delta$ & Verdict \\ \midrule
 Bishop simplified & 0.931 & 0.9311 & +0.0001 & \pass \\
 Ordinary/Fellenius & -- & -- & -- & -- \\
 Spencer & -- & 0.9472 & -- & -- \\
@@ -89,7 +89,7 @@ GLE (Morgenstern--Price) & 81.067 & 104.449 & 87.285 \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with SlideVibes.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by SlideVibes' own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S98.

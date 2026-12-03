@@ -78,7 +78,7 @@ class DistributedLoad:
 def read_loads(model) -> tuple[list, list[DistributedLoad]]:
     """Return ``(point_loads, distributed_loads)`` from a parsed model.
 
-    Point loads are returned as :class:`slidevibes.lem.PointLoad` objects so the
+    Point loads are returned as :class:`brink.lem.PointLoad` objects so the
     existing machinery carries them unchanged.
     """
     from .lem import PointLoad

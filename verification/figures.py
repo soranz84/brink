@@ -23,8 +23,8 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon
 
-from slidevibes.geometry import Circle, PolylineSurface
-from slidevibes.lem import build_slices, surface_ground_interval, truncate_at_crack
+from brink.geometry import Circle, PolylineSurface
+from brink.lem import build_slices, surface_ground_interval, truncate_at_crack
 
 # a stable, colour-blind-safe-ish palette, assigned by material name
 PALETTE = ["#e8c520", "#2fa06a", "#e8622a", "#6b8fbf", "#b07fc4",

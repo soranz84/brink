@@ -7,9 +7,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.geometry import Ground, Material, Region, circle_ground_interval, split_at_touch_points
-from slidevibes.reinforcement import Support, resolve
+from brink import Circle
+from brink.geometry import Ground, Material, Region, circle_ground_interval, split_at_touch_points
+from brink.reinforcement import Support, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "verification"))
@@ -75,8 +75,8 @@ def test_geosynthetic_pullout_and_stripping_match_slide_087():
     if not p.exists():
         pytest.skip("solved Slide file not available")
     from compare_slide_circles import batch_evaluator
-    from slidevibes.reinforcement import _geosynthetic_options, _segment_crossing
-    from slidevibes.slim import read_slim
+    from brink.reinforcement import _geosynthetic_options, _segment_crossing
+    from brink.slim import read_slim
     g, _ = batch_evaluator(str(p))
     s = read_slim(str(p)).supports()[0]
     c = Circle(-5.71259686972846, 20.4317167374193, 18.5472155609182)
@@ -93,7 +93,7 @@ def test_moment_arm_forms_converge_with_slice_count():
     """Published form (weight on the slice centreline, base shear at R) and
     chord-exact form differ by O((b/R)^2): the gap falls ~4x per halving."""
     from dataclasses import replace
-    from slidevibes.lem import bishop_solve, build_slices
+    from brink.lem import bishop_solve, build_slices
     g = _wall_ground()
     c = Circle(20.0, 60.0, 45.0)
     iv = circle_ground_interval(g, c)
@@ -121,7 +121,7 @@ def test_usace_specified_circles_match_slides_solved_output(name, bishop):
 def test_two_set_auto_refine_first_iteration_matches_slide_087():
     """Observed rule (user decision 1 Dec 2026): 3 + 7 divisions over the two
     sets of #087-1, midpoints as in Slide's output, cross-set pairs only."""
-    from slidevibes.autorefine import (AutoRefineSpec, _Surface, _allocate, _divide,
+    from brink.autorefine import (AutoRefineSpec, _Surface, _allocate, _divide,
                                        _midpoint, auto_refine)
     S = np.array([[0, 6], [6, 6], [6 + 2e-8, 9], [6.3, 9], [7.2, 9], [7.2 + 2e-8, 12],
                   [7.5, 12], [8.4, 12], [8.4 + 2e-8, 15], [8.7, 15], [24, 15]], float)
@@ -225,7 +225,7 @@ def test_run_cut_off_by_the_model_side_is_not_a_sliding_mass():
     """A run of the arc below the ground that ends on the side of the model
     (arc still below the ground there) is rejected; #070 had a 0.014 ft
     sliver at x = 0 giving F = 0.07 against Slide's 1.60 (1 Dec 2026)."""
-    from slidevibes.geometry import circle_ground_runs
+    from brink.geometry import circle_ground_runs
     S = np.array([[0, 15], [1, 15], [2, 10], [80, 10]], float)
     poly = np.vstack([S, [[80, -20], [0, -20]]])
     g = Ground(surface=S, regions=[Region(Material("s", 20, 5, 30), poly)], base_y=-20)

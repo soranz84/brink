@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.geometry import Ground, Material, Region
-from slidevibes.lem import build_slices
+from brink import Circle
+from brink.geometry import Ground, Material, Region
+from brink.lem import build_slices
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "verification"))
@@ -37,5 +37,5 @@ def test_min_depth_read_from_the_active_search(name, depth):
     if not p.exists():
         pytest.skip("verification model not available")
     from run_slim_batch import min_surface_depth
-    from slidevibes.slim import read_slim
+    from brink.slim import read_slim
     assert min_surface_depth(read_slim(str(p))) == depth

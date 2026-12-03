@@ -109,7 +109,7 @@ def surface_mismatch(entry: dict, pub: dict | None) -> str | None:
 
     ``pub["_surface"]`` (results/published*.json, quoted from the manual)
     marks a published value obtained on a non-circular surface or on Slide's
-    composite circular surface.  SlideVibes' value on a plain circle is not
+    composite circular surface.  brink's value on a plain circle is not
     compared with it: the difference would measure the surface type, not the
     engine (until 29 Nov 2026 such pairs were counted as failures, e.g. #18
     against a Monte-Carlo non-circular search).
@@ -118,15 +118,15 @@ def surface_mismatch(entry: dict, pub: dict | None) -> str | None:
     if not kind or entry.get("status") != "ok":
         return None
     best = entry.get("best") or {}
-    if "surface" in best:            # SlideVibes analysed a non-circular surface
+    if "surface" in best:            # brink analysed a non-circular surface
         return None
     if kind == "noncircular":
-        return "published value is for a non-circular surface; SlideVibes analysed circles"
+        return "published value is for a non-circular surface; brink analysed circles"
     if kind == "composite":
         if entry.get("composite_surfaces"):
             return None      # composite surfaces analysed too (since 29 Nov 2026)
         return ("published value is for Slide's composite circular surface; "
-                "SlideVibes analysed plain circles")
+                "brink analysed plain circles")
     return f"published surface type '{kind}' differs"
 
 
@@ -200,7 +200,7 @@ def tex_escape(text: str) -> str:
 
 def headline_published(pu: dict) -> tuple[str, float | None]:
     """(method label, value) of the published reference shown in the ledger
-    for a problem that SlideVibes did not analyse: the first of Bishop,
+    for a problem that brink did not analyse: the first of Bishop,
     Spencer, GLE, Janbu corrected; otherwise the ``_ledger`` entry of
     results/published.json (rapid-drawdown procedures and other quantities
     that are not one of these methods; display only, never compared)."""
@@ -312,16 +312,16 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     a(r"\usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}")
     a(r"\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}")
     a(r"\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}")
-    a(r"\fancyhead[L]{\small SlideVibes verification report VRP-%03d}" % pid)
+    a(r"\fancyhead[L]{\small brink verification report VRP-%03d}" % pid)
     a(r"\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}")
     a(r"\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}")
     a(r"\newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}")
     a(r"\newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}")
     a(r"\newcommand{\nay}{\textbf{not modelled}}")
     a("")
-    a(r"\title{\textbf{SlideVibes Verification Report VRP-%03d}\\[4pt]" % pid)
+    a(r"\title{\textbf{brink Verification Report VRP-%03d}\\[4pt]" % pid)
     a(r"\large Verification Problem \#%d: %s}" % (pid, subtitle))
-    a(r"\author{SlideVibes project}\date{\today}")
+    a(r"\author{brink project}\date{\today}")
     a(r"\begin{document}\maketitle\thispagestyle{fancy}\sloppy")
     a("")
 
@@ -339,7 +339,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
         return ("n/s", d_) if ns and ok_ in ("pass", "flag") else (ok_, d_)
     okb, db = verdict(v.get(headline), published.get(headline))
     a(r"\begin{abstract}\noindent")
-    a(r"This report verifies SlideVibes against \emph{Slide} Verification Problem \#%d." % pid)
+    a(r"This report verifies brink against \emph{Slide} Verification Problem \#%d." % pid)
     if analysed:
         a(r"The model was rebuilt from the numerical inputs of the published model file "
           r"\texttt{%s} and analysed independently." % brk(name))
@@ -451,7 +451,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     if fig_path is not None and fig_path.exists():
         a(r"\begin{figure}[H]\centering")
         a(r"\includegraphics[width=\textwidth]{%s}" % fig_path.relative_to(OUT).as_posix())
-        a(r"\caption{The published model of Verification Problem \#%d: the material regions are those of the model's own mesh;  the governing slip surface found by SlideVibes is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}" % pid)
+        a(r"\caption{The published model of Verification Problem \#%d: the material regions are those of the model's own mesh;  the governing slip surface found by brink is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}" % pid)
         a(r"\end{figure}")
         a("")
     a(r"\section{Results}")
@@ -474,9 +474,9 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
         a("")
         rd = entry.get("rapid_drawdown")
         if rd:
-            from slidevibes.drawdown import RDD_NAMES
+            from brink.drawdown import RDD_NAMES
             a(r"\paragraph{Rapid drawdown.}  %s procedure (model file), staged as in "
-              r"\texttt{slidevibes/drawdown.py}: stage 1 before drawdown (water table, "
+              r"\texttt{brink/drawdown.py}: stage 1 before drawdown (water table, "
               r"effective strengths) gives each slice's consolidation stresses; stage 2 "
               r"after drawdown (drawdown line) uses undrained strengths, as a cohesion "
               r"with $\phi = 0$, on the bases in the undrained materials (%s)%s.  Each "
@@ -487,7 +487,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
                if rd["method"] == "dww" else ""))
             a("")
         a(r"\begin{center}\begin{tabular}{lcccl}\toprule")
-        a(r"Method & Published & SlideVibes & $\Delta$ & Verdict \\ \midrule")
+        a(r"Method & Published & brink & $\Delta$ & Verdict \\ \midrule")
         for key, label in METHODS:
             ours = v.get(key)
             pub = published.get(key if key != "fellenius" else "ordinary")
@@ -621,8 +621,8 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     # ---- provenance
     a(r"\section{Provenance}")
     a(r"The published model file is Rocscience's material and is not redistributed "
-      r"with SlideVibes.  It was read at run time; only the numerical inputs it "
-      r"contains were used, and the analysis was performed by SlideVibes' own code.  "
+      r"with brink.  It was read at run time; only the numerical inputs it "
+      r"contains were used, and the analysis was performed by brink's own code.  "
       r"See the project's \texttt{AGENTS.md} for the provenance rules.")
     a("")
     a(r"\begin{thebibliography}{9}")
@@ -660,8 +660,8 @@ def subtitles() -> dict[int, str]:
 def make_problem_figure(pid, entry, models_dir, figs_dir, subtitle):
     """Draw the model figure for one problem; return its path (or None)."""
     try:
-        from slidevibes.slim import read_slim
-        from slidevibes.slimmodel import UnsupportedModel, build_ground
+        from brink.slim import read_slim
+        from brink.slimmodel import UnsupportedModel, build_ground
         from verification.figures import make_figure
     except Exception as exc:  # noqa: BLE001
         print(f"  ! figures module unavailable: {exc}")
@@ -737,7 +737,7 @@ def main() -> None:
             key = entry["file"].replace("slope stability ", "")
             pu = by_file.get(key) or published.get(pid, {})
             # Headline method: the first (Bishop, Spencer, GLE, Janbu corrected)
-            # with both an admissible SlideVibes value and a published value.
+            # with both an admissible brink value and a published value.
             # (Until 28 Nov 2026 the ledger always showed Bishop, or Janbu when
             # Bishop was absent, and printed "--" whenever the manual publishes
             # only Spencer/GLE, although both values existed.)
@@ -747,7 +747,7 @@ def main() -> None:
             m_ = next((m for m in order if sane(v.get(m)) and pu.get(m) is not None), None)
             if m_ is None:
                 # no method has both: show the published value anyway (the
-                # SlideVibes value of that method is then missing, "n/c")
+                # brink value of that method is then missing, "n/c")
                 m_ = next((m for m in order if pu.get(m) is not None), None)
             if m_ is None:
                 m_ = next((m for m in order if sane(v.get(m))), "bishop")
@@ -774,7 +774,7 @@ def main() -> None:
     a = [r"% generated by verification/make_reports.py -- do not edit by hand",
          r"{\small\setlength{\tabcolsep}{5pt}"
          r"\begin{longtable}{rllrrll}\toprule",
-         r"Problem & Status & Method & SlideVibes & Published & Verdict & Report \\ \midrule",
+         r"Problem & Status & Method & brink & Published & Verdict & Report \\ \midrule",
          r"\endhead",
          r"\bottomrule\endfoot"]
     # Every problem of the manual gets a row, also those with no readable
@@ -801,12 +801,12 @@ def main() -> None:
     a.append(r"\noindent{\small $^1$\,The model file is in Slide's \texttt{.slmd} "
              r"multi-scenario format, which this reader does not read yet.  "
              r"$^2$\,No model file was supplied with the manual.  "
-             r"$^3$\,Not compared: SlideVibes has no admissible value for the "
+             r"$^3$\,Not compared: brink has no admissible value for the "
              r"method the manual publishes (e.g.\ no Spencer root, or Spencer/GLE "
              r"on a non-circular surface, not implemented); the problem's report "
              r"gives the values it does have.  "
              r"$^4$\,Not compared: the manual's value is for a non-circular or "
-             r"composite surface and SlideVibes analysed plain circles; the "
+             r"composite surface and brink analysed plain circles; the "
              r"difference would measure the surface type, not the engine.  "
              r"\emph{skipped}: the model needs a feature that is not implemented; "
              r"the problem's report gives the reason.  "

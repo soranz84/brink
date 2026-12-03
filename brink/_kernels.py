@@ -1,13 +1,13 @@
 """Compiled inner loops of the Morgenstern--Price (Spencer, GLE) solver.
 
-The two functions below are the slice march of :func:`slidevibes.lem._march_flat`
-and the many-lambda scan of :func:`slidevibes.lem._E_vec`, written as plain
+The two functions below are the slice march of :func:`brink.lem._march_flat`
+and the many-lambda scan of :func:`brink.lem._E_vec`, written as plain
 loops over float64 arrays so that numba can compile them.  They perform the
 same floating-point operations in the same order as the Python versions
 (no ``fastmath``), so the results agree to round-off; this is checked by
 ``tests/test_kernels.py`` against the Python implementation.
 
-numba is optional.  Without it ``HAVE_NUMBA`` is False and :mod:`slidevibes.lem`
+numba is optional.  Without it ``HAVE_NUMBA`` is False and :mod:`brink.lem`
 keeps using its pure-Python loops (same results, slower).
 """
 from __future__ import annotations
@@ -70,7 +70,7 @@ def march(ca, sa, W, u, c, t, l, H, fb, F, lam, N_out):
 @njit(cache=True, nogil=True)
 def e_scan(ca, sa, W, u, c, t, l, H, fb, F, lams):
     """Closing interslice force E for each lambda in ``lams``; NaN where the
-    march degenerates (as :func:`slidevibes.lem._E_vec`)."""
+    march degenerates (as :func:`brink.lem._E_vec`)."""
     n = ca.shape[0]
     m = lams.shape[0]
     out = np.empty(m)
@@ -140,7 +140,7 @@ def bracket_scan(ca, sa, W, u, c, t, l, H, fb, F, lam0, e0, direction, lam_max):
     by 0.05 up to |lambda| <= ``lam_max``, skipping degenerate marches.
 
     The lambda sequence (repeated addition) and the sign-change rule are those
-    of ``collect_brackets`` in :func:`slidevibes.lem._solve_lambda`; the scan
+    of ``collect_brackets`` in :func:`brink.lem._solve_lambda`; the scan
     stops at the first bracket, as that loop does.  Returns (found, a, b).
     """
     lam = lam0 + direction * 0.05
@@ -255,7 +255,7 @@ def _brent_e(ca, sa, W, u, c, t, l, H, fb, F, xa, xb, xtol, rtol, maxiter):
 
 @njit(cache=True, nogil=True)
 def lambda_root(ca, sa, W, u, c, t, l, H, fb, F, a, b, rtol):
-    """The ``bisect`` step of :func:`slidevibes.lem._solve_lambda` for one
+    """The ``bisect`` step of :func:`brink.lem._solve_lambda` for one
     bracket [a, b]: Brent's method (``_brent_e``; xtol 1e-12, 100 iterations),
     and plain bisection (60 halvings) from the original bracket when Brent
     fails.  Returns (code, root, residual): code 0 no root (Python returns
@@ -1118,7 +1118,7 @@ def _brent_e_p(pre, ca, sa, W, t, H, fb, invF, xa, xb, xtol, rtol, maxiter):
 
 @njit(cache=True, nogil=True)
 def lambda_root_p(pre, ca, sa, W, t, H, fb, invF, a, b, rtol):
-    """The ``bisect`` step of :func:`slidevibes.lem._solve_lambda` for one
+    """The ``bisect`` step of :func:`brink.lem._solve_lambda` for one
     bracket [a, b]: Brent's method (``_brent_e``; xtol 1e-12, 100 iterations),
     and plain bisection (60 halvings) from the original bracket when Brent
     fails.  Returns (code, root, residual): code 0 no root (Python returns

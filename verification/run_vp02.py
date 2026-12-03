@@ -13,7 +13,7 @@ The 4 m zone shown in the manual's Figure 2.1 is consistent with this.  The
 sliding mass is truncated at the crack: the arc terminates where its depth
 below the surface equals z_c, a vertical crack continues to the surface, and
 the hydrostatic thrust on the water-filled crack face is applied as a point
-load on the sliding mass (see slidevibes.lem.truncate_at_crack / crack_loads).
+load on the sliding mass (see brink.lem.truncate_at_crack / crack_loads).
 
 Search: 20 x 20 interval grid of centres (21 x 21 = 441 centres), 11 radii
 per centre, 4851 surfaces.  Grid corners: (31,49), (47,49), (31,34), (47,34).
@@ -41,10 +41,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.geometry import circle_ground_interval
-from slidevibes.gridsearch import GridSpec, grid_search
-from slidevibes.lem import (
+from brink import Circle, Ground, Material, Region
+from brink.geometry import circle_ground_interval
+from brink.gridsearch import GridSpec, grid_search
+from brink.lem import (
     build_slices,
     bishop,
     morgenstern_price,

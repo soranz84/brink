@@ -167,7 +167,7 @@ class Ground:
     #: Hu in ``Region.hu``.  None: every point uses ``phreatic`` with Hu = 1
     #: (the original model).  ``phreatic`` still defines ponded water.
     water_lines: dict | None = None
-    #: Water-pressure grid (``slidevibes.poregrid.PoreGrid``) for the regions
+    #: Water-pressure grid (``brink.poregrid.PoreGrid``) for the regions
     #: whose ``water_surface`` is "grid"; other regions have u = 0.  Above
     #: ``phreatic`` (if any) u = 0 (Slide2 help, Water Pressure Grid).
     pore_grid: object | None = None

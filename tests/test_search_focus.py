@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Ground, Material, Region
-from slidevibes.geometry import Circle
-from slidevibes.gridsearch import (FocusLine, FocusPoint, GridSpec, focus_radius,
+from brink import Ground, Material, Region
+from brink.geometry import Circle
+from brink.gridsearch import (FocusLine, FocusPoint, GridSpec, focus_radius,
                                    grid_search)
 
 
@@ -61,7 +61,7 @@ def test_grid_search_honours_focus():
 def test_edge_exit_admitted_only_at_the_ground_surface():
     """A circle may end on the model's side boundary only at the corner (#061),
     not by running into the boundary below the ground (#037-2, #078)."""
-    from slidevibes.gridsearch import circle_in_domain
+    from brink.gridsearch import circle_in_domain
     surf = np.array([(0.0, 5.0), (5.0, 5.0), (17.0, 17.0), (40.0, 17.0)])
     poly = np.vstack([surf, [(40.0, 0.0), (0.0, 0.0)]])
     g = Ground(surf, [Region(Material("s", 20.0, 0.0, 36.0), poly)], base_y=0.0)

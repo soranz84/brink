@@ -53,9 +53,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.gridsearch import GridSpec, grid_search
-from slidevibes.lem import (
+from brink import Circle, Ground, Material, Region
+from brink.gridsearch import GridSpec, grid_search
+from brink.lem import (
     bishop,
     build_slices,
     fellenius,

@@ -13,8 +13,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, GridSpec, Material, Region, grid_search
-from slidevibes.lem import bishop, build_slices, morgenstern_price
+from brink import Circle, Ground, GridSpec, Material, Region, grid_search
+from brink.lem import bishop, build_slices, morgenstern_price
 
 SURFACE = [(20.0, 25.0), (30.0, 25.0), (50.0, 35.0), (70.0, 35.0)]
 BASE_Y = 20.0
@@ -88,7 +88,7 @@ def test_janbu_corrected_published_circle():
     length; b1 = 0.50 for the c-phi soil.  We accept the published value
     within 0.005 (the correction-factor formula is an empirical fit).
     """
-    from slidevibes.lem import janbu_corrected, janbu_simplified
+    from brink.lem import janbu_corrected, janbu_simplified
     ground = make_ground()
     sl = build_slices(ground, PUBLISHED_CIRCLE, n_slices=80)
     f_corr, f0, d, L = janbu_corrected(sl, PUBLISHED_CIRCLE)

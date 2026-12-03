@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes.gridsearch import slope_surface, slope_surface_radii
-from slidevibes.geometry import Ground, Material, Region
+from brink.gridsearch import slope_surface, slope_surface_radii
+from brink.geometry import Ground, Material, Region
 
 RUNS = Path(__file__).resolve().parents[2] / "slide_runs"
 
@@ -29,8 +29,8 @@ def test_radii_equal_slides_on_every_centre(stem, folder):
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "verification"))
     from run_slim_batch import limit_ranges
-    from slidevibes.slim import read_slim
-    from slidevibes import slimmodel
+    from brink.slim import read_slim
+    from brink import slimmodel
     solved = RUNS / folder / f"slope stability #{stem}.slim"
     model = Path(__file__).resolve().parents[2] / "Slope Stability Verification" / f"slope stability #{stem}.slim"
     if not solved.exists() or not model.exists():
@@ -62,9 +62,9 @@ def test_two_set_radii_equal_slides_on_every_centre():
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "verification"))
     from run_slim_batch import limit_ranges
-    from slidevibes.gridsearch import two_set_radii
-    from slidevibes.slim import read_slim
-    from slidevibes import slimmodel
+    from brink.gridsearch import two_set_radii
+    from brink.slim import read_slim
+    from brink import slimmodel
     solved = RUNS / "2026-11-30c" / "slope stability #013.slim"
     if not solved.exists():
         pytest.skip("solved model not available")

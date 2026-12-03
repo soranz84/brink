@@ -3,7 +3,7 @@
 For every ``.slim`` file in the user-supplied directory this script:
 
 1. parses the model (vertices, cells, materials, water table, ru, seismic, grid),
-2. builds an independent :class:`~slidevibes.geometry.Ground`,
+2. builds an independent :class:`~brink.geometry.Ground`,
 3. evaluates the published critical circle if the model states one, otherwise
    runs the model's own centre grid ($n_x \times n_y$ intervals, ``rinc + 1``
    radii per centre) and keeps the Bishop minimum,
@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from slidevibes.slimmodel import UnsupportedModel, cu_profile  # noqa: E402
+from brink.slimmodel import UnsupportedModel, cu_profile  # noqa: E402
 
 #: model directory: the local copy beside the project if present (1 Dec 2026:
 #: the network share became unreachable mid-run), else the network share
@@ -45,8 +45,8 @@ OUT = Path(__file__).resolve().parent.parent / "results" / "slim"
 #: fraction of the Bishop minimum (see the grid-search block in analyse()).
 MP_SCREEN = 0.25
 #: threads for the Spencer/GLE screen of one model (speed only; results
-#: identical).  Environment variable SLIDEVIBES_MP_THREADS, default 4.
-MP_THREADS = int(os.environ.get("SLIDEVIBES_MP_THREADS", "4"))
+#: identical).  Environment variable BRINK_MP_THREADS, default 4.
+MP_THREADS = int(os.environ.get("BRINK_MP_THREADS", "4"))
 
 
 # ---------------------------------------------------------------------------
@@ -57,11 +57,11 @@ NONCIRC_HINTS = ("noncircular", "noncirc", "blocksearch", "block search",
 def unsupported_reasons(model, fname: str = "") -> list[str]:
     """Features this engine cannot represent, as short machine-readable tags."""
     reasons = []
-    # Rapid drawdown (30 Nov 2026; slidevibes/drawdown.py): the Corps 2-stage,
+    # Rapid drawdown (30 Nov 2026; brink/drawdown.py): the Corps 2-stage,
     # Duncan-Wright-Wong and Lowe-Karafiath procedures on circles.  The B-bar
     # method is not implemented (its equation is not in the readable help).
     if any(m.rapid_drawdown for m in model.materials.values()):
-        from slidevibes.drawdown import read_drawdown
+        from brink.drawdown import read_drawdown
         dd = read_drawdown(model)
         if dd is None or dd.method not in ("ace", "dww", "lk", "bbar"):
             reasons.append(f"rapid_drawdown_{dd.method if dd else 'unknown'}")
@@ -71,11 +71,11 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
             reasons.append("rapid_drawdown_kc_envelope")
         elif model.seismic or model.supports() or model.noncircular_surfaces():
             reasons.append("rapid_drawdown_with_other_features")
-    # Water-pressure grids are interpolated since 29 Nov 2026 (slidevibes/
+    # Water-pressure grids are interpolated since 29 Nov 2026 (brink/
     # poregrid.py: thin plate spline and TIN, as documented); another
     # interpolation method is a reason to skip.
-    from slidevibes.slimmodel import GRID_METHODS, _interp_code
-    from slidevibes.poregrid import INTERP_CODES
+    from brink.slimmodel import GRID_METHODS, _interp_code
+    from brink.poregrid import INTERP_CODES
     # "water: groundwater" = pore pressures from Slide's finite-element seepage
     # analysis.  The water line drawn in such a model is not the pore-pressure
     # field, so analysing it with that line is wrong (#038 gave 0.47 against
@@ -133,7 +133,7 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
     return list(dict.fromkeys(reasons))
 
 
-#: Use slidevibes.autorefine for models Slide searched with Auto Refine.
+#: Use brink.autorefine for models Slide searched with Auto Refine.
 #: OFF (28 Nov 2026): on the 31 simple auto-refine models with a published
 #: Bishop value, the implementation of the documented algorithm meets the
 #: acceptance rule on 6, the synthesised grid on 15
@@ -142,9 +142,9 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
 #: difference is understood.
 USE_AUTO_REFINE = True
 #: Slope Search (circularsearch: 1) from the documented description
-#: (slidevibes/slopesearch.py, 1 Dec 2026); False = synthesised grid as before
+#: (brink/slopesearch.py, 1 Dec 2026); False = synthesised grid as before
 #: Auto Refine with two sets of Slope Limits (1 Dec 2026, user decision):
-#: observed rule, see slidevibes.autorefine._auto_refine_sets
+#: observed rule, see brink.autorefine._auto_refine_sets
 #: Automatic axis for Bishop/Ordinary on non-circular surfaces without a
 #: model axis (1 Dec 2026, user decision): OBSERVED rule, see auto_axis
 USE_AUTO_AXIS = True
@@ -252,6 +252,9 @@ def max_slice_height(ground, circle, sl) -> float:
 
 #: seed of the non-circular searches (reproducible; not Slide's sequence)
 NC_SEED = 20261129
+#: fixed sub-stream of the surface optimiser per method (independent of which
+#: other methods are optimised, and in which order)
+NC_OPT_STREAM = {"janbu": 1, "spencer": 2, "gle": 3, "bishop": 4, "fellenius": 5}
 
 
 def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
@@ -259,7 +262,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     """Run a non-circular search: generate surfaces, Janbu on each, Spencer and
     GLE on those within MP_SCREEN of the Janbu minimum; each method keeps its
     own minimum (as the grid search does)."""
-    from slidevibes.lem import surface_ground_interval
+    from brink.lem import surface_ground_interval
     rng = np.random.default_rng(NC_SEED)
     lims = limit_ranges(model)
     n_target = n_target or bspec.samples
@@ -295,7 +298,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     # Optimize Surfaces) when the model's search asks for it
     cmax = None
     if getattr(bspec, "optimize", False):
-        from slidevibes.pathsearch import (max_concave_angle, optimize_concave_limit,
+        from brink.pathsearch import (max_concave_angle, optimize_concave_limit,
                                            optimize_surface)
         # Use checks / Maximum Concave Angle (Slide2 help, Optimize Surfaces;
         # since 2 Dec 2026: before, the optimiser made surfaces concave by up
@@ -310,7 +313,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
                 if np.any(P[1:-1, 1] > ground.y_top(P[1:-1, 0]) + 1e-9):
                     return None
                 # the ends stay within the slope limits (as at generation)
-                from slidevibes.gridsearch import within_slope_limits
+                from brink.gridsearch import within_slope_limits
                 if lims and not within_slope_limits((P[0, 0], P[-1, 0]), lims):
                     return None
                 iv_ = surface_ground_interval(ground, sf)
@@ -324,11 +327,15 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
         # Spencer/GLE among the screened ones), ends sliding along the ground
         ranked = sorted(recs, key=lambda r: r[2]["janbu"])[:5]
         for m_ in list(crit):
+            # each method draws from its own random stream (3 Dec 2026): with
+            # one shared stream a change in one method's optimisation changed
+            # the numbers, and so the optimised minimum, of the methods after it
+            rng_m = np.random.default_rng([NC_SEED, NC_OPT_STREAM[m_]])
             starts = [crit[m_]] + [r[0] for r in ranked if r[0] is not crit[m_]][:4]
             for st in starts:
                 P = st.points
                 step0 = 0.5 * float(np.max(np.hypot(*np.diff(P, axis=0).T)))
-                s2, f2 = optimize_surface(st, fs_for(m_), rng, step0, ground=ground)
+                s2, f2 = optimize_surface(st, fs_for(m_), rng_m, step0, ground=ground)
                 if f2 is not None and f2 < vals[m_]:
                     vals[m_], crit[m_] = f2, s2
     lead = crit.get("spencer", crit["janbu"])
@@ -347,7 +354,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
 
 
 def limit_ranges(model) -> tuple:
-    """Slope limits as x-ranges for :class:`slidevibes.gridsearch.GridSpec`:
+    """Slope limits as x-ranges for :class:`brink.gridsearch.GridSpec`:
     ``((xa, xb),)`` for one set, ``((x1, x2), (x3, x4))`` for two, ``()``
     when the model has none."""
     pts = slope_limits(model)
@@ -370,7 +377,7 @@ def auto_axis(ground, surf):
     it to 1e-8; with it, Bishop on #040 is 1.02416 as in Slide (1 Dec 2026,
     adopted by the project owner; support question 23).  Returns
     (x, y, chord length) or None."""
-    from slidevibes.lem import surface_ground_interval
+    from brink.lem import surface_ground_interval
     iv = surface_ground_interval(ground, surf)
     if iv is None:
         return None
@@ -407,7 +414,7 @@ def auto_refine_params(model) -> dict:
 
 
 def _auto_refine_analysis(out, model, ground, lims, evaluate, ALL, t0):
-    """Auto Refine search (slidevibes/autorefine.py), as Slide's solved models
+    """Auto Refine search (brink/autorefine.py), as Slide's solved models
     show it (30 Nov 2026; adopted by the project owner): ONE refinement,
     ranked by Bishop (the first method of Slide's list), every method
     evaluated on the circles it generates and reporting its own minimum over
@@ -415,8 +422,8 @@ def _auto_refine_analysis(out, model, ground, lims, evaluate, ALL, t0):
     Spencer/GLE on the circles within MP_SCREEN of the Bishop minimum, as in
     the grid search.  (Until 30 Nov 2026: one refinement per method, ranked
     by the average; not adopted.)"""
-    from slidevibes import Circle
-    from slidevibes.autorefine import AutoRefineSpec, auto_refine
+    from brink import Circle
+    from brink.autorefine import AutoRefineSpec, auto_refine
     p = auto_refine_params(model)
     sets = ((lims[0], lims[1]), (lims[2], lims[3])) if len(lims) == 4 else None
     spec = AutoRefineSpec(lims[0][0], lims[1][0], **p, sets=sets)
@@ -528,8 +535,8 @@ def search_with_edge_moves(ground, spec, methods, evaluator):
     evaluated.  This is the project's own rule, not Slide's auto refine.
     """
     from dataclasses import replace
-    from slidevibes import grid_search
-    from slidevibes.gridsearch import GridSearchResult
+    from brink import grid_search
+    from brink.gridsearch import GridSearchResult
     merged = GridSearchResult(spec)
     boxes = []
     cur = spec
@@ -562,14 +569,14 @@ def search_with_edge_moves(ground, spec, methods, evaluator):
 
 
 def analyse(path: str, quick_slices: int | None = None) -> dict:
-    from slidevibes import Circle, GridSpec, grid_search
-    from slidevibes.geometry import (circle_ground_interval, circle_ground_runs,
+    from brink import Circle, GridSpec, grid_search
+    from brink.geometry import (circle_ground_interval, circle_ground_runs,
                                      split_at_touch_points)
-    from slidevibes.lem import (bishop_solve, build_slices, fellenius_solve,
+    from brink.lem import (bishop_solve, build_slices, fellenius_solve,
                                 janbu_corrected_solve, janbu_simplified_solve,
                                 morgenstern_price_solve)
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import UnsupportedModel, build_ground
+    from brink.slim import read_slim
+    from brink.slimmodel import UnsupportedModel, build_ground
 
     t0 = time.time()
     out: dict = {"file": os.path.basename(path), "status": None}
@@ -595,7 +602,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
         out.update(status="skipped", reasons=reasons)
         return out
 
-    from slidevibes.drawdown import read_drawdown
+    from brink.drawdown import read_drawdown
     dd_spec = read_drawdown(model)
     try:
         ground = build_ground(model, allow_drawdown=dd_spec is not None)
@@ -616,7 +623,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     # that such models were refused, and before that analysed without the load,
     # which biased #029, #042, #072, #076, #077 ... low).  The length is
     # recorded so each report states that the model has ponded water.
-    from slidevibes.geometry import ponded_length
+    from brink.geometry import ponded_length
     out["ponded_length"] = round(float(ponded_length(ground)), 3)
 
     out["direction_source"] = getattr(ground, "direction_source", "geometry")
@@ -625,15 +632,15 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     # Slide on the 16 models with fewer, e.g. #096: 12)
     n_slices = quick_slices or max(int(model.slices), 1)
 
-    from slidevibes.lem import (crack_loads, in_crack_zone, ponded_loads,
+    from brink.lem import (crack_loads, in_crack_zone, ponded_loads,
                                 surface_ground_interval, truncate_at_crack)
-    from slidevibes.loads import read_loads
-    from slidevibes.geometry import crosses_excluded
-    from slidevibes.reinforcement import apply_supports, resolve
+    from brink.loads import read_loads
+    from brink.geometry import crosses_excluded
+    from brink.reinforcement import apply_supports, resolve
 
     supports = model.supports()
     ext_points, ext_dist = read_loads(model)
-    from slidevibes.geometry import CompositeSurface, arc_above_base
+    from brink.geometry import CompositeSurface, arc_above_base
     composite_on = any(l.strip() == "composite: 1"
                        for l in model.raw_sections.get("grid search", []))
     # axis point for moment equilibrium on non-circular surfaces (Slide2 help,
@@ -671,7 +678,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
         """Moment point for a non-circular surface: the model's axis if any,
         else a point above the middle of the surface (any point gives the same
         Spencer/GLE factor of safety)."""
-        from slidevibes.geometry import GeneralSurface
+        from brink.geometry import GeneralSurface
         pts = np.asarray(getattr(surf, "points"), dtype=float)
         L = float(np.hypot(*(pts[-1] - pts[0])))
         if nc_axis is not None:
@@ -696,8 +703,8 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
 
     def _drawdown_evaluate(circle, iv, methods):
         """Staged rapid-drawdown analysis of one circle, per method
-        (slidevibes/drawdown.py); Fellenius and Janbu corrected are not run."""
-        from slidevibes.drawdown import staged_analysis
+        (brink/drawdown.py); Fellenius and Janbu corrected are not run."""
+        from brink.drawdown import staged_analysis
         if not isinstance(circle, Circle):
             return {**{k: None for k in ALL}, "status": {"bishop": "drawdown_noncircular"}}
         if ext_dist or crack_present:
@@ -751,7 +758,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
             _sc = 1e-6 * max(1.0, circle.R)
             if len(runs) > 1 or (len(runs) == 1 and (abs(runs[0][0] - iv[0]) > _sc or
                                                       abs(runs[0][1] - iv[1]) > _sc)):
-                from slidevibes.gridsearch import within_slope_limits as _wsl
+                from brink.gridsearch import within_slope_limits as _wsl
                 lim_x = _limit_x()
                 ok_runs = [r_ for r_ in runs if not lim_x or _wsl(r_, lim_x)]
                 base = ok_runs or [iv]
@@ -795,7 +802,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
         the status string, or None when the sliding mass is admissible."""
         if float(np.mean(sl.b)) < SLICE_WIDTH_MIN_FRAC * soil_extent:
             return "slice_width_below_limit"
-        from slidevibes.lem import _loads_by_slice
+        from brink.lem import _loads_by_slice
         is_circ = isinstance(circle, Circle) or getattr(circle, "composite", False)
         # non-circular: the general-surface arms object the solvers use
         arm = circle if is_circ else _general_surface(circle)
@@ -921,7 +928,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
                                                   distributed=ext_dist, simplified=js)
         # force-equilibrium methods the model asks for (Corps #1/#2, Lowe-
         # Karafiath; lem.force_inclination_solve), on every surface type
-        from slidevibes.lem import force_inclination_solve, interslice_inclinations
+        from brink.lem import force_inclination_solve, interslice_inclinations
         surf_ = circle if is_circle else msurf
         for m_ in ("corps1", "corps2", "lowe_karafiath"):
             if m_ in methods:
@@ -969,16 +976,16 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
         out["seconds"] = time.time() - t0
         return out
 
-    # ---- non-circular block search (29 Nov 2026; slidevibes/blocksearch.py)
+    # ---- non-circular block search (29 Nov 2026; brink/blocksearch.py)
     if noncircular_search_kind(model) == "block" and not polylines:
-        from slidevibes.blocksearch import generate, read_block_search
+        from brink.blocksearch import generate, read_block_search
         bspec = read_block_search(model)
         if bspec is not None:
             return _noncircular_search(out, model, ground, evaluate, t0, bspec, generate)
 
-    # ---- non-circular path search (29 Nov 2026; slidevibes/pathsearch.py)
+    # ---- non-circular path search (29 Nov 2026; brink/pathsearch.py)
     if noncircular_search_kind(model) == "path" and not polylines:
-        from slidevibes.pathsearch import generate_path, read_path_search
+        from brink.pathsearch import generate_path, read_path_search
         pspec = read_path_search(model, ground, limit_ranges(model), n_slices)
         return _noncircular_search(out, model, ground, evaluate, t0, pspec,
                                    lambda g_, sp_, lim_, rng_: generate_path(g_, sp_, lim_, rng_),
@@ -1023,7 +1030,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     has_grid = bool(model.grids) or bool(model.specified_circles)
 
     # ---- Slide's Auto Refine search (circularsearch: 2), as documented in the
-    # Slide2 online help (slidevibes/autorefine.py).  Since 28 Nov 2026; before,
+    # Slide2 online help (brink/autorefine.py).  Since 28 Nov 2026; before,
     # these models were searched on the model's grid or a synthesised one.
     # Two sets of slope limits (separate entry/exit ranges) are not covered
     # by the help's description of this search; such models keep the
@@ -1088,7 +1095,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     # which let the search wander to circles the model excludes (#028, #072,
     # #077, #079 ...).  An object type whose meaning is not documented is a
     # reason to skip, not to guess.
-    from slidevibes.gridsearch import FocusLine, FocusPoint
+    from brink.gridsearch import FocusLine, FocusPoint
     focus = []
     for fo in model.search_focus():
         if fo["type"] == "point" and len(fo["points"]) == 1:
@@ -1127,7 +1134,7 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     use_slope = (USE_SLOPE_SEARCH and model.circular_search() == 1 and not model.grids
                  and not model.specified_circles and not focus)
     if use_slope:
-        from slidevibes.slopesearch import read_slope_search, slope_search
+        from brink.slopesearch import read_slope_search, slope_search
         sspec = read_slope_search(model, limit_ranges(model), ground, n_slices)
         res, moves = slope_search(ground, sspec, cheap, ev_cheap), None
     elif gd.get("synthesised"):
@@ -1236,7 +1243,7 @@ def main() -> None:
     args = ap.parse_args()
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from slidevibes.slim import list_models
+    from brink.slim import list_models
 
     files = list_models(args.dir)
     if args.only:
@@ -1261,7 +1268,7 @@ def main() -> None:
         print(f"newer-than: {before - len(files)} already re-run, {len(files)} to go")
 
     if args.supported_only:
-        from slidevibes.slim import read_slim as _read
+        from brink.slim import read_slim as _read
         keep = []
         for f in files:
             try:

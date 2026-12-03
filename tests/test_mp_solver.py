@@ -12,8 +12,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.lem import (_E_of, _E_vec, _march_flat, _mp_slice_arrays, _solve_lambda,
+from brink import Circle, Ground, Material, Region
+from brink.lem import (_E_of, _E_vec, _march_flat, _mp_slice_arrays, _solve_lambda,
                             bishop, build_slices, morgenstern_price_solve)
 
 
@@ -74,14 +74,14 @@ def test_converged_solution_satisfies_both_equilibria(kind):
 # --- base-normal denominator check (28 Nov 2026) ---------------------------
 from pathlib import Path
 
-from slidevibes.lem import MP_D_MIN, SolveStatus
+from brink.lem import MP_D_MIN, SolveStatus
 
 _MODELS = Path(__file__).resolve().parents[2] / "Slope Stability Verification"
 
 
 def _slim_circle(tag, xc, yc, r, n=25):
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import build_ground
+    from brink.slim import read_slim
+    from brink.slimmodel import build_ground
     p = _MODELS / f"slope stability {tag}.slim"
     if not p.exists():
         pytest.skip("verification models not available")

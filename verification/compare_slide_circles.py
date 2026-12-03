@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "verification"))
 def batch_evaluator(slim_path: str):
     """The evaluator that run_slim_batch.analyse builds for this model,
     captured by intercepting its grid search."""
-    import slidevibes
+    import brink
     from verification import run_slim_batch as rsb
     captured = {}
 
@@ -41,10 +41,10 @@ def batch_evaluator(slim_path: str):
         captured["ground"], captured["evaluator"] = ground, evaluator
         raise _Stop
 
-    import slidevibes.autorefine as ar
-    import slidevibes.slopesearch as ss
-    real, real_ar, real_ss = slidevibes.grid_search, ar.auto_refine, ss.slope_search
-    slidevibes.grid_search = fake_grid_search
+    import brink.autorefine as ar
+    import brink.slopesearch as ss
+    real, real_ar, real_ss = brink.grid_search, ar.auto_refine, ss.slope_search
+    brink.grid_search = fake_grid_search
     ar.auto_refine = fake_auto_refine
     ss.slope_search = fake_slope_search
     try:
@@ -52,7 +52,7 @@ def batch_evaluator(slim_path: str):
     except _Stop:
         pass
     finally:
-        slidevibes.grid_search, ar.auto_refine, ss.slope_search = real, real_ar, real_ss
+        brink.grid_search, ar.auto_refine, ss.slope_search = real, real_ar, real_ss
     if "evaluator" not in captured:
         raise RuntimeError("the model does not reach the grid search; cannot capture its evaluator")
     # the grid search gets `lambda c, iv: evaluate(c, iv, methods=cheap)`; the
@@ -67,7 +67,7 @@ def batch_evaluator(slim_path: str):
 def main() -> None:
     import numpy as np
     from slide_s01 import read_s01
-    from slidevibes import Circle
+    from brink import Circle
     path = sys.argv[1]
     d = read_s01(path)
     ground, ev = batch_evaluator(path)

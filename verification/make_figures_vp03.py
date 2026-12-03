@@ -12,9 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from slidevibes import Circle
-from slidevibes.geometry import circle_ground_interval
-from slidevibes.lem import build_slices, bishop
+from brink import Circle
+from brink.geometry import circle_ground_interval
+from brink.lem import build_slices, bishop
 from verification.run_vp03 import (LOWER_LINE, PUBLISHED_CRITICAL, UPPER_LINE,
                                    make_ground)
 
@@ -46,7 +46,7 @@ def fig_geometry():
         ax.plot(*zip(*pts), zorder=3, **style)
 
     for label, (xc, yc, R, style) in {
-        "SlideVibes grid optimum (Bishop)": (*RES["refined"]["center"], RES["refined"]["radius"],
+        "brink grid optimum (Bishop)": (*RES["refined"]["center"], RES["refined"]["radius"],
                                              ("-", "#8e1b1b")),
         "Slide published critical (Bishop)": (PUBLISHED_CRITICAL["xc"], PUBLISHED_CRITICAL["yc"],
                                               PUBLISHED_CRITICAL["R"], ("--", "#1f3f8f")),

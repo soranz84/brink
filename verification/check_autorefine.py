@@ -20,10 +20,10 @@ MODELS = ROOT.parent / "Slope Stability Verification"
 def run(fname: str) -> dict:
     import numpy as np
     sys.path.insert(0, str(ROOT))
-    from slidevibes.autorefine import AutoRefineSpec, auto_refine
-    from slidevibes.gridsearch import evaluate_circle
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import build_ground
+    from brink.autorefine import AutoRefineSpec, auto_refine
+    from brink.gridsearch import evaluate_circle
+    from brink.slim import read_slim
+    from brink.slimmodel import build_ground
     from verification.run_slim_batch import auto_refine_params, slope_limits
     m = read_slim(str(MODELS / fname))
     g = build_ground(m)
@@ -41,7 +41,7 @@ def main() -> None:
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "verification"))
     from coverage_stats import PUB, PUBFILE, problem_of
-    from slidevibes.slim import read_slim
+    from brink.slim import read_slim
     from verification.run_slim_batch import slope_limits
     batch = {r["file"]: r for r in json.loads((ROOT / "results/slim/batch.json").read_text())}
     pub = {int(k): v for k, v in json.loads(PUB.read_text()).items()}

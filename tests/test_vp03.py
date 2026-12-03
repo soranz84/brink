@@ -16,8 +16,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, GridSpec, grid_search
-from slidevibes.lem import (bishop, build_slices, janbu_corrected,
+from brink import Circle, GridSpec, grid_search
+from brink.lem import (bishop, build_slices, janbu_corrected,
                             morgenstern_price)
 
 from verification.run_vp03 import make_ground, PUBLISHED_CRITICAL

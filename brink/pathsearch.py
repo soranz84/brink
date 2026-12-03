@@ -119,12 +119,69 @@ def _slope_angle(ground, x: float, toe_left: bool) -> float:
     return a if toe_left else -a
 
 
+#: Start points of the path search drawn uniformly along the LENGTH of the
+#: ground surface within the start range (3 Dec 2026), so that a vertical or
+#: steep face, which is part of the slope surface (help: start points "on the
+#: slope surface"), can be drawn.  False: uniform in x (before), which never
+#: starts on a vertical face; Slide's critical surfaces of the walls #090-2 and
+#: #093-2 all start on the face just above its toe.
+PATH_START_ALONG_SURFACE = True
+
+
+def _start_on_surface(ground, x_range, toe_left: bool, rng):
+    """A point drawn uniformly along the ground polyline between x_range,
+    with the slope angle (degrees, rising away from the toe) of its segment."""
+    S = np.asarray(ground.surface, float)
+    a, b = float(min(x_range)), float(max(x_range))
+    tol = 1e-6 * max(1.0, b - a)
+    if b - a <= tol:
+        # a single start point (slope limits of zero width, e.g. #063)
+        return (np.array([a, float(ground.y_top(np.array([a]))[0])]),
+                _slope_angle(ground, a, toe_left))
+    segs = []
+    for (x1, y1), (x2, y2) in zip(S[:-1], S[1:]):
+        if x2 - x1 <= tol:
+            # (near-)vertical face: the ground keeps x strictly increasing, so a
+            # vertical face is stored as x -> x + 1e-8; whole face if at the range
+            if not (a - tol <= x1 and x2 <= b + tol):
+                continue
+            t1, t2 = 0.0, 1.0
+        else:
+            lo, hi = max(a, x1), min(b, x2)
+            if hi - lo <= 1e-12:
+                continue
+            t1, t2 = (lo - x1) / (x2 - x1), (hi - x1) / (x2 - x1)
+        p1 = np.array([x1 + t1 * (x2 - x1), y1 + t1 * (y2 - y1)])
+        p2 = np.array([x1 + t2 * (x2 - x1), y1 + t2 * (y2 - y1)])
+        ln = float(np.hypot(*(p2 - p1)))
+        if ln > 1e-12:
+            segs.append((p1, p2, ln))
+    if not segs:
+        return None, None
+    L = np.cumsum([s_[2] for s_ in segs])
+    u = rng.random() * L[-1]
+    j = int(min(np.searchsorted(L, u, side="right"), len(segs) - 1))
+    p1, p2, ln = segs[j]
+    t = (u - (L[j] - ln)) / ln
+    p = p1 + t * (p2 - p1)
+    d = p2 - p1                                  # along +x (or up/down a vertical face)
+    if not toe_left:
+        d = -d                                   # oriented away from the toe
+    beta = math.degrees(math.atan2(d[1], abs(d[0])))
+    return p, beta
+
+
 def generate_path(ground, spec: PathSearchSpec, limits, rng) -> PolylineSurface | None:
     from .gridsearch import within_slope_limits
     s = 1.0 if spec.toe_left else -1.0          # +1: moving toward +x from the toe
-    x0 = spec.start_range[0] + rng.random() * (spec.start_range[1] - spec.start_range[0])
-    p = np.array([x0, float(ground.y_top(np.array([x0]))[0])])
-    beta = _slope_angle(ground, x0, spec.toe_left)
+    if PATH_START_ALONG_SURFACE:
+        p, beta = _start_on_surface(ground, spec.start_range, spec.toe_left, rng)
+        if p is None:
+            return None
+    else:
+        x0 = spec.start_range[0] + rng.random() * (spec.start_range[1] - spec.start_range[0])
+        p = np.array([x0, float(ground.y_top(np.array([x0]))[0])])
+        beta = _slope_angle(ground, x0, spec.toe_left)
     ang = -45.0 + rng.random() * ((beta - 5.0) + 45.0)     # local angle, toward the crest
     pts = [p]
     for k in range(spec.n_max):

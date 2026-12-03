@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/soranz84/brink/schema/model-0.1.json",
+  "title": "brink model, format version 0.1",
+  "description": "A two-dimensional limit-equilibrium slope-stability model for brink. Units are SI throughout: lengths in m, stresses in kPa, unit weights in kN/m3, angles in degrees. x increases to the right, y upwards.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
+  "properties": {
+    "brink": {
+      "description": "Version of this input format.",
+      "const": "0.1"
+    },
+    "title": {"type": "string", "description": "Free text shown in the results."},
+    "units": {
+      "description": "Only SI is supported: m, kPa, kN/m3, degrees.",
+      "const": "SI"
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ground_surface", "base_y"],
+      "properties": {
+        "ground_surface": {
+          "description": "Ground surface as [x, y] points (m) from left to right, x strictly increasing. A vertical face is entered as two points whose x differ by a small amount (e.g. 1e-6 m).",
+          "$ref": "#/$defs/polyline"
+        },
+        "base_y": {
+          "type": "number",
+          "description": "Elevation (m) of the bottom of the model; slip surfaces may not go below it."
+        }
+      }
+    },
+    "materials": {
+      "description": "Materials by name.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/material"}
+    },
+    "regions": {
+      "description": "Material regions as closed polygons (first point not repeated). A point is assigned the material of the first region that contains it, so list specific regions before general ones.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["material", "polygon"],
+        "properties": {
+          "material": {"type": "string", "description": "A name from 'materials'."},
+          "polygon": {"$ref": "#/$defs/polygon"}
+        }
+      }
+    },
+    "water": {
+      "description": "Pore water pressure. Omit for a dry model. Exactly one of 'water_table' or 'ru'.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "water_table": {
+          "description": "Phreatic surface as [x, y] points (m), x strictly increasing; hydrostatic pore pressure below it, zero above. Where it lies above the ground the water is ponded and its weight acts on the ground.",
+          "$ref": "#/$defs/polyline"
+        },
+        "ru": {
+          "description": "Pore-pressure ratio r_u = u / (vertical total stress), the same in every material.",
+          "type": "number", "minimum": 0, "maximum": 1
+        },
+        "unit_weight_water": {
+          "type": "number", "exclusiveMinimum": 0, "default": 9.81,
+          "description": "kN/m3."
+        }
+      },
+      "oneOf": [
+        {"required": ["water_table"], "not": {"required": ["ru"]}},
+        {"required": ["ru"], "not": {"required": ["water_table"]}}
+      ]
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["methods", "surface"],
+      "properties": {
+        "methods": {
+          "description": "Limit-equilibrium methods. 'gle' is the general limit equilibrium (Morgenstern-Price) method with a half-sine interslice force function.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["ordinary", "bishop", "janbu_corrected", "spencer", "gle"]}
+        },
+        "slices": {
+          "type": "integer", "minimum": 5, "maximum": 1000, "default": 50,
+          "description": "Number of vertical slices."
+        },
+        "surface": {
+          "description": "The slip surface: one given circle, or a search for the critical circle over a grid of centres.",
+          "oneOf": [{"$ref": "#/$defs/circle"}, {"$ref": "#/$defs/grid_search"}]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
+      "description": "[x, y] in m."
+    },
+    "polyline": {"type": "array", "items": {"$ref": "#/$defs/point"}, "minItems": 2},
+    "polygon": {"type": "array", "items": {"$ref": "#/$defs/point"}, "minItems": 3},
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit_weight", "cohesion", "friction_angle"],
+      "description": "Mohr-Coulomb material (effective stress, or total stress with friction_angle 0).",
+      "properties": {
+        "unit_weight": {"type": "number", "exclusiveMinimum": 0, "description": "kN/m3 (above the water table)."},
+        "unit_weight_saturated": {"type": "number", "exclusiveMinimum": 0, "description": "kN/m3, below the water table; default: unit_weight."},
+        "cohesion": {"type": "number", "minimum": 0, "description": "kPa."},
+        "friction_angle": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Degrees."}
+      }
+    },
+    "circle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "center", "radius"],
+      "properties": {
+        "type": {"const": "circle"},
+        "center": {"$ref": "#/$defs/point"},
+        "radius": {"type": "number", "exclusiveMinimum": 0, "description": "m."}
+      }
+    },
+    "grid_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "x", "y"],
+      "properties": {
+        "type": {"const": "grid_search"},
+        "x": {"$ref": "#/$defs/range", "description": "x range of the centre grid (m)."},
+        "y": {"$ref": "#/$defs/range", "description": "y range of the centre grid (m)."},
+        "intervals": {
+          "type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 200},
+          "minItems": 2, "maxItems": 2, "default": [20, 20],
+          "description": "Number of grid intervals in x and y; the grid has (nx+1)(ny+1) centres."
+        },
+        "radii": {
+          "type": "integer", "minimum": 1, "maximum": 200, "default": 11,
+          "description": "Trial radii per centre, spread between the shortest distance from the centre to the slope surface and the distance to its nearer end (trimmed by 5 % at each end)."
+        },
+        "slope_limits": {
+          "$ref": "#/$defs/range",
+          "description": "Both ends of a slip surface must lie within this x range (m). Default: the whole ground surface."
+        },
+        "min_area": {
+          "type": "number", "minimum": 0, "default": 0.5,
+          "description": "Slip surfaces enclosing less than this area (m2 per m) are not analysed."
+        },
+        "spencer_gle_screen": {
+          "type": "number", "minimum": 0, "default": 0.25,
+          "description": "Spencer and GLE are solved only on the circles whose Bishop factor of safety is within this fraction of the Bishop minimum (0.25: up to 1.25 times the minimum); Bishop is solved on every circle. The default was checked to find the same minima as solving every circle on nine verification models. A large value (e.g. 1000) solves every circle."
+        }
+      }
+    },
+    "range": {
+      "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2
+    }
+  }
+}

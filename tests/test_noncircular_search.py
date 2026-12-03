@@ -1,10 +1,10 @@
 """Block search, path search and Monte-Carlo optimisation (non-circular)."""
 import numpy as np
 
-from slidevibes.blocksearch import BlockObject, BlockSearchSpec, generate, is_convex
-from slidevibes.geometry import Ground, Material, Region
-from slidevibes.gridsearch import within_slope_limits
-from slidevibes.pathsearch import PathSearchSpec, generate_path, optimize_surface
+from brink.blocksearch import BlockObject, BlockSearchSpec, generate, is_convex
+from brink.geometry import Ground, Material, Region
+from brink.gridsearch import within_slope_limits
+from brink.pathsearch import PathSearchSpec, generate_path, optimize_surface
 
 SURF = np.array([[0.0, 10.0], [20.0, 10.0], [40.0, 20.0], [70.0, 20.0]])
 POLY = np.array([[0, -5], [70, -5], [70, 20], [40, 20], [20, 10], [0, 10]], float)
@@ -60,7 +60,7 @@ def test_path_surfaces_start_in_toe_range_and_turn_upward():
 
 
 def test_optimisation_never_returns_a_worse_surface():
-    from slidevibes.geometry import PolylineSurface
+    from brink.geometry import PolylineSurface
     s0 = PolylineSurface(np.array([[10.0, 10.0], [25.0, 5.0], [45.0, 8.0], [55.0, 20.0]]))
 
     def fs(s):                      # a smooth stand-in objective: depth of the lowest point
@@ -72,8 +72,8 @@ def test_optimisation_never_returns_a_worse_surface():
 def test_polyline_outside_the_model_is_not_a_trial_surface():
     """A polyline beyond the model's sides or below its base is refused
     (30 Nov 2026; #075's optimised block search ended on such a surface)."""
-    from slidevibes.geometry import PolylineSurface
-    from slidevibes.lem import surface_ground_interval
+    from brink.geometry import PolylineSurface
+    from brink.lem import surface_ground_interval
     inside = PolylineSurface(np.array([[10.0, 10.0], [30.0, 2.0], [55.0, 20.0]]))
     beyond = PolylineSurface(np.array([[-5.0, 10.0], [30.0, 2.0], [55.0, 20.0]]))
     below = PolylineSurface(np.array([[10.0, 10.0], [30.0, -8.0], [55.0, 20.0]]))

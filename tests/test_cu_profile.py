@@ -15,9 +15,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import Ground, Material, Region
-from slidevibes.geometry import Circle
-from slidevibes.lem import bishop, build_slices, fellenius
+from brink import Ground, Material, Region
+from brink.geometry import Circle
+from brink.lem import bishop, build_slices, fellenius
 
 GAMMA, C_CRUST, C_TOP, RATE = 18.0, 30.0, 10.0, 2.0
 SURF = [(0.0, 10.0), (20.0, 10.0), (30.0, 0.0), (60.0, 0.0)]
@@ -114,8 +114,8 @@ SLIM = Path(__file__).resolve().parents[2] / "Slope Stability Verification"
                     reason="verification model files not available")
 def test_slim_reading_of_problem_23():
     """#23 (Low 1989): lower soil cu = 15 at its top and 30 at its bottom (manual Table 23.1)."""
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import build_ground
+    from brink.slim import read_slim
+    from brink.slimmodel import build_ground
     g = build_ground(read_slim(str(SLIM / "slope stability #023.slim")))
     ys = [r.polygon[:, 1] for r in g.regions if r.material.name == "soil3"]
     lo, hi = min(y.min() for y in ys), max(y.max() for y in ys)

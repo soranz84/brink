@@ -1,0 +1,235 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+
+\title{\textbf{brink progress report}\\[4pt]
+\large Rename to brink; path-search start points on the slope surface;
+per-method random streams; input format 0.1 with a command line; agent skill}
+\author{brink project}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{brink is a developing engineering tool under verification.
+It does not replace qualified engineering judgement or independent review.}
+
+\section{Purpose and scope}
+
+Four changes decided by the project owner on 3 December 2026: the rename of
+the engine from SlideVibes to brink; the path-search start rule read from
+Slide's solved \#090-2 and \#093-2; independent random streams per method in
+the non-circular optimiser; and the first version of brink's own input format
+with an agent command line and an agent skill.
+
+\section{Rename}
+
+The Python package is \texttt{brink} (was \texttt{slidevibes}), the
+distribution \texttt{brink-slope}, the environment variable for the
+Spencer/GLE threads \texttt{BRINK\_MP\_THREADS}; the GitHub repository is
+\texttt{soranz84/brink} (private).  The local working folder is still named
+\texttt{slidevibes}: renaming it failed because a process holds a file in
+it open (to be done once it is released).
+Two tests that located the verification scripts through the folder name now
+locate them relative to the repository.  Progress reports dated before the
+rename keep the old name.  The numerics are unchanged: the full suite passed
+after the rename (321 tests, before the changes below).
+
+\section{Path search: start points along the slope surface
+(\texttt{pathsearch.PATH\_START\_ALONG\_SURFACE})}
+
+\paragraph{Evidence.}  The project owner solved \#090-2 and \#093-2 in Slide.
+On Slide's own surfaces brink agrees surface by surface (Bishop median
+$-0.01$ and $-0.03$\,\% over about 360 surfaces each, Spencer and GLE
+$-0.02$ to $-0.03$\,\%), so the difference to the manual is the search.
+Every critical surface of Slide in both files starts on the vertical wall
+face just above its toe ($x=6$, $y=6.0$--$6.34$); brink's started in front
+of the wall ($x=2$--5).
+
+\paragraph{Cause and change.}  The Slide2 help (Path Search) places the
+start points ``on the slope surface'' within the slope limits.  brink drew
+the start $x$ uniformly and took the ground point at that $x$, which can
+never start on a vertical face (zero width in $x$).  Start points are now
+drawn uniformly along the \emph{length} of the ground surface within the
+start range, faces included, and the initial angle uses the slope of the
+segment the point lies on.  A start range of zero width (\#063) is a fixed
+start point.  Adopted by the project owner.
+
+\paragraph{Isolated effect} (3000 path-search surfaces, no optimisation):
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+& \#093-2 Bishop & Spencer & GLE & \#090-2 Bishop\\\midrule
+uniform in $x$ (before) & 1.1655 & 1.1721 & 1.1509 & 1.2526\\
+along the surface        & 0.9733 & 0.9706 & 1.0493 & 1.0145\\
+manual                   & 0.981  & 0.995  & 1.050  & 0.978\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent Tests: \texttt{tests/test\_path\_start.py} (share of starts on a
+face proportional to its length; mirrored slope; zero-width range; the old
+rule never starts on a face).
+
+\section{Per-method random streams in the optimiser}
+
+The Monte-Carlo optimisation of each method's critical non-circular surface
+drew from one random stream shared by all methods, so a change in one
+method's optimisation changed the others' results (\#089-2 Bishop moved from
+$+1.1$ to $+4.8$\,\% when only the Spencer/GLE rule changed).  Each method
+now has its own stream (\texttt{run\_slim\_batch.NC\_OPT\_STREAM}), so each
+method's result is reproducible on its own.
+
+\section{Batch j: the non-circular search files rerun}
+
+All 56 model files that use a block or path search (the selection matches
+by problem number, so some circular files of the same problems ran too)
+were rerun with the two changes above (8 processes, 50\,min).  Three files
+(\#063, \#062-dry/wet-noncirc) have a start range of zero width; the first
+version of the new rule drew no start point there and found no surface.
+They were rerun after the fix (Section 3) and analyse normally.
+
+\paragraph{Ledger} (primary model file per problem): 214 of 256
+comparisons pass (batch i: 215).  The one lost pass is \#063 Spencer:
+0.9963 against 0.991 ($+0.53$\,\%, limit 0.005; batch i 0.9935).  Its
+search starts at a fixed point and draws its random numbers differently now
+(no draw for the start, one stream per method): search noise, not a change
+of the calculation; the tolerance is not changed.
+
+\paragraph{Non-circular columns} (all files with a published value, 116
+comparisons): 48 pass (batch i: 44).  Bishop on the reinforced walls is now
+within 1\,\% of the manual: \#087-2 $+0.6$, \#089-2 $-0.1$, \#090-2
+$-0.4$, \#092-2 $-0.1$, \#093-2 $-0.5$, \#094-2 $+0.2$\,\% (batch i: $+5$
+to $+13$\,\%).  The comparisons that changed:
+
+\input{tables/noncirc_2026-12-03j.tex}
+
+\paragraph{Spurious Spencer/GLE minima on concave optimised surfaces
+(open).}  Three values fall far below the other methods: \#083 profile-II
+GLE 0.846 ($-29$\,\%), \#085 active GLE 1.106 ($-46$\,\%), \#015 Spencer
+0.321 ($-22$\,\%) (also \#015 GLE 0.368).  Each minimum is on a surface made by the Monte-Carlo optimiser
+with a large concave angle (41--76$^\circ$); on the same surface the other
+methods give much higher values or no solution (\#083: GLE 0.846, Bishop
+1.728, Spencer none; \#015: Spencer 0.321, Bishop 0.496, GLE 0.494).  These
+models do not set Convex Surfaces Only, so the optimiser is not limited.
+The problem existed before (batch i: \#015 Spencer $-12$\,\%, \#085 active
+$-35$\,\%); the per-method streams moved the optimiser to other surfaces.
+These values are not accepted as verified; how to treat them (a concavity
+limit for the optimiser, or an admissibility check of the
+Morgenstern--Price root) is a decision for the project owner.
+
+\section{Input format 0.1 and command line}
+
+brink's native input is a YAML file validated against a JSON Schema
+(\texttt{brink/schema/model.schema.json}, draft 2020-12).  Format 0.1 covers
+SI units, a ground polyline, Mohr--Coulomb materials in polygonal regions, a
+water table or $r_u$, and circular slip surfaces (one circle or a grid
+search) with the Ordinary, Bishop, Janbu corrected, Spencer and GLE
+(half-sine) methods.  Non-circular surfaces, loads, supports and the other
+features of the engine are not exposed yet.
+
+\begin{itemize}[nosep]
+\item \texttt{brink validate} reports every problem at once, each with its
+  location in the input and a hint: schema errors (for a slip surface, the
+  errors of the type the user meant) and checks the schema cannot express
+  ($x$ strictly increasing, defined materials, regions covering the soil
+  body, water table across the model, ranges in order, base below the
+  ground).
+\item \texttt{brink run} writes JSON: per method the factor of safety
+  \emph{only if the solver converged} (otherwise \texttt{null} with the
+  status and its message), the critical surface, the search statistics, the
+  settings including defaults, warnings (e.g.\ a critical centre on the edge
+  of the grid), the brink version and the SHA-256 of the input.  Exit codes
+  0/1/2/3: converged / invalid input / some method not converged / internal
+  error.
+\item Spencer and GLE are solved on the circles within
+  \texttt{spencer\_gle\_screen} (default 0.25) of the Bishop minimum, the
+  screen of the verification campaign; the value and the number of circles
+  solved are in every result.
+\item The numerics are the engine's: the runner calls the same functions as
+  the verification scripts; a test checks that a single circle gives exactly
+  the engine's Bishop value.
+\end{itemize}
+
+\paragraph{Library interface and figures.}  \texttt{brink.api} offers the
+same operations to a program or an agent without files or processes:
+\texttt{validate}, \texttt{run}, \texttt{plot} and \texttt{schema} take a
+dict, YAML text or a path and return the command line's JSON-shaped
+answers; invalid input gives \texttt{\{"status": "invalid\_input", "issues":
+[...]\}}, never an exception.  The command line also reads a model from
+standard input (\texttt{brink run -}).  \texttt{brink plot} draws the input
+(regions with their properties, ground, water table, search grid);
+\texttt{brink run --figure} draws the result (each method's critical circle
+and factor of safety, the slices of the governing surface, the status and
+the input hash), with axes in m and a legend
+(Figure~\ref{fig:cli}).  matplotlib is an optional dependency
+(\texttt{brink-slope[plot]}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.49\textwidth]{figs/cli_acads_model.png}\hfill
+\includegraphics[width=0.49\textwidth]{figs/cli_acads_result.png}
+\caption{Figures written by the command line for
+\texttt{examples/acads\_1a.yaml}: the input (left) and the result on the
+critical circle of the grid search (right).}\label{fig:cli}
+\end{figure}
+
+\paragraph{MCP server.}  \texttt{brink mcp} serves the same operations over
+the Model Context Protocol (stdio; official Python SDK \texttt{mcp} 1.30,
+optional dependency \texttt{brink-slope[mcp]}), so an agent calls brink as
+tools: \texttt{brink\_schema}, \texttt{brink\_validate},
+\texttt{brink\_plot\_model} (the input figure as a PNG image) and
+\texttt{brink\_run} (the result JSON and the result figure).  All tools are
+marked read-only.  The server's instructions carry the reporting rules
+(converged values only, warnings, disclaimer), and the resources
+\texttt{brink://skill} and \texttt{brink://examples/acads\_1a} give the
+skill and an example.  Analyses run in a worker thread.  Tested with an MCP
+client session in memory (\texttt{tests/test\_mcp\_server.py}) and over
+stdio by starting \texttt{python -m brink mcp}.
+
+\paragraph{Verification through the command line.}
+\texttt{examples/acads\_1a.yaml} is the project's own re-encoding of ACADS
+1(a) (Slide2 Verification Problem \#1) from the published problem data:
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Method & brink (CLI) & published & $d$\\\midrule
+Bishop & 0.98642 & 0.987 & $-0.06$\,\%\\
+Spencer & 0.98556 & 0.986 & $-0.04$\,\%\\
+GLE & 0.98554 & 0.986 & $-0.05$\,\%\\
+Janbu corrected & 0.99026 & 0.990 & $+0.03$\,\%\\\bottomrule
+\end{tabular}\end{center}
+4851 circles, 4336 analysed, Spencer/GLE on 1642; no warnings.  Tests:
+\texttt{tests/test\_cli\_model.py} (9 tests).  New dependencies: PyYAML (the
+input format) and jsonschema (its validation).
+
+\section{Agent skill}
+
+\texttt{skills/brink/SKILL.md} teaches an LLM agent to use brink: ask for
+missing inputs instead of inventing them; validate and fix every issue;
+report a factor of safety only for converged methods and otherwise the
+status in plain words; pass on every warning (extend the grid when the
+critical centre is on its edge); give the settings, version and input hash;
+never call a result verified, safe or compliant; state what format 0.1
+cannot model rather than approximating it silently.  Its example model is
+validated by a test.
+
+\section{Tests}
+
+\input{tables/pytest_2026-12-03c.tex}
+
+\section{Known limitations}
+
+\begin{itemize}[nosep]
+\item Format 0.1 exposes only circular surfaces; figures of the model and
+  results are not produced by the command line yet.
+\item The path-search start rule is a reading of the help (``on the slope
+  surface''), confirmed by two solved files; question 35 to Rocscience.
+\item Slide's surface-altering optimisation is not implemented.
+\end{itemize}
+
+\section{Next}
+
+\begin{itemize}[nosep]
+\item Figures (model, critical surface) and tables from the command line.
+\item Non-circular surfaces, loads and supports in the input format.
+\item Remaining Spencer/GLE flags; Sarma and groundwater verification sets.
+\end{itemize}
+
+\end{document}

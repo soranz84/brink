@@ -34,9 +34,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.gridsearch import GridSpec, GridSearchResult, grid_search, radii_for_center
-from slidevibes.lem import build_slices, bishop, morgenstern_price, janbu_corrected, janbu_simplified
+from brink import Circle, Ground, Material, Region
+from brink.gridsearch import GridSpec, GridSearchResult, grid_search, radii_for_center
+from brink.lem import build_slices, bishop, morgenstern_price, janbu_corrected, janbu_simplified
 
 # ---------------------------------------------------------------- problem data
 SURFACE = [(20.0, 25.0), (30.0, 25.0), (50.0, 35.0), (70.0, 35.0)]

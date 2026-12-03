@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from slidevibes import lem
-from slidevibes.geometry import Ground, Material, Region
+from brink import lem
+from brink.geometry import Ground, Material, Region
 
 POLY = np.array([[0, -10], [50, -10], [50, 10], [0, 10]], float)
 SURF = np.array([[0.0, 10.0], [50.0, 10.0]])

@@ -21,9 +21,9 @@ import sys
 import numpy as np
 import pytest
 
-from slidevibes import lem, reinforcement
-from slidevibes.geometry import PolylineSurface
-from slidevibes.reinforcement import Support, resolve
+from brink import lem, reinforcement
+from brink.geometry import PolylineSurface
+from brink.reinforcement import Support, resolve
 
 SLIM = pathlib.Path(__file__).resolve().parents[2] / "Slope Stability Verification"
 
@@ -71,7 +71,7 @@ def test_flags_on():
     ("slope stability #054-with pile.slim", "bishop", 1.193),
 ])
 def test_models(fname, method, ref):
-    sys.path.insert(0, str(SLIM.parent / "slidevibes" / "verification"))
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "verification"))
     import run_slim_batch as rsb
     v = rsb.analyse(str(SLIM / fname))["best"]["values"][method]
     assert abs(v - ref) <= max(0.005, 0.005 * ref)

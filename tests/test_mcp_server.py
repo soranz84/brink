@@ -1,0 +1,54 @@
+"""brink's MCP server, driven by an MCP client session in memory: the tools
+list, validation, a run on the ACADS 1(a) critical circle with its figure,
+and the resources."""
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+mcp = pytest.importorskip("mcp")
+pytest.importorskip("matplotlib")
+import anyio  # noqa: E402
+from mcp.shared.memory import create_connected_server_and_client_session  # noqa: E402
+
+from brink.mcp_server import build_server  # noqa: E402
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "brink" / "examples" / "acads_1a.yaml"
+
+
+def _model():
+    d = yaml.safe_load(EXAMPLE.read_text(encoding="utf-8"))
+    d["analysis"]["surface"] = {"type": "circle", "center": [29.104, 55.527], "radius": 30.527}
+    d["analysis"]["methods"] = ["bishop", "spencer"]
+    return d
+
+
+def test_mcp_tools_end_to_end():
+    async def go():
+        srv = build_server()
+        async with create_connected_server_and_client_session(srv._mcp_server) as s:
+            tools = {t.name: t for t in (await s.list_tools()).tools}
+            assert set(tools) == {"brink_schema", "brink_validate", "brink_plot_model", "brink_run"}
+            assert tools["brink_run"].annotations.readOnlyHint
+
+            r = await s.call_tool("brink_validate", {"model": {"brink": "0.1"}})
+            rep = json.loads(r.content[0].text)
+            assert rep["status"] == "invalid_input" and rep["issues"]
+
+            r = await s.call_tool("brink_run", {"model": _model()})
+            assert not r.isError
+            res = json.loads(r.content[0].text)
+            assert res["status"] == "ok"
+            assert res["results"]["bishop"]["factor_of_safety"] == pytest.approx(0.987, abs=5e-3)
+            assert r.content[1].type == "image" and r.content[1].mimeType == "image/png"
+
+            r = await s.call_tool("brink_plot_model", {"model": yaml.safe_dump(_model())})
+            assert r.content[0].type == "image"
+
+            sk = await s.read_resource("brink://skill")
+            assert "converged" in sk.contents[0].text
+            ex = await s.read_resource("brink://examples/acads_1a")
+            assert "ACADS" in ex.contents[0].text
+
+    anyio.run(go)

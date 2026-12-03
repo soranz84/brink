@@ -3,13 +3,13 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "slidevibes-geotech"
+name = "brink-slope"
 version = "0.1.0"
 description = "Open-source limit-equilibrium slope stability analysis (Bishop, Spencer, Morgenstern-Price/GLE), verified against published benchmarks"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "SlideVibes contributors" }]
+authors = [{ name = "brink contributors" }]
 keywords = ["slope stability", "limit equilibrium", "bishop", "spencer", "geotechnical"]
 classifiers = [
     "Intended Audience :: Science/Research",
@@ -17,15 +17,26 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-dependencies = ["numpy>=1.24", "scipy>=1.10"]
+# pyyaml: the native input format; jsonschema: its validation (brink/schema)
+dependencies = ["numpy>=1.24", "scipy>=1.10", "pyyaml>=6", "jsonschema>=4.18"]
+
+[project.scripts]
+brink = "brink.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "matplotlib>=3.7"]
-# compiled Morgenstern-Price kernels (slidevibes/_kernels.py); same results, faster
+# figures of models and results (brink plot, brink run --figure, brink.api.plot)
+plot = ["matplotlib>=3.7"]
+# the MCP server (brink mcp); figures need matplotlib
+mcp = ["mcp>=1.10,<2", "matplotlib>=3.7"]
+# compiled Morgenstern-Price kernels (brink/_kernels.py); same results, faster
 fast = ["numba>=0.60"]
 
 [tool.setuptools]
-packages = ["slidevibes"]
+packages = ["brink"]
+
+[tool.setuptools.package-data]
+brink = ["schema/*.json", "examples/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

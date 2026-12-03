@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.geometry import CompositeSurface, circle_ground_interval, lower_boundary
-from slidevibes.lem import (bishop_solve, build_slices, fellenius_solve,
+from brink import Circle
+from brink.geometry import CompositeSurface, circle_ground_interval, lower_boundary
+from brink.lem import (bishop_solve, build_slices, fellenius_solve,
                             morgenstern_price_solve)
 
 sys.path.insert(0, str(Path(__file__).parent))

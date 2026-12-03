@@ -9,10 +9,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.geometry import circle_ground_interval
-from slidevibes.lem import bishop, build_slices, crack_loads, truncate_at_crack
-from slidevibes.reinforcement import Support, resolve
+from brink import Circle, Ground, Material, Region
+from brink.geometry import circle_ground_interval
+from brink.lem import bishop, build_slices, crack_loads, truncate_at_crack
+from brink.reinforcement import Support, resolve
 
 
 # ---------------------------------------------------------------------------
@@ -129,7 +129,7 @@ def test_pile_changes_the_factor_of_safety():
     pile = Support(head=(9.0, 6.0), tip=(9.0, -2.0), kind="pile", shear=40.0)
     res = resolve([pile], c)
     assert len(res) == 1, "the pile must be resolved at the slip-surface crossing"
-    from slidevibes.lem import PointLoad
+    from brink.lem import PointLoad
     loads = [PointLoad(fx=r.force * r.direction[0], fy=r.force * r.direction[1],
                        x=r.point[0], y=r.point[1]) for r in res]
     assert abs(bishop(sl, loads=loads, circle=c) - plain) > 1e-6
@@ -137,10 +137,10 @@ def test_pile_changes_the_factor_of_safety():
 
 def test_surface_wholly_inside_crack_zone_is_not_a_candidate():
     """A circle that never leaves the crack zone has no sliding base (#73)."""
-    from slidevibes import Ground, Material, Region
-    from slidevibes.geometry import Circle, circle_ground_interval
-    from slidevibes.gridsearch import evaluate_circle
-    from slidevibes.lem import in_crack_zone
+    from brink import Ground, Material, Region
+    from brink.geometry import Circle, circle_ground_interval
+    from brink.gridsearch import evaluate_circle
+    from brink.lem import in_crack_zone
     surf = np.array([(0.0, 10.0), (20.0, 10.0), (30.0, 0.0), (60.0, 0.0)])
     poly = np.vstack([surf, [(60.0, -10.0), (0.0, -10.0)]])
     g = Ground(surf, [Region(Material("s", 18.0, 1.0, 35.0), poly)], base_y=-10.0,

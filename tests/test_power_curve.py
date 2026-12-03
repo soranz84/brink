@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.lem import (bishop_solve, build_slices, fellenius_solve,
+from brink import Circle
+from brink.lem import (bishop_solve, build_slices, fellenius_solve,
                             janbu_corrected_solve, morgenstern_price_solve,
                             power_curve_secant)
 

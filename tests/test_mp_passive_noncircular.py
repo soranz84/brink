@@ -25,7 +25,7 @@ S5031 = np.array([
 
 
 def test_flag_on():
-    from slidevibes import lem
+    from brink import lem
     assert lem.MP_PASSIVE_HORIZONTAL
 
 
@@ -33,8 +33,8 @@ def test_flag_on():
 def test_slide_087_2_surface_5031():
     sys.path.insert(0, str(ROOT / "verification"))
     import run_slim_batch as rsb
-    from slidevibes import lem
-    from slidevibes.geometry import PolylineSurface
+    from brink import lem
+    from brink.geometry import PolylineSurface
 
     class Stop(Exception):
         pass

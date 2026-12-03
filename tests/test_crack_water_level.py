@@ -14,7 +14,7 @@ import sys
 import numpy as np
 import pytest
 
-from slidevibes.lem import CrackInfo, crack_loads, crack_water_height
+from brink.lem import CrackInfo, crack_loads, crack_water_height
 
 CRACK = CrackInfo(x=10.0, y_arc=15.0, y_top=30.0, side="right")
 
@@ -77,7 +77,7 @@ SLIM = pathlib.Path(__file__).resolve().parents[2] / "Slope Stability Verificati
     ("slope stability #027-4.slim", "spencer", 1.510),
 ])
 def test_partly_filled_crack_models(fname, method, ref):
-    sys.path.insert(0, str(SLIM.parent / "slidevibes" / "verification"))
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "verification"))
     import run_slim_batch as rsb
     v = rsb.analyse(str(SLIM / fname))["best"]["values"][method]
     assert abs(v - ref) <= max(0.005, 0.005 * ref)

@@ -6,8 +6,8 @@ import math
 import numpy as np
 import pytest
 
-from slidevibes import Ground, Material, Region
-from slidevibes.autorefine import (AutoRefineSpec, _divide, _midpoint, _Surface,
+from brink import Ground, Material, Region
+from brink.autorefine import (AutoRefineSpec, _divide, _midpoint, _Surface,
                                    auto_refine, circles_for_pair)
 
 
@@ -79,8 +79,8 @@ def test_ground_interval_sees_a_narrow_gap_at_a_toe_corner():
     # Slide's critical circle of #073 near its toe: the arc leaves the steep
     # face at x ~ 97.44, is above the ground for ~0.7 m and dips back in under
     # the flat ground.  The sliding mass ends at the first exit.
-    from slidevibes import Circle
-    from slidevibes.geometry import circle_ground_interval
+    from brink import Circle
+    from brink.geometry import circle_ground_interval
     surf = np.array([(0.0, 17.5), (45.0, 17.5), (56.5, 6.0), (89.0, -14.0),
                      (96.5, -29.0), (97.5, -31.0), (145.0, -31.0)])
     poly = np.vstack([surf, [(145.0, -50.0), (0.0, -50.0)]])
@@ -93,8 +93,8 @@ def test_arc_ending_inside_soil_is_rejected():
     """A circle whose lower half ends below the ground (centre below the
     crest) has no admissible sliding mass (#085, 29 Nov 2026)."""
     import numpy as np
-    from slidevibes import Circle, Ground, Material, Region
-    from slidevibes.geometry import circle_ground_interval
+    from brink import Circle, Ground, Material, Region
+    from brink.geometry import circle_ground_interval
     surf = np.array([[0.0, 10.0], [15.0, 10.0], [25.0, 30.0], [57.0, 30.0]])
     poly = np.vstack([surf, [[57.0, 0.0], [0.0, 0.0]]])
     g = Ground(surf, [Region(Material("clay", 18.0, 30.0, 0.0), poly)], base_y=0.0)
@@ -111,7 +111,7 @@ def test_small_auto_refine_runs_reproduce_slides_circles():
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "verification"))
     import run_slim_batch as rb
-    import slidevibes.autorefine as arm
+    import brink.autorefine as arm
     runs = Path(__file__).resolve().parents[2] / "slide_runs" / "2026-11-30e"
     files = sorted(runs.glob("*AR 4-2-3*.slim")) if runs.exists() else []
     if not files:

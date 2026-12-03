@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from slidevibes import Circle, GridSpec, grid_search
-from slidevibes.geometry import circle_ground_interval
-from slidevibes.gridsearch import within_slope_limits
+from brink import Circle, GridSpec, grid_search
+from brink.geometry import circle_ground_interval
+from brink.gridsearch import within_slope_limits
 
 sys.path.insert(0, str(Path(__file__).parent))
 from test_vp03 import make_ground  # noqa: E402
@@ -58,7 +58,7 @@ def test_grid_search_discards_and_counts():
     # a circle is kept if one of its runs below the ground lies within the
     # limits (since 1 Dec 2026 not only its longest run:
     # gridsearch.run_within_limits)
-    from slidevibes.geometry import circle_ground_runs
+    from brink.geometry import circle_ground_runs
 
     def admissible(r):
         c = Circle(r.center[0], r.center[1], r.radius)

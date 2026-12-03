@@ -1,4 +1,4 @@
-"""Build a :class:`slidevibes.geometry.Ground` from a parsed ``.slim`` model.
+"""Build a :class:`brink.geometry.Ground` from a parsed ``.slim`` model.
 
 The Slide model is a triangulated mesh: ``cells`` are triangles, each assigned
 to a material.  A triangle mesh tiles the domain without overlap, so each cell
@@ -240,7 +240,7 @@ def _interp_code(model: SlimModel) -> int | None:
 
 
 def _pore_grid(model: SlimModel, gamma_w: float):
-    """The model's water-pressure grid (slidevibes.poregrid), or None."""
+    """The model's water-pressure grid (brink.poregrid), or None."""
     method = water_method(model)
     if method not in GRID_METHODS:
         return None
@@ -285,7 +285,7 @@ def build_ground(model: SlimModel, *, gamma_w: float | None = None,
         if mat is None:
             raise UnsupportedModel(f"cell references unknown material {mat_name!r}")
         if mat.rapid_drawdown and not allow_drawdown:
-            # only a caller that runs the drawdown stages (slidevibes.drawdown)
+            # only a caller that runs the drawdown stages (brink.drawdown)
             # may build such a model
             raise UnsupportedModel(
                 f"material {mat_name!r} is part of a rapid-drawdown analysis"

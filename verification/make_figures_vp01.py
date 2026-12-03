@@ -12,8 +12,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.lem import build_slices, bishop
+from brink import Circle, Ground, Material, Region
+from brink.lem import build_slices, bishop
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = json.loads((ROOT / "results" / "vp01.json").read_text())
@@ -37,9 +37,9 @@ def fig_geometry():
     ax.plot([p[0] for p in SURFACE], [p[1] for p in SURFACE], "k-", lw=1.6)
     ax.plot([20, 70], [BASE_Y, BASE_Y], "k:", lw=1.2, alpha=0.7)
 
-    from slidevibes.geometry import circle_ground_interval
+    from brink.geometry import circle_ground_interval
     for label, (xc, yc, R, style) in {
-        "SlideVibes critical (Bishop)": (RES["refined"]["center"][0], RES["refined"]["center"][1],
+        "brink critical (Bishop)": (RES["refined"]["center"][0], RES["refined"]["center"][1],
                                         RES["refined"]["radius"], ("-", "#c0392b")),
         "Slide published critical (Bishop)": (29.104, 55.527, 30.527, ("--", "#1f5fa8")),
     }.items():
@@ -78,7 +78,7 @@ def fig_fos_curve():
     gx = 22.8 + np.round((29.104 - 22.8) / 1.045) * 1.045
     gy = 42.3 + np.round((55.527 - 42.3) / 1.015) * 1.015
     sys.path.insert(0, str(ROOT))
-    from slidevibes.gridsearch import radii_for_center
+    from brink.gridsearch import radii_for_center
     c = np.array([gx, gy])
     radii = radii_for_center(ground, c, 11)
     fos = []

@@ -1,0 +1,26 @@
+# ACADS 1(a): homogeneous slope, total stress, dry (Giam & Donald 1989).
+# The same problem is Verification Problem #1 of the Rocscience Slide2 Slope
+# Stability Verification Manual, which publishes Bishop 0.987, Spencer 0.986,
+# GLE 0.986, Janbu corrected 0.990 for this grid (Table 1.2); referee
+# solution 1.00.  Re-encoded by the brink project from the published problem
+# data (geometry, c = 3 kPa, phi = 19.6 deg, unit weight 20 kN/m3, grid).
+brink: "0.1"
+title: ACADS 1(a), homogeneous slope
+units: SI
+geometry:
+  ground_surface: [[20, 25], [30, 25], [50, 35], [70, 35]]
+  base_y: 20
+materials:
+  soil: {unit_weight: 20, cohesion: 3, friction_angle: 19.6}
+regions:
+  - material: soil
+    polygon: [[20, 25], [30, 25], [50, 35], [70, 35], [70, 20], [20, 20]]
+analysis:
+  methods: [bishop, spencer, gle, janbu_corrected, ordinary]
+  slices: 50
+  surface:
+    type: grid_search
+    x: [22.8, 43.7]
+    y: [42.3, 62.6]
+    intervals: [20, 20]
+    radii: 11

@@ -5,10 +5,10 @@ import math
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.geometry import Ground, Material, Region
-from slidevibes.lem import build_slices, ponded_loads
-from slidevibes.slopesearch import SlopeSearchSpec, circle_from_toe, slope_search
+from brink import Circle
+from brink.geometry import Ground, Material, Region
+from brink.lem import build_slices, ponded_loads
+from brink.slopesearch import SlopeSearchSpec, circle_from_toe, slope_search
 
 
 def test_circle_from_toe_has_the_tangent_and_passes_both_points():
@@ -37,7 +37,7 @@ def _slope():
 def test_slope_search_is_reproducible_and_finds_toe_circles():
     g = _slope()
     spec = SlopeSearchSpec(samples=300, limits=((0.0, 60.0),), n_slices=20, toe_left=False)
-    from slidevibes.gridsearch import evaluate_circle
+    from brink.gridsearch import evaluate_circle
     ev = lambda c, iv: evaluate_circle(g, c, 20, ("bishop",), interval=iv)  # noqa: E731
     r1 = slope_search(g, spec, evaluator=ev)
     r2 = slope_search(g, spec, evaluator=ev)
@@ -45,7 +45,7 @@ def test_slope_search_is_reproducible_and_finds_toe_circles():
     assert r1.best("bishop")[1] == r2.best("bishop")[1]
     # every toe-side (right) end lies in the toe half, by length, of the
     # limits: total length 62.36, half at x = 28.5 on the slope face
-    from slidevibes.geometry import circle_ground_interval
+    from brink.geometry import circle_ground_interval
     for r in r1.records:
         iv = circle_ground_interval(g, Circle(r.center[0], r.center[1], r.radius))
         assert iv[1] >= 28.5 - 1e-6
@@ -71,7 +71,7 @@ def test_water_against_a_vertical_face_at_the_end_of_the_mass():
 def test_circle_leaving_through_the_model_side_is_not_in_the_domain():
     # #052-3 geometry: the circle Bishop picked before 1 Dec 2026 runs into
     # the left model boundary (x = -20) 6 m below the ground
-    from slidevibes.gridsearch import circle_in_domain
+    from brink.gridsearch import circle_in_domain
     S = np.array([[-20, 0], [0, 0], [6, 3], [18, 9], [30, 15], [50, 15]], float)
     poly = np.vstack([S, [[50, -20], [-20, -20]]])
     g = Ground(surface=S, regions=[Region(Material("s", 18.8, 20, 18), poly)], base_y=-20)
@@ -85,8 +85,8 @@ def test_arc_below_an_inclined_model_base_is_rejected():
     """#020: the External Boundary's lower edge rises from (0, 0) to (150, 15);
     a circle reaching y = 2.5 at x = 103.5 runs outside the model (Slide:
     error -103) although it clears the lowest base point."""
-    from slidevibes import Circle
-    from slidevibes.geometry import arc_above_base, circle_ground_interval, lower_boundary
+    from brink import Circle
+    from brink.geometry import arc_above_base, circle_ground_interval, lower_boundary
     S = np.array([[0, 20], [55, 20], [75, 30], [95, 40], [100, 40], [145, 70], [150, 70],
                   [240, 70]], float)
     ring = np.array([[0, 0.5], [0, 0], [150, 15], [240, 15], [240, 70]] + S[::-1].tolist(), float)
@@ -120,8 +120,8 @@ def test_janbu_simplified_and_power_curve_b1_match_slide_040():
 
 def test_ordinary_uses_w_minus_ub_cos_alpha():
     """Ordinary: N' = (W - u b) cos(a) (Slide's form, #012)."""
-    from slidevibes import Circle
-    from slidevibes.lem import build_slices, fellenius_solve
+    from brink import Circle
+    from brink.lem import build_slices, fellenius_solve
     S = np.array([[0, 10], [20, 10], [40, 0], [60, 0]], float)
     poly = np.vstack([S, [[60, -20], [0, -20]]])
     g = Ground(surface=S, regions=[Region(Material("s", 20, 5, 30), poly)], base_y=-20,
@@ -146,7 +146,7 @@ def test_m_alpha_below_02_is_rejected_as_in_slide_012():
         pytest.skip("solved Slide file not available")
     sys.path.insert(0, str(root / "verification"))
     from compare_slide_circles import batch_evaluator
-    from slidevibes import Circle
+    from brink import Circle
     _, ev = batch_evaluator(str(p))
     v = ev(Circle(25.19319818767, 14.87154601134, 7.440002639467354), None)
     assert v["status"]["bishop"] == "m_alpha_below_0.2"

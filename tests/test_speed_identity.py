@@ -8,15 +8,15 @@ import pathlib
 import numpy as np
 import pytest
 
-from slidevibes import Circle, lem
-from slidevibes.geometry import circle_ground_interval
+from brink import Circle, lem
+from brink.geometry import circle_ground_interval
 
 SLIM = pathlib.Path(__file__).resolve().parents[2] / "Slope Stability Verification"
 
 
 def _ground(name):
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import build_ground
+    from brink.slim import read_slim
+    from brink.slimmodel import build_ground
     p = SLIM / name
     if not p.exists():
         pytest.skip(f"{name} not available")
@@ -63,7 +63,7 @@ def test_ponded_fast_path_identical(name, monkeypatch):
 def test_envelope_kernel_identical(name, monkeypatch):
     """Compiled power-curve iteration (lem._envelope_fast) = the Python
     _with_envelope path: F, status, iterations, warnings and base normals."""
-    from slidevibes import _kernels
+    from brink import _kernels
     if not _kernels.HAVE_NUMBA:
         pytest.skip("numba not installed")
     g = _ground(name)
@@ -98,7 +98,7 @@ def test_envelope_kernel_identical(name, monkeypatch):
 def test_crack_truncation_composite_scalar_path_identical():
     """truncate_at_crack on composite surfaces: the scalar bisection path
     equals the generic vector path (a proxy without the composite flag)."""
-    from slidevibes.geometry import CompositeSurface
+    from brink.geometry import CompositeSurface
     g = _ground("slope stability #057-slope3-composite.slim")
     if g.crack_line is None or g.bottom is None:
         pytest.skip("model has no crack line / bottom")

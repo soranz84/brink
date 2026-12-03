@@ -1,4 +1,4 @@
-"""slidevibes - an open-source limit-equilibrium slope-stability engine.
+"""brink - an open-source limit-equilibrium slope-stability engine.
 
 Started as a clean-room reimplementation motivated by the Rocscience Slide
 verification manual.  See README.md and report/ for scope and verification.

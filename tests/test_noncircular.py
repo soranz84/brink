@@ -20,9 +20,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.geometry import PolylineSurface, circle_ground_interval
-from slidevibes.lem import (bishop, build_slices, fellenius, janbu_corrected,
+from brink import Circle, Ground, Material, Region
+from brink.geometry import PolylineSurface, circle_ground_interval
+from brink.lem import (bishop, build_slices, fellenius, janbu_corrected,
                             surface_ground_interval)
 
 C_, PHI_, GAM = 15.0, 25.0, 20.0

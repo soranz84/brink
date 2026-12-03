@@ -6,9 +6,9 @@ u = 0; a surface that does not extend over the point -> no factor of safety."""
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.geometry import Ground, Material, Region
-from slidevibes.lem import bishop, build_slices
+from brink import Circle
+from brink.geometry import Ground, Material, Region
+from brink.lem import bishop, build_slices
 
 GW = 9.81
 SURF = np.array([[0.0, 10.0], [10.0, 10.0], [20.0, 20.0], [40.0, 20.0]])

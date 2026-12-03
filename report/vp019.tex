@@ -4,22 +4,22 @@
 \usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
 \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small SlideVibes verification report VRP-019}
+\fancyhead[L]{\small brink verification report VRP-019}
 \fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
 \definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
 \newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}
 \newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}
 \newcommand{\nay}{\textbf{not modelled}}
 
-\title{\textbf{SlideVibes Verification Report VRP-019}\\[4pt]
+\title{\textbf{brink Verification Report VRP-019}\\[4pt]
 \large Verification Problem \#19: Slope, (4) materials}
-\author{SlideVibes project}\date{\today}
+\author{brink project}\date{\today}
 \begin{document}\maketitle\thispagestyle{fancy}\sloppy
 
 \begin{abstract}\noindent
-This report verifies SlideVibes against \emph{Slide} Verification Problem \#19.
+This report verifies brink against \emph{Slide} Verification Problem \#19.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#019.slim} and analysed independently.
-Spencer gives 1.4034 against 1.398.
+Spencer gives 1.4028 against 1.398.
 \end{abstract}
 
 \section{The problem as published}
@@ -43,19 +43,19 @@ Non-circular search & path search, 1000 surfaces, Monte-Carlo optimisation \\
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figs/problems/vp019.pdf}
-\caption{The published model of Verification Problem \#19: the material regions are those of the model's own mesh;  the governing slip surface found by SlideVibes is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
+\caption{The published model of Verification Problem \#19: the material regions are those of the model's own mesh;  the governing slip surface found by brink is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
 \end{figure}
 
 \section{Results}
 The critical non-circular surface of each method was located by a path search over 1000 surfaces (each method its own minimum; Spencer and GLE on the surfaces within 25\,\% of the Janbu minimum), followed by Monte-Carlo optimisation.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
-Method & Published & SlideVibes & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & -- & 1.3324 & -- & -- \\
+Method & Published & brink & $\Delta$ & Verdict \\ \midrule
+Bishop simplified & -- & 1.3319 & -- & -- \\
 Ordinary/Fellenius & -- & -- & -- & -- \\
-Spencer & 1.398 & 1.4034 & +0.0054 & \pass \\
-GLE (Morgenstern--Price) & -- & 1.3915 & -- & -- \\
-Janbu corrected & -- & 1.3659 & -- & -- \\
+Spencer & 1.398 & 1.4028 & +0.0048 & \pass \\
+GLE (Morgenstern--Price) & -- & 1.3916 & -- & -- \\
+Janbu corrected & -- & 1.3680 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
@@ -63,10 +63,10 @@ Janbu simplified & -- & -- & -- & -- \\
 Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
 \begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
 Method & Vertices \\ \midrule
-Bishop simplified & (47.40, 40.00), (66.42, 28.98), (74.79, 26.80), (91.09, 26.12), (114.26, 31.00), (125.47, 35.00), (143.03, 51.10), (154.18, 62.13), (173.56, 83.57), (186.19, 100.00) \\
-Spencer & (38.22, 40.00), (56.90, 32.75), (71.52, 28.92), (89.62, 28.64), (107.52, 31.26), (121.60, 34.95), (139.50, 47.53), (152.67, 58.06), (164.57, 68.62), (179.31, 84.35), (189.05, 97.98), (190.12, 100.00) \\
-GLE (Morgenstern--Price) & (47.65, 40.00), (62.14, 30.73), (74.83, 28.43), (96.85, 30.18), (118.01, 35.00), (127.13, 40.59), (141.66, 50.81), (153.53, 59.96), (169.93, 74.62), (191.14, 100.00) \\
-Janbu corrected & (48.42, 40.00), (64.06, 29.76), (77.77, 26.20), (100.63, 26.02), (112.72, 28.23), (131.32, 35.02), (146.36, 49.17), (152.68, 55.79), (168.65, 75.47), (179.16, 90.71), (185.43, 100.00) \\
+Bishop simplified & (45.32, 40.00), (54.83, 34.77), (71.45, 26.70), (89.73, 25.99), (100.20, 27.01), (127.43, 34.99), (140.03, 45.91), (149.62, 54.78), (167.03, 72.21), (178.22, 85.34), (189.07, 100.00) \\
+Spencer & (37.73, 40.00), (59.11, 31.42), (72.98, 28.22), (93.35, 28.33), (108.51, 30.67), (124.54, 34.96), (140.58, 46.39), (152.47, 55.93), (165.92, 67.99), (177.17, 79.80), (192.44, 100.00) \\
+GLE (Morgenstern--Price) & (46.30, 40.00), (62.82, 29.70), (73.23, 27.39), (89.09, 27.70), (109.73, 31.22), (124.19, 34.97), (141.77, 47.67), (153.63, 57.37), (168.13, 70.89), (179.94, 84.99), (191.32, 100.00) \\
+Janbu corrected & (49.38, 40.00), (63.03, 30.83), (77.08, 27.00), (98.16, 27.16), (123.31, 34.68), (128.41, 38.54), (144.07, 51.65), (153.33, 60.10), (174.77, 82.90), (187.49, 100.00) \\
 \bottomrule\end{tabular}\end{center}
 
 
@@ -79,7 +79,7 @@ Janbu corrected & (48.42, 40.00), (64.06, 29.76), (77.77, 26.20), (100.63, 26.02
 \end{itemize}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with SlideVibes.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by SlideVibes' own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S19.

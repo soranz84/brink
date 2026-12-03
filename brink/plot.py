@@ -1,0 +1,170 @@
+"""Figures of a brink model and its result, for the user and for an agent to
+show: the material regions with their properties, the ground surface, the
+water table, the search grid, and for a result the critical surface of each
+method with the slices of the governing one and the factors of safety.
+
+matplotlib is an optional dependency (``pip install brink-slope[plot]``).
+Every figure has axes in m, a legend and a title; nothing is drawn that is
+not in the model or the result.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+_COLOURS = ["#c9b28f", "#a3b18a", "#d4a373", "#b7b7a4", "#cdb4db", "#e9c46a", "#94b0b3", "#ddbea9"]
+_METHOD_STYLE = {"bishop": ("#1b4965", "-"), "spencer": ("#c1121f", "--"), "gle": ("#6a4c93", "-."),
+                 "janbu_corrected": ("#2a9d8f", ":"), "ordinary": ("#6c757d", (0, (5, 1, 1, 1)))}
+_LABEL = {"bishop": "Bishop", "spencer": "Spencer", "gle": "GLE", "janbu_corrected": "Janbu corr.",
+          "ordinary": "Ordinary"}
+
+
+def _plt():
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError as e:      # pragma: no cover - depends on the installation
+        raise RuntimeError("figures need matplotlib: pip install brink-slope[plot]") from e
+    return plt
+
+
+def _draw_model(ax, model):
+    from matplotlib.patches import Patch, Polygon
+    d = model.data
+    names = list(d["materials"])
+    col = {n: _COLOURS[i % len(_COLOURS)] for i, n in enumerate(names)}
+    handles = []
+    for r in reversed(d["regions"]):     # first region on top (it wins at overlaps)
+        ax.add_patch(Polygon(np.asarray(r["polygon"], float), closed=True,
+                             facecolor=col[r["material"]], edgecolor="#555555", lw=0.6, zorder=1))
+    for n in names:
+        m = d["materials"][n]
+        gs = f", $\\gamma_{{sat}}$ {m['unit_weight_saturated']:g}" if "unit_weight_saturated" in m else ""
+        handles.append(Patch(facecolor=col[n], edgecolor="#555555",
+                             label=f"{n}: $\\gamma$ {m['unit_weight']:g}{gs} kN/m$^3$, "
+                                   f"c {m['cohesion']:g} kPa, $\\phi$ {m['friction_angle']:g}°"))
+    S = np.asarray(d["geometry"]["ground_surface"], float)
+    ax.plot(S[:, 0], S[:, 1], color="black", lw=1.4, zorder=4)
+    w = d.get("water") or {}
+    if "water_table" in w:
+        W = np.asarray(w["water_table"], float)
+        (h,) = ax.plot(W[:, 0], W[:, 1], color="#1d70b8", lw=1.3, zorder=5, label="water table")
+        handles.append(h)
+        xs = np.linspace(S[0, 0], S[-1, 0], 800)
+        wt, gt = np.interp(xs, W[:, 0], W[:, 1]), np.interp(xs, S[:, 0], S[:, 1])
+        ax.fill_between(xs, gt, wt, where=wt > gt + 1e-9, color="#9ecae1", alpha=0.7, zorder=2,
+                        lw=0)
+    if "ru" in w:
+        handles.append(Patch(facecolor="none", edgecolor="none", label=f"pore pressure: $r_u$ = {w['ru']:g}"))
+    s = d["analysis"]["surface"]
+    if s["type"] == "grid_search":
+        nx, ny = s["intervals"]
+        X, Y = np.meshgrid(np.linspace(*s["x"], nx + 1), np.linspace(*s["y"], ny + 1))
+        (h,) = ax.plot(X.ravel(), Y.ravel(), ".", color="#888888", ms=1.5, zorder=3,
+                       label=f"search grid: {(nx + 1) * (ny + 1)} centres × {s['radii']} radii")
+        handles.append(h)
+        if "slope_limits" in s:
+            for x in s["slope_limits"]:
+                ax.axvline(x, color="#888888", lw=0.8, ls=":", zorder=3)
+            handles.append(ax.plot([], [], color="#888888", lw=0.8, ls=":", label="slope limits")[0])
+    return handles
+
+
+def _frame(ax, model, extra_pts=()):
+    d = model.data
+    S = np.asarray(d["geometry"]["ground_surface"], float)
+    pts = [S, np.array([[S[0, 0], d["geometry"]["base_y"]]])] + [np.atleast_2d(p) for p in extra_pts]
+    s = d["analysis"]["surface"]
+    if s["type"] == "grid_search":
+        pts.append(np.array([[s["x"][0], s["y"][0]], [s["x"][1], s["y"][1]]]))
+    P = np.vstack(pts)
+    lo, hi = P.min(axis=0), P.max(axis=0)
+    pad = 0.04 * max(hi - lo)
+    ax.set_xlim(lo[0] - pad, hi[0] + pad)
+    ax.set_ylim(lo[1] - pad, hi[1] + pad)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("y (m)")
+    ax.grid(True, lw=0.3, color="#dddddd", zorder=0)
+
+
+def model_figure(model, path, title: str | None = None):
+    """The input: regions and materials, ground, water, search grid."""
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(10, 6))
+    handles = _draw_model(ax, model)
+    s = model.data["analysis"]["surface"]
+    if s["type"] == "circle":
+        c = s["center"]
+        t = np.linspace(0, 2 * math.pi, 400)
+        (h,) = ax.plot(c[0] + s["radius"] * np.cos(t), c[1] + s["radius"] * np.sin(t),
+                       color="#1b4965", lw=1.0, ls="--", zorder=6, label="trial circle")
+        ax.plot(*c, "+", color="#1b4965", zorder=6)
+        handles.append(h)
+    _frame(ax, model)
+    ax.set_title(title or model.data.get("title") or "brink model")
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1,
+              fontsize=8, frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return str(path)
+
+
+def result_figure(model, result: dict, path, title: str | None = None):
+    """The result: the model, each method's critical circle, the slices of
+    the governing (lowest converged) one, and a table of F."""
+    from .geometry import Circle
+    from .lem import build_slices
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(10, 6.5))
+    handles = _draw_model(ax, model)
+    res = result["results"]
+    conv = {m: r for m, r in res.items() if r["converged"]}
+    gov = min(conv, key=lambda m: conv[m]["factor_of_safety"]) if conv else None
+    seen = {}
+    for m, r in res.items():
+        cs = r.get("critical_surface")
+        if not r["converged"] or not cs or cs.get("type") != "circle" or "x_left" not in cs:
+            continue
+        key = (round(cs["center"][0], 9), round(cs["center"][1], 9), round(cs["radius"], 9))
+        colour, ls = _METHOD_STYLE[m]
+        xs = np.linspace(cs["x_left"], cs["x_right"], 300)
+        ys = cs["center"][1] - np.sqrt(np.maximum(cs["radius"] ** 2 - (xs - cs["center"][0]) ** 2, 0))
+        lab = f"{_LABEL[m]}  F = {r['factor_of_safety']:.3f}"
+        if key in seen:
+            lab += f" (same circle as {seen[key]})"
+        else:
+            seen[key] = _LABEL[m]
+        (h,) = ax.plot(xs, ys, color=colour, ls=ls, lw=1.8 if m == gov else 1.2, zorder=7, label=lab)
+        ax.plot(*cs["center"], "+", color=colour, ms=8, zorder=7)
+        handles.append(h)
+        if m == gov:
+            c = Circle(*cs["center"], cs["radius"])
+            sl = build_slices(model.ground, c, n_slices=cs.get("slices", 50),
+                              interval=(cs["x_left"], cs["x_right"]))
+            if sl is not None:
+                xe = np.unique(np.r_[sl.x_mid - 0.5 * sl.b, sl.x_mid + 0.5 * sl.b])[1:-1]
+                gt = np.interp(xe, *np.asarray(model.data["geometry"]["ground_surface"], float).T)
+                yb = cs["center"][1] - np.sqrt(np.maximum(cs["radius"] ** 2 - (xe - cs["center"][0]) ** 2, 0))
+                ax.vlines(xe, yb, gt, color=colour, lw=0.4, alpha=0.7, zorder=6)
+                handles.append(ax.plot([], [], color=colour, lw=0.4,
+                                       label=f"{sl.n_slices} slices of the governing surface")[0])
+    for m, r in res.items():
+        if not r["converged"]:
+            handles.append(ax.plot([], [], color=_METHOD_STYLE[m][0], ls=_METHOD_STYLE[m][1],
+                                   label=f"{_LABEL[m]}: no result ({r['status']})")[0])
+    _frame(ax, model)
+    t = title or model.data.get("title") or "brink result"
+    ax.set_title(f"{t}\nstatus: {result['status']}; brink {result['brink_version']}; "
+                 f"input sha256 {result['input']['sha256'][:12]}", fontsize=10)
+    if result.get("warnings"):
+        handles.append(ax.plot([], [], " ", label=f"{len(result['warnings'])} warning(s): see the result JSON")[0])
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2,
+              fontsize=8, frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return str(path)

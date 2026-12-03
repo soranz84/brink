@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import drawdown as dd
+from brink import drawdown as dd
 
 MODELS = Path(__file__).resolve().parents[2] / "Slope Stability Verification"
 
@@ -70,7 +70,7 @@ def test_bbar_pore_pressure_rule():
     water removed above the slice; B = 1 under the slope face above the final
     level gives u = gamma_w (y_top - y_base)."""
     from types import SimpleNamespace
-    from slidevibes.geometry import Ground, Material, Region
+    from brink.geometry import Ground, Material, Region
     P = np.array([[0, 0], [60, 0], [60, 30], [0, 30]], float)
     S = np.array([[0.0, 0.0], [30.0, 15.0], [60.0, 30.0]])
     gb = Ground(surface=S, regions=[Region(Material("clay", 18.0, 5.0, 30.0), P)], base_y=0.0,

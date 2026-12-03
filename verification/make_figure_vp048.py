@@ -1,6 +1,6 @@
 """Verification Problem #48: factor of safety against failure-plane angle.
 
-Evaluates the six planes stored in the published model file with SlideVibes'
+Evaluates the six planes stored in the published model file with brink's
 Janbu (force equilibrium; f0 = 1 on a plane) under both support-force
 application types, and plots them with the two columns of the manual's
 Table 48.3 (Slide, and the original reference Sheahan 2003).  Writes
@@ -30,11 +30,11 @@ TABLE_48_3 = {45: (1.123, 1.176), 50: (1.043, 1.070), 55: (0.989, 0.989),
 
 
 def evaluate(slim_dir: str) -> list[dict]:
-    from slidevibes.lem import build_slices, janbu_simplified, surface_ground_interval
-    from slidevibes.loads import read_loads
-    from slidevibes.reinforcement import apply_supports, resolve
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import build_ground
+    from brink.lem import build_slices, janbu_simplified, surface_ground_interval
+    from brink.loads import read_loads
+    from brink.reinforcement import apply_supports, resolve
+    from brink.slim import read_slim
+    from brink.slimmodel import build_ground
 
     f = [p for p in glob.glob(str(Path(slim_dir) / "*.slim")) if "#048" in p][0]
     m = read_slim(f)
@@ -76,9 +76,9 @@ def main() -> None:
     ax.plot(th, [r["slide"] for r in rows], "s-", color="0.35", label="Slide (Table 48.3)")
     ax.plot(th, [r["sheahan"] for r in rows], "^--", color="0.6", label="Sheahan 2003 (Table 48.3)")
     ax.plot(th, [r["passive"] for r in rows], "o-", color="#1f5fa8",
-            label="SlideVibes, passive (as declared)")
+            label="brink, passive (as declared)")
     ax.plot(th, [r["active"] for r in rows], "o:", color="#c0504d", mfc="none",
-            label="SlideVibes, if treated as active")
+            label="brink, if treated as active")
     ax.set_xlabel("failure-plane angle (deg)")
     ax.set_ylabel("factor of safety (Janbu)")
     ax.grid(alpha=0.3)

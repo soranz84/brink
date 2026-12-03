@@ -11,9 +11,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, GridSpec, Material, Region, grid_search
-from slidevibes.geometry import circle_ground_interval
-from slidevibes.lem import (bishop, build_slices, crack_loads, janbu_corrected,
+from brink import Circle, Ground, GridSpec, Material, Region, grid_search
+from brink.geometry import circle_ground_interval
+from brink.lem import (bishop, build_slices, crack_loads, janbu_corrected,
                             morgenstern_price, truncate_at_crack)
 
 SURFACE = [(20.0, 25.0), (30.0, 25.0), (50.0, 35.0), (70.0, 35.0)]

@@ -232,7 +232,7 @@ class SlimModel:
         return out
 
     def supports(self):
-        """Reinforcement elements as :class:`slidevibes.reinforcement.Support`.
+        """Reinforcement elements as :class:`brink.reinforcement.Support`.
 
         Slide stores the element geometry in ``anchors`` and its capacities in
         ``anchor types``; the two are joined here by the type name.  Element

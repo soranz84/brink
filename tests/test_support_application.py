@@ -25,8 +25,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes.lem import build_slices, janbu_simplified, surface_ground_interval
-from slidevibes.reinforcement import ResolvedSupport, apply_supports
+from brink.lem import build_slices, janbu_simplified, surface_ground_interval
+from brink.reinforcement import ResolvedSupport, apply_supports
 from tests.test_noncircular import C_, PHI_, planar_wedge
 
 

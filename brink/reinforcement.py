@@ -25,7 +25,7 @@ Provenance
 ----------
 The element geometry and capacities are read from the published ``.slim`` model
 files (sections ``anchors`` and ``anchor types``); see
-:mod:`slidevibes.slim`.  The mechanics here is the standard limit-equilibrium
+:mod:`brink.slim`.  The mechanics here is the standard limit-equilibrium
 treatment of reinforcement and is documented in the reports.
 """
 

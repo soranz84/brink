@@ -12,7 +12,7 @@ This module reproduces that mechanism:
   ground surface;
 * the plane is swept from the pivot at inclinations ``theta`` in the up-slope
   direction until it daylights on the ground surface;
-* each candidate is a two-point :class:`~slidevibes.geometry.PolylineSurface`,
+* each candidate is a two-point :class:`~brink.geometry.PolylineSurface`,
   sliced and analysed by Janbu (force equilibrium, which is exact for any
   surface), with the reinforcement resolved at the slip-surface crossing.
 
@@ -27,10 +27,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from slidevibes.geometry import Ground, PolylineSurface
-from slidevibes.lem import (build_slices, janbu_corrected, janbu_simplified,
+from brink.geometry import Ground, PolylineSurface
+from brink.lem import (build_slices, janbu_corrected, janbu_simplified,
                             surface_ground_interval)
-from slidevibes.reinforcement import apply_supports, resolve
+from brink.reinforcement import apply_supports, resolve
 
 
 @dataclass

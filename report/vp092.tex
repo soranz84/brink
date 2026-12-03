@@ -4,20 +4,20 @@
 \usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
 \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small SlideVibes verification report VRP-092}
+\fancyhead[L]{\small brink verification report VRP-092}
 \fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
 \definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
 \newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}
 \newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}
 \newcommand{\nay}{\textbf{not modelled}}
 
-\title{\textbf{SlideVibes Verification Report VRP-092}\\[4pt]
+\title{\textbf{brink Verification Report VRP-092}\\[4pt]
 \large Verification Problem \#92: Retaining wall, (3) materials, geotextile}
-\author{SlideVibes project}\date{\today}
+\author{brink project}\date{\today}
 \begin{document}\maketitle\thispagestyle{fancy}\sloppy
 
 \begin{abstract}\noindent
-This report verifies SlideVibes against \emph{Slide} Verification Problem \#92.
+This report verifies brink against \emph{Slide} Verification Problem \#92.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#092-\allowbreak{}1 (circular).slim} and analysed independently.
 Bishop's factor of safety is 1.0386 against the published 1.037 --- \pass.
 Spencer gives 1.1326 against 1.111.
@@ -47,14 +47,14 @@ Seismic coefficient & none \\
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figs/problems/vp092.pdf}
-\caption{The published model of Verification Problem \#92: the material regions are those of the model's own mesh;  the governing slip surface found by SlideVibes is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
+\caption{The published model of Verification Problem \#92: the material regions are those of the model's own mesh;  the governing slip surface found by brink is drawn with its slice discretisation.  A water table, tension crack or reinforcement element appears where the model has one.}
 \end{figure}
 
 \section{Results}
 Each stated circle was evaluated directly, with no search.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
-Method & Published & SlideVibes & $\Delta$ & Verdict \\ \midrule
+Method & Published & brink & $\Delta$ & Verdict \\ \midrule
 Bishop simplified & 1.037 & 1.0386 & +0.0016 & \pass \\
 Ordinary/Fellenius & -- & 1.0582 & -- & -- \\
 Spencer & 1.111 & 1.1326 & +0.0216 & \flag \\
@@ -85,11 +85,11 @@ Janbu corrected & -50.140 & 66.132 & 82.223 \\
 
 \section{Other model files supplied for this problem}
 \begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
-\texttt{slope stability \#092-\allowbreak{}2 (non-\allowbreak{}circular).slim} & ok & Bishop 1.1606 (analysed) \\
+\texttt{slope stability \#092-\allowbreak{}2 (non-\allowbreak{}circular).slim} & ok & Bishop 1.0388 (analysed) \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with SlideVibes.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by SlideVibes' own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S92.

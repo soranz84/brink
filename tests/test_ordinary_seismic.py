@@ -4,15 +4,15 @@ is resolved normal to its base, so on a dry slice N = W cos(a) - kh W sin(a)
 
 Before 2 Dec 2026 kh entered only the driving moment; Slide's #051
 (Table 51.2, kh = 0.1) gives Ordinary 1.145, this form 1.1447, the former
-1.1801 (see slidevibes.lem._seismic_normal).
+1.1801 (see brink.lem._seismic_normal).
 """
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.lem import build_slices, fellenius_solve
+from brink import Circle, Ground, Material, Region
+from brink.lem import build_slices, fellenius_solve
 
 SURFACE = [(20.0, 25.0), (30.0, 25.0), (50.0, 35.0), (70.0, 35.0)]
 CIRCLE = Circle(29.104, 55.527, 30.527)

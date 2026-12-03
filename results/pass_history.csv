@@ -44,5 +44,6 @@ time,batch,problems_passing,comparisons_passing
 2026-12-03T13:57,batch_2026-12-02f_speed2.json,93,210
 2026-12-03T13:57,batch_2026-12-02g_review.json,94,212
 2026-12-03T13:57,batch_2026-12-03h_supports.json,96,215
-2026-12-03T14:54,batch.json,96,215
 2026-12-03T14:54,batch_2026-12-03i_walls.json,96,215
+2026-12-03T16:19,batch.json,95,214
+2026-12-03T16:19,batch_2026-12-03j_noncirc.json,95,214

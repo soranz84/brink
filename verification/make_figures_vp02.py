@@ -11,9 +11,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.geometry import circle_ground_interval
-from slidevibes.lem import truncate_at_crack
+from brink import Circle, Ground, Material, Region
+from brink.geometry import circle_ground_interval
+from brink.lem import truncate_at_crack
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = json.loads((ROOT / "results" / "vp02.json").read_text())
@@ -51,7 +51,7 @@ def fig_geometry():
 
     ground = make_ground()
     for label, (xc, yc, R, style) in {
-        "SlideVibes critical (Bishop)": (RES["refined"]["center"][0], RES["refined"]["center"][1],
+        "brink critical (Bishop)": (RES["refined"]["center"][0], RES["refined"]["center"][1],
                                          RES["refined"]["radius"], ("-", "#c0392b")),
         "Slide published critical (Bishop)": (37.562, 43.223, 20.228, ("--", "#1f5fa8")),
     }.items():
@@ -93,9 +93,9 @@ def fig_fos_curve():
     ground = make_ground()
     gx = 31.0 + np.round((37.562 - 31.0) / 0.8) * 0.8
     gy = 34.0 + np.round((43.223 - 34.0) / 0.75) * 0.75
-    from slidevibes.gridsearch import radii_for_center
-    from slidevibes.lem import build_slices, bishop
-    from slidevibes.lem import truncate_at_crack, crack_loads
+    from brink.gridsearch import radii_for_center
+    from brink.lem import build_slices, bishop
+    from brink.lem import truncate_at_crack, crack_loads
     c = np.array([gx, gy])
     radii = radii_for_center(ground, c, 11)
     fos = []

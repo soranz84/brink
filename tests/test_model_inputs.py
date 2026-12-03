@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Ground, Material, Region
-from slidevibes.geometry import PolylineSurface
-from slidevibes.slimmodel import direction_sign
+from brink import Ground, Material, Region
+from brink.geometry import PolylineSurface
+from brink.slimmodel import direction_sign
 
 
 def test_direction_sign_mapping():
@@ -51,7 +51,7 @@ def test_end_inside_the_soil_is_still_extended():
 def test_ponded_length_detects_water_above_ground():
     """A reservoir over the toe is detected; a water table inside the slope is not."""
     from dataclasses import replace
-    from slidevibes.geometry import ponded_length
+    from brink.geometry import ponded_length
 
     surf = [(0.0, 10.0), (10.0, 10.0), (20.0, 0.0), (40.0, 0.0)]
     poly = surf + [(40.0, -10.0), (0.0, -10.0)]
@@ -66,7 +66,7 @@ def test_ponded_length_detects_water_above_ground():
 
 def test_infinite_strength_zone_excludes_crossing_surfaces():
     """A base inside an excluded (bedrock) region is detected; one along its top is not."""
-    from slidevibes.geometry import crosses_excluded
+    from brink.geometry import crosses_excluded
 
     soil = Region(Material("s", 20.0, 10.0, 25.0),
                   np.array([(0.0, 0.0), (40.0, 0.0), (40.0, 10.0), (0.0, 10.0)]))

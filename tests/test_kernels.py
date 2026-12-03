@@ -1,6 +1,6 @@
 """The compiled Morgenstern--Price kernels agree with the Python loops.
 
-The kernels (slidevibes/_kernels.py) perform the same operations in the same
+The kernels (brink/_kernels.py) perform the same operations in the same
 order as lem._march_flat_py / lem._E_vec_py; agreement is required to 1e-12
 relative (round-off), and degenerate marches must be flagged identically.
 """
@@ -9,7 +9,7 @@ import math
 import numpy as np
 import pytest
 
-from slidevibes import Circle, lem, _kernels
+from brink import Circle, lem, _kernels
 
 
 def _arrays(seed, n=30):
@@ -177,7 +177,7 @@ def test_bishop_janbu_fellenius_identical_with_and_without_kernels(python_only):
     import sys, pathlib
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     from test_vp03 import make_ground
-    from slidevibes.geometry import circle_ground_interval
+    from brink.geometry import circle_ground_interval
     g = make_ground()
     rng = np.random.default_rng(5)
     for _ in range(60):
@@ -202,7 +202,7 @@ def test_kernels_run_after_reload_from_cache():
     """A fresh interpreter loads the kernels from numba's on-disk cache.  A
     recursive kernel crashed exactly there (access violation, 29 Nov 2026)."""
     import subprocess, sys, pathlib
-    code = ("import numpy as np; from slidevibes import _kernels as K; "
+    code = ("import numpy as np; from brink import _kernels as K; "
             "a = np.linspace(0.5, 1.0, 40); "
             "r = K.bishop_iter(a, a * 0.3, a * 0.5, a * 50, a * 3, a * 0.0, 100.0, 1.0, 1e-12, 500, 1e-6); "
             "s = K.np_sum(np.arange(300.0)); print(r[0], s)")
@@ -221,7 +221,7 @@ def test_geometry_kernels_identical(python_only):
     import sys, pathlib
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     from test_vp03 import make_ground
-    from slidevibes.geometry import circle_ground_interval
+    from brink.geometry import circle_ground_interval
     g = make_ground()
     rng = np.random.default_rng(21)
     x0, x1, y0, y1 = g.x_min, g.x_max, g.base_y, g.y_max
@@ -254,7 +254,7 @@ def test_polyline_boundary_breaks_identical(python_only):
     import sys, pathlib
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     from test_vp03 import make_ground
-    from slidevibes.geometry import PolylineSurface
+    from brink.geometry import PolylineSurface
     g = make_ground()
     rng = np.random.default_rng(23)
     x0, x1, y0, y1 = g.x_min, g.x_max, g.base_y, g.y_max
@@ -311,7 +311,7 @@ def test_general_bishop_identical_with_and_without_kernels(python_only):
     from dataclasses import replace
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
     from test_vp03 import make_ground
-    from slidevibes.geometry import circle_ground_interval
+    from brink.geometry import circle_ground_interval
     g = make_ground()
     rng = np.random.default_rng(7)
     n_ok = n_fail = 0

@@ -976,9 +976,9 @@ def build_slices(
 ) -> SliceSet | None:
     """Discretise the sliding mass above ``circle`` into vertical slices.
 
-    ``circle`` may be a :class:`~slidevibes.geometry.Circle` or any surface with
+    ``circle`` may be a :class:`~brink.geometry.Circle` or any surface with
     a ``y_lower(x)`` method, in particular a
-    :class:`~slidevibes.geometry.PolylineSurface`.  Everything below the surface
+    :class:`~brink.geometry.PolylineSurface`.  Everything below the surface
     is surface-agnostic: the base of a slice is the chord between the surface at
     the slice edges, which is the same construction in both cases.
     """

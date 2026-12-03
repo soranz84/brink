@@ -22,8 +22,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.lem import (PointLoad, bishop, build_slices, fellenius, janbu_corrected,
+from brink import Circle, Ground, Material, Region
+from brink.lem import (PointLoad, bishop, build_slices, fellenius, janbu_corrected,
                             morgenstern_price, ponded_loads)
 
 G, GW, C, PHI = 20.0, 9.81, 10.0, 30.0

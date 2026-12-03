@@ -1,10 +1,10 @@
-"""Water-pressure grid interpolation (slidevibes/poregrid.py), against the
+"""Water-pressure grid interpolation (brink/poregrid.py), against the
 definitions in the Slide2 help and an independent implementation."""
 import numpy as np
 import pytest
 from scipy.interpolate import RBFInterpolator
 
-from slidevibes.poregrid import PoreGrid, ThinPlateSpline, inverse_distance
+from brink.poregrid import PoreGrid, ThinPlateSpline, inverse_distance
 
 RNG = np.random.default_rng(3)
 PTS = RNG.uniform(0, 20, (40, 2))
@@ -76,7 +76,7 @@ def test_repeated_points_refused():
 def test_water_table_is_a_zero_pressure_line_in_the_grid():
     """Adopted 29 Nov 2026 (reproduces Slide's #12 slice pore pressures; not
     in the Slide2 help): zero-pressure points along the water table."""
-    from slidevibes.poregrid import water_table_points
+    from brink.poregrid import water_table_points
     wt = np.array([[0.0, 10.0], [26.0, 10.0], [40.0, 10.0]])
     pts = water_table_points(wt, "pore pressure")
     assert np.all(pts[:, 2] == 0.0) and np.allclose(pts[:, 1], 10.0)

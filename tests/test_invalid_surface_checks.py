@@ -32,7 +32,7 @@ def ev072():
 
 
 def _bishop(ev, xc, yc, r):
-    from slidevibes.geometry import Circle
+    from brink.geometry import Circle
     return (ev(Circle(xc, yc, r)) or {})
 
 

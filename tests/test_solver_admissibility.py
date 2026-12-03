@@ -26,9 +26,9 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from slidevibes import Circle, Ground, Material, Region
-from slidevibes.gridsearch import CircleResult, GridSearchResult
-from slidevibes.lem import bishop, build_slices, fellenius, janbu_simplified
+from brink import Circle, Ground, Material, Region
+from brink.gridsearch import CircleResult, GridSearchResult
+from brink.lem import bishop, build_slices, fellenius, janbu_simplified
 
 SURFACE = [(20.0, 25.0), (30.0, 25.0), (50.0, 35.0), (70.0, 35.0)]
 BASE_Y = 20.0
@@ -82,7 +82,7 @@ def test_grid_best_ignores_nan_and_non_positive():
         return CircleResult(center=(0.0, 0.0), radius=1.0, n_slices=10,
                             bishop=fb, fellenius=fb, spencer=fb, gle=fb)
 
-    from slidevibes.gridsearch import GridSpec
+    from brink.gridsearch import GridSpec
     res = GridSearchResult(spec=GridSpec(0, 1, 0, 1, 1, 1, 1, 10))
     res.records = [rec(-2.77e18), rec(float("nan")), rec(0.0), rec(-7.7),
                    rec(float("inf")), rec(1.25), rec(1.40)]
@@ -95,7 +95,7 @@ def test_grid_best_ignores_nan_and_non_positive():
 def test_collapse_onto_trivial_root_is_nan(slices, solver):
     # a cohesionless mass with negligible friction: the iteration converges to
     # F ~ 0, which is the trivial fixed point, not a factor of safety
-    from slidevibes.lem import F_TRIVIAL
+    from brink.lem import F_TRIVIAL
     dry = replace(slices, cohesion=np.zeros_like(slices.cohesion),
                   tan_phi=np.full_like(slices.tan_phi, 1e-12))
     f = solver(dry)
@@ -129,7 +129,7 @@ def test_report_shows_admissible_values_of_any_magnitude():
 # ---------------------------------------------------------------------------
 # Structured solver status: every failure says *why*
 # ---------------------------------------------------------------------------
-from slidevibes.lem import (STATUS_MESSAGES, SolveStatus, bishop_solve,  # noqa: E402
+from brink.lem import (STATUS_MESSAGES, SolveStatus, bishop_solve,  # noqa: E402
                             fellenius_solve, janbu_corrected_solve,
                             janbu_simplified_solve, morgenstern_price_solve)
 

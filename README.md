@@ -1,4 +1,7 @@
-# SlideVibes
+# brink
+
+(Called SlideVibes until 3 December 2026; the Python package is now `brink`,
+the distribution `brink-slope`.)
 
 An open-source limit-equilibrium (LEM) slope-stability engine, built from scratch
 and verified against the published verification problems of commercial software.
@@ -13,10 +16,14 @@ homogeneous slope); see `report/` for the verification report.
 ## What is here
 
 ```
-slidevibes/           the package
+brink/           the package
   geometry.py        ground surface, materials, circular trial surfaces
   lem.py             Fellenius, Bishop simplified, Morgenstern-Price (Spencer / GLE)
   gridsearch.py      Slide-style centre-grid + radius search for the critical circle
+  model.py           YAML input: loading and validation (schema/model.schema.json)
+  analysis.py        runs a model; results with status, settings, warnings, hash
+  cli.py             `brink validate | run | schema`
+  examples/          models in brink's input format (our own re-encodings)
 verification/
   run_vp01.py        reproduces Slide Verification Problem #1 end-to-end
   run_vp02.py        reproduces Slide Verification Problem #2 (tension crack)
@@ -35,6 +42,70 @@ pip install -e .[fast]     # optional: numba-compiled Spencer/GLE kernels
 python -m pytest tests/ -q
 python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
 ```
+
+### Command line (input format 0.1)
+
+brink's native input is a YAML file validated against a JSON Schema
+(`brink/schema/model.schema.json`; print it with `brink schema`). Every
+command writes JSON, so an agent can read it:
+
+```bash
+brink validate brink/examples/acads_1a.yaml     # every problem found, with where and how to fix it
+brink plot brink/examples/acads_1a.yaml -o model.png                     # the input
+brink run brink/examples/acads_1a.yaml -o result.json --figure result.png
+cat model.json | brink run -              # the model from stdin (YAML or JSON)
+```
+
+The same operations as a library, with the same JSON-shaped answers and no
+exceptions on invalid input:
+
+```python
+import brink.api as b
+report = b.validate(model)               # model: dict, YAML text or a path
+result = b.run(model)                    # {"status": ..., "results": {...}, ...}
+b.plot(model, result, "result.png")      # figure of the model and the result
+```
+
+Figures (`pip install -e .[plot]`) show the material regions with their
+properties, the water table, the search grid, each method's critical circle
+with its factor of safety, the slices of the governing one, the status and
+the input hash.
+
+A result gives, for each method, the factor of safety **only if the solver
+converged** (otherwise `null` with the status and a plain-language message),
+the critical surface, the search statistics, the settings used, warnings
+(e.g. a critical centre on the edge of the search grid), the brink version
+and the SHA-256 of the input file. Exit codes: 0 all methods converged,
+1 invalid input, 2 some method did not converge, 3 internal error.
+
+Format 0.1 covers SI units, a ground polyline, Mohr–Coulomb materials in
+polygonal regions, a water table or r_u, and circular slip surfaces (one
+circle or a grid search) with Ordinary, Bishop, Janbu corrected, Spencer and
+GLE (half-sine). Non-circular surfaces, loads, supports and the other
+features of the engine are not in the format yet.
+
+### MCP server
+
+`brink mcp` serves the same operations over the Model Context Protocol
+(stdio), so an agent calls brink as tools: `brink_schema`, `brink_validate`,
+`brink_plot_model` (PNG of the input) and `brink_run` (result JSON and a PNG
+of the result). The server's instructions and the resource `brink://skill`
+carry the reporting rules; `brink://examples/acads_1a` is an example model.
+
+```bash
+pip install -e .[mcp]
+claude mcp add brink -- brink mcp                # Claude Code
+```
+
+Other MCP clients start the command `brink mcp` (or `python -m brink mcp`).
+
+### Agent skill
+
+`skills/brink/SKILL.md` teaches an LLM agent to use brink: collect the
+inputs (never invent soil data), write and validate the model, run it, check
+convergence and warnings, and report the result with its status, settings,
+input hash and limitations. Install it by copying `skills/brink` to
+`~/.claude/skills/brink` (personal) or `.claude/skills/brink` (project).
 
 numba is optional. With it, the Morgenstern–Price slice march, the λ scan and
 the λ root (Brent's method, ported from SciPy's BSD-licensed `brentq`) run as
@@ -78,7 +149,7 @@ against `scipy.optimize.brentq` itself).
 
 **VP1 — ACADS 1(a), homogeneous slope** (detailed study of 25 Nov 2026: `report/progress-2026-11-25-vp01.pdf`; current result: `report/vp001.pdf`)
 
-| Method (published) | SlideVibes | Δ |
+| Method (published) | brink | Δ |
 |---|---|---|
 | Bishop 0.987 | 0.9864 | −0.0006 |
 | Spencer 0.986 | 0.9856 | −0.0004 |
@@ -88,7 +159,7 @@ against `scipy.optimize.brentq` itself).
 
 **VP2 — ACADS 1(b), water-filled tension crack** (detailed study of 25 Nov 2026: `report/progress-2026-11-25-vp02.pdf`; current result: `report/vp002.pdf`)
 
-| Method (published) | SlideVibes | Δ |
+| Method (published) | brink | Δ |
 |---|---|---|
 | Bishop 1.596 | 1.5948 (grid 1.5939) | −0.001 |
 | Spencer 1.592 | 1.5908 | −0.001 |
@@ -97,7 +168,7 @@ against `scipy.optimize.brentq` itself).
 
 **VP3 — ACADS 1(c), three-layer slope** (detailed study of 25 Nov 2026: `report/progress-2026-11-25-vp03.pdf`; current result: `report/vp003.pdf`)
 
-| Method (published) | SlideVibes | Δ |
+| Method (published) | brink | Δ |
 |---|---|---|
 | Bishop 1.405 | 1.4038 (grid 1.4074) | −0.001 |
 | Spencer 1.375 | 1.3736 | −0.001 |
@@ -119,7 +190,7 @@ quantity and never ran; since 27 Nov 2026 it runs and records a tensile N' as a
 ## Verification campaign against the Rocscience Slide2 set
 
 `verification/run_slim_batch.py` reads the published `.slim` model files and
-drives SlideVibes from the same numerical inputs Slide used (vertices,
+drives brink from the same numerical inputs Slide used (vertices,
 triangulated materials, water table, grid box, radius increment).  All results
 live in one folder, `report/`: `overview.pdf` is the campaign summary with the
 problem-by-problem ledger (each row links to its report), `vpNNN.pdf` is one
@@ -168,7 +239,7 @@ reinforced ones, #85–#94, went to a planar-wedge sweep instead; withdrawn.)
 Slide's search method is read from the `circularsearch:` key
 (`SlimModel.circular_search`).
 
-**Auto Refine search.** `slidevibes/autorefine.py` implements Slide's
+**Auto Refine search.** `brink/autorefine.py` implements Slide's
 circular Auto Refine search as its online help documents it (equal divisions
 along the slope, circles through division midpoints with tangent angles at
 k/n of the chord-to-vertical range, best 50 % of divisions kept per
@@ -247,7 +318,7 @@ fallback.  The guess was wrong on 35 of the 250 models before 27 Nov 2026.  Befo
 
 ## Non-circular slip surfaces
 
-`slidevibes.geometry.PolylineSurface` is a general slip surface: slices are cut
+`brink.geometry.PolylineSurface` is a general slip surface: slices are cut
 vertically and each base is the chord between the surface's two points at the
 slice edges, exactly as for a circle, so the slice machinery is shared.
 
@@ -276,5 +347,5 @@ the MIT license. Verification targets values *published* in the Rocscience
 Slide2 Slope Stability Verification Manual (© Rocscience Inc., 2022); the manual itself is
 not redistributed here. Numerical methods are from the primary literature
 (Fellenius 1936; Bishop 1955; Morgenstern & Price 1965; Spencer 1967), see the
-report's bibliography. SlideVibes is an independent implementation and is not
+report's bibliography. brink is an independent implementation and is not
 affiliated with Rocscience Inc. or with the ACADS survey authors.

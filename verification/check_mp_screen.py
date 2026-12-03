@@ -22,9 +22,9 @@ MODELS = ROOT.parent / "Slope Stability Verification"
 def check(tag: str) -> dict:
     import numpy as np
     sys.path.insert(0, str(ROOT))
-    from slidevibes.gridsearch import GridSpec, grid_search
-    from slidevibes.slim import read_slim
-    from slidevibes.slimmodel import build_ground
+    from brink.gridsearch import GridSpec, grid_search
+    from brink.slim import read_slim
+    from brink.slimmodel import build_ground
     from verification.run_slim_batch import MP_SCREEN
     m = read_slim(str(MODELS / f"slope stability {tag}.slim"))
     g = build_ground(m)

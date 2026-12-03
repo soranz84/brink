@@ -1,8 +1,8 @@
 """Exact support/polyline crossing against the sampled reference (30 Nov 2026)."""
 import numpy as np
 
-from slidevibes.geometry import PolylineSurface
-from slidevibes.reinforcement import (_segment_crossing, _segment_crossing_sampled)
+from brink.geometry import PolylineSurface
+from brink.reinforcement import (_segment_crossing, _segment_crossing_sampled)
 
 
 class _OnlyYLower:

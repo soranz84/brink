@@ -3,19 +3,36 @@
 \usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
 \usepackage[colorlinks=true,linkcolor=black]{hyperref}
 \definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
-\title{\textbf{SlideVibes: verification campaign against the Rocscience Slide2 set}\\[4pt]
+\title{\textbf{brink: verification campaign against the Rocscience Slide2 set}\\[4pt]
 \large overview and problem-by-problem ledger}
-\author{SlideVibes project}\date{\today}
+\author{brink project}\date{\today}
 \begin{document}
 \maketitle
 \sloppy
 
 \section{What this is}
 
+\emph{Name.}  The engine was called SlideVibes until 3 December 2026 and is
+now \textbf{brink} (Python package \texttt{brink}, distribution
+\texttt{brink-slope}).  Progress reports dated before the rename keep the
+old name; the numerics are unchanged by the rename (full test suite rerun
+after it).
+
+\emph{Interface.}  brink is driven by an agent through its own input format
+(YAML, JSON Schema, version 0.1: circular surfaces, Mohr--Coulomb regions,
+water table or $r_u$), a command line (\texttt{brink validate | run | plot |
+schema}), a library (\texttt{brink.api}) and an MCP server (\texttt{brink
+mcp}); results always carry the solver status, warnings, settings, version
+and input hash, and figures show the model and the result.  An agent skill
+(\texttt{skills/brink}) teaches honest reporting.  The verification
+campaign below drives the engine from Slide's model files through an
+importer; ACADS 1(a) through brink's own format reproduces the published
+values within 0.06\,\% (\texttt{progress-2026-12-03c.pdf}).
+
 The verification set is the 111-problem Rocscience Slide2 Slope Stability
 Verification Manual.  Instead of reconstructing each model from a drawing, this
 campaign reads the \emph{published model files} (\texttt{.slim}, a ZIP archive
-holding a plain-text model description) and drives SlideVibes from the same
+holding a plain-text model description) and drives brink from the same
 numerical inputs Slide used: the same vertices, the same triangulated material
 assignment, the same unit weights, the same water table, the same centre grid
 and the same number of radii per centre.
@@ -36,7 +53,7 @@ Section~\ref{sec:ledger}) and the dated progress reports
 Generated from \texttt{results/slim/batch.json} by
 \texttt{verification/coverage\_stats.py}, using the ledger's own rules (one
 primary model file per problem; a comparison needs a published value and an
-admissible SlideVibes value; methods Bishop, Spencer, GLE, Janbu corrected,
+admissible brink value; methods Bishop, Spencer, GLE, Janbu corrected,
 Janbu simplified and Ordinary; the last two since 1 December 2026 (d), when
 published values filed under another key were found never to have been
 compared).
@@ -161,7 +178,7 @@ They are reported, not hidden.  Six classes:
   \#73 (Bradwell) our search found a circle in the Marsh Clay at 1.167 that
   Slide does not report (\texttt{progress-2026-11-27c.pdf}).  Slide's solved
   file showed why: the model's search sets a \emph{Minimum Depth} of 20\,ft,
-  a documented filter that SlideVibes did not apply.  With it, Bishop gives
+  a documented filter that brink did not apply.  With it, Bishop gives
   1.7534 against 1.762 (\texttt{progress-2026-12-01a.pdf}).
 \item \textbf{Geometry this builder mis-reduces.}  The dam and embankment
   sections (\#6, \#65--\#68, \#80, \#83) involve interior boundaries and stepped
@@ -184,7 +201,8 @@ They are reported, not hidden.  Six classes:
   answers (question 30).  \#73 and \#74 agree with Slide on every circle
   Slide analysed (within 0.5\,\%) and differ only in the Auto Refine search;
   \#9 differs on short steep surfaces in a thin weak layer (non-circular
-  slicing, question 14).  41 comparisons remain flagged (batch h, 3 Dec);
+  slicing, question 14).  42 comparisons remain flagged (batch j, 3 Dec;
+  41 in batch h, \#063 Spencer since lost by search noise);
   Janbu concerns only \#9, \#14, \#15, \#73, \#74 (\#48 and \#49 pass
   since the Janbu support rule below), the rest is Spencer/GLE (mostly the
   reinforced walls \#85--\#94), \#51 Corps \#2, \#58 Lowe--Karafiath and
@@ -351,14 +369,21 @@ micro-pile support rules and the invalid-surface checks (batch h), 96
 problems and 215 of 256 (\texttt{progress-2026-12-03.pdf}); unchanged after
 the Spencer/GLE passive-support rule (batch i), which moved the secondary
 non-circular wall files from 3 to 5 of 30 passing comparisons
-(\texttt{progress-2026-12-03b.pdf}).  Spencer and GLE on the non-circular
+(\texttt{progress-2026-12-03b.pdf}); after the path-search start points on
+the slope surface and per-method random streams (batch j), 95 problems and
+214 of 256 (\#063 Spencer lost by search noise, $+0.53$\,\%), and 48 of 116
+non-circular comparisons (44 before; \texttt{progress-2026-12-03c.pdf}).
+Spencer and GLE on the non-circular
 reinforced walls found surfaces at about half of Bishop until 2 December
 2026: they were concave surfaces made by our optimiser, which the models'
 Convex Surfaces Only and Maximum Concave Angle settings exclude (now
-applied).  With the Spencer/GLE rule \#087-2 and \#094-2 Spencer are within
-0.6\,\% of the manual; our path search still does not reach Slide's critical
-surfaces on several walls (Bishop 5--13\,\% high on five of eight), so these
-values stay flagged.  The
+applied).  Since the path search starts on the slope surface (vertical wall
+faces included; Slide's \#090-2 and \#093-2 critical surfaces all start on
+the face), Bishop on the walls \#087-2 to \#094-2 is within 1\,\% of the
+manual (before: 5--13\,\% high).  On models without a convexity setting the
+optimiser can still reach strongly concave surfaces with spurious
+Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; open, decision
+pending).  The
 published Spencer/GLE minima of the circular \#087 and \#094 are where Slide
 happens to converge: near the Bishop minimum Slide's Spencer converged on 3
 and 1 of about 1300 circles, its GLE on none (solved files, 1 December
@@ -448,6 +473,11 @@ its ``surface altering'' optimisation (not implemented). \\
 depending on the seed, always a tiny toe circle; our engine matches each
 within 0.04\,\%; our search places fewer circles at the toe (sampling rule
 undocumented, question 10). \\
+\#090-2, \#093-2 (3 Dec) & surface by surface brink equals Slide (Bishop
+median $-0.01$/$-0.03$\,\%); all of Slide's critical surfaces start on the
+vertical wall face, which brink's path search could not draw (start $x$
+uniform): start points now drawn along the slope surface (help: ``on the
+slope surface''; adopted; question 35). \\
 \bottomrule\end{tabular}\end{center}
 
 \begin{figure}[ht]
@@ -471,9 +501,9 @@ the surface is non-circular.
 \section{Provenance}
 
 The \texttt{.slim} model files are Rocscience's material and are not
-redistributed with SlideVibes.  They were read at run time from a user-supplied
+redistributed with brink.  They were read at run time from a user-supplied
 directory; only the numerical inputs they contain were used, and every analysis
-was performed by SlideVibes' own code.  The manual's published factors of
+was performed by brink's own code.  The manual's published factors of
 safety are cited, not copied.
 
 \end{document}

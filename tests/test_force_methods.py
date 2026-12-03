@@ -3,8 +3,8 @@ Engineers #1/#2, Lowe-Karafiath; 30 Nov 2026)."""
 import numpy as np
 import pytest
 
-from slidevibes import lem
-from slidevibes.geometry import Circle, Ground, Material, Region, circle_ground_interval
+from brink import lem
+from brink.geometry import Circle, Ground, Material, Region, circle_ground_interval
 
 
 def _slope(flip=1):

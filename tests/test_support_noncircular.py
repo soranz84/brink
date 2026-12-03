@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slidevibes import Circle
-from slidevibes.geometry import Ground, Material, PolylineSurface, Region
-from slidevibes.reinforcement import Support, _resisting_sense, resolve
+from brink import Circle
+from brink.geometry import Ground, Material, PolylineSurface, Region
+from brink.reinforcement import Support, _resisting_sense, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "verification"))
@@ -92,7 +92,7 @@ def test_specified_surface_bishop_matches_slide_091_2(name, bishop):
     """Slide's Bishop on the specified surface: 2.5163 with the two lowest
     geosynthetic layers (crossed just behind the face), 2.41144 without the
     reinforcement.  Before 2 Dec 2026: 2.3546 with the reinforcement."""
-    from slidevibes import lem
+    from brink import lem
     g, ev = _evaluator(name)
     s = PolylineSurface(SPECIFIED)
     v = ev(s, lem.surface_ground_interval(g, s))
@@ -103,7 +103,7 @@ def test_bishop_on_slides_critical_surfaces_091_2():
     """Moment form about the axis on Slide's three critical surfaces (rebuilt
     from its slice output): Bishop 0.7746 (2 layers), 0.845 and 0.858 (14)."""
     import zipfile
-    from slidevibes import lem
+    from brink import lem
     g, ev = _evaluator("")
     z = zipfile.ZipFile(RUNS / "slope stability #091-2 (non-circular).slim")
     L = z.read([n for n in z.namelist() if n.endswith(".s01")][0]).decode("latin-1").splitlines()
@@ -175,7 +175,7 @@ def test_one_layer_surface_A_091_2(name, bishop, spencer):
     passive split (+0.0320 vs Slide +0.0308).  GLE (Slide 2.59087, ours
     2.5798, -0.43 %) is not tested: how Slide enters a passive support in GLE
     is open (support question 18)."""
-    from slidevibes import lem
+    from brink import lem
     g, ev = _evaluator(name)
     s = PolylineSurface(SURFACE_A)
     v = ev(s, lem.surface_ground_interval(g, s))
@@ -204,7 +204,7 @@ def test_concave_angle_and_optimiser_limit_from_the_model():
     """Slide2 help (Block/Path Search, Optimize Surfaces): non-convex = an
     external angle below 180 deg; #091-2 sets Convex Surfaces Only for the
     path search and Use checks + Maximum Concave Angle 2 deg."""
-    from slidevibes.pathsearch import max_concave_angle, optimize_concave_limit
+    from brink.pathsearch import max_concave_angle, optimize_concave_limit
     bowl = np.array([[0, 5], [2, 3], [5, 2.5], [8, 4], [9, 8]], float)
     assert max_concave_angle(bowl) == 0.0
     kink = np.array([[6, 8.4], [8, 8.45], [11, 8.95], [14, 9.15]], float)  # surface B
@@ -213,7 +213,7 @@ def test_concave_angle_and_optimiser_limit_from_the_model():
     p = RUNS / "slope stability #091-2 (non-circular).slim"
     if not p.exists():
         pytest.skip("solved Slide file not available")
-    from slidevibes.slim import read_slim
+    from brink.slim import read_slim
     m = read_slim(str(p))
     assert optimize_concave_limit(m, True) == 2.0
     assert optimize_concave_limit(m, False) is None

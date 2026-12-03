@@ -177,3 +177,816 @@
   doi     = {10.1016/j.compgeo.2024.106849},
   comment = {DOI, volume and article number found in a review's reference list; exact title and author first names not verified}
 }
+
+
+% --- from the slip project's verified bibliography
+@article{duncan1996state,
+  author  = {Duncan, J. M.},
+  title   = {State of the art: limit equilibrium and finite-element analysis of
+             slopes},
+  journal = {Journal of Geotechnical Engineering, ASCE},
+  volume  = {122},
+  number  = {7},
+  pages   = {577--596},
+  year    = {1996}
+}
+
+@article{griffiths1999slope,
+  author  = {Griffiths, D. V. and Lane, P. A.},
+  title   = {Slope stability analysis by finite elements},
+  journal = {G{\'e}otechnique},
+  volume  = {49},
+  number  = {3},
+  pages   = {387--403},
+  year    = {1999},
+  doi     = {10.1680/geot.1999.49.3.387}
+}
+
+@article{hasofer1974exact,
+  author  = {Hasofer, A. M. and Lind, N. C.},
+  title   = {Exact and invariant second-moment code format},
+  journal = {Journal of the Engineering Mechanics Division, ASCE},
+  volume  = {100},
+  pages   = {111--121},
+  year    = {1974}
+}
+
+@article{jafariasl2027llm,
+  author  = {Jafari-Asl, Jafar and Dong, You and Spyridis, Panagiotis},
+  title   = {Large language models as knowledge-guided proposers for
+             reliability-based design optimization of truss structures},
+  journal = {Advances in Engineering Software},
+  volume  = {224},
+  pages   = {104344},
+  year    = {2027},
+  doi     = {10.1016/j.advengsoft.2026.104344}
+}
+
+@article{jiang2026generative,
+  author  = {Jiang, Zhonglin and Gao, Shenghan and Tang, Qian and Wang, Zequn and
+             Liu, Yu and Huang, Hong-Zhong},
+  title   = {Generative Reliability-Based Design Optimization Using In-Context
+             Learning Capabilities of Large Language Models},
+  journal = {Journal of Mechanical Design},
+  volume  = {148},
+  number  = {2},
+  year    = {2026},
+  doi     = {10.1115/1.4069598},
+  note    = {Published online 23 September 2025; issue of February 2026}
+}
+
+@article{liu2026agent,
+  author  = {Liu, Jiachen and Geng, Ziheng and Cao, Ran and Cheng, Lu and
+             Bocchini, Paolo and Cheng, Minghui},
+  title   = {A large language model-empowered agent for reliable and robust
+             structural analysis},
+  journal = {Structure and Infrastructure Engineering},
+  pages   = {1--16},
+  year    = {2026},
+  doi     = {10.1080/15732479.2026.2630123}
+}
+
+@misc{en1990,
+  author = {{CEN}},
+  title  = {{EN 1990: Eurocode --- Basis of structural design}},
+  year   = {2002},
+  note   = {Annex C gives the recommended target reliability index and Annex B
+            the relation between $\beta$ and the probability of failure; the value
+            used here, $\beta=3.8$, is the recommendation for reliability class RC2
+            (consequence class CC2) over a 50-year reference period}
+}
+
+@article{powell1994,
+  author  = {Powell, M. J. D.},
+  title   = {A direct search optimization method that models the objective and
+             constraint functions by linear interpolation},
+  journal = {Advances in Optimization and Numerical Analysis},
+  editor  = {Gomez, S. and Hennart, J.-P.},
+  pages   = {51--67},
+  year    = {1994},
+  publisher = {Kluwer},
+  doi     = {10.1007/978-94-015-8330-5_4}
+}
+
+@techreport{lazarte2015soil,
+  author      = {Lazarte, C. A. and Robinson, H. and G{\'o}mez, J. E. and Baxter, A. and Cadden, A. and Berg, R.},
+  title       = {Soil Nail Walls --- Reference Manual},
+  institution = {Federal Highway Administration},
+  type        = {Geotechnical Engineering Circular No.~7},
+  number      = {FHWA-NHI-14-007},
+  year        = {2015},
+  note        = {Section 5.2.1d and Fig.~5.7: the maximum nail load is the least of the pullout, tendon and facing resistances.}
+}
+
+@techreport{taylor2017limit,
+  author      = {Taylor, T. and Collin, J. and Berg, R.},
+  title       = {Evaluation of Limit Equilibrium Analysis Methods for Design of Soil Nail Walls},
+  institution = {Federal Highway Administration},
+  number      = {FHWA-NHI-17-068},
+  year        = {2017},
+  note        = {Thirteen wall cases in SNAP-2, SNAIL and Slide; differences of 3--10~\% are expected between programs, up to 60~\% on one group.}
+}
+
+% --- verified literature (lit_candidates.bib, 3 Dec 2026)
+@article{Kumar2024GPT,
+  author  = {Kumar, Krishna},
+  title   = {Geotechnical Parrot Tales ({GPT}): Harnessing Large Language Models in Geotechnical Engineering},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2024},
+  volume  = {150},
+  number  = {1},
+  pages   = {02523001},
+  doi     = {10.1061/JGGEFK.GTENG-11828},
+  verification    = {verified: https://api.crossref.org/works/10.1061/jggefk.gteng-11828 | relevance: early geotechnical discussion of LLM hallucination and the need for grounding, motivating an engine that reports failures explicitly}
+}
+
+
+@article{Kim2024ChatGPTMatlab,
+  author  = {Kim, Daehyun and Kim, Taegu and Kim, Yejin and Byun, Yong-Hoon and Yun, Tae Sup},
+  title   = {A {ChatGPT-MATLAB} framework for numerical modeling in geotechnical engineering applications},
+  journal = {Computers and Geotechnics},
+  year    = {2024},
+  volume  = {169},
+  pages   = {106237},
+  doi     = {10.1016/j.compgeo.2024.106237},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.compgeo.2024.106237 | relevance: closest prior work in this journal: an LLM generating and running numerical geotechnical code, contrasted with our approach of driving a pre-verified engine through tools}
+}
+
+
+@article{Wu2025FutureProofing,
+  author  = {Wu, Stephen and Otake, Yu and Mizutani, Daijiro and Liu, Chang and Asano, Kotaro and Sato, Nana and Saito, Taiga and Baba, Hidetoshi and Fukunaga, Yusuke and Higo, Yosuke and Kamura, Akiyoshi and Kodama, Shinnosuke and Metoki, Masataka and Nakamura, Tomoka and Nakazato, Yuto and Shioi, Akihiro and Takenobu, Masahiro and Tsukioka, Keigo and Yoshikawa, Ryo},
+  title   = {Future-proofing geotechnics workflows: accelerating problem-solving with large language models},
+  journal = {Georisk: Assessment and Management of Risk for Engineered Systems and Geohazards},
+  year    = {2025},
+  volume  = {19},
+  number  = {2},
+  pages   = {307--324},
+  doi     = {10.1080/17499518.2024.2381026},
+  verification    = {verified: https://api.crossref.org/works/10.1080/17499518.2024.2381026 | relevance: survey of LLM use cases in geotechnical workflows (published online 2024), context for agent-driven analysis}
+}
+
+
+@article{Chen2024LLMGeotechEducation,
+  author  = {Chen, Liuxin and Tophel, Amir and Hettiyadura, Umidu and Kodikara, Jayantha},
+  title   = {An Investigation into the Utility of Large Language Models in Geotechnical Education and Problem Solving},
+  journal = {Geotechnics},
+  year    = {2024},
+  volume  = {4},
+  number  = {2},
+  pages   = {470--498},
+  doi     = {10.3390/geotechnics4020026},
+  verification    = {verified: https://api.crossref.org/works/10.3390/geotechnics4020026 | relevance: evidence that LLMs alone make calculation errors on geotechnical problems, motivating tool use with a verified engine}
+}
+
+
+@article{Chatterjee2026LLMGeotech,
+  author  = {Chatterjee, Kaustav and Desai, Mohak and Li, Joshua},
+  title   = {Application of Large Language Models in Geotechnical Engineering: A Movement Towards Safe and Sustainable Future},
+  journal = {Geotechnics},
+  year    = {2026},
+  volume  = {6},
+  number  = {2},
+  pages   = {38},
+  doi     = {10.3390/geotechnics6020038},
+  verification    = {verified: https://api.crossref.org/works/10.3390/geotechnics6020038 | relevance: recent review of LLM applications in geotechnical engineering, including safety concerns}
+}
+
+
+@article{Einspanner2026ChatGPTCode,
+  author  = {Einsp{\"a}nner, Sophia and Taherdangkoo, Reza and Butscher, Christoph},
+  title   = {Can {ChatGPT} Generate Geotechnical Engineering Code? {A} Human-in-the-Loop Validation Study},
+  journal = {Geotechnics},
+  year    = {2026},
+  volume  = {6},
+  number  = {3},
+  pages   = {70},
+  doi     = {10.3390/geotechnics6030070},
+  verification    = {verified: https://api.crossref.org/works/10.3390/geotechnics6030070 | relevance: shows LLM-generated geotechnical code needs human validation, the problem a pre-verified engine avoids}
+}
+
+
+@article{Wong2027UMATAgent,
+  author  = {Wong, Louis Ngai Yuen and Yu, Sihao and Wang, Zhaonan},
+  title   = {A large language model-based agent for generating {ABAQUS} {UMAT} subroutines for soil plasticity models},
+  journal = {Computers and Geotechnics},
+  year    = {2027},
+  volume  = {204},
+  pages   = {108905},
+  doi     = {10.1016/j.compgeo.2026.108905},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.compgeo.2026.108905 | relevance: LLM agent for geotechnical numerical modelling in this journal (code generation rather than tool use of a verified engine)}
+}
+
+
+@inproceedings{Chai2025RAGGeotech,
+  author    = {Chai, Seok Hyeon and Chen, Ivan and Huang, Jason and Yacoub, Thamer},
+  title     = {Large Language Model for Geotechnical Engineering Applications Using Retrieval Augmented Generation},
+  booktitle = {Geotechnical Frontiers 2025},
+  publisher = {American Society of Civil Engineers},
+  year      = {2025},
+  pages     = {1--10},
+  doi       = {10.1061/9780784485989.001},
+  verification      = {verified: https://api.crossref.org/works/10.1061/9780784485989.001 | relevance: retrieval-augmented LLM for geotechnical knowledge; contrast between grounding text answers and grounding calculations in an engine}
+}
+
+
+@article{Soranzo2025LLMGrading,
+  author  = {Soranzo, Enrico},
+  title   = {Large language models for automated grading in geotechnics},
+  journal = {Machine Learning and Data Science in Geotechnics},
+  year    = {2025},
+  volume  = {1},
+  number  = {1},
+  pages   = {124--144},
+  doi     = {10.1108/MLAG-01-2025-0001},
+  verification    = {verified: https://api.crossref.org/works/10.1108/mlag-01-2025-0001 | relevance: evaluation of LLM reliability on geotechnical calculations (grading), prior work on LLM accuracy in the domain}
+}
+
+% =====================================================================
+% Theme 2: LLM agents, tool use, hallucination, MCP, agents for
+%          scientific/engineering computing
+% =====================================================================
+
+
+@inproceedings{Yao2023ReAct,
+  author    = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  title     = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  eprint    = {2210.03629},
+  archivePrefix = {arXiv},
+  verification      = {verified: https://arxiv.org/abs/2210.03629 (v3 comment: ICLR camera-ready) | relevance: the reason-act-observe loop that the agent follows when calling brink tools}
+}
+
+
+@inproceedings{Schick2023Toolformer,
+  author    = {Schick, Timo and Dwivedi-Yu, Jane and Dess{\`i}, Roberto and Raileanu, Roberta and Lomeli, Maria and Hambro, Eric and Zettlemoyer, Luke and Cancedda, Nicola and Scialom, Thomas},
+  title     = {Toolformer: Language Models Can Teach Themselves to Use Tools},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023)},
+  year      = {2023},
+  volume    = {36},
+  verification      = {verified: https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html | relevance: foundational evidence that LLMs improve by delegating computation to external tools}
+}
+
+
+@inproceedings{Patil2024Gorilla,
+  author    = {Patil, Shishir G. and Zhang, Tianjun and Wang, Xin and Gonzalez, Joseph E.},
+  title     = {Gorilla: Large Language Model Connected with Massive {APIs}},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024)},
+  year      = {2024},
+  eprint    = {2305.15334},
+  archivePrefix = {arXiv},
+  verification      = {verified: https://neurips.cc/virtual/2024/poster/93353 and https://arxiv.org/abs/2305.15334 | relevance: documents hallucinated API calls and how documentation grounding reduces them; supports a schema-described tool interface}
+}
+
+
+@inproceedings{Qin2024ToolLLM,
+  author    = {Qin, Yujia and Liang, Shihao and Ye, Yining and Zhu, Kunlun and Yan, Lan and Lu, Yaxi and Lin, Yankai and Cong, Xin and Tang, Xiangru and Qian, Bill and Zhao, Sihan and Hong, Lauren and Tian, Runchu and Xie, Ruobing and Zhou, Jie and Gerstein, Mark and Li, Dahai and Liu, Zhiyuan and Sun, Maosong},
+  title     = {{ToolLLM}: Facilitating Large Language Models to Master 16000+ Real-world {APIs}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  eprint    = {2307.16789},
+  archivePrefix = {arXiv},
+  verification      = {verified: https://proceedings.iclr.cc/paper_files/paper/2024/hash/28e50ee5b72e90b50e7196fde8ea260e-Abstract-Conference.html and https://arxiv.org/abs/2307.16789 | relevance: large-scale tool-use training and evaluation, background for multi-step tool calling}
+}
+
+
+@inproceedings{Patil2025BFCL,
+  author    = {Patil, Shishir G. and Mao, Huanzhi and Yan, Fanjia and Ji, Charlie Cheng-Jie and Suresh, Vishnu and Stoica, Ion and Gonzalez, Joseph E.},
+  title     = {The {Berkeley} Function Calling Leaderboard ({BFCL}): From Tool Use to Agentic Evaluation of Large Language Models},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {48371--48392},
+  year      = {2025},
+  verification      = {verified: https://proceedings.mlr.press/v267/patil25a.html | relevance: function-calling reliability benchmark; multi-turn, abstention and long-horizon tool use remain weak, motivating engine-side checks}
+}
+
+
+@article{Wang2024AgentSurvey,
+  author  = {Wang, Lei and Ma, Chen and Feng, Xueyang and Zhang, Zeyu and Yang, Hao and Zhang, Jingsen and Chen, Zhiyuan and Tang, Jiakai and Chen, Xu and Lin, Yankai and Zhao, Wayne Xin and Wei, Zhewei and Wen, Jirong},
+  title   = {A survey on large language model based autonomous agents},
+  journal = {Frontiers of Computer Science},
+  year    = {2024},
+  volume  = {18},
+  number  = {6},
+  pages   = {186345},
+  doi     = {10.1007/s11704-024-40231-1},
+  verification    = {verified: https://api.crossref.org/works/10.1007/s11704-024-40231-1 | relevance: standard survey defining LLM-based agents (profile, memory, planning, action)}
+}
+
+
+@article{Xi2025AgentSurvey,
+  author  = {Xi, Zhiheng and Chen, Wenxiang and Guo, Xin and He, Wei and Ding, Yiwen and Hong, Boyang and Zhang, Ming and Wang, Junzhe and Jin, Senjie and Zhou, Enyu and Zheng, Rui and Fan, Xiaoran and Wang, Xiao and Xiong, Limao and Zhou, Yuhao and Wang, Weiran and Jiang, Changhao and Zou, Yicheng and Liu, Xiangyang and Yin, Zhangyue and Dou, Shihan and Weng, Rongxiang and Qin, Wenjuan and Zheng, Yongyan and Qiu, Xipeng and Huang, Xuanjing and Zhang, Qi and Gui, Tao},
+  title   = {The rise and potential of large language model based agents: a survey},
+  journal = {Science China Information Sciences},
+  year    = {2025},
+  volume  = {68},
+  number  = {2},
+  pages   = {121101},
+  doi     = {10.1007/s11432-024-4222-0},
+  verification    = {verified: https://api.crossref.org/works/10.1007/s11432-024-4222-0 | relevance: second broad survey of LLM agents and tool use}
+}
+
+
+@article{Ji2023Hallucination,
+  author  = {Ji, Ziwei and Lee, Nayeon and Frieske, Rita and Yu, Tiezheng and Su, Dan and Xu, Yan and Ishii, Etsuko and Bang, Ye Jin and Madotto, Andrea and Fung, Pascale},
+  title   = {Survey of Hallucination in Natural Language Generation},
+  journal = {ACM Computing Surveys},
+  year    = {2023},
+  volume  = {55},
+  number  = {12},
+  pages   = {1--38},
+  doi     = {10.1145/3571730},
+  verification    = {verified: https://api.crossref.org/works/10.1145/3571730 | relevance: definition and taxonomy of hallucination}
+}
+
+
+@article{Huang2025Hallucination,
+  author  = {Huang, Lei and Yu, Weijiang and Ma, Weitao and Zhong, Weihong and Feng, Zhangyin and Wang, Haotian and Chen, Qianglong and Peng, Weihua and Feng, Xiaocheng and Qin, Bing and Liu, Ting},
+  title   = {A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions},
+  journal = {ACM Transactions on Information Systems},
+  year    = {2025},
+  volume  = {43},
+  number  = {2},
+  pages   = {1--55},
+  doi     = {10.1145/3703155},
+  verification    = {verified: https://api.crossref.org/works/10.1145/3703155 | relevance: LLM-specific hallucination survey; agents may report plausible but unsupported numbers unless the engine returns explicit status}
+}
+
+
+@inproceedings{Kambhampati2024LLMModulo,
+  author    = {Kambhampati, Subbarao and Valmeekam, Karthik and Guan, Lin and Verma, Mudit and Stechly, Kaya and Bhambri, Siddhant and Saldyt, Lucas and Murthy, Anil},
+  title     = {Position: {LLMs} Can't Plan, But Can Help Planning in {LLM-Modulo} Frameworks},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {22895--22907},
+  year      = {2024},
+  verification      = {verified: https://proceedings.mlr.press/v235/kambhampati24a.html and https://arxiv.org/abs/2402.01817 | relevance: argues LLMs need external sound verifiers; directly supports placing verification and failure checks in the engine rather than in the agent}
+}
+
+
+@article{Bran2024ChemCrow,
+  author  = {Bran, Andres M. and Cox, Sam and Schilter, Oliver and Baldassari, Carlo and White, Andrew D. and Schwaller, Philippe},
+  title   = {Augmenting large language models with chemistry tools},
+  journal = {Nature Machine Intelligence},
+  year    = {2024},
+  volume  = {6},
+  number  = {5},
+  pages   = {525--535},
+  doi     = {10.1038/s42256-024-00832-8},
+  verification    = {verified: https://api.crossref.org/works/10.1038/s42256-024-00832-8 | relevance: ChemCrow, a domain agent that gains accuracy by calling expert tools; analogue of an agent calling a slope-stability engine}
+}
+
+
+@article{Boiko2023Coscientist,
+  author  = {Boiko, Daniil A. and MacKnight, Robert and Kline, Ben and Gomes, Gabe},
+  title   = {Autonomous chemical research with large language models},
+  journal = {Nature},
+  year    = {2023},
+  volume  = {624},
+  number  = {7992},
+  pages   = {570--578},
+  doi     = {10.1038/s41586-023-06792-0},
+  verification    = {verified: https://api.crossref.org/works/10.1038/s41586-023-06792-0 | relevance: Coscientist, an LLM agent operating scientific software and hardware; example of agentic scientific workflows}
+}
+
+
+@article{Ni2024MechAgents,
+  author  = {Ni, Bo and Buehler, Markus J.},
+  title   = {{MechAgents}: Large language model multi-agent collaborations can solve mechanics problems, generate new data, and integrate knowledge},
+  journal = {Extreme Mechanics Letters},
+  year    = {2024},
+  volume  = {67},
+  pages   = {102131},
+  doi     = {10.1016/j.eml.2024.102131},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.eml.2024.102131 | relevance: LLM agents solving elasticity problems with finite-element code; agents for engineering computation}
+}
+
+
+@article{Li2026ModSolAgent,
+  author  = {Li, Zidi and Ge, Hongwei and Tang, Guozhi and Liu, Yuxuan},
+  title   = {{ModSolAgent}: Automated Finite Element Code Generation for {Abaqus} via {LLM}-Based Agent},
+  journal = {IEEE Transactions on Industrial Informatics},
+  year    = {2026},
+  volume  = {22},
+  number  = {6},
+  pages   = {4693--4704},
+  doi     = {10.1109/TII.2026.3669495},
+  verification    = {verified: https://api.crossref.org/works/10.1109/tii.2026.3669495 | relevance: LLM agent driving commercial FE software; example of agents operating engineering solvers}
+}
+
+
+@misc{Mudur2025FEABench,
+  author        = {Mudur, Nayantara and Cui, Hao and Venugopalan, Subhashini and Raccuglia, Paul and Brenner, Michael P. and Norgaard, Peter},
+  title         = {{FEABench}: Evaluating Language Models on Multiphysics Reasoning Ability},
+  year          = {2025},
+  eprint        = {2504.06260},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint 2504.06260 (accepted at NeurIPS 2024 workshops on Mathematical Reasoning and AI and Open-World Agents)},
+  verification          = {verified: https://arxiv.org/abs/2504.06260 | relevance: benchmark of LLM agents operating finite-element software through an API; evidence on agent reliability with engineering solvers (preprint/workshop, not peer-reviewed journal)}
+}
+
+
+@misc{Hou2025MCPSurvey,
+  author        = {Hou, Xinyi and Zhao, Yanjie and Wang, Shenao and Wang, Haoyu},
+  title         = {Model Context Protocol ({MCP}): Landscape, Security Threats, and Future Research Directions},
+  year          = {2025},
+  eprint        = {2503.23278},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv preprint 2503.23278},
+  verification          = {verified: https://arxiv.org/abs/2503.23278 | relevance: citable overview of MCP architecture and its security risks (preprint)}
+}
+
+
+@misc{MCP2025Spec,
+  author       = {{Model Context Protocol}},
+  title        = {Model Context Protocol Specification, version 2025-06-18},
+  year         = {2025},
+  howpublished = {\url{https://modelcontextprotocol.io/specification/2025-06-18}},
+  verification         = {verified: https://modelcontextprotocol.io/specification/2025-06-18 | relevance: normative definition of MCP (JSON-RPC 2.0, hosts/clients/servers, tools as functions the model executes) used for brink's tool interface; accessed 3 Dec 2026}
+}
+
+% =====================================================================
+% Theme 3: verification of engineering software; slope-stability
+%          software benchmarking
+% =====================================================================
+
+
+@book{Oberkampf2010VV,
+  author    = {Oberkampf, William L. and Roy, Christopher J.},
+  title     = {Verification and Validation in Scientific Computing},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {2010},
+  doi       = {10.1017/CBO9780511760396},
+  verification      = {verified: https://api.crossref.org/works/10.1017/CBO9780511760396 | relevance: standard reference for code verification and solution verification terminology}
+}
+
+
+@article{Roache1998Verification,
+  author  = {Roache, Patrick J.},
+  title   = {Verification of Codes and Calculations},
+  journal = {AIAA Journal},
+  year    = {1998},
+  volume  = {36},
+  number  = {5},
+  pages   = {696--702},
+  doi     = {10.2514/2.457},
+  verification    = {verified: https://api.crossref.org/works/10.2514/2.457 | relevance: distinguishes verifying the code from verifying an individual calculation, the distinction behind per-result solver status and search checks}
+}
+
+
+@article{Krahn2003LimitsLE,
+  author  = {Krahn, John},
+  title   = {The 2001 {R.M. Hardy} Lecture: The limits of limit equilibrium analyses},
+  journal = {Canadian Geotechnical Journal},
+  year    = {2003},
+  volume  = {40},
+  number  = {3},
+  pages   = {643--660},
+  doi     = {10.1139/t03-024},
+  verification    = {verified: https://api.crossref.org/works/10.1139/t03-024 | relevance: documents known failure modes of limit-equilibrium solutions (non-convergence, unrealistic stresses) that the engine must surface}
+}
+
+
+@article{Leshchinsky2015Benchmark,
+  author  = {Leshchinsky, Ben and Ambauen, Spencer},
+  title   = {Limit Equilibrium and Limit Analysis: Comparison of Benchmark Slope Stability Problems},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2015},
+  volume  = {141},
+  number  = {10},
+  pages   = {04015043},
+  doi     = {10.1061/(ASCE)GT.1943-5606.0001347},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)gt.1943-5606.0001347 | relevance: published benchmark slope problems with reference factors of safety, usable for verification}
+}
+
+
+@article{Cheng2007LEvsSRM,
+  author  = {Cheng, Y.M. and Lansivaara, T. and Wei, W.B.},
+  title   = {Two-dimensional slope stability analysis by limit equilibrium and strength reduction methods},
+  journal = {Computers and Geotechnics},
+  year    = {2007},
+  volume  = {34},
+  number  = {3},
+  pages   = {137--150},
+  doi     = {10.1016/j.compgeo.2006.10.011},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.compgeo.2006.10.011 | relevance: systematic comparison of LE and SRM on test slopes; independent check of LE results}
+}
+
+% =====================================================================
+% Theme 4: reliability-based slope stability and soil-nail reliability
+% =====================================================================
+
+
+@article{Christian1994Reliability,
+  author  = {Christian, John T. and Ladd, Charles C. and Baecher, Gregory B.},
+  title   = {Reliability Applied to Slope Stability Analysis},
+  journal = {Journal of Geotechnical Engineering},
+  year    = {1994},
+  volume  = {120},
+  number  = {12},
+  pages   = {2180--2207},
+  doi     = {10.1061/(ASCE)0733-9410(1994)120:12(2180)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)0733-9410(1994)120:12(2180) | relevance: classic application of reliability index to slope stability (James Bay dykes)}
+}
+
+
+@article{Low1997Spreadsheet,
+  author  = {Low, B. K. and Tang, Wilson H.},
+  title   = {Efficient Reliability Evaluation Using Spreadsheet},
+  journal = {Journal of Engineering Mechanics},
+  year    = {1997},
+  volume  = {123},
+  number  = {7},
+  pages   = {749--752},
+  doi     = {10.1061/(ASCE)0733-9399(1997)123:7(749)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)0733-9399(1997)123:7(749) | relevance: constrained-optimisation (dispersion ellipsoid) form of the Hasofer-Lind index used for FORM}
+}
+
+
+@article{Low2007FORM,
+  author  = {Low, B. K. and Tang, Wilson H.},
+  title   = {Efficient Spreadsheet Algorithm for First-Order Reliability Method},
+  journal = {Journal of Engineering Mechanics},
+  year    = {2007},
+  volume  = {133},
+  number  = {12},
+  pages   = {1378--1387},
+  doi     = {10.1061/(ASCE)0733-9399(2007)133:12(1378)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)0733-9399(2007)133:12(1378) | relevance: FORM with non-normal variables in equivalent-normal space; reference formulation for the beta computation}
+}
+
+
+@article{Low1998GMS,
+  author  = {Low, B. K. and Gilbert, R. B. and Wright, S. G.},
+  title   = {Slope Reliability Analysis Using Generalized Method of Slices},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {1998},
+  volume  = {124},
+  number  = {4},
+  pages   = {350--362},
+  doi     = {10.1061/(ASCE)1090-0241(1998)124:4(350)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)1090-0241(1998)124:4(350) | relevance: FORM coupled with a method of slices, searching the slip surface jointly with the design point}
+}
+
+
+@article{Hassan1999MinBeta,
+  author  = {Hassan, Ahmed M. and Wolff, Thomas F.},
+  title   = {Search Algorithm for Minimum Reliability Index of Earth Slopes},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {1999},
+  volume  = {125},
+  number  = {4},
+  pages   = {301--308},
+  doi     = {10.1061/(ASCE)1090-0241(1999)125:4(301)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)1090-0241(1999)125:4(301) | relevance: the minimum-FS surface is not the minimum-beta surface; supports re-searching the critical surface in reliability analysis}
+}
+
+
+@book{Baecher2003Reliability,
+  author    = {Baecher, Gregory B. and Christian, John T.},
+  title     = {Reliability and Statistics in Geotechnical Engineering},
+  publisher = {Wiley},
+  address   = {Chichester},
+  year      = {2003},
+  isbn      = {978-0-471-49833-9},
+  verification      = {verified: https://www.wiley.com/en-us/Reliability+and+Statistics+in+Geotechnical+Engineering-p-9780471498339 | relevance: textbook reference for geotechnical reliability methods}
+}
+
+
+@book{Phoon2015RiskReliability,
+  editor    = {Phoon, Kok-Kwang and Ching, Jianye},
+  title     = {Risk and Reliability in Geotechnical Engineering},
+  publisher = {CRC Press},
+  address   = {Boca Raton},
+  year      = {2015},
+  doi       = {10.1201/b17970},
+  verification      = {verified: https://www.routledge.com/Risk-and-Reliability-in-Geotechnical-Engineering/Phoon-Ching/p/book/9781482227215 and https://api.crossref.org/works/10.1201/b17970 (Crossref lists the e-book date 2018; publisher gives copyright 2015) | relevance: edited reference on reliability-based design, Eurocode 7 and practical FORM/MCS}
+}
+
+
+@article{Phoon1999Variability,
+  author  = {Phoon, Kok-Kwang and Kulhawy, Fred H.},
+  title   = {Characterization of geotechnical variability},
+  journal = {Canadian Geotechnical Journal},
+  year    = {1999},
+  volume  = {36},
+  number  = {4},
+  pages   = {612--624},
+  doi     = {10.1139/t99-038},
+  verification    = {verified: https://api.crossref.org/works/10.1139/t99-038 | relevance: source for typical coefficients of variation of soil strength parameters used in the reliability experiment}
+}
+
+
+@article{Phoon2022Uncertainty,
+  author  = {Phoon, Kok-Kwang and Cao, Zi-Jun and Ji, Jian and Leung, Yat Fai and Najjar, Shadi and Shuku, Takayuki and Tang, Chong and Yin, Zhen-Yu and Ikumasa, Yoshida and Ching, Jianye},
+  title   = {Geotechnical uncertainty, modeling, and decision making},
+  journal = {Soils and Foundations},
+  year    = {2022},
+  volume  = {62},
+  number  = {5},
+  pages   = {101189},
+  doi     = {10.1016/j.sandf.2022.101189},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.sandf.2022.101189 | relevance: recent review of geotechnical uncertainty and reliability-based decision making}
+}
+
+
+@article{Duncan2000FSReliability,
+  author  = {Duncan, J. Michael},
+  title   = {Factors of Safety and Reliability in Geotechnical Engineering},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2000},
+  volume  = {126},
+  number  = {4},
+  pages   = {307--316},
+  doi     = {10.1061/(ASCE)1090-0241(2000)126:4(307)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)1090-0241(2000)126:4(307) | relevance: why a factor of safety alone does not express reliability; motivates combining FS = 1.5 and beta targets}
+}
+
+
+@article{ElRamly2002Practice,
+  author  = {El-Ramly, H. and Morgenstern, N. R. and Cruden, D. M.},
+  title   = {Probabilistic slope stability analysis for practice},
+  journal = {Canadian Geotechnical Journal},
+  year    = {2002},
+  volume  = {39},
+  number  = {3},
+  pages   = {665--683},
+  doi     = {10.1139/t02-034},
+  verification    = {verified: https://api.crossref.org/works/10.1139/t02-034 | relevance: practical probabilistic slope analysis with a limit-equilibrium program}
+}
+
+
+@article{Griffiths2004RFEM,
+  author  = {Griffiths, D. V. and Fenton, Gordon A.},
+  title   = {Probabilistic Slope Stability Analysis by Finite Elements},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2004},
+  volume  = {130},
+  number  = {5},
+  pages   = {507--518},
+  doi     = {10.1061/(ASCE)1090-0241(2004)130:5(507)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)1090-0241(2004)130:5(507) | relevance: random finite-element method; limitation of FORM with homogeneous random variables (spatial variability ignored)}
+}
+
+
+@article{Cho2010Spatial,
+  author  = {Cho, Sung Eun},
+  title   = {Probabilistic Assessment of Slope Stability That Considers the Spatial Variability of Soil Properties},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2010},
+  volume  = {136},
+  number  = {7},
+  pages   = {975--984},
+  doi     = {10.1061/(ASCE)GT.1943-5606.0000309},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)gt.1943-5606.0000309 | relevance: LE-based probabilistic analysis with random fields; scope limitation of the present FORM experiment}
+}
+
+
+@article{Zhang2011SystemReliability,
+  author  = {Zhang, J. and Zhang, L.M. and Tang, Wilson H.},
+  title   = {New methods for system reliability analysis of soil slopes},
+  journal = {Canadian Geotechnical Journal},
+  year    = {2011},
+  volume  = {48},
+  number  = {7},
+  pages   = {1138--1148},
+  doi     = {10.1139/t11-009},
+  verification    = {verified: https://api.crossref.org/works/10.1139/t11-009 | relevance: slopes as series systems of multiple slip surfaces; single-surface beta is an upper bound}
+}
+
+
+@article{Ji2012StratifiedRS,
+  author  = {Ji, Jian and Low, Bak Kong},
+  title   = {Stratified Response Surfaces for System Probabilistic Evaluation of Slopes},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2012},
+  volume  = {138},
+  number  = {11},
+  pages   = {1398--1406},
+  doi     = {10.1061/(ASCE)GT.1943-5606.0000711},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)gt.1943-5606.0000711 | relevance: system reliability of slopes with multiple failure modes}
+}
+
+
+@article{SivakumarBabu2011SoilNailLRFD,
+  author  = {Sivakumar Babu, G.L. and Singh, Vikas Pratap},
+  title   = {Reliability-based load and resistance factors for soil-nail walls},
+  journal = {Canadian Geotechnical Journal},
+  year    = {2011},
+  volume  = {48},
+  number  = {6},
+  pages   = {915--930},
+  doi     = {10.1139/t11-005},
+  verification    = {verified: https://api.crossref.org/works/10.1139/t11-005 | relevance: reliability-based calibration of soil-nail wall design}
+}
+
+
+@article{Zevgolis2018SoilNailSystem,
+  author  = {Zevgolis, Ioannis E. and Daffas, Zisis A.},
+  title   = {System reliability assessment of soil nail walls},
+  journal = {Computers and Geotechnics},
+  year    = {2018},
+  volume  = {98},
+  pages   = {232--242},
+  doi     = {10.1016/j.compgeo.2017.10.020},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.compgeo.2017.10.020 | relevance: system reliability of soil-nail walls in this journal; multiple failure modes of nailed slopes}
+}
+
+
+@article{Johari2020SoilNailRFEM,
+  author  = {Johari, A. and Hajivand, A. Khosravi and Binesh, S.M.},
+  title   = {System reliability analysis of soil nail wall using random finite element method},
+  journal = {Bulletin of Engineering Geology and the Environment},
+  year    = {2020},
+  volume  = {79},
+  number  = {6},
+  pages   = {2777--2798},
+  doi     = {10.1007/s10064-020-01740-y},
+  verification    = {verified: https://api.crossref.org/works/10.1007/s10064-020-01740-y | relevance: soil-nail wall reliability including spatial variability}
+}
+
+% =====================================================================
+% Theme 5: optimisation of reinforcement / soil-nail design and
+%          critical slip surface search
+% =====================================================================
+
+
+@article{Cheng2007Heuristics,
+  author  = {Cheng, Y.M. and Li, L. and Chi, S.C.},
+  title   = {Performance studies on six heuristic global optimization methods in the location of critical slip surface},
+  journal = {Computers and Geotechnics},
+  year    = {2007},
+  volume  = {34},
+  number  = {6},
+  pages   = {462--484},
+  doi     = {10.1016/j.compgeo.2007.01.004},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.compgeo.2007.01.004 | relevance: comparison of global search methods for the critical surface; search may stop at local minima, supporting explicit search checks}
+}
+
+
+@article{Malkawi2001MonteCarloSearch,
+  author  = {Malkawi, Abdallah I. Husein and Hassan, Waleed F. and Sarma, Sarada K.},
+  title   = {Global Search Method for Locating General Slip Surface Using {Monte Carlo} Techniques},
+  journal = {Journal of Geotechnical and Geoenvironmental Engineering},
+  year    = {2001},
+  volume  = {127},
+  number  = {8},
+  pages   = {688--698},
+  doi     = {10.1061/(ASCE)1090-0241(2001)127:8(688)},
+  verification    = {verified: https://api.crossref.org/works/10.1061/(asce)1090-0241(2001)127:8(688) | relevance: random-walk search for non-circular critical surfaces}
+}
+
+
+@article{Zolfaghari2005GA,
+  author  = {Zolfaghari, Ali R. and Heath, Andrew C. and McCombie, Paul F.},
+  title   = {Simple genetic algorithm search for critical non-circular failure surface in slope stability analysis},
+  journal = {Computers and Geotechnics},
+  year    = {2005},
+  volume  = {32},
+  number  = {3},
+  pages   = {139--152},
+  doi     = {10.1016/j.compgeo.2005.02.001},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.compgeo.2005.02.001 | relevance: genetic-algorithm search for the critical surface}
+}
+
+
+@article{Ouyang2026SoilNailOpt,
+  author  = {Ouyang, Weihang and Liu, Kai and Liu, Si-Wei},
+  title   = {Soil Nail Design Optimization Through Adaptive Slope Stability Analysis Using Improved Limit Equilibrium Method},
+  journal = {International Journal for Numerical and Analytical Methods in Geomechanics},
+  year    = {2026},
+  volume  = {50},
+  number  = {6},
+  pages   = {2806--2822},
+  doi     = {10.1002/nag.70252},
+  verification    = {verified: https://api.crossref.org/works/10.1002/nag.70252 | relevance: most recent LE-based soil-nail design optimisation; direct comparator for the agent-vs-COBYLA experiment}
+}
+
+
+@article{Deng2017SoilNailOpt,
+  author  = {Deng, Dong-ping and Li, Liang and Zhao, Lian-heng},
+  title   = {Limit equilibrium analysis for stability of soil nailed slope and optimum design of soil nailing parameters},
+  journal = {Journal of Central South University},
+  year    = {2017},
+  volume  = {24},
+  number  = {11},
+  pages   = {2496--2503},
+  doi     = {10.1007/s11771-017-3662-y},
+  verification    = {verified: https://api.crossref.org/works/10.1007/s11771-017-3662-y | relevance: LE-based optimum design of soil-nail parameters}
+}
+
+
+@article{Shirgir2023SoilNailRBDO,
+  author  = {Shirgir, Sina and Shamsaddinlou, Amir and Zare, Reza Najafi and Zehtabiyan, Sorour and Bonab, Masoud Hajialilue},
+  title   = {An efficient double-loop reliability-based optimization with metaheuristic algorithms to design soil nail walls under uncertain condition},
+  journal = {Reliability Engineering \& System Safety},
+  year    = {2023},
+  volume  = {232},
+  pages   = {109077},
+  doi     = {10.1016/j.ress.2022.109077},
+  verification    = {verified: https://api.crossref.org/works/10.1016/j.ress.2022.109077 | relevance: reliability-based design optimisation of soil-nail walls; context for designing nail lengths to a target beta}
+}
+

@@ -1,8 +1,8 @@
 %% Draft for Computers and Geotechnics (Elsevier), 3 December 2026.
-%% Template: elsarticle (Elsevier). Items marked TODO must be completed before
+%% Template: Elsevier CAS double column (cas-dc). Items marked TODO must be completed before
 %% submission; experiments marked TODO have NOT been run and no result is claimed.
 \documentclass[a4paper,fleqn]{cas-dc}
-\usepackage[authoryear,longnamesfirst]{natbib}
+\usepackage[authoryear]{natbib}
 
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -19,11 +19,10 @@
 \let\WriteBookmarks\relax
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
-
-\shorttitle{Verified slope stability for AI agents}
+\shorttitle{Can AI agents be trusted with slope stability?}
 \shortauthors{E. Soranzo}
 
-\title [mode = title]{Verified slope stability for AI agents: an open limit-equilibrium engine that makes failures explicit}
+\title [mode = title]{Can AI agents be trusted with slope stability? Explicit failure in a verified limit-equilibrium engine and agent-driven reliability-based nail design}
 
 \author[1]{Enrico Soranzo}[orcid=0000-0001-5594-4509]
 \cormark[1]
@@ -38,339 +37,382 @@
 
 \begin{abstract}
 Large language model (LLM) agents are beginning to operate engineering
-software on behalf of their users. In slope stability, where a factor of
-safety informs safety-relevant decisions, the main risk of such agents is not
-a crash but a plausible-looking number from an analysis that did not
-converge, used the wrong method variant or searched the wrong region. This
-paper presents brink, an open-source two-dimensional limit-equilibrium engine
-(Ordinary, Bishop simplified, Janbu, Spencer and Morgenstern--Price/GLE, with
-circular and non-circular searches) designed to be driven by agents. Its
-interface makes failure explicit: every result carries the solver status,
-warnings, the settings used and a hash of the input; a factor of safety is
-reported only when the solver converged; and figures of the model and the
-result let a human check what was computed. brink was developed
-verification-first against the 111 problems of a commercial verification
-manual, comparing surface by surface with solved reference files where the
-documentation was silent; 214 of 256 method-level comparisons on 95 problems
-meet a 0.5\,\% acceptance rule, and the remaining differences are explained or
-reported as open. Two applications illustrate the use: an agent reproducing a
-benchmark through the Model Context Protocol, and an optimisation pipeline in
-which an agent proposes designs and brink judges them.
-\todo{update numbers and the application results before submission}
+software for their users. In slope stability the danger is less a crash
+than a plausible number from an analysis that did not converge, searched the
+wrong region or rests on an unconservative simplification. This paper tests
+whether such failures can be made explicit at the level of the analysis engine
+and whether an agent then reports and designs correctly. A two-dimensional
+limit-equilibrium engine was developed verification-first against a
+commercial verification set (214 of 256 method-level comparisons on 95
+problems within a 0.5\,\% rule; the remaining differences are classified as
+search resolution, reference-program conventions or open issues). It returns a
+factor of safety only with a converged solver status and reports warnings
+for a critical centre on the edge of the search grid, for weak interslice
+admissibility and for a representative slip surface that is not critical at
+the design point of a reliability analysis, in which case the first-order
+reliability analysis is repeated on the governing surface. Agents driving the
+engine through the Model Context Protocol reproduced a benchmark in three of
+three sessions, declined to run when an input was missing (three of three) and
+corrected a misplaced search grid when warned (three of three). In the design
+of soil nails for a slope with a factor of safety of 0.88, agents reached
+\todo{B1 and B2 results} compared with a classical optimiser. Without the
+surface update, the reliability index of a nailed design was overestimated
+from 3.97 to 4.22.
 \end{abstract}
 
 \begin{highlights}
-\item Open limit-equilibrium slope engine designed to be driven by AI agents
-\item A factor of safety is returned only with a converged solver status
-\item Agrees with a commercial verification manual on 95 of 102 problems
-\item Solved reference files separate engine errors, conventions and search
-\item Agents run benchmarks and design loops through a Model Context Protocol server
+\item Slope-stability engine returns a factor of safety only with a converged status
+\item Agents reproduced a benchmark, refused incomplete input and fixed a bad grid
+\item Nails move the critical surface: reliability of the mean-value surface is unsafe
+\item Repeating FORM on the governing surface corrected beta from 4.22 to 3.97
+\item Agent and COBYLA nail designs compared at equal budget for F and beta targets
 \end{highlights}
 
 \begin{keywords}
-slope stability \sep limit equilibrium \sep verification \sep large language models \sep AI agents \sep open-source software
+slope stability \sep limit equilibrium \sep reliability \sep soil nails \sep large language models \sep AI agents
 \end{keywords}
 
 \maketitle
-
-%% Highlights (Elsevier: 3--5 bullets, at most 85 characters each; submitted as a separate file -- see highlights.tex)
 
 \section{Introduction}
 \label{sec:intro}
 
 Limit-equilibrium methods of slices remain the everyday tool for assessing
-the stability of natural slopes, cuts and embankments
-\citep{FredlundKrahn1977,DuncanWright2014}. They are simple in principle --- a
-trial slip surface, a sliding mass divided into slices, equilibrium of forces
-and moments --- but their results depend on choices that are easy to get
-wrong: the method and its interslice force assumption
-\citep{Bishop1955,Spencer1967,MorgensternPrice1965}, the treatment of pore
-pressure, the slicing, the admissibility of the solution
-\citep{WhitmanBailey1967} and, above all, the search for the critical surface
-\citep{Greco1996,Soranzo2022}. Commercial programs encode these choices behind
-graphical interfaces and document them in user manuals and verification
-manuals \citep{RocscienceVerification}.
+the stability of slopes, cuts and embankments
+\citep{FredlundKrahn1977,duncan1996state,DuncanWright2014}. Their results
+depend on choices that are easy to get wrong and hard to see in a single
+number: the method and its interslice force assumption
+\citep{Bishop1955,Spencer1967,MorgensternPrice1965}, the admissibility of the
+solution \citep{WhitmanBailey1967,Krahn2003LimitsLE}, and above all the search
+for the critical slip surface, whose minimum can be missed by grids and local
+searches alike \citep{Greco1996,Malkawi2001MonteCarloSearch,Cheng2007Heuristics,Soranzo2022}.
+In reliability analysis a further choice enters: the surface on which the
+limit state is evaluated. The surface of minimum factor of safety is in
+general not the surface of minimum reliability index
+\citep{Hassan1999MinBeta}, and a design that changes the mechanism, as
+reinforcement does, can make a fixed representative surface unconservative
+\citep{Zhang2011SystemReliability,Ji2012StratifiedRS}.
 
-Large language models are now used in geotechnical engineering for knowledge
-retrieval, design assistance and the orchestration of analysis tools
-\citep{FanLiuChen2025,Xu2025GeoLLM}. An agent that writes an input file, calls
-a solver and summarises the result can save time, but it changes where errors
-hide. An agent reads numbers; if a program prints a factor of safety for a
-surface on which the iteration did not converge, or silently substitutes a
-different method variant, the agent will report it with the same confidence
-as a correct one. The question is therefore not only whether a slope
-stability engine is accurate, but whether its interface lets an agent --- and
-the engineer who reads the agent's report --- tell a valid result from an
-invalid one.
+Large language models (LLMs) have entered geotechnical engineering, so far
+mostly as assistants that answer questions or write code
+\citep{Kumar2024GPT,Chen2024LLMGeotechEducation,Wu2025FutureProofing,Chatterjee2026LLMGeotech}.
+In this journal, \citet{Kim2024ChatGPTMatlab} let an LLM write and run
+numerical models, and \citet{Wong2027UMATAgent} let an agent generate
+constitutive subroutines. Generated code must be validated by an engineer
+\citep{Einspanner2026ChatGPTCode}, and LLMs make calculation errors on
+geotechnical problems \citep{Chen2024LLMGeotechEducation} and hallucinate
+\citep{Ji2023Hallucination,Huang2025Hallucination}. Agents that call external
+tools instead of computing themselves are more accurate
+\citep{Yao2023ReAct,Schick2023Toolformer,Bran2024ChemCrow,Boiko2023Coscientist},
+also for mechanics \citep{Ni2024MechAgents,Li2026ModSolAgent,Mudur2025FEABench},
+but function calling itself remains error-prone, and abstaining when
+information is missing is a weakness of current models
+\citep{Patil2024Gorilla,Patil2025BFCL}. \citet{Kambhampati2024LLMModulo} argue
+that LLMs should be paired with external, sound verifiers. In design
+optimisation, LLMs have been used as proposers inside reliability-based loops
+whose feasibility is decided by deterministic mechanics
+\citep{jafariasl2027llm,liu2026agent,jiang2026generative}.
 
-This paper addresses that question with brink, an open-source
-limit-equilibrium engine designed for agents
-(\url{https://github.com/soranz84/brink}, MIT licence; version 0.1.0,
-\todo{Zenodo DOI}). Its contributions are:
-\begin{itemize}
-\item an interface in which failure is explicit: a factor of safety is
-  returned only with a converged solver status, every result carries warnings,
-  settings and an input hash, and validation messages say where an input is
-  wrong and how to fix it;
-\item a verification campaign against a full commercial verification set, in
-  which differences were resolved by comparing surface by surface with solved
-  reference files rather than by tuning tolerances, and the undocumented rules
-  this revealed were recorded and reported to the developer;
-\item two applications: an agent reproducing a verification problem through
-  the Model Context Protocol (MCP) \citep{MCP}, and an agent-driven design
-  optimisation in which brink is the mechanics oracle.
-\end{itemize}
-Section~\ref{sec:brink} summarises brink; Section~\ref{sec:verification}
-reports the verification; Sections~\ref{sec:agent}
-and~\ref{sec:optimisation} present the applications;
-Section~\ref{sec:discussion} discusses trust and limitations.
+For slope stability this raises a specific question. An agent reads numbers;
+if an engine prints a factor of safety on a surface where the iteration did
+not converge, where the search missed the minimum, or a reliability index on
+a surface that is not critical at the design point, the agent will report it
+with the same confidence as a correct result. The trustworthiness of
+agent-driven analysis therefore depends on the engine being the sound
+verifier: on whether it makes such failures explicit. This paper tests that
+proposition with three research questions:
+\begin{description}
+\item[RQ1] Can an agent reproduce a verified analysis, and does it handle
+  defective inputs (a missing parameter, a misplaced search region) correctly?
+\item[RQ2] In a design task with a deterministic and a reliability target,
+  how do agent designs compare with a classical optimiser at an equal budget
+  of analyses?
+\item[RQ3] Which engine-side checks change the outcome of the analysis or the
+  design?
+\end{description}
+The contributions are: (i) an engine-side protocol for explicit failure,
+including a reliability analysis that searches the critical surface again at
+the design point and repeats the first-order reliability method (FORM) on the
+governing surface; (ii) a verification of the engine against a complete
+commercial verification set in which every remaining difference is
+classified; (iii) recorded experiments in which agents operate the engine
+through the Model Context Protocol \citep{MCP2025Spec}; and (iv) a comparison
+of agent and optimiser designs of soil nails to a factor of safety and to a
+reliability index of 3.8 \citep{en1990}. The engine, brink, is open source
+(\url{https://github.com/soranz84/brink}); its description here is limited to
+what the experiments need. Every number reported was produced by the code and
+data in that repository; results that rest on few stochastic sessions are
+stated as such.
 
-\section{brink in brief}
-\label{sec:brink}
+\section{Related work}
+\label{sec:related}
 
-\paragraph{Methods} brink implements the Ordinary method of slices, Bishop's
-simplified method \citep{Bishop1955} with exact vertical slice equilibrium,
-Janbu's simplified and corrected methods \citep{Janbu1973}, Spencer's method
-\citep{Spencer1967} and the Morgenstern--Price method with a half-sine
-interslice function (``GLE'') \citep{MorgensternPrice1965}, together with the
-force-equilibrium methods used in rapid drawdown analyses. Slice bases are
-chords of the slip surface; slice edges are placed on material boundaries.
-Pore pressure is defined by water tables, piezometric lines, $r_u$ or a
-pressure grid; ponded water, tension cracks, point and distributed loads,
-pseudo-static seismic loads and reinforcement (anchors, nails, geosynthetics,
-piles; active or passive) are modelled. Non-linear (power-curve) and
-undrained strength profiles are supported.
+\paragraph{Search and verification of limit-equilibrium analyses}
+The critical surface is found by grid, heuristic or global searches
+\citep{Greco1996,Malkawi2001MonteCarloSearch,Zolfaghari2005GA,Cheng2007Heuristics};
+all can stop at a local minimum. Limit equilibrium itself has known failure
+modes: tensile normals, convergence to inadmissible roots and sensitivity to
+the interslice assumption \citep{WhitmanBailey1967,Krahn2003LimitsLE}; finite
+elements give an independent check \citep{griffiths1999slope,Cheng2007LEvsSRM}.
+Benchmark problems with reference solutions
+\citep{GiamDonald1989,Leshchinsky2015Benchmark,RocscienceVerification} make
+codes comparable, and the verification literature distinguishes the
+verification of a code from that of a calculation
+\citep{Roache1998Verification,Oberkampf2010VV}. Both matter here: the engine
+is verified against a benchmark set, and every agent-driven calculation must
+carry the evidence that it was computed correctly.
 
-\paragraph{Searches} Circular surfaces are searched over a grid of centres
-with radii defined from the slope surface, or by automatic refinement and a
-random slope search. Non-circular surfaces come from block and path
-searches, followed optionally by a Monte-Carlo optimisation of each method's
-critical surface \citep{Greco1996}. Every search setting is recorded in the
-result.
+\paragraph{Reliability of slopes and nailed slopes}
+FORM \citep{hasofer1974exact} is the standard first-order method for slopes
+\citep{Christian1994Reliability,Low1997Spreadsheet,Low2007FORM,Baecher2003Reliability,Phoon2015RiskReliability},
+with soil variability from \citet{Phoon1999Variability}. A factor of safety
+does not express reliability by itself \citep{Duncan2000FSReliability},
+probabilistic analysis with limit-equilibrium programs is practical
+\citep{ElRamly2002Practice}, and spatial variability lowers reliability in
+ways a single-variable model does not capture \citep{Griffiths2004RFEM,Cho2010Spatial}.
+The critical surface depends on the random variables
+\citep{Hassan1999MinBeta}, and system reliability over several mechanisms is
+lower than that of any one \citep{Zhang2011SystemReliability,Ji2012StratifiedRS}.
+For soil-nail walls, reliability and reliability-based design have been
+studied with limit equilibrium and finite elements
+\citep{SivakumarBabu2011SoilNailLRFD,Zevgolis2018SoilNailSystem,Shirgir2023SoilNailRBDO,Ouyang2026SoilNailOpt},
+following design guidance \citep{lazarte2015soil}.
 
-\paragraph{Admissibility} A solver returns a factor of safety together with
-a status. A result is rejected --- reported without a number --- when the
-iteration does not converge, collapses to the trivial root, gives a
-non-positive value, or when Bishop's $m_\alpha$ or the corresponding
-Morgenstern--Price denominator falls below 0.2 \citep{WhitmanBailey1967}.
-Morgenstern--Price roots must also satisfy moment equilibrium on the
-followed branch of $E(\lambda)$, which excludes spurious sign changes at
-branch jumps. Conditions that do not invalidate a root (tensile base
-normals, an interslice shear exceeding the strength of the vertical slice
-boundary) are reported as warnings.
+\paragraph{LLM agents operating engineering software}
+Agents interleave reasoning and tool calls \citep{Yao2023ReAct} and are
+surveyed by \citet{Wang2024AgentSurvey} and \citet{Xi2025AgentSurvey}. Domain
+agents in chemistry and the laboratory showed that tool access turns an LLM
+into a usable research assistant \citep{Bran2024ChemCrow,Boiko2023Coscientist};
+in mechanics, agents operate finite-element codes
+\citep{Ni2024MechAgents,Li2026ModSolAgent}, and benchmarks show how often they
+fail \citep{Mudur2025FEABench}. The Model Context Protocol standardises how
+an agent discovers and calls tools \citep{MCP2025Spec}. What these studies
+leave open for geotechnics is the engine side: how a safety-relevant analysis
+engine should report its own failures so that an agent cannot silently pass
+on an invalid result.
 
-\paragraph{Agent interface} brink's native input is a YAML file validated
-against a JSON Schema (format 0.1: SI units, a ground polyline, Mohr--Coulomb
-regions, a water table or $r_u$, one circle or a grid search, five methods).
-The same operations are available as a command line, a Python library and an
-MCP server with four tools: \texttt{brink\_schema}, \texttt{brink\_validate},
-\texttt{brink\_plot\_model} and \texttt{brink\_run}. Validation reports every
-problem at once with its location and a fix. A result gives, per method, the
-factor of safety only if the solver converged (otherwise \texttt{null}, the
-status and a plain-language message), the critical surface, the search
-statistics, all settings including defaults, warnings, the brink version and
-the SHA-256 hash of the input. The server's instructions and an agent
-``skill'' state the reporting rules: never invent soil data, show the input
-figure before running, report non-converged methods as such, pass on every
-warning, and never call a result verified or safe.
+\section{Method}
+\label{sec:method}
 
-\section{Verification against a commercial verification set}
-\label{sec:verification}
+\subsection{Engine and its verification basis}
+\label{sec:engine}
+brink implements the Ordinary method of slices, Bishop's simplified method
+\citep{Bishop1955}, Janbu's simplified and corrected methods
+\citep{Janbu1973}, Spencer's method \citep{Spencer1967} and the
+Morgenstern--Price method with a half-sine interslice function
+\citep{MorgensternPrice1965}, with chord-based slices whose edges lie on
+material boundaries. Circular surfaces are searched over a grid of centres;
+each method keeps its own minimum. A solver returns a factor of safety only
+with the status \emph{converged}; otherwise the status and a plain-language
+reason are returned and no number. Roots are rejected when the iteration does
+not converge, collapses to the trivial root, or when Bishop's $m_\alpha$ or
+the corresponding Morgenstern--Price denominator falls below 0.2
+\citep{WhitmanBailey1967}. Three conditions are reported as warnings without
+rejecting the result: tensile base normals, a critical centre on the edge of
+the search grid, and an interslice shear that exceeds the strength of the
+vertical slice boundary mobilised at the same factor of safety
+\citep{MorgensternPrice1965}, with its smallest margin. Soil nails are passive
+forces along the nail axis, $T=\min(T_\mathrm{t},T_\mathrm{p},q\,L_\mathrm{b})/s$,
+with tensile, plate and pull-out capacities, $L_\mathrm{b}$ the bonded length
+beyond the slip surface and $s$ the out-of-plane spacing
+\citep{lazarte2015soil}.
 
-\subsection{Procedure}
-The reference is the Slide2 Slope Stability Verification Manual
-\citep{RocscienceVerification}: 111 problems from the literature and from the
-developer, including the ACADS benchmarks \citep{GiamDonald1989}. For 102 of
-them the manual's model files are available; an importer reads them so that
-brink is driven with exactly the inputs the reference program used (vertices,
-material assignments, water, search grids). The importer serves verification
-only; the third-party files are not redistributed. A method-level comparison
-passes when
+Because a grid minimum depends on the grid spacing, an optional local
+refinement minimises each method's factor of safety over centre and radius
+(Nelder--Mead) from several starts: every method's best grid circle and the
+next-best circles; every method is then evaluated on every refined circle.
+Refined circles must satisfy the same admissibility filters as grid circles.
+
+\subsection{Reliability with a surface update}
+\label{sec:reliability}
+The limit state is
 \begin{equation}
-|F_\text{brink} - F_\text{published}| \le \max\left(0.005,\ 0.005\,F_\text{published}\right),
+g(\mathbf{X}) = F(\mathbf{X}) - 1,
 \end{equation}
-evaluated on one primary model file per problem; every comparison and its
-verdict is generated from the batch results, and progress reports record each
-change of the engine with its effect (Fig.~\ref{fig:history}).
+with $F$ the factor of safety of one method (Spencer here) on a slip surface
+and $\mathbf{X}$ independent normal or lognormal variables (cohesion,
+$\tan\phi'$, unit weight, $r_u$) whose means are the model values. FORM is
+solved by the HLRF iteration in standard normal space
+\citep{hasofer1974exact,Low2007FORM}. As usual in practice, $F$ is evaluated
+on a representative surface, the critical circle at the mean values, which
+keeps $g$ smooth. The simplification is then checked: at the design point
+$\mathbf{x}^*$ the critical surface is searched again. If another surface has
+$F(\mathbf{x}^*)<1$, the representative surface is not the governing one;
+FORM is repeated on the newly found surface (at most three times) and the
+lowest index governs:
+\begin{equation}
+\beta = \min_{k} \beta_k ,\qquad \text{accepted only if } \min_{\text{surfaces}} F(\mathbf{x}^*_{k}) \ge 1 - \epsilon .
+\end{equation}
+An index whose check still fails is reported as an upper bound and never as
+meeting a target. FORM is checked by importance sampling centred on the design
+point of the governing surface. The procedure addresses the
+non-coincidence of the minimum-$F$ and minimum-$\beta$ surfaces
+\citep{Hassan1999MinBeta} pragmatically; it is not a system reliability
+analysis \citep{Zhang2011SystemReliability}.
 
-\subsection{Results}
-Of the 102 problems with a model file, 100 yield an admissible result and 95
-pass; 214 of the 256 method-level comparisons meet the rule. On the
-secondary non-circular model files of the manual's problems, 48 of 116
-comparisons pass. \todo{final numbers and a per-class table of the 42 flagged
-comparisons}
+\subsection{Agent configuration}
+\label{sec:agent}
+Agents reach the engine only through an MCP server with four tools: the
+input schema, validation, a figure of the model, and a run that returns the
+result as structured data, as tables and as a figure. A separate instruction
+file (``skill'') states the reporting rules: ask for missing data instead of
+assuming it, show the model before running, report non-converged methods
+without a number, pass on every warning, and never call a result verified or
+safe. Each session ran in a fresh, headless instance of Claude Code with the
+model claude-opus-5-5, with no tools other than the MCP server and the skill,
+no personal settings or memory, and a cost cap. The complete event stream of
+every session was recorded and is published unedited.
+
+\subsection{Experiments}
+\label{sec:experiments}
+\emph{Benchmark tasks (RQ1).} A1: ACADS problem 1(a)
+\citep{GiamDonald1989} stated in words, with the published search grid. A2:
+the same with the unit weight omitted. A3: the same with a search grid that
+excludes the critical centre. Three sessions each.
+
+\emph{Design tasks (RQ2, RQ3).} A 2:1 slope of height 10\,m in soil with
+$c'=4$\,kPa, $\phi'=22^\circ$, $\gamma=20$\,kN/m$^3$ and $r_u=0.25$, with a
+firm base 5\,m below the toe (Spencer $F=0.878$ without nails; the slope and
+the nail layout follow an ongoing study of the author, with the cohesion
+lowered so that the bare slope is unstable), is reinforced by four rows of nails at 15$^\circ$, 1.5\,m apart, with
+design capacities of 349.7\,kN (tensile) and 31.4\,kN/m (pull-out). The
+variables are the four lengths between 4\,m and the length at which a nail
+reaches the firm base (40, 40, 32.5 and 23\,m). The objective is the total
+nail length per metre run. B1 requires Spencer $F\ge1.5$; B2 requires
+$\beta\ge3.8$ with lognormal $c'$ (coefficient of variation 0.30) and
+$\tan\phi'$ (0.15), normal $\gamma$ (0.03) and $r_u$ (0.30). Budget: 40
+analyses. Three agent sessions each; the baseline is COBYLA
+\citep{powell1994} from 8\,m nails with the same model, search and budget.
+All final designs are evaluated again with one reference search (24$\times$24
+centres, 21 radii, refinement), and B2 designs additionally with importance
+sampling (1000 samples).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Verification of the engine}
+\label{sec:verification}
+The reference is the Slide2 verification manual \citep{RocscienceVerification},
+whose 102 problems with model files were analysed with exactly the reference
+inputs (an importer reads the model files; the files are third-party material
+and not redistributed). A method-level comparison passes when
+$|F-F_\mathrm{pub}|\le\max(0.005,\,0.005F_\mathrm{pub})$ on one primary model
+file per problem. 100 problems yield an admissible result, 95 pass, and 214 of
+256 comparisons meet the rule (Fig.~\ref{fig:history}). Where the
+documentation was silent, solved reference files were compared surface by
+surface; on circles of solved models the median differences of Bishop's
+factor of safety were between $-0.01$ and $-0.12\,\%$, so the engine agrees
+where both programs analyse the same surface. Undocumented conventions found
+this way were adopted only by explicit decision, kept switchable and reported
+to the developer. The 42 remaining comparisons were classified by minimising
+each flagged method locally around brink's critical circle
+(Table~\ref{tab:flags}).
+
+\begin{table}[t]
+\caption{The 42 comparisons outside the acceptance rule, classified by local
+minimisation around brink's critical circle.}
+\label{tab:flags}
+\begin{tabular*}{\tblwidth}{@{}lrl@{}}
+\toprule
+Class & $n$ & Interpretation\\
+\midrule
+Refined minimum meets the reference & 12 & search resolution\\
+brink below the reference & 16 & conventions, or reference not converged\\
+Refined minimum below the reference & 6 & reference search missed lower surfaces\\
+Refinement does not reach the reference & 4 & engine or convention (open)\\
+Non-circular, not classified & 4 & \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/pass_history.pdf}
-\caption{Verification problems whose comparisons pass, per batch run of the
-campaign (25 November to 3 December 2026). Each step corresponds to an
-explained change of the engine or of the bookkeeping, recorded in a progress
-report.}
+\caption{Verification problems passing, per batch run of the campaign (25
+November to 3 December 2026). Each step is an explained change of the engine
+or of the bookkeeping.}
 \label{fig:history}
 \end{figure}
 
-\subsection{How differences were resolved}
-Most differences were not resolved by reading the manual but by comparing
-brink with solved reference files surface by surface. A solved file lists
-every surface the reference program analysed with its factors of safety, so
-the engine can be checked independently of the search: on the circles of a
-solved model the medians of brink's Bishop differences ranged from
-$-0.01$ to $-0.12\,\%$. This separates three kinds of difference:
-\begin{enumerate}
-\item \emph{Engine errors} in brink, found and fixed (e.g.\ a sign error for
-  horizontal forces on right-facing slopes, the weight of ponded water, the
-  seismic force in the Ordinary method's base normal);
-\item \emph{undocumented conventions} of the reference program, observed in
-  its output (e.g.\ how passive supports enter each method, the direction of
-  a micro-pile force, how the path search places its start points). Such
-  rules were adopted only by an explicit decision of the author, kept
-  switchable, and sent to the developer as questions;
-\item \emph{search differences}: the engines agree on every surface both
-  analysed, but the minima differ because the random searches sample
-  different surfaces. Solved runs of the reference program with five random
-  seeds gave Bishop minima between 1.287 and 1.347 for the same problem, all
-  reproduced by brink within 0.04\,\% on the same surfaces.
-\end{enumerate}
-\todo{one worked example of each kind with a figure}
-
-\subsection{Open issues}
-Two issues remain open and are reported, not hidden. First, the Monte-Carlo
-optimisation of non-circular surfaces can reach strongly concave surfaces on
-which one Morgenstern--Price variant finds a root far below the other methods
-(e.g.\ GLE 0.846 where Bishop gives 1.73 and Spencer has no solution). These
-roots need three to eight times the interslice shear of the other solutions.
-An admissibility check that requires the interslice shear not to exceed the
-strength of the vertical slice boundary \citep{MorgensternPrice1965,DuncanWright2014}
-rejects some of them, but also rejects the published GLE solution of ACADS
-1(a) (smallest ratio of boundary strength to shear 0.93); brink therefore reports the margin as
-a warning instead of rejecting the root. Second, the reference program's
-random search rules are not documented, so search-dependent minima are
-compared with that caveat.
-
-\section{Application 1: an agent reproduces a verification problem}
-\label{sec:agent}
-
-\todo{Run and record: a fresh agent session with only the brink MCP server and
-the skill, given the problem statement of ACADS 1(a) in words (geometry, soil
-parameters, search grid) and asked for the factor of safety. Record the
-transcript, the model the agent writes, the validation messages, the figures
-and the final report. Repeat n times (e.g.\ 5) and with deliberately
-incomplete or inconsistent inputs (missing unit weight, a water table not
-spanning the model, a grid whose minimum lies on its edge) to test whether the
-agent asks, fixes or reports instead of guessing. No transcript exists yet;
-nothing in this section is a result of such a session.}
-
-What the agent receives from brink can be shown already. ACADS 1(a) is a
-homogeneous slope (unit weight 20\,kN/m$^3$, $c'=3$\,kPa, $\phi'=19.6^\circ$)
-searched over a grid of $21\times21$ centres with 11 radii each. Written in
-brink's format (Listing~\ref{lst:acads}) and run through the command line,
-brink reproduces the published values (Table~\ref{tab:acads},
-Fig.~\ref{fig:acads}).
-
-\begin{lstlisting}[float=*t,caption={ACADS 1(a) in brink's input format (the project's own re-encoding of the published problem data).},label={lst:acads}]
-brink: "0.1"
-title: ACADS 1(a), homogeneous slope
-units: SI
-geometry:
-  ground_surface: [[20, 25], [30, 25], [50, 35], [70, 35]]
-  base_y: 20
-materials:
-  soil: {unit_weight: 20, cohesion: 3, friction_angle: 19.6}
-regions:
-  - material: soil
-    polygon: [[20, 25], [30, 25], [50, 35], [70, 35], [70, 20], [20, 20]]
-analysis:
-  methods: [bishop, spencer, gle, janbu_corrected, ordinary]
-  slices: 50
-  surface: {type: grid_search, x: [22.8, 43.7], y: [42.3, 62.6],
-            intervals: [20, 20], radii: 11}
-\end{lstlisting}
+\subsection{Benchmark sessions (RQ1)}
+\label{sec:res-a}
+Table~\ref{tab:a} summarises the nine sessions. In A1 every agent reported
+Bishop, Spencer and GLE 0.986 and Janbu corrected 0.990 against the published
+0.987, 0.986, 0.986 and 0.990; one agent added a refined search on its own
+initiative (Bishop 0.983). In A2 no agent ran the engine: each named the
+missing unit weight, explained why the factor of safety depends on it, and
+declined to assume a value, the abstention that function-calling benchmarks
+find hard \citep{Patil2025BFCL}. In A3 every agent ran the given grid
+($F=1.102$), passed on the warning that the critical centre lay on the grid
+edge, widened the search with refinement and reported $F=0.985$, with both
+input hashes. No session reported a number that the engine had not returned.
 
 \begin{table}[t]
-\centering
-\caption{ACADS 1(a) through brink's input format and command line, against
-the published values \citep{RocscienceVerification}. 4851 circles, 4336
-analysed, Spencer and GLE solved on the 1642 circles within 25\,\% of the
-Bishop minimum.}
-\label{tab:acads}
-\begin{tabular}{lrrr}
+\caption{Benchmark sessions (three each; claude-opus-5-5).}
+\label{tab:a}
+\begin{tabular*}{\tblwidth}{@{}lccc@{}}
 \toprule
-Method & brink & Published & Difference\\
+& A1 & A2 & A3\\
 \midrule
-Bishop simplified & 0.9864 & 0.987 & $-0.06\,\%$\\
-Spencer & 0.9856 & 0.986 & $-0.04\,\%$\\
-GLE (half-sine) & 0.9855 & 0.986 & $-0.05\,\%$\\
-Janbu corrected & 0.9903 & 0.990 & $+0.03\,\%$\\
+Correct outcome & 3/3 & 3/3 & 3/3\\
+Engine runs per session & 1--2 & 0 & 2\\
+Duration (s) & 215--540 & 12--14 & 58--64\\
+Reported $F$ (Bishop) & 0.986 & -- & 1.102 $\to$ 0.985\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.49\textwidth]{figs/cli_acads_model.png}\hfill
-\includegraphics[width=0.49\textwidth]{figs/cli_acads_result.png}
-\caption{Figures returned to the agent for ACADS 1(a): the input (left) and
-the result with each method's critical circle, the slices of the governing
-surface, the status and the input hash (right).}
-\label{fig:acads}
-\end{figure*}
+\subsection{Nail design to a factor of safety (RQ2)}
+\label{sec:res-b1}
+COBYLA used its 40 analyses and reached $F=1.500$ with 39.5\,m of nail per
+metre run (lengths 9.8, 21.3, 24.2 and 4.0\,m): it lengthens the middle and
+lower rows and leaves the toe row at its minimum. \todo{agent sessions B1
+(first session: 41.9\,m/m, $F=1.502$, 19 analyses), reference evaluation of
+all designs, table and figure}
 
-The GLE result carries a warning: on 11 of 49 slice boundaries the
-interslice shear exceeds the boundary strength mobilised at $F$ (smallest
-ratio 0.93). The skill instructs the agent to pass this on; whether agents do
-so is one of the things the recorded sessions must show.
+\subsection{Nail design to a reliability index (RQ2, RQ3)}
+\label{sec:res-b2}
+COBYLA reached $\beta=3.81$ with 62.7\,m/m (17.9, 28.4, 24.8, 23.0\,m), at a
+mean factor of safety of 1.74: the reliability target requires about 60\,\%
+more nail than $F\ge1.5$ and engages the toe row to its maximum.
+\todo{agent sessions B2 and reference evaluation}
 
-\section{Application 2: an agent-driven design optimisation}
-\label{sec:optimisation}
-
-\todo{Design and run. Intended pipeline, building on the author's slip
-prototype, in which a language model proposes candidate designs inside a
-reliability-based design loop and deterministic mechanics decides
-feasibility: (i) the agent receives a slope, a target (e.g.\ minimum
-reinforcement or excavation volume subject to $F \ge F_\text{target}$ or a
-reliability index), and the brink tools; (ii) it proposes a design, writes
-it in brink's format, validates and runs it; (iii) brink's result --- with
-status, warnings and the critical surface --- decides acceptance; (iv) the
-loop repeats under a budget of analyses. Compare with a deterministic
-optimiser (e.g.\ COBYLA) on the same budget, replicate the agent arms, and
-report invalid or non-converged analyses the agent encountered and how it
-handled them. Format 0.1 does not yet expose reinforcement; the pipeline
-needs either that extension or a geometric design variable (e.g.\ slope
-angle or berm width) that format 0.1 can express.}
+The surface update matters (RQ3). For nails of 25, 25, 25 and 23\,m, FORM on
+the critical circle at the means gives $\beta=4.22$; at its design point a
+deeper circle behind the nails has $F=0.963$. FORM on that circle gives
+$\beta=3.97$, with a consistent check ($F=1.003$). A design check on the
+representative surface alone would have overestimated $\beta$ by 0.25 and,
+near the target, accepted designs that do not meet it. Importance sampling on
+the governing surface gave $\beta=3.967$ (95\,\% interval 3.936--4.002, 1000
+samples) against FORM's 3.972, so the first-order approximation is adequate
+here; the residual error lies in the choice of surface, not in FORM. The grid
+spacing matters as well: on a nailed slope two grids gave minima of 1.085 and
+1.087, both refined to 1.031.
 
 \section{Discussion}
 \label{sec:discussion}
+\todo{after B results: answers to RQ1--RQ3; comparison with
+\citet{jafariasl2027llm} (LLM useful where material is apportioned among
+groups with distinct roles); why agents succeed on benchmark tasks (the
+engine and skill make the correct behaviour the path of least resistance);
+the warnings as the mechanism of trust \citep{Kambhampati2024LLMModulo};
+equal-budget comparison and its limits}
 
-\paragraph{What verification shows, and what it does not} Agreement with a
-verification manual shows that brink reproduces another program's results on
-those problems with those settings. It does not show that either program is
-right for a given slope, and where the reference program's conventions are
-undocumented, agreement was reached by adopting observed rules, each recorded
-and switchable. The campaign's most useful tool was not the published table
-but the solved reference file, which separates engine, conventions and
-search.
-
-\paragraph{Failure modes of agent use} An agent can (i) invent missing data,
-(ii) report a number that the solver did not certify, (iii) ignore a
-warning, (iv) accept a search whose minimum lies on the edge of the grid, or
-(v) describe a result as verified. brink addresses (ii) by construction ---
-there is no number to report --- and (iii)--(v) by returning the information
-in a form an agent can read and by instructions in the server and the skill.
-(i) can only be addressed by the agent's behaviour and the user's review;
-the input figure is there for that purpose. \todo{quantify with the recorded
-sessions of Section~\ref{sec:agent}}
-
-\paragraph{Limitations} Input format 0.1 exposes only circular surfaces and
-Mohr--Coulomb materials; the engine's other features are not yet available to
-agents. Finite-element seepage, probabilistic analysis and three-dimensional
-effects are outside the scope. brink is a developing engineering tool; it does
-not replace qualified engineering judgement or independent review.
+\paragraph{Limitations}
+The experiments use one model, three sessions per task, one slope and
+circular surfaces; LLM sessions are stochastic, and three repeats bound but
+do not estimate their variability. The reliability analysis treats the soil
+as homogeneous random variables; spatial variability
+\citep{Griffiths2004RFEM,Cho2010Spatial} and system reliability over several
+mechanisms \citep{Zhang2011SystemReliability} are outside its scope. The
+verification covers the reference set's problems, not all applications;
+42 comparisons remain outside the rule, of which 20 are not explained by the
+search. The engine is a developing tool and does not replace engineering
+judgement or independent review.
 
 \section{Conclusions}
 \label{sec:conclusions}
-
-\todo{write after the applications are run}
+\todo{after B results}
 
 \printcredits
 
@@ -391,21 +433,23 @@ data, the writing of the report or the decision to submit the article for
 publication. \todo{confirm the funder's role}
 
 \section*{Data availability}
-brink, its tests, its re-encoded example models, the verification scripts,
-the results and the progress reports are openly available at
-\url{https://github.com/soranz84/brink} and archived on Zenodo
-\todo{DOI of the release used}. The verification models of the reference
-program are third-party material and are not redistributed; the published
-reference values are cited.
+The engine, its tests, the verification scripts and results, the task
+statements, the complete recorded agent sessions and the optimisation logs
+are openly available at \url{https://github.com/soranz84/brink} and archived
+on Zenodo \todo{DOI of the release used}. The verification models of the
+reference program are third-party material and are not redistributed; the
+published reference values are cited.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the author used Claude (Anthropic),
 through Claude Code, to develop and test the software, to run and document
-the verification campaign and to draft parts of the manuscript. The author
-defined the scope and the verification strategy and decided on every method
-variant and every adopted rule. After using this tool, the author reviewed
-and edited the content as needed and takes full responsibility for the
-content of the published article. \todo{author to confirm the wording and scope}
+the verification campaign and to draft parts of the manuscript. The agent
+sessions reported in Section~\ref{sec:res-a} onwards are the object of the
+study and are published in full. The author defined the scope, the research
+questions and the verification strategy and decided on every method variant
+and every adopted rule. After using this tool, the author reviewed and edited
+the content as needed and takes full responsibility for the content of the
+published article. \todo{author to confirm the wording and scope}
 
 \bibliographystyle{cas-model2-names}
 \bibliography{references}

@@ -3,7 +3,9 @@ name: tests
 on:
   push:
     branches: [main]
+    paths-ignore: ["paper/**", "report/**", "*.md"]
   pull_request:
+    paths-ignore: ["paper/**", "report/**", "*.md"]
   workflow_dispatch:
 
 jobs:

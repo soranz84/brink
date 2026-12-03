@@ -8,11 +8,11 @@ tags:
   - method of slices
   - agents
 authors:
-  - name: Author Name
-    orcid: 0000-0000-0000-0000
+  - name: Enrico Soranzo
+    orcid: 0000-0001-5594-4509
     affiliation: 1
 affiliations:
-  - name: Affiliation
+  - name: Institute of Geotechnical Engineering, BOKU University, Vienna, Austria
     index: 1
 date: 3 December 2026
 bibliography: paper.bib
@@ -161,7 +161,7 @@ reviewed, edited and validated the AI-assisted outputs.
 
 # Acknowledgements
 
-<!-- TODO: funding and any other support; state whether funders had any role. -->
+Funded by the European Union under the Marie Skłodowska-Curie Actions Staff Exchanges project 101182689 Geotechnical Resilience through Intelligent Design (GRID). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the European Union nor the granting authority can be held responsible for them.
 
 `brink` is a developing engineering tool. It does not replace qualified
 engineering judgement or independent review.

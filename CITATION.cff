@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use brink, please cite it using these metadata."
+title: "brink: an open-source limit-equilibrium slope-stability engine for AI agents"
+type: software
+authors:
+  - family-names: Soranzo
+    given-names: Enrico
+    orcid: "https://orcid.org/0000-0001-5594-4509"
+    affiliation: "Institute of Geotechnical Engineering, BOKU University, Vienna, Austria"
+repository-code: "https://github.com/soranz84/brink"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-03"
+abstract: >-
+  brink is an open-source two-dimensional limit-equilibrium slope-stability
+  engine (Ordinary, Bishop simplified, Janbu, Spencer, Morgenstern-Price/GLE)
+  with circular and non-circular slip-surface searches, verified against
+  published benchmark problems, and designed to be driven by AI agents: a
+  YAML input format with a JSON Schema, a command line, a Python API, an MCP
+  server and figures of models and results. brink is a developing
+  engineering tool under verification; it does not replace qualified
+  engineering judgement or independent review.
+keywords:
+  - slope stability
+  - limit equilibrium
+  - geotechnical engineering
+  - Bishop
+  - Spencer
+  - Morgenstern-Price
+  - verification
+  - AI agents
+  - Model Context Protocol

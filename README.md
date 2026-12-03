@@ -1,5 +1,8 @@
 # brink
 
+[![tests](https://github.com/soranz84/brink/actions/workflows/tests.yml/badge.svg)](https://github.com/soranz84/brink/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 (Called SlideVibes until 3 December 2026; the Python package is now `brink`,
 the distribution `brink-slope`.)
 
@@ -337,6 +340,21 @@ on a non-circular surface that moment equation is not the correct one (it needs
 the base-force moment arms of the general formulation), so no value is reported
 rather than a wrong one.  Bishop and Fellenius likewise have no centre to take
 moments about.
+
+## Citing brink
+
+Use the metadata in [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this
+repository"). Archived releases will receive a Zenodo DOI.
+
+## Funding
+
+Funded by the European Union under the Marie Skłodowska-Curie Actions Staff Exchanges project 101182689 Geotechnical Resilience through Intelligent Design (GRID). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the European Union nor the granting authority can be held responsible for them.
+Project site: <https://grid.boku.ac.at>.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Provenance and licensing
 

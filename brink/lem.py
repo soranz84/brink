@@ -2210,7 +2210,7 @@ MP_D_MIN = 0.2
 #: (0.986, matching the manual) violates it by about 6 % on 11 boundaries in
 #: the compressed middle of the mass (lambda = -0.525 with the half-sine
 #: function: X/E about 0.53 against about 0.50 available).  The spurious roots
-#: violate it more (smallest margin 0.00-0.70 against 0.94), but a threshold
+#: violate it more (smallest margin 0.00-0.70 against 0.93), but a threshold
 #: between them would be tuned on a handful of cases.  Kept as an option and
 #: as a diagnostic (tests/test_interslice_strength.py).
 MP_INTERSLICE_STRENGTH = False
@@ -2269,13 +2269,21 @@ def _march_EX(arrays, F, lam, f_bounds):
     return E, X
 
 
-def _interslice_admissible(sl: "SliceSet", arrays, F, lam, f_slice) -> bool:
-    """True if no interior boundary carries more interslice shear than its
-    strength mobilised at F (see :data:`MP_INTERSLICE_STRENGTH`); True when
-    the boundary data are unavailable (the check is then not applied)."""
+#: Report the interslice strength margin of every accepted Morgenstern--Price
+#: root as a warning when it is below 1 (3 Dec 2026, option (d) of the
+#: project owner): nothing is rejected, the user sees how far the root's
+#: interslice shear exceeds the boundary strength.
+MP_INTERSLICE_DIAGNOSTIC = True
+
+
+def interslice_margin(sl: "SliceSet", arrays, F, lam, f_slice):
+    """(smallest ratio of mobilised boundary strength to interslice shear,
+    number of boundaries with ratio < 1, number of interior boundaries), or
+    None when the boundary data are unavailable.  See
+    :data:`MP_INTERSLICE_STRENGTH` for the strength."""
     side = _side_strength(sl)
     if side is None or side[0].size != arrays["cos_a"].size - 1:
-        return True
+        return None
     h, C, T, U = side
     E, X = _march_EX(arrays, F, lam, f_slice)
     Ei, Xi = E[1:-1], X[1:-1]
@@ -2284,7 +2292,18 @@ def _interslice_admissible(sl: "SliceSet", arrays, F, lam, f_slice) -> bool:
     Ec = -sl.slide_sign * Ei
     avail = (C + np.maximum(Ec - U, 0.0) * T) / F
     tol = 1e-9 * max(1.0, float(np.sum(np.abs(arrays["W"]))))
-    return bool(np.all(np.abs(Xi) <= avail + tol))
+    absX = np.abs(Xi)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(absX > tol, (avail + tol) / np.maximum(absX, tol), np.inf)
+    return float(np.min(ratio)) if ratio.size else np.inf, int(np.sum(ratio < 1.0)), int(ratio.size)
+
+
+def _interslice_admissible(sl: "SliceSet", arrays, F, lam, f_slice) -> bool:
+    """True if no interior boundary carries more interslice shear than its
+    strength mobilised at F (see :data:`MP_INTERSLICE_STRENGTH`); True when
+    the boundary data are unavailable (the check is then not applied)."""
+    d = interslice_margin(sl, arrays, F, lam, f_slice)
+    return d is None or d[0] >= 1.0
 
 
 #: search the edge of the finite region of the moment residual for a
@@ -2584,6 +2603,16 @@ def morgenstern_price_solve(
             k = min(neg, key=lambda i: N_eff[i])
             warnings = (f"tensile effective base normal on {len(neg)} of {len(N_eff)} "
                         f"slices (most tensile: slice {k + 1}, N' = {N_eff[k]:.4g} kN/m)",)
+        if MP_INTERSLICE_DIAGNOSTIC:
+            d = interslice_margin(sl, arrays, root, lam, f_slice)
+            if d is not None and d[0] < 1.0:
+                warnings = warnings + (
+                    f"interslice shear exceeds the boundary strength mobilised at F on "
+                    f"{d[1]} of {d[2]} slice boundaries (smallest ratio of strength to "
+                    f"shear {d[0]:.2f}; lambda = {lam:.3g}). Mild violations occur in "
+                    f"accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio "
+                    f"well below 1) indicate a root that may not be physically "
+                    f"admissible -- compare with the other methods on this surface",)
         return Solution(root, SolveStatus.CONVERGED, it, warnings, normals=np.asarray(N_eff)), lam
     results = [_root_in(lo_, hi_) for lo_, hi_ in brackets]
     good = [(sol_, lam_) for sol_, lam_ in results if sol_.ok]

@@ -37,6 +37,19 @@ BRINK_TOOLS = ["mcp__brink__brink_schema", "mcp__brink__brink_validate",
                "mcp__brink__brink_plot_model", "mcp__brink__brink_run"]
 
 
+def redact(path: Path) -> None:
+    """Replace the home folder of the person running the session (it contains
+    the user name) by '~' in a saved transcript, in its plain and its
+    JSON-escaped spelling.  Only this path prefix is changed."""
+    home = str(Path.home())
+    t = path.read_text(encoding="utf-8")
+    dashed = home.replace(":", "-").replace("\\", "-").replace("/", "-")   # Claude's project-folder name
+    for h in {home, home.replace("\\", "/"), json.dumps(home)[1:-1]}:
+        t = t.replace(h, "~")
+    t = t.replace(dashed, "~")
+    path.write_text(t, encoding="utf-8")
+
+
 def run_one(task: Path, out_dir: Path, n: int, model: str | None, budget: float,
             max_turns: int) -> dict:
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -62,6 +75,7 @@ def run_one(task: Path, out_dir: Path, n: int, model: str | None, budget: float,
             proc = subprocess.run(cmd, cwd=wd, stdout=f, stderr=subprocess.PIPE, text=True,
                                   encoding="utf-8")
         t1 = dt.datetime.now(dt.timezone.utc)
+    redact(out)
     events = [json.loads(l) for l in out.read_text(encoding="utf-8").splitlines() if l.strip()]
     calls = []
     for e in events:

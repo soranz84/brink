@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/soranz84/brink/schema/model-0.1.json",
-  "title": "brink model, format version 0.1",
+  "$id": "https://github.com/soranz84/brink/schema/model-0.2.json",
+  "title": "brink model, format version 0.2",
   "description": "A two-dimensional limit-equilibrium slope-stability model for brink. Units are SI throughout: lengths in m, stresses in kPa, unit weights in kN/m3, angles in degrees. x increases to the right, y upwards.",
   "type": "object",
   "additionalProperties": false,
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format.",
-      "const": "0.1"
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails); a 0.1 model is read unchanged.",
+      "enum": ["0.1", "0.2"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
     "units": {
@@ -73,6 +73,38 @@
         {"required": ["water_table"], "not": {"required": ["ru"]}},
         {"required": ["ru"], "not": {"required": ["water_table"]}}
       ]
+    },
+    "supports": {
+      "description": "Reinforcement (format 0.2). Soil nails are passive: each one that crosses a slip surface pulls on the sliding mass along its axis with the force min(tensile_capacity, plate_capacity, bond_strength x length beyond the slip surface) divided by the out-of-plane spacing. Give design (factored) capacities if the analysis is a design check.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/soil_nail"}
+    },
+    "reliability": {
+      "description": "Reliability analysis (format 0.2): FORM (Hasofer-Lind, HLRF iteration) on the limit state F - 1 = 0, F of 'method' on the critical circle found at the mean values (the representative-surface simplification; at the design point the critical surface is searched again as a check). The model's nominal values are the means. Optional crude Monte Carlo check on the same surface.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variables"],
+      "properties": {
+        "method": {"enum": ["ordinary", "bishop", "janbu_corrected", "spencer", "gle"], "default": "spencer",
+                   "description": "Method whose factor of safety defines the limit state; must be among analysis.methods."},
+        "target_beta": {"type": "number", "exclusiveMinimum": 0, "description": "Target reliability index, reported against beta (e.g. 3.8: EN 1990, RC2, 50 years)."},
+        "variables": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["parameter", "cov"],
+            "properties": {
+              "parameter": {"enum": ["cohesion", "tan_friction_angle", "unit_weight", "ru"]},
+              "material": {"type": "string", "description": "A name from 'materials' (not for ru)."},
+              "distribution": {"enum": ["normal", "lognormal"], "default": "lognormal"},
+              "cov": {"type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Coefficient of variation (standard deviation / mean)."}
+            }
+          }
+        },
+        "monte_carlo_samples": {"type": "integer", "minimum": 0, "maximum": 1000000, "default": 0,
+                                "description": "Crude Monte Carlo samples on the same surface as a check of FORM (0: none)."},
+        "seed": {"type": "integer", "default": 0}
+      }
     },
     "analysis": {
       "type": "object",
@@ -149,6 +181,14 @@
           "type": "number", "minimum": 0, "default": 0.5,
           "description": "Slip surfaces enclosing less than this area (m2 per m) are not analysed."
         },
+        "refine": {
+          "type": "boolean", "default": false,
+          "description": "After the grid, minimise each method's factor of safety locally over the centre and radius of its critical circle (Nelder-Mead from the best grid circle, at most 'refine_evaluations' circles). Reduces the dependence on the grid spacing, which can be several per cent; recommended for design and optimisation. The grid and the refined values are both reported."
+        },
+        "refine_evaluations": {
+          "type": "integer", "minimum": 10, "maximum": 2000, "default": 200,
+          "description": "Maximum number of circles evaluated by the refinement of each method."
+        },
         "spencer_gle_screen": {
           "type": "number", "minimum": 0, "default": 0.25,
           "description": "Spencer and GLE are solved only on the circles whose Bishop factor of safety is within this fraction of the Bishop minimum (0.25: up to 1.25 times the minimum); Bishop is solved on every circle. The default was checked to find the same minima as solving every circle on nine verification models. A large value (e.g. 1000) solves every circle."
@@ -157,6 +197,22 @@
     },
     "range": {
       "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2
+    },
+    "soil_nail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "head", "inclination", "length", "spacing", "tensile_capacity", "bond_strength"],
+      "properties": {
+        "type": {"const": "soil_nail"},
+        "name": {"type": "string"},
+        "head": {"$ref": "#/$defs/point", "description": "Nail head [x, y] (m), on the slope face."},
+        "inclination": {"type": "number", "minimum": 0, "maximum": 60, "description": "Degrees below the horizontal, pointing into the slope."},
+        "length": {"type": "number", "exclusiveMinimum": 0, "description": "m."},
+        "spacing": {"type": "number", "exclusiveMinimum": 0, "description": "Out-of-plane (horizontal) spacing of the nails in this row, m."},
+        "tensile_capacity": {"type": "number", "exclusiveMinimum": 0, "description": "Tensile capacity of one nail (bar), kN."},
+        "bond_strength": {"type": "number", "exclusiveMinimum": 0, "description": "Pull-out resistance per metre of one nail, kN/m (grout-ground bond times hole perimeter)."},
+        "plate_capacity": {"type": "number", "exclusiveMinimum": 0, "description": "Capacity of the head (plate/facing) of one nail, kN. Default: not limiting."}
+      }
     }
   }
 }

@@ -4,7 +4,9 @@
     brink mcp            # stdio transport (what agent clients start)
 
 Tools: ``brink_schema``, ``brink_validate``, ``brink_plot_model``,
-``brink_run``.  Results are the same JSON-shaped dicts as the command line;
+``brink_run``, and for long analyses ``brink_job_status``, ``brink_job_result``,
+``brink_job_cancel``: an analysis runs as a job in a worker process; brink_run
+waits at most ``wait_seconds`` and otherwise returns the job id.  Results are the same JSON-shaped dicts as the command line;
 figures come back as PNG images the agent can show the user.  Resources:
 ``brink://skill`` (how to use brink and report honestly) and
 ``brink://examples/acads_1a`` (an example model).
@@ -20,6 +22,11 @@ from pathlib import Path
 
 from . import __version__, api
 
+try:       # resolved by FastMCP from this module's globals (postponed annotations)
+    from mcp.server.fastmcp import Context
+except ImportError:  # pragma: no cover - the mcp extra is optional
+    Context = None
+
 INSTRUCTIONS = f"""brink {__version__}: two-dimensional limit-equilibrium slope stability
 (Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces).
 
@@ -27,6 +34,10 @@ How to use it: get the inputs from the user (never invent soil data or geometry)
 write a model in brink's input format (brink_schema; example: resource
 brink://examples/acads_1a); brink_validate it and fix every issue; show the user
 brink_plot_model so they can check the geometry, materials and water; then brink_run.
+A long analysis (fine grids, refinement, reliability) does not block: brink_run
+returns {{"status": "running", "job_id": ...}} after wait_seconds; then call
+brink_job_result (it waits again) until the result is there. Do not resubmit the
+same model: identical inputs are computed once.
 
 Report a factor of safety only for methods whose result has "converged": true;
 otherwise give the status and message. Pass on every warning (a critical centre on
@@ -46,19 +57,22 @@ def _png(fn) -> bytes:
 
 def build_server():
     try:
-        from mcp.server.fastmcp import FastMCP, Image
+        from mcp.server.fastmcp import Context, FastMCP, Image
         from mcp.types import ToolAnnotations
     except ImportError as e:      # pragma: no cover - depends on the installation
         raise RuntimeError("the MCP server needs the mcp package: pip install brink-slope[mcp]") from e
     import anyio
 
+    from .jobs import JobManager
     srv = FastMCP("brink", instructions=INSTRUCTIONS, log_level="WARNING")
+    jobs = JobManager()
+    srv._brink_jobs = jobs           # for tests and shutdown
     ro = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True,
                          openWorldHint=False)
 
     @srv.tool(annotations=ro)
     def brink_schema() -> dict:
-        """The JSON Schema of brink's input format (version 0.1): every key,
+        """The JSON Schema of brink's input format (version 0.2): every key,
         its unit, allowed values and default."""
         return api.schema()
 
@@ -81,22 +95,90 @@ def build_server():
         data = await anyio.to_thread.run_sync(lambda: _png(lambda p: api.plot(model, None, p)))
         return [Image(data=data, format="png")]
 
-    @srv.tool(annotations=ro)
-    async def brink_run(model: dict | str, figure: bool = True) -> list:
-        """Analyse a model. Returns the result JSON (per method: the factor
-        of safety only if converged, else null with status and message; the
-        critical surface; search statistics; settings; warnings; brink
-        version and input hash), the same as Markdown tables to show the user, and, if
-        `figure`, a PNG of the result. A grid
-        search of a few thousand circles takes from seconds to minutes."""
-        res = await anyio.to_thread.run_sync(lambda: api.run(model))
+    async def _answer(model, res, figure):
         out = [json.dumps(res, indent=1, allow_nan=False)]
         if res.get("status") in ("ok", "partial", "failed"):
             out.append(api.tables(model, res))
-        if figure and res.get("status") in ("ok", "partial", "failed"):
-            out.append(Image(data=await anyio.to_thread.run_sync(
-                lambda: _png(lambda p: api.plot(model, res, p))), format="png"))
+            if figure:
+                out.append(Image(data=await anyio.to_thread.run_sync(
+                    lambda: _png(lambda p: api.plot(model, res, p))), format="png"))
         return out
+
+    async def _wait(job_id, wait_seconds, ctx=None):
+        """Wait for a job; meanwhile send MCP progress notifications every 10 s
+        so that a client that aborts silent calls keeps waiting (the recorded
+        sessions were aborted after 1800 s 'without response or progress')."""
+        t0 = anyio.current_time()
+        last = t0
+        while anyio.current_time() - t0 < max(0.0, wait_seconds):
+            st = jobs.status(job_id)
+            if st["status"] not in ("queued", "running"):
+                return st
+            now = anyio.current_time()
+            if ctx is not None and now - last >= 10.0:
+                last = now
+                try:
+                    await ctx.report_progress(progress=round(now - t0, 1), total=None,
+                                              message=f"brink job {job_id} {st['status']}, "
+                                                      f"{st['elapsed_s']} s")
+                except Exception:  # noqa: BLE001 - progress is best effort
+                    pass
+            await anyio.sleep(0.5)
+        return jobs.status(job_id)
+
+    def _pending(st):
+        return [json.dumps({**st, "next": "the analysis is still running; call brink_job_result "
+                                          f"with job_id {st['job_id']!r} (it waits up to wait_seconds "
+                                          "again) or brink_job_status to check"}, indent=1)]
+
+    @srv.tool(annotations=ro)
+    async def brink_run(model: dict | str, figure: bool = True, wait_seconds: float = 240,
+                        ctx: Context = None) -> list:
+        """Analyse a model. Returns the result JSON (per method: the factor
+        of safety only if converged, else null with status and message; the
+        critical surface; search statistics; settings; warnings; brink
+        version and input hash), the same as Markdown tables to show the user,
+        and, if `figure`, a PNG of the result. The analysis runs as a job: if
+        it is not finished within `wait_seconds`, this returns
+        {"status": "running", "job_id": ...} instead; then call
+        brink_job_result. Identical inputs are computed once."""
+        st = jobs.submit(model)
+        if st.get("status") == "invalid_input":
+            return [json.dumps(st, indent=1)]
+        st = await _wait(st["job_id"], wait_seconds, ctx)
+        if st["status"] == "done":
+            return await _answer(model, jobs.result(st["job_id"]), figure)
+        if st["status"] in ("queued", "running"):
+            return _pending(st)
+        return [json.dumps(st, indent=1)]
+
+    @srv.tool(annotations=ro)
+    async def brink_job_status(job_id: str) -> dict:
+        """State of an analysis job: queued, running, done, failed or
+        cancelled, with the elapsed time and, while running, the expected
+        size of the analysis."""
+        return jobs.status(job_id)
+
+    @srv.tool(annotations=ro)
+    async def brink_job_result(job_id: str, model: dict | str | None = None, figure: bool = True,
+                               wait_seconds: float = 240, ctx: Context = None) -> list:
+        """Result of an analysis job, waiting up to `wait_seconds`. Pass the
+        same `model` to also get the tables and the figure; without it only
+        the result JSON is returned. Returns the job status if it is still
+        running."""
+        st = await _wait(job_id, wait_seconds, ctx)
+        if st["status"] != "done":
+            return _pending(st) if st["status"] in ("queued", "running") else [json.dumps(st, indent=1)]
+        res = jobs.result(job_id)
+        if model is None:
+            return [json.dumps(res, indent=1, allow_nan=False)]
+        return await _answer(model, res, figure)
+
+    @srv.tool(annotations=ro)
+    async def brink_job_cancel(job_id: str) -> dict:
+        """Cancel a queued job. A job that is already running finishes; its
+        result can be ignored."""
+        return jobs.cancel(job_id)
 
     @srv.resource("brink://skill", mime_type="text/markdown")
     def skill() -> str:

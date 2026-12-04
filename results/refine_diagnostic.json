@@ -1,0 +1,718 @@
+[
+ {
+  "problem": 9,
+  "method": "gle",
+  "file": "slope stability #009.slim",
+  "brink": 0.7279853773361971,
+  "published": 0.72,
+  "class": "non-circular (not diagnosed here)"
+ },
+ {
+  "problem": 9,
+  "method": "janbu",
+  "file": "slope stability #009.slim",
+  "brink": 0.7433940421466912,
+  "published": 0.734,
+  "class": "non-circular (not diagnosed here)"
+ },
+ {
+  "problem": 12,
+  "method": "gle",
+  "file": "slope stability #012.slim",
+  "brink": 1.0712484407785925,
+  "published": 1.077,
+  "brink_on_its_circle": 1.0712484407785925,
+  "refined": 1.06836210946745,
+  "refined_d_percent": -0.8020325471262703,
+  "evaluations": 172,
+  "refined_circle": [
+   25.377400196227406,
+   15.259678368846334,
+   7.746905572410316
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 12,
+  "method": "spencer",
+  "file": "slope stability #012.slim",
+  "brink": 1.0936772831466506,
+  "published": 1.079,
+  "brink_on_its_circle": 1.0936772831466506,
+  "refined": 1.0697592638887592,
+  "refined_d_percent": -0.8564166924226846,
+  "evaluations": 152,
+  "refined_circle": [
+   25.22817251288214,
+   15.282009678207757,
+   7.694164255130923
+  ],
+  "class": "search (overshoot)",
+  "class2": "search: refined below published"
+ },
+ {
+  "problem": 14,
+  "method": "gle",
+  "file": "slope stability #014-circular.slim",
+  "brink": 1.4040592185310277,
+  "published": 1.414,
+  "brink_on_its_circle": 1.4040592185310277,
+  "refined": 1.4025279799809374,
+  "refined_d_percent": -0.8113168330312982,
+  "evaluations": 276,
+  "refined_circle": [
+   25.184420463019798,
+   47.969687163436205,
+   33.74339349029955
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 14,
+  "method": "janbu",
+  "file": "slope stability #014-circular.slim",
+  "brink": 1.4141756262303844,
+  "published": 1.407,
+  "brink_on_its_circle": 1.4141756262303844,
+  "refined": 1.4125456311985427,
+  "refined_d_percent": 0.3941457852553431,
+  "evaluations": 299,
+  "refined_circle": [
+   25.966065048055682,
+   46.3397100854842,
+   32.33629569408478
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 14,
+  "method": "spencer",
+  "file": "slope stability #014-circular.slim",
+  "brink": 1.4047690227307439,
+  "published": 1.319,
+  "brink_on_its_circle": 1.4047690227307439,
+  "refined": 1.403354978313333,
+  "refined_d_percent": 6.395373640131391,
+  "evaluations": 276,
+  "refined_circle": [
+   25.16238752602193,
+   48.063429039556766,
+   33.83032029606788
+  ],
+  "class": "not search",
+  "class2": "not search"
+ },
+ {
+  "problem": 15,
+  "method": "gle",
+  "file": "slope stability #015-circular.slim",
+  "brink": 0.4208897601284178,
+  "published": 0.437,
+  "brink_on_its_circle": 0.4208897601284178,
+  "refined": 0.4201199995963559,
+  "refined_d_percent": -3.8627003212000286,
+  "evaluations": 144,
+  "refined_circle": [
+   26.935683076518032,
+   47.82085897955176,
+   34.016966066215446
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 15,
+  "method": "janbu",
+  "file": "slope stability #015-circular.slim",
+  "brink": 0.43627734994390377,
+  "published": 0.423,
+  "brink_on_its_circle": 0.43627734994390377,
+  "refined": 0.4357122499169826,
+  "refined_d_percent": 3.0052600276554635,
+  "evaluations": 181,
+  "refined_circle": [
+   26.803791042933113,
+   51.1454305487766,
+   37.211297805518605
+  ],
+  "class": "not search",
+  "class2": "not search"
+ },
+ {
+  "problem": 15,
+  "method": "spencer",
+  "file": "slope stability #015-circular.slim",
+  "brink": 0.42320223256144335,
+  "published": 0.409,
+  "brink_on_its_circle": 0.42320223256144335,
+  "refined": 0.42253646713513227,
+  "refined_d_percent": 3.309649666291514,
+  "evaluations": 151,
+  "refined_circle": [
+   26.90738078752235,
+   48.05768854707931,
+   34.2367168631533
+  ],
+  "class": "not search",
+  "class2": "not search"
+ },
+ {
+  "problem": 51,
+  "method": "corps2",
+  "file": "slope stability #051.slim",
+  "brink": 1.3988024295744859,
+  "published": 1.422,
+  "class": "non-circular (not diagnosed here)"
+ },
+ {
+  "problem": 58,
+  "method": "lowe_karafiath",
+  "file": "slope stability #058-slope4.slim",
+  "brink": 1.1368818579177984,
+  "published": 1.175,
+  "brink_on_its_circle": 1.1368818579177984,
+  "refined": 1.1349107995251162,
+  "refined_d_percent": -3.4118468489262845,
+  "evaluations": 295,
+  "refined_circle": [
+   212.07235858472836,
+   149.2836551413701,
+   125.28366455721573
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 60,
+  "method": "spencer",
+  "file": "slope stability #060-slope7.slim",
+  "brink": 0.9969851990544826,
+  "published": 1.009,
+  "brink_on_its_circle": 0.9969851990544826,
+  "refined": 0.9969453972768888,
+  "refined_d_percent": -1.194707901200307,
+  "evaluations": 272,
+  "refined_circle": [
+   -18.575524158084214,
+   28.42010722133896,
+   33.952210424867744
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 63,
+  "method": "spencer",
+  "file": "slope stability #063.slim",
+  "brink": 0.9963186460793461,
+  "published": 0.991,
+  "class": "non-circular (not diagnosed here)"
+ },
+ {
+  "problem": 72,
+  "method": "bishop",
+  "file": "slope stability #072_-_duncan_page101_figure_6-39_case1b_circular.slim",
+  "brink": 1.4074883569522278,
+  "published": 1.306,
+  "brink_on_its_circle": 1.4074883569522278,
+  "refined": 1.2562722994786042,
+  "refined_d_percent": -3.8076340368603256,
+  "evaluations": 276,
+  "refined_circle": [
+   740.3511114469615,
+   240.81169235514463,
+   15.803889769088713
+  ],
+  "class": "search (overshoot)",
+  "class2": "search: refined below published"
+ },
+ {
+  "problem": 72,
+  "method": "gle",
+  "file": "slope stability #072_-_duncan_page101_figure_6-39_case1b_circular.slim",
+  "brink": 1.3988839842606826,
+  "published": 1.303,
+  "brink_on_its_circle": 1.3988839842606826,
+  "refined": 1.247727692290453,
+  "refined_d_percent": -4.241926915544662,
+  "evaluations": 183,
+  "refined_circle": [
+   740.0960350588073,
+   241.62580105266284,
+   16.580687338815967
+  ],
+  "class": "search (overshoot)",
+  "class2": "search: refined below published"
+ },
+ {
+  "problem": 72,
+  "method": "spencer",
+  "file": "slope stability #072_-_duncan_page101_figure_6-39_case1b_circular.slim",
+  "brink": 1.39988775088472,
+  "published": 1.301,
+  "brink_on_its_circle": 1.39988775088472,
+  "refined": 1.2478818470060928,
+  "refined_d_percent": -4.082871098686172,
+  "evaluations": 191,
+  "refined_circle": [
+   739.2637616007596,
+   243.94578671696354,
+   19.26162932804432
+  ],
+  "class": "search (overshoot)",
+  "class2": "search: refined below published"
+ },
+ {
+  "problem": 73,
+  "method": "janbu",
+  "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
+  "brink": 1.7209616969852821,
+  "published": 1.736,
+  "brink_on_its_circle": 1.7209616969852821,
+  "refined": 1.719474504720369,
+  "refined_d_percent": -0.9519294515916467,
+  "evaluations": 297,
+  "refined_circle": [
+   98.32407574851686,
+   66.60133504642951,
+   97.60531895733175
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 73,
+  "method": "janbu_simpl",
+  "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
+  "brink": 1.6128677203098172,
+  "published": 1.628,
+  "brink_on_its_circle": 1.6128677203098172,
+  "refined": 1.6116640267969016,
+  "refined_d_percent": -1.0034381574384719,
+  "evaluations": 294,
+  "refined_circle": [
+   98.3024512877893,
+   66.60118200114007,
+   97.60538463436814
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 74,
+  "method": "janbu",
+  "file": "slope stability #074_-_duncan_page120_figure_7-12.slim",
+  "brink": 1.1883997031468008,
+  "published": 1.174,
+  "brink_on_its_circle": 1.1883997031468008,
+  "refined": 1.1673715806890064,
+  "refined_d_percent": -0.5646013041732164,
+  "evaluations": 295,
+  "refined_circle": [
+   499.90173569210106,
+   156.58223701496968,
+   156.55087773301796
+  ],
+  "class": "search (overshoot)",
+  "class2": "search: refined below published"
+ },
+ {
+  "problem": 74,
+  "method": "janbu_simpl",
+  "file": "slope stability #074_-_duncan_page120_figure_7-12.slim",
+  "brink": 1.092558578974463,
+  "published": 1.079,
+  "brink_on_its_circle": 1.092558578974463,
+  "refined": 1.0802640484525121,
+  "refined_d_percent": 0.11714999559890237,
+  "evaluations": 261,
+  "refined_circle": [
+   505.9272781193248,
+   170.97022892084755,
+   170.97022892157673
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 74,
+  "method": "spencer",
+  "file": "slope stability #074_-_duncan_page120_figure_7-12.slim",
+  "brink": 1.207608286532481,
+  "published": 1.201,
+  "brink_on_its_circle": 1.207608286532481,
+  "refined": 1.2075100673562733,
+  "refined_d_percent": 0.5420539014382382,
+  "evaluations": 222,
+  "refined_circle": [
+   500.3656864643591,
+   200.5143759720043,
+   200.51437597262668
+  ],
+  "class": "not search",
+  "class2": "not search"
+ },
+ {
+  "problem": 76,
+  "method": "gle",
+  "file": "slope stability #076_-_duncan_page128_figure_7-19_wt.slim",
+  "brink": 1.100031287191226,
+  "published": 1.094,
+  "brink_on_its_circle": 1.100031287191226,
+  "refined": 1.0910781969581889,
+  "refined_d_percent": -0.2670752323410623,
+  "evaluations": 255,
+  "refined_circle": [
+   236.2044452636129,
+   95.54420186985553,
+   95.5442018706984
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 78,
+  "method": "gle",
+  "file": "slope stability #078_-_duncan_page216_figure_14-3_case1a_circular.slim",
+  "brink": 1.1691209440253505,
+  "published": 1.186,
+  "brink_on_its_circle": 1.1691209440253505,
+  "refined": 1.1671904722404434,
+  "refined_d_percent": -1.5859635547686828,
+  "evaluations": 246,
+  "refined_circle": [
+   110.22385796116743,
+   117.89538240294439,
+   90.85278654255296
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 78,
+  "method": "spencer",
+  "file": "slope stability #078_-_duncan_page216_figure_14-3_case1a_circular.slim",
+  "brink": 1.2116537590273184,
+  "published": 1.2,
+  "brink_on_its_circle": 1.2116537590273184,
+  "refined": 1.196641161306188,
+  "refined_d_percent": -0.2799032244843273,
+  "evaluations": 295,
+  "refined_circle": [
+   112.73753864456859,
+   124.88604276631833,
+   99.37742194484201
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 85,
+  "method": "spencer",
+  "file": "slope stability #085_-_duncan_page095_figure_6-34_act-supp.slim",
+  "brink": 1.5727458564111931,
+  "published": 1.884,
+  "brink_on_its_circle": 1.5727458564111931,
+  "refined": 1.5517720984554872,
+  "refined_d_percent": -17.634177364358422,
+  "evaluations": 231,
+  "refined_circle": [
+   16.90277745919262,
+   37.6077348567303,
+   27.607734857441482
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 86,
+  "method": "bishop",
+  "file": "slope stability #086_-_duncan_page135_figure_7-28_high.slim",
+  "brink": 1.6382602679501024,
+  "published": 1.629,
+  "brink_on_its_circle": 1.6382602679501024,
+  "refined": 1.62941411043667,
+  "refined_d_percent": 0.025421144055859147,
+  "evaluations": 207,
+  "refined_circle": [
+   -1.981690527107058,
+   38.3786265961137,
+   38.429755096700035
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 86,
+  "method": "gle",
+  "file": "slope stability #086_-_duncan_page135_figure_7-28_high.slim",
+  "brink": 1.6309000624704446,
+  "published": 1.622,
+  "brink_on_its_circle": 1.6309000624704446,
+  "refined": 1.6221846271801168,
+  "refined_d_percent": 0.011382686813606172,
+  "evaluations": 204,
+  "refined_circle": [
+   -2.013404979423175,
+   38.378567178810485,
+   38.431344217587
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 86,
+  "method": "spencer",
+  "file": "slope stability #086_-_duncan_page135_figure_7-28_high.slim",
+  "brink": 1.6305982980484142,
+  "published": 1.62,
+  "brink_on_its_circle": 1.6305982980484142,
+  "refined": 1.6218373887227326,
+  "refined_d_percent": 0.1134190569587985,
+  "evaluations": 200,
+  "refined_circle": [
+   -2.0098256076786143,
+   38.37869856997842,
+   38.43128807317133
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 87,
+  "method": "gle",
+  "file": "slope stability #087-1 (circular).slim",
+  "brink": 1.0483493902914685,
+  "published": 1.168,
+  "brink_on_its_circle": 1.0483493902914685,
+  "refined": 1.0459858383376606,
+  "refined_d_percent": -10.446417950542754,
+  "evaluations": 298,
+  "refined_circle": [
+   -7.777862061405589,
+   22.188848179412403,
+   21.228322986497165
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 87,
+  "method": "spencer",
+  "file": "slope stability #087-1 (circular).slim",
+  "brink": 1.047402127048561,
+  "published": 1.097,
+  "brink_on_its_circle": 1.047402127048561,
+  "refined": 1.0463572650721051,
+  "refined_d_percent": -4.616475380847296,
+  "evaluations": 168,
+  "refined_circle": [
+   -8.873166961468396,
+   23.07017012823836,
+   22.615561033377194
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 88,
+  "method": "gle",
+  "file": "slope stability #088-1 (circular).slim",
+  "brink": 1.0499798967512368,
+  "published": 1.043,
+  "brink_on_its_circle": 1.0499798967512368,
+  "refined": 1.047797012738575,
+  "refined_d_percent": 0.459924519518219,
+  "evaluations": 244,
+  "refined_circle": [
+   -4.44975291630406,
+   31.35586611007885,
+   27.264511384651826
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 88,
+  "method": "spencer",
+  "file": "slope stability #088-1 (circular).slim",
+  "brink": 1.0510047969163874,
+  "published": 1.043,
+  "brink_on_its_circle": 1.0510047969163874,
+  "refined": 1.0480910039908433,
+  "refined_d_percent": 0.4881116002726165,
+  "evaluations": 293,
+  "refined_circle": [
+   -5.349360656974172,
+   32.77648962108255,
+   28.92348643032885
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 89,
+  "method": "bishop",
+  "file": "slope stability #089-1 (circular).slim",
+  "brink": 0.9829106102049263,
+  "published": 0.976,
+  "brink_on_its_circle": 0.9829106102049263,
+  "refined": 0.9741718573969692,
+  "refined_d_percent": -0.18730969293348043,
+  "evaluations": 299,
+  "refined_circle": [
+   -23.785538086854654,
+   45.987324379008385,
+   49.80183958933438
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 89,
+  "method": "gle",
+  "file": "slope stability #089-1 (circular).slim",
+  "brink": 0.9792890387023463,
+  "published": 0.971,
+  "brink_on_its_circle": 0.9792890387023463,
+  "refined": 0.9712821206313732,
+  "refined_d_percent": 0.029054647927211977,
+  "evaluations": 171,
+  "refined_circle": [
+   -17.147085497637107,
+   38.72179800698612,
+   40.011733098884136
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 89,
+  "method": "spencer",
+  "file": "slope stability #089-1 (circular).slim",
+  "brink": 0.9792834418780656,
+  "published": 0.971,
+  "brink_on_its_circle": 0.9792834418780656,
+  "refined": 0.9712772175485304,
+  "refined_d_percent": 0.028549696038144598,
+  "evaluations": 171,
+  "refined_circle": [
+   -17.147085497637107,
+   38.72179800698612,
+   40.011733098884136
+  ],
+  "class": "search (resolved)",
+  "class2": "search resolution"
+ },
+ {
+  "problem": 92,
+  "method": "gle",
+  "file": "slope stability #092-1 (circular).slim",
+  "brink": 1.0847833899910955,
+  "published": 1.111,
+  "brink_on_its_circle": 1.0847833899910955,
+  "refined": 0.41635409161689635,
+  "refined_d_percent": -62.524384192898616,
+  "evaluations": 258,
+  "refined_circle": [
+   -58.50255174432043,
+   64.5025829830793,
+   87.08117880766339
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 92,
+  "method": "spencer",
+  "file": "slope stability #092-1 (circular).slim",
+  "brink": 1.1325504274794225,
+  "published": 1.111,
+  "brink_on_its_circle": 1.1325504274794225,
+  "refined": 0.6381051949260923,
+  "refined_d_percent": -42.564788935545245,
+  "evaluations": 189,
+  "refined_circle": [
+   -4.231707973965818,
+   20.456968128581906,
+   20.89006665702931
+  ],
+  "class": "search (overshoot)",
+  "class2": "search: refined below published"
+ },
+ {
+  "problem": 93,
+  "method": "gle",
+  "file": "slope stability #093-1 (circular).slim",
+  "brink": 0.9488202516547322,
+  "published": 0.956,
+  "brink_on_its_circle": 0.9488202516547322,
+  "refined": 0.9484930720364719,
+  "refined_d_percent": -0.785243510829292,
+  "evaluations": 239,
+  "refined_circle": [
+   -15.025008195486468,
+   27.34589959063729,
+   29.96140617747161
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 93,
+  "method": "spencer",
+  "file": "slope stability #093-1 (circular).slim",
+  "brink": 0.9482216237415947,
+  "published": 0.957,
+  "brink_on_its_circle": 0.9482216237415947,
+  "refined": 0.9481976128843609,
+  "refined_d_percent": -0.9197896672559119,
+  "evaluations": 122,
+  "refined_circle": [
+   -10.007290491486721,
+   22.991994413016037,
+   23.33560353379371
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 94,
+  "method": "gle",
+  "file": "slope stability #094-1 (circular).slim",
+  "brink": 1.0479001165047186,
+  "published": 1.194,
+  "brink_on_its_circle": 1.0479001165047186,
+  "refined": 1.0478148096872146,
+  "refined_d_percent": -12.24331577159006,
+  "evaluations": 210,
+  "refined_circle": [
+   -5.632592278246847,
+   20.41460738083172,
+   18.482602276151958
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ },
+ {
+  "problem": 94,
+  "method": "spencer",
+  "file": "slope stability #094-1 (circular).slim",
+  "brink": 1.0482786602423424,
+  "published": 1.129,
+  "brink_on_its_circle": 1.0482786602423424,
+  "refined": 1.0480542545041491,
+  "refined_d_percent": -7.169685163494319,
+  "evaluations": 209,
+  "refined_circle": [
+   -5.841443419679047,
+   20.828866597407554,
+   18.93416523267
+  ],
+  "class": "search (overshoot)",
+  "class2": "brink below published"
+ }
+]

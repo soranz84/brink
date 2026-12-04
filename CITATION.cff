@@ -8,6 +8,14 @@ authors:
     orcid: "https://orcid.org/0000-0001-5594-4509"
     affiliation: "Institute of Geotechnical Engineering, BOKU University, Vienna, Austria"
 repository-code: "https://github.com/soranz84/brink"
+doi: 10.5281/zenodo.24822380
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24822380
+    description: "All versions (concept DOI)"
+  - type: doi
+    value: 10.5281/zenodo.24822381
+    description: "Version 0.1.0"
 license: MIT
 version: 0.1.0
 date-released: "2026-12-03"

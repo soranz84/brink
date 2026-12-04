@@ -29,7 +29,8 @@ def test_mcp_tools_end_to_end():
         srv = build_server()
         async with create_connected_server_and_client_session(srv._mcp_server) as s:
             tools = {t.name: t for t in (await s.list_tools()).tools}
-            assert set(tools) == {"brink_schema", "brink_validate", "brink_plot_model", "brink_run"}
+            assert set(tools) == {"brink_schema", "brink_validate", "brink_plot_model", "brink_run",
+                                  "brink_job_status", "brink_job_result", "brink_job_cancel"}
             assert tools["brink_run"].annotations.readOnlyHint
 
             r = await s.call_tool("brink_validate", {"model": {"brink": "0.1"}})

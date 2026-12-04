@@ -34,6 +34,10 @@ independent review.
   are read unchanged.
 - Markdown tables of every result (`brink run --tables`, `brink.api.tables`,
   returned by the MCP server with each result).
+- Analyses as jobs in the MCP server: `brink_run` returns the result within
+  `wait_seconds` or a job id (`brink_job_status`, `brink_job_result`,
+  `brink_job_cancel`), sends progress notifications while it waits, and
+  computes identical inputs once.
 - Command line `brink validate | run | plot | schema | mcp`, the library
   `brink.api`, figures of the model and the result, an MCP server and an
   agent skill (`skills/brink`).

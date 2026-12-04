@@ -100,7 +100,10 @@ yet. Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink mcp` serves the same operations over the Model Context Protocol
 (stdio), so an agent calls brink as tools: `brink_schema`, `brink_validate`,
 `brink_plot_model` (PNG of the input) and `brink_run` (result JSON and a PNG
-of the result). The server's instructions and the resource `brink://skill`
+of the result). Analyses run as jobs: `brink_run` answers within
+`wait_seconds` or returns a job id for `brink_job_result`, and sends progress
+notifications meanwhile, so a long reliability analysis never exceeds an agent
+client's time limit. The server's instructions and the resource `brink://skill`
 carry the reporting rules; `brink://examples/acads_1a` is an example model.
 
 ```bash

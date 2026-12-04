@@ -383,6 +383,104 @@ FIGS.update({"case": fig_case, "surface_update": fig_surface_update, "a3": fig_a
              "b1_paths": fig_b1_paths})
 
 
+
+
+def _agent_traces(task, key):
+    """(nail m/m, value) of every brink_run in the completed sessions of a
+    task; key 'spencer' (factor of safety) or 'beta' (reliability index)."""
+    traces = []
+    for f in sorted(glob.glob(str(ROOT / "experiments" / "agent_sessions" / "runs" / task / "*.jsonl"))):
+        if not Path(f).with_suffix(".summary.json").exists():
+            continue
+        calls, pts = {}, []
+        for l in open(f, encoding="utf-8"):
+            e = json.loads(l) if l.strip() else {}
+            if e.get("type") == "assistant":
+                for c in e["message"]["content"]:
+                    if c.get("type") == "tool_use" and c["name"].endswith("brink_run"):
+                        calls[c["id"]] = c["input"]["model"]
+            if e.get("type") == "user":
+                for c in e["message"].get("content", []):
+                    if not (isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in calls):
+                        continue
+                    txt = c["content"] if isinstance(c["content"], str) else \
+                        next((x.get("text", "") for x in c["content"] if x.get("type") == "text"), "")
+                    try:
+                        r = json.loads(txt)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    m = calls[c["tool_use_id"]]
+                    if isinstance(m, str):
+                        m = yaml.safe_load(m)
+                    Ls = [n["length"] for n in m.get("supports", [])]
+                    if key == "beta":
+                        v = (r.get("reliability") or {}).get("beta")
+                    else:
+                        v = (r.get("results", {}).get("spencer") or {}).get("factor_of_safety")
+                    if len(Ls) == 4 and v is not None:
+                        pts.append((sum(Ls) / 1.5, v))
+        traces.append(pts)
+    return traces
+
+
+def fig_b2_paths():
+    """Every reliability analysis of the B2 runs: nail length vs beta."""
+    f = sorted(glob.glob(str(ROOT / "experiments" / "nail_design" / "runs" / "cobyla_beta_*.jsonl")))[-1]
+    cob = [json.loads(l) for l in open(f, encoding="utf-8") if l.strip()]
+    fig, ax = plt.subplots(figsize=(COL1, 2.5))
+    ax.axhline(3.8, color=C["ink2"], lw=0.7, ls=(0, (4, 2)))
+    x = [sum(r["lengths"]) / 1.5 for r in cob if r["value"] is not None]
+    y = [r["value"] for r in cob if r["value"] is not None]
+    ax.plot(x, y, color=C["blue"], lw=0.6, alpha=0.5)
+    ax.scatter(x, y, s=10, color=C["blue"], marker="o", ec="white", lw=0.4, zorder=3, label="COBYLA")
+    mk = ["^", "s", "D"]
+    for k, tr in enumerate(_agent_traces("B2_nails_beta", "beta")):
+        if not tr:
+            continue
+        a = np.array(tr)
+        ax.plot(a[:, 0], a[:, 1], color=C["orange"], lw=0.6, alpha=0.5)
+        ax.scatter(a[:, 0], a[:, 1], s=12, color=C["orange"], marker=mk[k % 3], ec="white", lw=0.4,
+                   zorder=3, label=f"agent, session {k + 1}")
+    hi = [(px, py) for tr in _agent_traces("B2_nails_beta", "beta") for px, py in tr if py > 5]
+    for px, py in hi:
+        ax.annotate(r"$\beta$ = %.1f (crest circle)" % py, xy=(px, 4.95), xytext=(px - 28, 4.6),
+                    fontsize=6, color=C["ink2"], arrowprops=dict(arrowstyle="->", color=C["ink2"], lw=0.5))
+    ax.set_ylim(0, 5)
+    ax.text(ax.get_xlim()[0] + 0.5, 3.86, r"target $\beta$ = 3.8", fontsize=6.5, color=C["ink2"])
+    ax.set_xlabel("Nail length per metre run (m/m)")
+    ax.set_ylabel(r"Reliability index $\beta$")
+    ax.legend(loc="lower right")
+    save(fig, "fig_b2_paths")
+
+
+def fig_designs():
+    """Lengths of the four nail rows in every final design (B1 and B2)."""
+    designs = json.loads((ROOT / "experiments" / "nail_design" / "designs.json").read_text())
+    fig, axs = plt.subplots(1, 2, figsize=(COL2, 2.1), sharey=True)
+    rows = ["upper", "middle", "lower", "toe"]
+    cols = {"COBYLA": C["blue"], "agent 1": C["orange"], "agent 2": C["aqua"], "agent 3": C["magenta"]}
+    for ax, mode, title in ((axs[0], "fs", "(a) $F \\geq 1.5$"), (axs[1], "beta", "(b) $\\beta \\geq 3.8$")):
+        ds = [d for d in designs if d["mode"] == mode]
+        w = 0.8 / len(ds)
+        for k, d in enumerate(ds):
+            who = d["label"].split(" ", 1)[1]
+            xs = np.arange(4) + (k - (len(ds) - 1) / 2) * w
+            ax.bar(xs, d["lengths"], width=w * 0.92, color=cols[who], label=f"{who} ({sum(d['lengths']) / 1.5:.1f} m/m)",
+                   zorder=3)
+        ax.axhline(4, color=C["ink2"], lw=0.5, ls=":")
+        ax.set_xticks(range(4), rows)
+        ax.set_title(title, loc="left", fontsize=8)
+        ax.grid(axis="x", visible=False)
+        ax.legend(loc="upper left", fontsize=6.5, ncol=2)
+        ax.set_ylim(0, 44)
+    axs[0].set_ylabel("Nail length (m)")
+    fig.subplots_adjust(wspace=0.05)
+    save(fig, "fig_designs")
+
+
+FIGS.update({"b2_paths": fig_b2_paths, "designs": fig_designs})
+
+
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FIGS):
         FIGS[name]()

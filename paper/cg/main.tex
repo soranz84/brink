@@ -43,27 +43,25 @@
 
 \begin{abstract}
 Large language model (LLM) agents are beginning to operate engineering
-software for their users. In slope stability the danger is less a crash
-than a plausible number from an analysis that did not converge, searched the
-wrong region or rests on an unconservative simplification. This paper tests
-whether such failures can be made explicit at the level of the analysis engine
-and whether an agent then reports and designs correctly. A two-dimensional
-limit-equilibrium engine was developed verification-first against a
-commercial verification set (214 of 256 method-level comparisons on 95
-problems within a 0.5\,\% rule; the remaining differences are classified as
-search resolution, reference-program conventions or open issues). It returns a
-factor of safety only with a converged solver status and reports warnings
-for a critical centre on the edge of the search grid, for weak interslice
-admissibility and for a representative slip surface that is not critical at
-the design point of a reliability analysis, in which case the first-order
-reliability analysis is repeated on the governing surface. Agents driving the
-engine through the Model Context Protocol reproduced a benchmark in three of
-three sessions, declined to run when an input was missing (three of three) and
-corrected a misplaced search grid when warned (three of three). In the design
-of soil nails for a slope with a factor of safety of 0.88, agents reached
-\todo{B1 and B2 results} compared with a classical optimiser. Without the
-surface update, the reliability index of a nailed design was overestimated
-from 3.97 to 4.22.
+software. In slope stability the danger is less a crash than a plausible
+number from an analysis that did not converge, searched the wrong region or
+rests on an unconservative simplification. This paper tests whether such
+failures can be made explicit by the analysis engine and whether an agent then
+reports and designs correctly. A limit-equilibrium engine was verified against
+a commercial verification set (214 of 256 method-level comparisons within
+0.5\,\%; every remaining difference classified). It returns a factor of safety
+only with a converged status, warns when the critical centre lies on the edge
+of the search grid, and, in reliability analysis, repeats the first-order
+method on any slip surface that fails at the design point. Agents using the
+engine through the Model Context Protocol reproduced a benchmark, declined to
+run with a missing input and corrected a misplaced search grid in all nine
+sessions. Designing soil nails for a slope with a factor of safety of 0.88,
+agents needed 6\,\% more nail than a classical optimiser for a factor of
+safety of 1.5 and matched it for a reliability index of 3.8, while identifying
+mechanisms the optimiser ignores. Without the surface update, the reliability
+index of a nailed design was overestimated (4.22 instead of 3.97); calls
+exceeding the agent client's time limit led agents to bypass the engine's
+checks.
 \end{abstract}
 
 \begin{highlights}
@@ -71,7 +69,7 @@ from 3.97 to 4.22.
 \item Agents reproduced a benchmark, refused incomplete input and fixed a bad grid
 \item Nails move the critical surface: reliability of the mean-value surface is unsafe
 \item Repeating FORM on the governing surface corrected beta from 4.22 to 3.97
-\item Agent and COBYLA nail designs compared at equal budget for F and beta targets
+\item Agents matched COBYLA for beta of 3.8 and found mechanisms the optimiser ignores
 \end{highlights}
 
 \begin{keywords}
@@ -306,6 +304,9 @@ $\beta\ge3.8$ with lognormal $c'$ (coefficient of variation 0.30) and
 $\tan\phi'$ (0.15), normal $\gamma$ (0.03) and $r_u$ (0.30). Budget: 40
 analyses. Three agent sessions each; the baseline is COBYLA
 \citep{powell1994} from 8\,m nails with the same model, search and budget.
+Four sessions that the subscription's usage limit
+interrupted (one in B1 before its final answer, the three of B2 before their
+first step) were discarded, kept in the repository as such, and repeated.
 All final designs are evaluated again with one reference search (24$\times$24
 centres, 21 radii, refinement), and B2 designs additionally with importance
 sampling (1000 samples).
@@ -409,16 +410,103 @@ Reported $F$ (Bishop) & 0.986 & -- & 1.102 $\to$ 0.985\\
 
 COBYLA used its 40 analyses and reached $F=1.500$ with 39.5\,m of nail per
 metre run (lengths 9.8, 21.3, 24.2 and 4.0\,m): it lengthens the middle and
-lower rows and leaves the toe row at its minimum (Fig.~\ref{fig:case}a). \todo{agent sessions B1
-(first session: 41.9\,m/m, $F=1.502$, 19 analyses), reference evaluation of
-all designs, table and figure}
+lower rows and leaves the toe row at its minimum (Fig.~\ref{fig:case}a). The
+three agents reached the target with 41.9--42.2\,m/m in 18--25 analyses
+(Table~\ref{tab:b1}). Their designs are almost identical to each other and
+different from COBYLA's: short upper rows and the toe row at the length where
+it reaches the firm base. All four designs meet $F\ge1.5$ under the common
+reference search. The agents' designs need 6\,\% more nail; they lie in a
+different region of the design space, which COBYLA, started from 8\,m nails,
+did not visit (Fig.~\ref{fig:b1}).
+
+\begin{table}[pos=htbp]
+\caption{Nail designs for Spencer $F\ge1.5$ (B1). $F$ reported by the
+designer and under the common reference search (24$\times$24 centres,
+21 radii, refinement).}
+\label{tab:b1}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Designer & Lengths (m) & m/m & Runs & $F$ rep. & $F$ ref.\\
+\midrule
+COBYLA & 9.8/21.3/24.2/4.0 & 39.5 & 40 & 1.500 & 1.500\\
+Agent 1 & 5.8/13.6/20.4/23.1 & 41.9 & 19 & 1.502 & 1.503\\
+Agent 2 & 5.8/13.6/20.5/23.1 & 42.0 & 18 & 1.504 & 1.504\\
+Agent 3 & 5.8/13.7/20.7/23.1 & 42.2 & 25 & 1.504 & 1.508\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The agents did more than optimise. Each partitioned the slip circles into
+families, according to which nail heads a circle passes above, searched each
+family separately and sized each row by the family that governs it; each
+reported that Bishop's factor of safety (1.490--1.495) is below the target
+although only Spencer's was required, and two noted that the toe row ends a
+few centimetres above the firm base. One session spent three runs on grids so
+fine that the client aborted the calls after 30 minutes without a response
+(Section~\ref{sec:discussion}).
 
 \subsection{Nail design to a reliability index (RQ2, RQ3)}
 \label{sec:res-b2}
 COBYLA reached $\beta=3.81$ with 62.7\,m/m (17.9, 28.4, 24.8, 23.0\,m), at a
 mean factor of safety of 1.74: the reliability target requires about 60\,\%
-more nail than $F\ge1.5$ and engages the toe row to its maximum.
-\todo{agent sessions B2 and reference evaluation}
+more nail than $F\ge1.5$ and engages the toe row to its maximum
+(Fig.~\ref{fig:case}b). The agents' designs need 58.7--62.5\,m/m
+(Table~\ref{tab:b2}); agent 3's is the shortest design that meets the target
+under the reference search (62.0\,m/m, $\beta=3.833$), 1\,\% shorter than
+COBYLA's. Agent 2's design (58.7\,m/m) reaches $\beta=3.799$ under the
+reference search, at the target within the precision of the analysis
+(importance sampling 3.811, 95\,\% interval 3.780--3.847); the agent had
+reported that its design meets the target only if slip surfaces smaller than
+5\,m$^2$ are excluded, because small surficial slips between the nail heads,
+which no nail crosses, have $\beta<3.8$ for any nail length. Agent 3 found
+two mechanisms with equal $\beta$ and nearly parallel $\boldsymbol{\alpha}$
+vectors and bounded their system effect at $\beta\ge3.67$. Importance sampling
+on the governing surface agreed with FORM within 0.02 for all four designs.
+Every agent hit the client's 30-minute limit at least once when it ran FORM
+with the engine's own search check on fine grids, and then switched to FORM on
+fixed circles with its own searches at the design point; under the reference
+search, each design took 70--104\,s.
+
+\begin{table}[pos=htbp]
+\caption{Nail designs for $\beta\ge3.8$ (B2): reliability index reported by
+the designer and under the reference search (FORM with surface update), with
+importance sampling (IS, 1000 samples) on the governing surface.}
+\label{tab:b2}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Designer & Lengths (m) & m/m & Runs & $\beta$ rep. & $\beta$ ref. & $\beta$ IS\\
+\midrule
+COBYLA & 17.9/28.4/24.8/23.0 & 62.7 & 40 & 3.814 & 3.814 & 3.831\\
+Agent 1 & 18.0/21.6/31.0/23.1 & 62.5 & 29 & 3.812 & 3.812 & 3.826\\
+Agent 2 & 12.0/25.0/28.0/23.0 & 58.7 & 28 & 3.822 & 3.799 & 3.811\\
+Agent 3 & 17.0/23.0/30.0/23.0 & 62.0 & 31 & 3.841 & 3.833 & 3.848\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_designs.pdf}
+\caption{Lengths of the four nail rows in every final design, with the total
+nail length per metre run. For the factor-of-safety target COBYLA lengthens the
+middle and lower rows and leaves the toe row at its minimum; the agents use the
+toe row to its maximum. For the reliability target all designers use the toe
+row fully. Dotted: minimum length, 4\,m.}
+\label{fig:designs}
+\end{figure*}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_b2_paths.pdf}
+\caption{Every run of the B2 designers that returned a reliability index:
+total nail length per metre run against $\beta$. COBYLA's runs use the
+engine's search and surface update; the agents' include FORM on circles they
+chose, which gives the index of that circle only (one check of a shallow
+crest circle, $\beta=6.4$, lies above the axis).}
+\label{fig:b2}
+\end{figure}
 
 \begin{figure}[pos=htbp]
 \centering
@@ -441,12 +529,62 @@ spacing matters as well: on a nailed slope two grids gave minima of 1.085 and
 
 \section{Discussion}
 \label{sec:discussion}
-\todo{after B results: answers to RQ1--RQ3; comparison with
-\citet{jafariasl2027llm} (LLM useful where material is apportioned among
-groups with distinct roles); why agents succeed on benchmark tasks (the
-engine and skill make the correct behaviour the path of least resistance);
-the warnings as the mechanism of trust \citep{Kambhampati2024LLMModulo};
-equal-budget comparison and its limits}
+\paragraph{RQ1: reproducing and handling defects}
+In all nine benchmark sessions the agents did what an engineer should do:
+they reproduced the published values, declined to run without the unit
+weight, and corrected a search region that missed the minimum. A3 shows why
+the engine's warnings matter. Without the warning that the critical centre
+lay on the edge of the grid, the agent had no reason to doubt $F=1.102$,
+a value 12\,\% above the minimum and on the unsafe side. The engine acted as
+the external, sound verifier that \citet{Kambhampati2024LLMModulo} argue
+LLMs need: it did not make the agent more capable, it made the agent's errors
+visible to the agent. The abstention in A2, which function-calling benchmarks
+find difficult \citep{Patil2025BFCL}, was supported by the skill's rule never
+to invent soil data; the task is easy, and three sessions do not show that
+abstention is robust.
+
+\paragraph{RQ2: agents against an optimiser}
+At an equal budget the classical optimiser produced the shortest design for
+the deterministic target, 6\,\% shorter than the agents', in line with the
+finding of the slip study that COBYLA is a strong baseline on nailed slopes.
+For the reliability target the agents' designs were as short as COBYLA's,
+one of them 1\,\% shorter, with fewer runs; one fell just short of the target
+under the reference search, after the agent had stated the condition under
+which it holds. The agents' contribution was not the shorter design but the
+engineering judgement around it: they identified the families of mechanisms
+that govern each row, reported a second method below the target, noticed
+nails ending at the firm base, found small surficial slips between the nail
+heads that no nail length can stabilise, and estimated the system effect of
+two equally critical mechanisms. These are the checks a reviewer would ask
+for, and an optimiser does none of them. \citet{jafariasl2027llm} found an
+LLM proposer useful where material must be apportioned among groups with
+distinct mechanical roles; here the agents reasoned explicitly about those
+roles but did not convert that reasoning into less material.
+
+\paragraph{RQ3: what the engine contributed}
+Four engine-side mechanisms changed results. The grid-edge warning led to
+the correct minimum in A3. Local refinement removed a grid dependence of up
+to 5\,\% on the nailed slope, of the size of a design margin. The surface
+update lowered the reliability index of a nailed design from 4.22 to 3.97;
+a representative-surface analysis would have accepted designs that do not
+meet the target. The fourth is a failure: eight runs, three in B1 and five
+in B2, took longer than the 30 minutes after which the agent client aborts a
+call that sends neither a response nor progress. The agents then routed
+around the engine, running FORM on fixed circles and searching the design
+point themselves, which bypasses the very checks the engine provides. An
+engine for agents must therefore bound the duration of every call. brink now
+runs analyses as jobs: a run returns its result within a chosen time or a
+job identifier to poll, sends progress notifications while it waits, and
+returns cached results for identical inputs.
+
+\paragraph{Agent interfaces compared}
+Agents can operate engineering software by writing code against a library,
+as in the assistant of XSLOPE or in \citet{Kim2024ChatGPTMatlab}, or by
+calling typed tools, as here. Generated code can do anything the library
+allows, including bypassing checks; typed tools restrict the agent to
+operations whose failures the engine reports. The sessions above suggest
+that the restriction costs little in capability: the agents still found the
+mechanisms that mattered.
 
 \paragraph{Limitations}
 The experiments use one model, three sessions per task, one slope and
@@ -462,7 +600,27 @@ judgement or independent review.
 
 \section{Conclusions}
 \label{sec:conclusions}
-\todo{after B results}
+Whether an AI agent can be trusted with slope stability depends less on the
+agent than on the engine it operates. With an engine that returns a factor of
+safety only with a converged status, warns when the critical centre lies on
+the edge of the search region, refines its search, and checks the
+representative slip surface of a reliability analysis at the design point,
+agents reproduced a benchmark, declined to run with a missing parameter and
+corrected a misplaced search in all of nine sessions. In nail design they
+matched a classical optimiser for a reliability target and used 6\,\% more
+nail for a factor-of-safety target, while adding the checks an engineer would
+ask for: separate families of mechanisms, a second method, surficial slips
+that nails cannot stabilise, and the system effect of competing mechanisms.
+Three findings concern the engine rather than the agent: the representative
+surface of a reliability analysis of a reinforced slope can overestimate the
+reliability index (here 4.22 instead of 3.97) unless it is checked at the
+design point; grid minima can differ from the true minimum by margins of the
+order of a design margin unless refined; and an engine that cannot answer
+within an agent's time limit invites the agent to bypass its checks, so every
+call must be bounded. The results rest on one language model, one slope and
+three sessions per task; extending them to further models, geometries and
+non-circular mechanisms is the next step, for which the tasks, transcripts and
+engine are openly available.
 
 \printcredits
 

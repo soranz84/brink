@@ -103,6 +103,8 @@
         },
         "monte_carlo_samples": {"type": "integer", "minimum": 0, "maximum": 1000000, "default": 0,
                                 "description": "Crude Monte Carlo samples on the same surface as a check of FORM (0: none)."},
+        "importance_samples": {"type": "integer", "minimum": 0, "maximum": 100000, "default": 0,
+                               "description": "Importance-sampling check of FORM centred on the design point of the governing surface (0: none); a few hundred to a few thousand samples resolve beta around 3-4."},
         "seed": {"type": "integer", "default": 0}
       }
     },

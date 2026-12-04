@@ -1,0 +1,110 @@
+"""Tables of a model and its result (Markdown), for a person or an agent to
+show: material properties, each method's result, nail forces, reliability and
+warnings.  Values are formatted here only; the result JSON keeps full
+precision.  A factor of safety appears only for methods that converged."""
+from __future__ import annotations
+
+import math
+
+_LABEL = {"ordinary": "Ordinary", "bishop": "Bishop simplified", "janbu_corrected": "Janbu corrected",
+          "spencer": "Spencer", "gle": "GLE (half-sine)"}
+
+
+def _row(cells) -> str:
+    return "| " + " | ".join(str(c) for c in cells) + " |"
+
+
+def _table(head, rows) -> str:
+    return "\n".join([_row(head), _row(["---"] * len(head))] + [_row(r) for r in rows])
+
+
+def _f(x, nd=3):
+    return "–" if x is None or (isinstance(x, float) and not math.isfinite(x)) else f"{x:.{nd}f}"
+
+
+def materials_table(data: dict) -> str:
+    rows = []
+    for name, m in data["materials"].items():
+        rows.append([name, _f(m["unit_weight"], 2), _f(m.get("unit_weight_saturated"), 2),
+                     _f(m["cohesion"], 2), _f(m["friction_angle"], 2)])
+    out = _table(["Material", "γ (kN/m³)", "γ_sat (kN/m³)", "c' (kPa)", "φ' (°)"], rows)
+    w = data.get("water") or {}
+    if "ru" in w:
+        out += f"\n\nPore pressure: r_u = {w['ru']:g}."
+    elif "water_table" in w:
+        out += f"\n\nPore pressure: water table through {len(w['water_table'])} points (γ_w = {w['unit_weight_water']:g} kN/m³)."
+    return out
+
+
+def results_table(result: dict) -> str:
+    rows = []
+    for m, r in result["results"].items():
+        cs = r.get("critical_surface") or {}
+        fs = _f(r["factor_of_safety"]) if r["converged"] else f"none ({r['status']})"
+        centre = (f"({cs['center'][0]:.2f}, {cs['center'][1]:.2f})" if cs.get("center") else "–")
+        ends = (f"{cs['x_left']:.2f} – {cs['x_right']:.2f}" if "x_left" in cs else "–")
+        rows.append([_LABEL.get(m, m), fs, centre, _f(cs.get("radius"), 2), ends,
+                     len([w for w in r.get("warnings", [])])])
+    return _table(["Method", "F", "Centre (m)", "Radius (m)", "Surface from – to x (m)", "Warnings"], rows)
+
+
+def nails_table(result: dict, method: str | None = None) -> str | None:
+    res = result["results"]
+    conv = {m: r for m, r in res.items() if r["converged"]}
+    if not conv:
+        return None
+    m = method or min(conv, key=lambda k: conv[k]["factor_of_safety"])
+    sf = (res[m].get("critical_surface") or {}).get("support_forces")
+    if sf is None:
+        return None
+    if not sf:
+        return f"No nail crosses the critical surface of {_LABEL.get(m, m)}."
+    rows = [[s["name"], f"({s['point'][0]:.2f}, {s['point'][1]:.2f})", _f(s["force_kN_per_m"], 1),
+             s["governed_by"], _f(s["length_beyond_surface_m"], 2)] for s in sf]
+    return (f"Nail forces on the critical surface of {_LABEL.get(m, m)}:\n\n"
+            + _table(["Nail", "Crossing (m)", "Force (kN/m)", "Governed by", "Length beyond surface (m)"], rows))
+
+
+def reliability_table(result: dict) -> str | None:
+    rel = result.get("reliability")
+    if not rel:
+        return None
+    if rel.get("beta") is None:
+        return f"Reliability: {rel.get('status')} — {rel.get('message', '')}"
+    rows = [["β", _f(rel["beta"], 3)], ["P_f", f"{rel['probability_of_failure']:.3g}"],
+            ["Target β", _f(rel.get("target_beta"), 2)],
+            ["Meets target", {True: "yes", False: "no", None: "–"}[rel.get("meets_target")]],
+            ["Search check at the design point", "consistent" if rel.get("search_check_consistent") else "NOT consistent"],
+            ["Surface updates", rel.get("surface_updates", 0)],
+            ["F at the means", _f(rel.get("factor_of_safety_at_means"))]]
+    out = _table(["Quantity", "Value"], rows)
+    var = {v["name"]: v for v in rel.get("variables", [])}
+    dp = [[k, _f(var[k]["mean"], 4) if k in var else "–", _f(x, 4), _f(rel["alpha"].get(k), 3)]
+          for k, x in rel.get("design_point", {}).items()]
+    out += "\n\n" + _table(["Variable", "Mean", "Design point", "α"], dp)
+    if "importance_sampling" in rel:
+        isr = rel["importance_sampling"]
+        if "beta" in isr:
+            out += (f"\n\nImportance sampling at the design point ({isr['samples']} samples): "
+                    f"β = {isr['beta']:.3f}, P_f = {isr['probability_of_failure']:.3g} "
+                    f"(coefficient of variation {isr['cov']:.2f}).")
+    return out
+
+
+def markdown(model, result: dict) -> str:
+    """All tables of a result, with headings."""
+    parts = [f"## {result.get('title') or 'brink result'}",
+             f"Status: **{result['status']}** · brink {result['brink_version']} · "
+             f"input sha256 `{result['input']['sha256'][:16]}…`",
+             "### Materials", materials_table(model.data),
+             "### Results", results_table(result)]
+    n = nails_table(result)
+    if n:
+        parts += ["### Nails", n]
+    r = reliability_table(result)
+    if r:
+        parts += ["### Reliability", r]
+    if result.get("warnings"):
+        parts += ["### Warnings"] + [f"- {w}" for w in result["warnings"]]
+    parts += ["", f"*{result.get('disclaimer', '')}*"]
+    return "\n\n".join(parts) + "\n"

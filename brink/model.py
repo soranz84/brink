@@ -126,6 +126,7 @@ def _fill_defaults(d: dict) -> None:
         r = d["reliability"]
         r.setdefault("method", "spencer")
         r.setdefault("monte_carlo_samples", 0)
+        r.setdefault("importance_samples", 0)
         r.setdefault("seed", 0)
         for v in r["variables"]:
             v.setdefault("distribution", "lognormal")

@@ -193,7 +193,8 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
     Optional Monte Carlo on the governing surface.  See brink.reliability."""
     from scipy.stats import norm
     from .model import build_ground, build_supports, load
-    from .reliability import LimitStateError, form, model_at, monte_carlo, variables_of
+    from .reliability import (LimitStateError, form, importance_sampling, model_at,
+                              monte_carlo, variables_of)
     data = model.data
     rel = data["reliability"]
     m = rel["method"]
@@ -256,7 +257,7 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
                   design_point={v.name: float(xi) for v, xi in zip(var, xs)},
                   alpha={v.name: float(ai) for v, ai in zip(var, f["alpha"])},
                   form={"iterations": f["iterations"], "evaluations": f["evaluations"],
-                        "converged": f["converged"]}, _g=g)
+                        "converged": f["converged"]}, _g=g, _u=f["u_star"])
         rounds.append(rd)
         if s["type"] != "grid_search":
             break
@@ -295,7 +296,7 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
         surface_updates=len(rounds) - 1, search_check_consistent=consistent,
         variables=[{"name": v.name, "mean": v.mean, "cov": v.cov, "distribution": v.distribution}
                    for v in var],
-        rounds=[{k: v for k, v in r.items() if k != "_g"} for r in rounds])
+        rounds=[{k: v for k, v in r.items() if k not in ("_g", "_u")} for r in rounds])
     if len(rounds) > 1:
         out["_warnings"].append(
             f"reliability: the critical surface at the mean values was not the critical one at the "
@@ -305,6 +306,11 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
         out["_warnings"].append(
             "reliability: after the surface updates another slip surface still fails at the design "
             f"point; beta = {beta:.2f} is an upper bound (unconservative), not the reliability of the design")
+    if rel.get("importance_samples"):
+        out["importance_sampling"] = importance_sampling(gov["_g"], gov["_u"],
+                                                       int(rel["importance_samples"]),
+                                                       int(rel["seed"]))
+        out["importance_sampling"]["surface"] = "governing surface"
     if rel["monte_carlo_samples"]:
         out["monte_carlo"] = monte_carlo(gov["_g"], len(var), int(rel["monte_carlo_samples"]),
                                          int(rel["seed"]))

@@ -129,6 +129,38 @@ def form(g, n: int, tol: float = 1e-4, max_iter: int = 50, h: float = 1e-3):
             "iterations": max_iter, "evaluations": n_eval, "converged": False, "history": history}
 
 
+def importance_sampling(g, u_star, samples: int, seed: int = 0):
+    """Importance sampling centred on the FORM design point u* (Melchers &
+    Beck, Structural Reliability Analysis and Prediction, ch. 3): samples
+    u ~ N(u*, I), weights phi(u) / phi(u - u*) = exp(-u.u* + |u*|^2 / 2).
+    Returns P_f, its coefficient of variation, the implied beta and the
+    number of samples that could not be evaluated (counted as not failing
+    and reported)."""
+    u_star = np.asarray(u_star, float)
+    n = u_star.size
+    rng = np.random.default_rng(seed)
+    w_fail = np.zeros(samples)
+    bad = 0
+    half = 0.5 * float(u_star @ u_star)
+    for k in range(samples):
+        u = u_star + rng.standard_normal(n)
+        try:
+            if g(u) <= 0.0:
+                w_fail[k] = math.exp(-float(u @ u_star) + half)
+        except LimitStateError:
+            bad += 1
+    p = float(w_fail.mean())
+    sd = float(w_fail.std(ddof=1) / math.sqrt(samples)) if samples > 1 else math.inf
+    out = {"samples": samples, "not_evaluated": bad, "seed": seed,
+           "probability_of_failure": p, "cov": (sd / p) if p > 0 else math.inf,
+           "failures": int(np.count_nonzero(w_fail))}
+    if 0.0 < p < 1.0:
+        out["beta"] = float(-norm.ppf(p))
+        lo, hi = max(p - 1.96 * sd, 1e-300), min(p + 1.96 * sd, 1.0 - 1e-16)
+        out["beta_95_interval"] = [float(-norm.ppf(hi)), float(-norm.ppf(lo))]
+    return out
+
+
 def monte_carlo(g, n: int, samples: int, seed: int = 0):
     """Crude Monte Carlo on the same limit state: P_f, its 95 % interval
     (Wilson), the implied beta, and how many samples could not be evaluated."""

@@ -55,7 +55,7 @@ command writes JSON, so an agent can read it:
 ```bash
 brink validate brink/examples/acads_1a.yaml     # every problem found, with where and how to fix it
 brink plot brink/examples/acads_1a.yaml -o model.png                     # the input
-brink run brink/examples/acads_1a.yaml -o result.json --figure result.png
+brink run brink/examples/acads_1a.yaml -o result.json --figure result.png --tables result.md
 cat model.json | brink run -              # the model from stdin (YAML or JSON)
 ```
 
@@ -88,7 +88,8 @@ several starts) with Ordinary, Bishop, Janbu corrected, Spencer and GLE
 (half-sine). An optional `reliability` section runs FORM on the limit state
 F − 1 = 0: the critical surface is searched again at the design point, and if
 another surface fails there FORM is repeated on it and the lowest β governs;
-a Monte Carlo check is optional. Non-circular surfaces, loads, other
+Monte Carlo and importance sampling at the design point (an
+independent check of FORM around beta = 3-5) are optional. Non-circular surfaces, loads, other
 reinforcement and the other features of the engine are not in the format
 yet. Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
@@ -120,8 +121,12 @@ input hash and limitations. Install it by copying `skills/brink` to
 numba is optional. With it, the Morgenstern–Price slice march, the λ scan and
 the λ root (Brent's method, ported from SciPy's BSD-licensed `brentq`) run as
 compiled kernels; without it the pure-Python code runs. Both paths give
-bit-identical factors of safety (`tests/test_kernels.py`; the port is checked
-against `scipy.optimize.brentq` itself).
+bit-identical factors of safety in the tests on Windows and Linux, Python
+3.10 and 3.13 (`tests/test_kernels.py`; the port is checked against
+`scipy.optimize.brentq` itself). The kernels' array sum follows NumPy's
+pairwise order, but NumPy's own order depends on how it was built; on one
+build a sum differed by one unit in the last place, so exact equality of
+every intermediate sum is not guaranteed on every platform.
 
 ## Methods implemented
 

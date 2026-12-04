@@ -82,6 +82,11 @@ If the brink MCP server is connected, use its tools instead of the shell:
 
 ## Reporting
 
+`brink_run` (MCP) also returns the result as Markdown tables (materials,
+methods, nails, reliability, warnings); `brink run --tables out.md` writes them
+from the command line, `brink.api.tables(model, result)` from Python. Show these
+tables to the user rather than retyping numbers.
+
 Give, at minimum:
 - each method's factor of safety (3 decimals) or why there is none;
 - the critical surface (centre, radius, where it meets the ground);
@@ -171,6 +176,7 @@ reliability:
     - {parameter: unit_weight, material: soil, distribution: normal, cov: 0.03}
     - {parameter: ru, distribution: normal, cov: 0.3}
   monte_carlo_samples: 0     # e.g. 2000 for a Monte Carlo check near beta = 0-2
+  importance_samples: 0      # e.g. 1000: check of FORM around the design point (beta 3-5)
 ```
 
 Report `reliability.beta`, `probability_of_failure`, `design_point`, `alpha`,
@@ -180,7 +186,9 @@ repeats FORM on that surface (`rounds`, `surface_updates`) and the lowest beta
 governs. If `search_check_consistent` is false, beta is only an upper bound and
 must not be reported as the reliability of the design. `meets_target` is true
 only when beta reaches the target and the check is consistent; never claim a
-target is met otherwise.
+target is met otherwise. For a design decision at beta around 3-5, add
+`importance_samples` (e.g. 1000) and report its beta and 95 % interval next to
+FORM's; both are computed on the governing surface.
 
 ## Not available in format 0.2
 

@@ -2,6 +2,7 @@
 
 [![tests](https://github.com/soranz84/brink/actions/workflows/tests.yml/badge.svg)](https://github.com/soranz84/brink/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24822380.svg)](https://doi.org/10.5281/zenodo.24822380)
 
 (Called SlideVibes until 3 December 2026; the Python package is now `brink`,
 the distribution `brink-slope`.)
@@ -359,7 +360,10 @@ moments about.
 ## Citing brink
 
 Use the metadata in [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this
-repository"). Archived releases will receive a Zenodo DOI.
+repository"). Every release is archived on Zenodo:
+[10.5281/zenodo.24822380](https://doi.org/10.5281/zenodo.24822380) (all
+versions); version 0.1.0 is
+[10.5281/zenodo.24822381](https://doi.org/10.5281/zenodo.24822381).
 
 ## Funding
 

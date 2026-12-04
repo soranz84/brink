@@ -45,7 +45,12 @@ b.validate(model); result = b.run(model); b.plot(model, result, "result.png")
 If the brink MCP server is connected, use its tools instead of the shell:
 `brink_validate`, `brink_plot_model` (returns the input figure),
 `brink_run` (returns the result JSON and the result figure) and
-`brink_schema`. The rules below apply in the same way.
+`brink_schema`. The rules below apply in the same way. A long analysis
+(fine grids, refinement, reliability) comes back as `{"status": "running",
+"job_id": ...}` after `wait_seconds`: call `brink_job_result` with that id
+(and the same model, to get tables and figure) until it is done. Do not work
+around a slow analysis by computing on fixed surfaces yourself: that skips
+brink's search checks. Do not resubmit an identical model; it is cached.
 
 ## Checks before you report a number
 

@@ -1,0 +1,362 @@
+[
+ {
+  "label": "B2 COBYLA",
+  "mode": "beta",
+  "lengths": [
+   17.892191842159857,
+   28.40136984874728,
+   24.799596014826847,
+   23.0
+  ],
+  "nail_m_per_m": 62.72877180382266,
+  "status": "ok",
+  "spencer": 1.7429626355024135,
+  "bishop": 1.7062763544223989,
+  "spencer_surface": {
+   "type": "circle",
+   "center": [
+    12.366412590030766,
+    19.624138735786783
+   ],
+   "radius": 24.6241387347876,
+   "x_left": -10.299071345149269,
+   "x_right": 27.240597855232764,
+   "slices": 40,
+   "support_forces": [
+    {
+     "name": "upper",
+     "point": [
+      -7.8659,
+      5.5885
+     ],
+     "force_kN_per_m": 139.05875675707233,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 6.642934239987532
+    },
+    {
+     "name": "middle",
+     "point": [
+      -5.2736,
+      2.4434
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 14.659559382316536
+    },
+    {
+     "name": "lower",
+     "point": [
+      -1.8526,
+      -0.4798
+     ],
+     "force_kN_per_m": 197.254880900595,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 9.423003864678105
+    },
+    {
+     "name": "toe",
+     "point": [
+      2.8102,
+      -3.0701
+     ],
+     "force_kN_per_m": 152.27748683630134,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 7.2744022374029305
+    }
+   ]
+  },
+  "warnings": [
+   "reliability: the critical surface at the mean values was not the critical one at the design point; FORM was repeated on 1 other surface(s) and the lowest beta (3.81) governs"
+  ],
+  "brink_version": "0.1.0",
+  "input_sha256": "65aa742254839919acd66cf9028d54aed951d92593144ffe7cf999a9306d93de",
+  "beta": 3.8144721717078443,
+  "consistent": true,
+  "surface_updates": 1,
+  "importance_sampling": {
+   "samples": 1000,
+   "not_evaluated": 0,
+   "seed": 0,
+   "probability_of_failure": 6.384772893963549e-05,
+   "cov": 0.06809252167067019,
+   "failures": 495,
+   "beta": 3.8308613357301375,
+   "beta_95_interval": [
+    3.79992846030647,
+    3.8659600519148984
+   ],
+   "surface": "governing surface"
+  },
+  "seconds": 76.1
+ },
+ {
+  "label": "B2 agent 1",
+  "mode": "beta",
+  "lengths": [
+   18.0,
+   21.6,
+   31.0,
+   23.1
+  ],
+  "nail_m_per_m": 62.46666666666667,
+  "status": "ok",
+  "spencer": 1.7316986039221722,
+  "bishop": 1.697693102039396,
+  "spencer_surface": {
+   "type": "circle",
+   "center": [
+    12.532645837247586,
+    19.846500597051474
+   ],
+   "radius": 24.846500593105944,
+   "x_left": -10.279522356721992,
+   "x_right": 27.481391797000157,
+   "slices": 40,
+   "support_forces": [
+    {
+     "name": "upper",
+     "point": [
+      -7.8237,
+      5.5998
+     ],
+     "force_kN_per_m": 142.231475979323,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 6.7944972601587414
+    },
+    {
+     "name": "middle",
+     "point": [
+      -5.216,
+      2.4588
+     ],
+     "force_kN_per_m": 165.74503329615487,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 7.917756367650711
+    },
+    {
+     "name": "lower",
+     "point": [
+      -1.7833,
+      -0.4612
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 15.695184152702144
+    },
+    {
+     "name": "toe",
+     "point": [
+      2.8844,
+      -3.0502
+     ],
+     "force_kN_per_m": 155.97770630366696,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 7.451164313869441
+    }
+   ]
+  },
+  "warnings": [
+   "reliability: the critical surface at the mean values was not the critical one at the design point; FORM was repeated on 1 other surface(s) and the lowest beta (3.81) governs"
+  ],
+  "brink_version": "0.1.0",
+  "input_sha256": "0f4d5cca3a07acedcb2136d48e2218b33e8da50c452772d7dacfb9b508686111",
+  "beta": 3.8123564541797923,
+  "consistent": true,
+  "surface_updates": 1,
+  "importance_sampling": {
+   "samples": 1000,
+   "not_evaluated": 0,
+   "seed": 0,
+   "probability_of_failure": 6.509471063744395e-05,
+   "cov": 0.0682200050253082,
+   "failures": 496,
+   "beta": 3.826099999004773,
+   "beta_95_interval": [
+    3.795077731121897,
+    3.8613079687082856
+   ],
+   "surface": "governing surface"
+  },
+  "seconds": 103.9
+ },
+ {
+  "label": "B2 agent 2",
+  "mode": "beta",
+  "lengths": [
+   12.0,
+   25.0,
+   28.0,
+   23.0
+  ],
+  "nail_m_per_m": 58.666666666666664,
+  "status": "ok",
+  "spencer": 1.7083350275319633,
+  "bishop": 1.673990062685145,
+  "spencer_surface": {
+   "type": "circle",
+   "center": [
+    13.155014714940224,
+    18.715967975880577
+   ],
+   "radius": 23.498341839718755,
+   "x_left": -8.667083521981898,
+   "x_right": 27.363625200696255,
+   "slices": 40,
+   "support_forces": [
+    {
+     "name": "upper",
+     "point": [
+      -6.5648,
+      5.9371
+     ],
+     "force_kN_per_m": 43.91280436993669,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 2.097745431684874
+    },
+    {
+     "name": "middle",
+     "point": [
+      -4.0947,
+      2.7592
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 12.478595135093169
+    },
+    {
+     "name": "lower",
+     "point": [
+      -0.7922,
+      -0.1956
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 13.72127658324202
+    },
+    {
+     "name": "toe",
+     "point": [
+      3.7502,
+      -2.8182
+     ],
+     "force_kN_per_m": 172.64799205180464,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 8.247515543876018
+    }
+   ]
+  },
+  "warnings": [
+   "reliability: the critical surface at the mean values was not the critical one at the design point; FORM was repeated on 1 other surface(s) and the lowest beta (3.80) governs"
+  ],
+  "brink_version": "0.1.0",
+  "input_sha256": "4eee6a44bd671f15fdafff26d111b6ab4356b381301b01a49f086076df3bd87b",
+  "beta": 3.799415541884889,
+  "consistent": true,
+  "surface_updates": 1,
+  "importance_sampling": {
+   "samples": 1000,
+   "not_evaluated": 0,
+   "seed": 0,
+   "probability_of_failure": 6.914584862358731e-05,
+   "cov": 0.06820711170325315,
+   "failures": 496,
+   "beta": 3.811203791406843,
+   "beta_95_interval": [
+    3.780077814551722,
+    3.846526779510016
+   ],
+   "surface": "governing surface"
+  },
+  "seconds": 70.1
+ },
+ {
+  "label": "B2 agent 3",
+  "mode": "beta",
+  "lengths": [
+   17.0,
+   23.0,
+   30.0,
+   23.0
+  ],
+  "nail_m_per_m": 62.0,
+  "status": "ok",
+  "spencer": 1.7367428063911854,
+  "bishop": 1.7022763687448166,
+  "spencer_surface": {
+   "type": "circle",
+   "center": [
+    12.536856284367133,
+    19.85179645299293
+   ],
+   "radius": 24.851699862268134,
+   "x_left": -10.278688694542243,
+   "x_right": 27.48721292316756,
+   "slices": 40,
+   "support_forces": [
+    {
+     "name": "upper",
+     "point": [
+      -7.8224,
+      5.6002
+     ],
+     "force_kN_per_m": 121.32681001732253,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 5.795866720572732
+    },
+    {
+     "name": "middle",
+     "point": [
+      -5.2144,
+      2.4592
+     ],
+     "force_kN_per_m": 195.08809462990698,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 9.31949496639683
+    },
+    {
+     "name": "lower",
+     "point": [
+      -1.7814,
+      -0.4607
+     ],
+     "force_kN_per_m": 233.13333333333333,
+     "governed_by": "tensile",
+     "length_beyond_surface_m": 14.697208862490323
+    },
+    {
+     "name": "toe",
+     "point": [
+      2.8865,
+      -3.0497
+     ],
+     "force_kN_per_m": 153.9292691160411,
+     "governed_by": "pullout",
+     "length_beyond_surface_m": 7.353309034205785
+    }
+   ]
+  },
+  "warnings": [
+   "reliability: the critical surface at the mean values was not the critical one at the design point; FORM was repeated on 1 other surface(s) and the lowest beta (3.83) governs"
+  ],
+  "brink_version": "0.1.0",
+  "input_sha256": "a2dc2177a8076b7dd4099b675078129f9f943c4d46a0ea2dd6767cec5037a6dd",
+  "beta": 3.8334718890686768,
+  "consistent": true,
+  "surface_updates": 1,
+  "importance_sampling": {
+   "samples": 1000,
+   "not_evaluated": 0,
+   "seed": 0,
+   "probability_of_failure": 5.957394262278245e-05,
+   "cov": 0.06816593173235283,
+   "failures": 496,
+   "beta": 3.8478727998674405,
+   "beta_95_interval": [
+    3.8170319864765507,
+    3.882873908467457
+   ],
+   "surface": "governing surface"
+  },
+  "seconds": 88.6
+ }
+]

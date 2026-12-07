@@ -415,10 +415,22 @@ method, not implemented.  Searches with Sarma are not verified (Slide's
 critical surfaces are used).
 \input{tables/sarma.tex}
 
-\paragraph{Groundwater (not started).}  The 21 problems (36 model files) are
-finite-element seepage analyses (steady and transient, saturated and
-unsaturated, consolidation).  The seepage solver will be developed in the
-project owner's finite-element code \emph{rift} and linked to brink.
+\paragraph{Groundwater (started 7 December 2026).}  The 21 problems (36
+model files) are finite-element seepage analyses (steady and transient,
+saturated and unsaturated, consolidation).  By the project owner's decision
+the seepage solver is developed in the owner's finite-element code
+\emph{rift} (\texttt{rift.seepage}, steady state) and will be linked to brink.
+Each model file holds Slide's finite-element deck and nodal solution, so rift
+is compared node by node on Slide's own mesh
+(\texttt{rift/verification/slide\_groundwater/comparison.md}): \#002 and \#007
+match Slide to $10^{-5}$ of the head range; 12 files agree within 1\,\%; 3
+differ by 1--2\,\% (\#006\_3, \#014); \#009\_2 does not converge in rift;
+7 use Slide's ``Simple'' conductivity function, whose curve is not documented
+(not comparable); the 11 transient files are not analysed.  The remaining
+differences in unsaturated models come from where the conductivity is
+evaluated in an element (Slide's rule is not documented; rift uses the
+pressure head at each Gauss point).  The link to brink (pore pressures from
+a seepage solution) is not yet built.
 
 \section{Solved Slide files used as references}
 

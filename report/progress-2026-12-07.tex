@@ -122,6 +122,34 @@ description'' section; the reader had used 9.81 for every metric file.  Only
 Sarma \#005 has another value (1); all 260 files of the other sets have 9.81
 or 62.4, so the main ledger is unaffected.
 
+\section{Groundwater: first steps in rift}
+
+Each groundwater model file contains Slide's finite-element deck (nodes,
+elements, fixed heads, edge inflows, ``unknown'' seepage nodes) and its
+nodal total and pressure heads.  rift's new steady seepage module solves the
+same deck on the same mesh; the comparison is node by node (relative to the
+range of Slide's heads; details in rift's
+\texttt{verification/slide\_groundwater/comparison.md}).
+
+\begin{itemize}[nosep]
+\item Match ($\le10^{-4}$): \#002 (flow around a cylinder, 6-node triangles,
+  $5\times10^{-6}$) and \#007 (layered slope, unsaturated table functions,
+  infiltration and a seepage face, $8\times10^{-6}$).
+\item Agree within 1\,\%: \#006 (four cases), \#008, \#009\_1, \#010 (four,
+  van Genuchten), \#011 (two, Gardner).
+\item Differ by 1--2\,\%: \#006\_3, \#014\_1, \#014\_2.  \#009\_2: rift's
+  Picard iteration does not converge (result not used).
+\item Not comparable: \#001, \#003, \#004, \#005, \#012, \#013 and
+  \#017 use Slide's ``Simple'' function, documented only qualitatively.
+\item Not analysed: the transient problems \#015--\#021.
+\end{itemize}
+Findings: Slide's tables of conductivity against pressure head are
+interpolated linearly in $k$ (log-linear gave 3.5\,\% instead of 0.2\,\% on
+\#006\_1); the ``undefined'' boundary is a seepage face.  In unsaturated
+elements Slide's element conductivity (recovered from its flux and gradient
+output) follows none of the standard rules tried; this, not convergence
+(Slide's log shows $10^{-9}$), causes the remaining differences.
+
 \section{Not yet in brink's input format}
 
 The Sarma solver is a library module (\texttt{brink.sarma}) used by the

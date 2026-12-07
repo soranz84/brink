@@ -396,6 +396,30 @@ Every claim in the per-problem reports is traceable to a run recorded in
 \texttt{results/slim/batch.json}.  Nothing in this campaign is a validation
 against observed failure, and nothing is a certification for design use.
 
+\section{Further verification sets (separate tables)}
+
+By the project owner's rule (2 December 2026) the Slide2 Groundwater and
+Sarma Method verification manuals are verification steps of their own, each
+with its own table, not counted in the ledger above.
+
+\paragraph{Sarma Method (since 7 December 2026).}  Sarma's method with
+non-vertical slices (Sarma 1979) is implemented in \texttt{brink.sarma} and
+checked on the nine problems of the manual (eleven model files, all with
+Slide's solved results; \texttt{verification/sarma\_check.py},
+\texttt{progress-2026-12-07.pdf}).  On exactly Slide's wedges brink agrees
+with Slide within 0.03\,\% in every case; with its own angle optimisation on
+Slide's slip surfaces within $-0.06$ to $+0.09$\,\% of Slide's minima.  \#007
+differs from the manual (Slide 7.0, 1.175) but matches the solved file
+shipped with Slide (1.1659); \#008 and \#009 use Sarma's 1973 vertical-slice
+method, not implemented.  Searches with Sarma are not verified (Slide's
+critical surfaces are used).
+\input{tables/sarma.tex}
+
+\paragraph{Groundwater (not started).}  The 21 problems (36 model files) are
+finite-element seepage analyses (steady and transient, saturated and
+unsaturated, consolidation).  The seepage solver will be developed in the
+project owner's finite-element code \emph{rift} and linked to brink.
+
 \section{Solved Slide files used as references}
 
 Where the documentation is silent, the project owner solved models in Slide2

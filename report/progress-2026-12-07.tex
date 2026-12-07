@@ -1,0 +1,160 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+
+\title{\textbf{brink progress report}\\[4pt]
+\large Sarma's method with non-vertical slices and its verification}
+\author{brink project}
+\date{7 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{brink is a developing engineering tool under verification.
+It does not replace qualified engineering judgement or independent review.}
+
+\section{Purpose and scope}
+
+The project owner set two further verification steps besides the main Slide2
+verification manual, each with its own table: the Groundwater manual and the
+Sarma Method manual (Rocscience 2016, nine problems).  This iteration
+implements Sarma's method with non-vertical slices (Sarma 1979) and verifies
+it on the Sarma manual's model files.  The groundwater manual is a set of
+finite-element seepage problems; by the owner's decision (7 December) the
+seepage solver will be developed in the owner's finite-element code
+\emph{rift}, which \emph{slip} already uses, and linked to brink afterwards.
+The main ledger (214 of 256 comparisons) is unchanged by this report.
+
+\section{The method}
+
+The sliding mass is cut into wedges by straight interslice boundaries of any
+inclination.  Every wedge base and every boundary is at limiting equilibrium
+with the same factor of safety $F$ (strengths $c/F$, $\tan\phi/F$).  A
+horizontal force $K W_i$ acts on every wedge in the direction of sliding.  The
+force equilibrium of each wedge gives, wedge by wedge, the base normal force
+and the interslice normal force on the far side, both linear in $K$; the
+condition that the last interslice force vanishes gives the critical
+acceleration $K_c(F)$, and $F$ is the value at which $K_c=0$ (Sarma 1979; the
+Slide2 help, Sarma Non-Vertical Slice Method).  On a boundary of length $d$
+the shear is $X=[\bar c\,d+(E-P_W)\tan\bar\phi]/F$ with $E$ the total normal
+force and $P_W$ the pore-water force; the boundary strength is the
+length-weighted average of the materials crossed or a user value (Slide2
+help, Sarma Interslice Strength).  Base pore force: pore pressure at the base
+mid-point times the base length; base strength: the material just inside the
+wedge at the base mid-point; wedge weights: exact polygon areas per material
+region; ponded water: pressure on the ground surface.  Module
+\texttt{brink/sarma.py}.
+
+\paragraph{Independent check.}  The engine solves the wedge equilibria
+directly (2$\times$2 systems).  The closed form of Sarma (1979) as given by
+Hoek (1987) and in the Slide2 help is implemented separately; with the
+boundary angle $\delta$ positive when the boundary leans away from the toe it
+agrees with the engine to round-off ($|\Delta K_c|<10^{-15}$) on all
+verification wedges without external loads (the closed form has no term for
+the ponded water of \#006).
+
+\paragraph{Root of $K_c(F)$.}  $K_c=-E_a/E_b$ (last interslice force
+$E_a+E_bK$) has poles where $E_b=0$, and $K_c(F)$ need not be monotonic far
+from the solution.  Following the help (strength reduced from $F=1$ until
+$K_c=0$), brink walks from $F=1$ in the direction $K_c(1)$ points, in steps of
+0.25\,\%, and accepts the first sign change of $E_a$ that is a zero (not a
+pole) at which $K_c$ decreases through zero.  On \#004 with water a pole at
+$F=0.428$ sits next to the solution 0.4339; a coarse scan missed it and found
+an inadmissible root at 0.146.
+
+\paragraph{Angles.}  Starting boundaries bisect the angle between adjacent
+bases (crossing ones have their tops sorted; Slide2 help, Sarma Slice
+Angles).  The critical set is found by coordinate descent over the tops of
+the free boundaries (a scan, then bounded Brent), in sweeps, accepting only
+wedge systems with no tensile effective normal force on any base or interior
+boundary (the acceptability conditions of Sarma 1979 and Hoek 1987).  Without
+that condition the minimum fell 18--38\,\% below Slide's (wedges held by
+tension).  The search is local and deterministic; it is not guaranteed to find
+the global minimum.
+
+\section{Verification}
+
+Each solved model file holds two consistent records: the wedges with the
+starting angles (with Slide's per-wedge weights and forces and the FS of
+``surface 0'') and the angle-optimised wedges (``minimum slice info'' and the
+global-minimum FS).  brink is compared with both, on exactly Slide's wedges,
+and then runs its own optimisation on Slide's slip surface
+(Table~\ref{tab:sarma}; \texttt{verification/sarma\_check.py},
+\texttt{results/sarma/check.json}).  Wedge weights agree with Slide's within
+$10^{-5}$ (relative), the interslice forces of \#005 within 0.5\,\%, and the
+FS on Slide's wedges within 0.03\,\% in every case.  brink's own optimisation
+reproduces Slide's optimised minima within $-0.06$ to $+0.03$\,\%; its
+bisecting start reproduces Slide's starting FS (\#003 1.5150, \#007 1.1898).
+
+\input{tables/sarma_2026-12-07.tex}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figs/sarma_wedges.pdf}
+\caption{Left: Sarma \#007, Slide's optimised boundaries (orange) and brink's
+own optimisation (dashed) on the same circle, $F$ 1.1659 both.  Right:
+\#005 with the user-defined angles of Hoek (1987): $F$ 1.0906 in both.}
+\end{figure}
+
+\paragraph{Results that do not verify.}
+\begin{itemize}[nosep]
+\item \#007: $-0.78$\,\% against the manual's 1.175.  The solved file shipped
+  with Slide has the manual's critical centre but gives 1.1659 on it; brink
+  gives 1.16588 with its own optimisation and 1.1659 on Slide's wedges.
+  Question 37 to Rocscience.
+\item \#004 drained: Slide's optimised minimum (1.19667) moves the boundary
+  that the input fixes at 116.293$^\circ$; brink keeps it fixed (1.19774,
+  Slide's ``surface 0'' value; the manual's 1.198).  Question 36.
+\item \#008 and \#009 use Sarma's 1973 vertical-slice method, which brink does
+  not implement: its interslice assumption is not documented in the help and
+  the 1973 paper was not available.  Question 38.
+\item Searches: \#001 (block search), \#002 (Cuckoo search) and \#007 (slope
+  search) are evaluated on Slide's critical slip surfaces; brink's searches
+  with Sarma are not verified.
+\item \#003: the manual's surface 1 (1.149) is not in the model file.
+\end{itemize}
+
+\paragraph{Reader fix.}  \texttt{gammaw} is stored outside the ``model
+description'' section; the reader had used 9.81 for every metric file.  Only
+Sarma \#005 has another value (1); all 260 files of the other sets have 9.81
+or 62.4, so the main ledger is unaffected.
+
+\section{Not yet in brink's input format}
+
+The Sarma solver is a library module (\texttt{brink.sarma}) used by the
+verification; brink's input format 0.2 has circular surfaces only, so Sarma
+is not yet available through the command line, the API or the MCP server.
+
+\section{Tests}
+
+\input{tables/pytest_2026-12-07.tex}
+
+\section{Next}
+
+\begin{itemize}[nosep]
+\item Groundwater manual: finite-element seepage in \emph{rift}, linked to
+  brink (owner's decision).
+\item Sarma (1973) vertical slices once its formulation is available.
+\item Non-circular surfaces in the input format, then Sarma through the CLI,
+  API and MCP server.
+\item The 42 flagged comparisons of the main ledger.
+\end{itemize}
+
+\section*{References}
+\begin{itemize}[nosep]
+\item Sarma, S.K. (1979). Stability analysis of embankments and slopes.
+  J.\ Geotech.\ Eng.\ Div.\ ASCE 105(GT12), 1511--1524.
+\item Hoek, E. (1987). General two-dimensional slope stability analysis. In
+  Brown, E.T.\ (ed.), Analytical and Computational Methods in Engineering
+  Rock Mechanics, Allen \& Unwin, 95--128.
+\item Rocscience (2016). Slide Slope Stability Verification Manual (Sarma
+  Method).  Model files of the Slide examples folder (third-party, not
+  redistributed).
+\item Rocscience. Slide2 help: Sarma Non-Vertical Slice Method; Sarma Slice
+  Angles; Sarma Interslice Strength (read 7 December 2026).
+\end{itemize}
+
+\end{document}

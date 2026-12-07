@@ -335,6 +335,11 @@ class SlimModel:
 # ---------------------------------------------------------------------------
 # parsing
 # ---------------------------------------------------------------------------
+def _first_value(text: str, key: str, default: float) -> float:
+    m = re.search(rf"^\s*{key}:\s*([-\d.eE+]+)", text, re.M)
+    return float(m.group(1)) if m else default
+
+
 def read_slim(path: str) -> SlimModel:
     text = _read_text(path)
     sec = _sections(text)
@@ -477,7 +482,10 @@ def read_slim(path: str) -> SlimModel:
         path=path,
         name=re.sub(r"\.slim$", "", name),
         units=str(_get("units", "metric")),
-        gammaw=float(_get("gammaw", 9.81) or 9.81),
+        # gammaw is stored outside "model description" (in the section
+        # that follows it); read it wherever it is (7 Dec 2026: Sarma #005
+        # has gammaw 1, every other verification file 9.81 or 62.4)
+        gammaw=float(_get("gammaw", None) or _first_value(text, "gammaw", 9.81)),
         direction=str(_get("direction", "")),  # "" = not stated: use the geometry
         tolerance=float(_get("tolerance", 1e-4) or 1e-4),
         max_iter=int(float(_get("maxiter", 50) or 50)),

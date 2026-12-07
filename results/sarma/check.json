@@ -1,0 +1,185 @@
+[
+ {
+  "file": "slope stability sarma #001 part 1.slim",
+  "interslice_strength": "computed average",
+  "n_wedges": 3,
+  "global": {
+   "slide_fs": 1.38151,
+   "brink_fs": 1.3815665602705165,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": 0.004094090561521913,
+   "kc_closed_form_at_F": -2.3246457997280427e-18
+  }
+ },
+ {
+  "file": "slope stability sarma #001 part 2.slim",
+  "interslice_strength": "computed average",
+  "n_wedges": 8,
+  "global": {
+   "slide_fs": 1.32362,
+   "brink_fs": 1.3235765458889697,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": -0.0032829747986846606,
+   "kc_closed_form_at_F": -1.0687564317949686e-16
+  }
+ },
+ {
+  "file": "slope stability sarma #002.slim",
+  "interslice_strength": "computed average",
+  "n_wedges": 6,
+  "global": {
+   "slide_fs": 1.11585,
+   "brink_fs": 1.1158494191983528,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": -5.205015434160973e-05,
+   "kc_closed_form_at_F": -1.7780266525689456e-16
+  }
+ },
+ {
+  "file": "slope stability sarma #003.slim",
+  "interslice_strength": "computed average",
+  "n_wedges": 25,
+  "global": {
+   "slide_fs": 1.50765,
+   "brink_fs": 1.507659844070357,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": 0.000652941356222606,
+   "kc_closed_form_at_F": -2.382309419173214e-16
+  },
+  "initial": {
+   "slide_fs": 1.51503,
+   "brink_fs": 1.5150406081830199,
+   "status": "converged",
+   "warnings": [],
+   "boundaries": "fixed angles from the input; free boundaries rebuilt from Slide's weights",
+   "diff_pct": 0.000700196235044128,
+   "weight_max_rel_diff": 7.995907542571154e-06
+  }
+ },
+ {
+  "file": "slope stability sarma #004 with watertable.slim",
+  "interslice_strength": "per vertex (user)",
+  "n_wedges": 2,
+  "global": {
+   "slide_fs": 0.433927,
+   "brink_fs": 0.43392559908156414,
+   "status": "converged",
+   "warnings": [
+    "negative effective base normal force on wedge(s) 2"
+   ],
+   "diff_pct": -0.00032284657001469105,
+   "kc_closed_form_at_F": 6.066093801803799e-16
+  },
+  "initial": {
+   "slide_fs": 0.433927,
+   "brink_fs": 0.4339255990815637,
+   "status": "converged",
+   "warnings": [
+    "negative effective base normal force on wedge(s) 2"
+   ],
+   "boundaries": "fixed angles from the input; other boundaries as in the slice table",
+   "diff_pct": -0.00032284657011703296
+  }
+ },
+ {
+  "file": "slope stability sarma #004.slim",
+  "interslice_strength": "per vertex (user)",
+  "n_wedges": 2,
+  "global": {
+   "slide_fs": 1.19667,
+   "brink_fs": 1.1969732999706286,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": 0.025345330845489834,
+   "kc_closed_form_at_F": -4.818361477622749e-17
+  },
+  "initial": {
+   "slide_fs": 1.19774,
+   "brink_fs": 1.1977436135791795,
+   "status": "converged",
+   "warnings": [],
+   "boundaries": "fixed angles from the input; other boundaries as in the slice table",
+   "diff_pct": 0.0003016997995758722,
+   "weight_max_rel_diff": 9.475734123911195e-07
+  }
+ },
+ {
+  "file": "slope stability sarma #005.slim",
+  "interslice_strength": "per vertex (user)",
+  "n_wedges": 9,
+  "global": {
+   "slide_fs": 1.09062,
+   "brink_fs": 1.0906221578299724,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": 0.00019785351199155173,
+   "kc_closed_form_at_F": 1.0273403719220332e-17
+  },
+  "initial": {
+   "slide_fs": 1.09062,
+   "brink_fs": 1.0906221578299724,
+   "status": "converged",
+   "warnings": [],
+   "boundaries": "fixed angles from the input; other boundaries as in the slice table",
+   "diff_pct": 0.00019785351199155173,
+   "weight_max_rel_diff": 1.7930301707065354e-06
+  }
+ },
+ {
+  "file": "slope stability sarma #006.slim",
+  "interslice_strength": "per vertex (user)",
+  "n_wedges": 8,
+  "global": {
+   "slide_fs": 2.16352,
+   "brink_fs": 2.163515989927342,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": -0.0001853494609679578,
+   "kc_closed_form_at_F": -0.30031482542826277
+  },
+  "initial": {
+   "slide_fs": 2.16352,
+   "brink_fs": 2.163515989927342,
+   "status": "converged",
+   "warnings": [],
+   "boundaries": "fixed angles from the input; other boundaries as in the slice table",
+   "diff_pct": -0.0001853494609679578
+  }
+ },
+ {
+  "file": "slope stability sarma #007.slim",
+  "interslice_strength": "computed average",
+  "n_wedges": 25,
+  "global": {
+   "slide_fs": 1.1659,
+   "brink_fs": 1.1659010494965263,
+   "status": "converged",
+   "warnings": [],
+   "diff_pct": 9.001599848621489e-05,
+   "kc_closed_form_at_F": -5.98169088278957e-17
+  },
+  "initial": {
+   "slide_fs": 1.18977,
+   "brink_fs": 1.1897702664404197,
+   "status": "converged",
+   "warnings": [],
+   "boundaries": "fixed angles from the input; free boundaries rebuilt from Slide's weights",
+   "diff_pct": 2.2394279543712806e-05,
+   "weight_max_rel_diff": 0.00010122090012234489
+  }
+ },
+ {
+  "file": "slope stability sarma #008.slim",
+  "status": "skipped: vertical-slice Sarma (Sarma 1973) not implemented",
+  "slide_fs_global": 1.26172
+ },
+ {
+  "file": "slope stability sarma #009.slim",
+  "status": "skipped: vertical-slice Sarma (Sarma 1973) not implemented",
+  "slide_fs_global": 1.45955
+ }
+]

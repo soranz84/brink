@@ -232,8 +232,81 @@ def wedge_weight(ground, b0, b1, a0, a1) -> float:
     return w * ground.mult_gamma
 
 
+def _ponded_force(ground, a0, a1) -> np.ndarray:
+    """Resultant of the ponded water pressure on the ground surface between
+    the tops a0 and a1 (pressure normal to the ground, acting inwards)."""
+    Q = np.zeros(2)
+    if ground.phreatic is None:
+        return Q
+    S = ground.surface
+    inner = S[(S[:, 0] < a1[0] - 1e-12) & (S[:, 0] > a0[0] + 1e-12)]
+    pts = np.vstack([a0, inner if len(inner) else np.empty((0, 2)), a1])
+    gw_x = tuple(ground.phreatic[:, 0])
+
+    def p_w(x, y):
+        return ground.gamma_w * np.maximum(0.0, ground.y_water(x) - y)
+    for k in range(pts.shape[0] - 1):
+        a_, b_ = pts[k], pts[k + 1]
+        L = float(np.hypot(*(b_ - a_)))
+        if L == 0.0:
+            continue
+        P = _line_integral(p_w, a_, b_, gw_x)
+        t = (b_ - a_) / L
+        Q += P * np.array([t[1], -t[0]])
+    return Q
+
+
+def _boundary_props(ground, b, a, strength=None) -> tuple[float, float, float]:
+    """(PW, cbar, tan phibar) of the interslice boundary from base point b to
+    top point a; ``strength`` = (c, phi in degrees) or None for the
+    length-weighted average of the materials crossed."""
+    gw_x = () if ground.phreatic is None else tuple(ground.phreatic[:, 0])
+    PW = _line_integral(ground.pore_pressure_at, b, a, gw_x)
+    d = float(np.hypot(*(a - b)))
+    if strength is not None:
+        return (PW, float(strength[0]) * ground.mult_c,
+                float(np.tan(np.radians(strength[1]))) * ground.mult_tanphi)
+    if d == 0.0:
+        return PW, 0.0, 0.0
+    m = 2000
+    t = (np.arange(m) + 0.5) / m
+    px = b[0] + t * (a[0] - b[0])
+    py = b[1] + t * (a[1] - b[1])
+    cc, tt = ground.strength_at(px, py)
+    return PW, float(cc.mean()), float(tt.mean())
+
+
+def _tops(ground, base, angles=None, tops=None) -> np.ndarray:
+    n = base.shape[0] - 1
+    A = base.copy()
+    for j in range(1, n):
+        if tops is not None:
+            # a given top above the ground (e.g. at a ponded water level) is
+            # brought down to the ground along the boundary: the water above
+            # the ground acts as pressure on the ground surface
+            t = np.asarray(tops[j], dtype=float)
+            ang = np.degrees(np.arctan2(t[1] - base[j, 1], t[0] - base[j, 0]))
+            A[j] = _ray_ground(ground, base[j], ang)
+        elif angles is not None:
+            A[j] = _ray_ground(ground, base[j], float(angles[j]))
+        else:
+            A[j] = np.array([base[j, 0], float(ground.y_top(base[j, 0]))])
+    # the end boundaries have zero length (base points on the ground)
+    A[0], A[n] = base[0], base[n]
+    return A
+
+
+def _check_tops(base, A) -> None:
+    n = base.shape[0] - 1
+    for j in range(1, n):
+        if A[j, 1] < base[j, 1] - 1e-9:
+            raise ValueError(f"boundary {j} has its top below its base")
+    if np.any(np.diff(A[:, 0]) < -1e-9):
+        raise ValueError("interslice boundaries cross each other")
+
+
 def build_wedges(ground, base: np.ndarray, angles=None, tops=None,
-                 side_strength=None, kh: float = 0.0) -> Wedges:
+                 side_strength=None) -> Wedges:
     """Wedge system on a polyline slip surface.
 
     ``base``: (n+1, 2) base points of the n+1 boundaries, x increasing
@@ -251,81 +324,28 @@ def build_wedges(ground, base: np.ndarray, angles=None, tops=None,
         raise ValueError("a wedge system needs at least two base points")
     if np.any(np.diff(base[:, 0]) <= 0.0):
         raise ValueError("base points must have increasing x")
-    A = base.copy()
-    for j in range(1, n):
-        if tops is not None:
-            # a given top above the ground (e.g. at a ponded water level) is
-            # brought down to the ground along the boundary: the water above
-            # the ground acts as pressure on the ground surface
-            t = np.asarray(tops[j], dtype=float)
-            ang = np.degrees(np.arctan2(t[1] - base[j, 1], t[0] - base[j, 0]))
-            A[j] = _ray_ground(ground, base[j], ang)
-        elif angles is not None:
-            A[j] = _ray_ground(ground, base[j], float(angles[j]))
-        else:
-            A[j] = np.array([base[j, 0], float(ground.y_top(base[j, 0]))])
-    # the end boundaries have zero length (base points on the ground)
-    A[0], A[n] = base[0], base[n]
-    for j in range(1, n):
-        if A[j, 1] < base[j, 1] - 1e-9:
-            raise ValueError(f"boundary {j} has its top below its base")
-    if np.any(np.diff(A[:, 0]) < -1e-9):
-        raise ValueError("interslice boundaries cross each other")
-
-    S = ground.surface
-    W = np.zeros(n)
-    Q = np.zeros((n, 2))
-    gw_x = () if ground.phreatic is None else tuple(ground.phreatic[:, 0])
-    for i in range(n):
-        W[i] = wedge_weight(ground, base[i], base[i + 1], A[i], A[i + 1])
-        inner = S[(S[:, 0] < A[i + 1, 0] - 1e-12) & (S[:, 0] > A[i, 0] + 1e-12)][::-1]
-        # ponded water on the top (pressure normal to the ground, inwards)
-        if ground.phreatic is not None:
-            pts = np.vstack([A[i], inner[::-1] if len(inner) else np.empty((0, 2)), A[i + 1]])
-            for k in range(pts.shape[0] - 1):
-                a_, b_ = pts[k], pts[k + 1]
-                L = float(np.hypot(*(b_ - a_)))
-                if L == 0.0:
-                    continue
-                def p_w(x, y):
-                    return ground.gamma_w * np.maximum(0.0, ground.y_water(x) - y)
-                P = _line_integral(p_w, a_, b_, gw_x)
-                t = (b_ - a_) / L
-                Q[i] += P * np.array([t[1], -t[0]])
-
-    # base strength at the base mid-point; pore force on the base
+    A = _tops(ground, base, angles, tops)
+    _check_tops(base, A)
+    W = np.array([wedge_weight(ground, base[i], base[i + 1], A[i], A[i + 1]) for i in range(n)])
+    Q = np.array([_ponded_force(ground, A[i], A[i + 1]) for i in range(n)])
+    # base strength: the material just inside the wedge at the base
+    # mid-point (a base along a material boundary belongs to the sliding mass)
     mid = 0.5 * (base[:-1] + base[1:])
-    # base material: the one just inside the wedge (a base running along a
-    # material boundary belongs to the material of the sliding mass)
     sdir = np.diff(base, axis=0)
     sdir = sdir / np.hypot(*sdir.T)[:, None]
-    inward = np.column_stack([-sdir[:, 1], sdir[:, 0]])
-    probe = mid + 1e-6 * inward
+    probe = mid + 1e-6 * np.column_stack([-sdir[:, 1], sdir[:, 0]])
     c, tphi = ground.strength_at(probe[:, 0], probe[:, 1])
     # base pore force = pore pressure at the base mid-point x base length,
     # as for brink's vertical slices (and Slide's per-slice output)
     U = ground.pore_pressure_at(mid[:, 0], mid[:, 1]) * np.hypot(*np.diff(base, axis=0).T)
-    PW = np.array([_line_integral(ground.pore_pressure_at, base[j], A[j], gw_x)
-                   for j in range(n + 1)])
-    cs = np.zeros(n + 1)
-    ts = np.zeros(n + 1)
-    for j in range(n + 1):
-        d = float(np.hypot(*(A[j] - base[j])))
-        if side_strength is not None:
-            cs[j] = float(side_strength[j][0]) * ground.mult_c
-            ts[j] = float(np.tan(np.radians(side_strength[j][1]))) * ground.mult_tanphi
-        elif d > 0.0:
-            m = 2000
-            t = (np.arange(m) + 0.5) / m
-            px = base[j, 0] + t * (A[j, 0] - base[j, 0])
-            py = base[j, 1] + t * (A[j, 1] - base[j, 1])
-            cc, tt = ground.strength_at(px, py)
-            cs[j], ts[j] = float(cc.mean()), float(tt.mean())
-    if kh:
-        Q[:, 0] += 0.0  # seismic coefficient handled by the caller (not used)
-    wd = Wedges(B=base, A=A, W=W, U=U, c=np.asarray(c, float), tphi=np.asarray(tphi, float),
-                cs=cs, tphis=ts, PW=PW, Q=Q)
-    return wd
+    props = [_boundary_props(ground, base[j], A[j],
+                             None if side_strength is None else side_strength[j])
+             for j in range(n + 1)]
+    PW = np.array([p[0] for p in props])
+    cs = np.array([p[1] for p in props])
+    ts = np.array([p[2] for p in props])
+    return Wedges(B=base, A=A, W=W, U=U, c=np.asarray(c, float), tphi=np.asarray(tphi, float),
+                  cs=cs, tphis=ts, PW=PW, Q=Q, info={"side_strength": side_strength})
 
 
 def mirror(wd: Wedges) -> Wedges:
@@ -386,6 +406,44 @@ def _march(wd: Wedges, F: float):
         Na[i], Ea[i + 1] = sol_a
         Nb[i], Eb[i + 1] = sol_b
     return Ea, Eb, Na, Nb
+
+
+def _march_last(wd: Wedges, Fs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """E at the last boundary, E = Ea + Eb K, for many F at once (the same
+    equations as ``_march``, vectorised over F; 2x2 systems by Cramer's rule)."""
+    Fs = np.asarray(Fs, dtype=float)
+    n = wd.n
+    d = np.hypot(*(wd.A - wd.B).T)
+    v = np.where(d[:, None] > 0.0, (wd.A - wd.B) / np.where(d > 0, d, 1.0)[:, None],
+                 np.array([0.0, 1.0]))
+    w = np.column_stack([v[:, 1], -v[:, 0]])
+    Sb = wd.cs * d - wd.PW * wd.tphis            # boundary strength terms x F
+    Ea = np.zeros_like(Fs)
+    Eb = np.zeros_like(Fs)
+    for i in range(n):
+        B0, B1 = wd.B[i], wd.B[i + 1]
+        l = float(np.hypot(*(B1 - B0)))
+        s = (B1 - B0) / l
+        nn = np.array([-s[1], s[0]])
+        tb = wd.tphi[i] / Fs
+        tL = wd.tphis[i] / Fs
+        tR = wd.tphis[i + 1] / Fs
+        # columns of M: m1 = nn + tb s, m2 = -(wR + tR vR)
+        m1x, m1y = nn[0] + tb * s[0], nn[1] + tb * s[1]
+        m2x, m2y = -(w[i + 1, 0] + tR * v[i + 1, 0]), -(w[i + 1, 1] + tR * v[i + 1, 1])
+        det = m1x * m2y - m1y * m2x
+        Rb = (wd.c[i] * l - wd.U[i] * wd.tphi[i]) / Fs
+        ca_x = Rb * s[0] + Ea * (w[i, 0] + tL * v[i, 0]) + Sb[i] / Fs * v[i, 0] \
+            - Sb[i + 1] / Fs * v[i + 1, 0] + wd.Q[i, 0]
+        ca_y = Rb * s[1] + Ea * (w[i, 1] + tL * v[i, 1]) + Sb[i] / Fs * v[i, 1] \
+            - Sb[i + 1] / Fs * v[i + 1, 1] - wd.W[i] + wd.Q[i, 1]
+        cb_x = Eb * (w[i, 0] + tL * v[i, 0]) - wd.W[i]
+        cb_y = Eb * (w[i, 1] + tL * v[i, 1])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            # second unknown (E_{i+1}) of M [N, E]^T = -c
+            Ea = (m1x * (-ca_y) - m1y * (-ca_x)) / det
+            Eb = (m1x * (-cb_y) - m1y * (-cb_x)) / det
+    return Ea, Eb
 
 
 def kc(wd: Wedges, F: float) -> float:
@@ -449,32 +507,33 @@ def solve(wd: Wedges, tol: float = 1e-6, f_lo: float = 0.05, f_hi: float = 20.0,
     scale = float(np.sum(wd.W)) + 1e-300
     up = np.isfinite(k1) and k1 > 0.0
     step = 1.0025 if up else 1.0 / 1.0025
+    nsteps = int(np.ceil(np.log((f_hi if up else f_lo)) / np.log(step)))
+    grid = step ** np.arange(0, nsteps + 1)
+    ga, _gb = _march_last(wd, grid)
     br = None
-    prev_F = 1.0
-    prev_a, _ = ea_eb(prev_F)
-    F = prev_F
-    while (F < f_hi) if up else (F > f_lo):
-        F = F * step
-        a_, b_ = ea_eb(F)
+    for k in range(len(grid) - 1):
+        prev_F, F = grid[k], grid[k + 1]
+        prev_a, a_ = ga[k], ga[k + 1]
         if np.isfinite(prev_a) and np.isfinite(a_) and (prev_a > 0.0) != (a_ > 0.0):
             lo, hi = min(prev_F, F), max(prev_F, F)
-            alo = ea_eb(lo)[0]
-            for _ in range(80):
-                mid = 0.5 * (lo + hi)
-                am = ea_eb(mid)[0]
-                if (am > 0.0) == (alo > 0.0):
-                    lo, alo = mid, am
-                else:
-                    hi = mid
+            # three rounds of 33-point refinement of the sign change
+            for _ in range(3):
+                xs = np.linspace(lo, hi, 33)
+                ya, _ = _march_last(wd, xs)
+                sc = np.flatnonzero(np.isfinite(ya[:-1]) & np.isfinite(ya[1:])
+                                    & ((ya[:-1] > 0.0) != (ya[1:] > 0.0)))
+                if sc.size == 0:
+                    break
+                lo, hi = xs[sc[0]], xs[sc[0] + 1]
             Fr = 0.5 * (lo + hi)
-            ar, brr = ea_eb(Fr)
             eps = 1e-4 * Fr
-            k_below, k_above = g(Fr - eps), g(Fr + eps)
-            if (abs(ar) < 1e-6 * scale and abs(brr) > 1e-9 * scale
+            (ar, ab, am_, ap_), (br_, bb, bm, bp) = _march_last(
+                wd, np.array([Fr, Fr, Fr - eps, Fr + eps]))
+            k_below, k_above = -am_ / bm, -ap_ / bp
+            if (abs(ar) < 1e-6 * scale and abs(br_) > 1e-9 * scale
                     and k_below > 0.0 > k_above):
                 br = (lo, hi)
                 break
-        prev_F, prev_a = F, a_
     if br is None:
         return SarmaResult("no_root", None, k1 if np.isfinite(k1) else None, 0,
                            message=f"K_c(F) does not reach zero between F = 1 and "
@@ -551,3 +610,167 @@ def kc_closed_form(wd: Wedges, F: float) -> float:
         den += p[i] * prod
         prod *= e[i]
     return float(num / den)
+
+
+# ---------------------------------------------------------------------------
+# factor of safety in model coordinates; optimisation of the boundary angles
+# ---------------------------------------------------------------------------
+def factor_of_safety(ground, wd: Wedges, **kw) -> SarmaResult:
+    """``solve`` in the model's own orientation (mirrored internally when the
+    slope descends to the right, so that the mass slides towards -x)."""
+    return solve(mirror(wd) if ground.slide_sign > 0 else wd, **kw)
+
+
+def bisector_tops(ground, base: np.ndarray) -> np.ndarray:
+    """Tops of the boundaries that bisect the angle between the bases of the
+    two adjacent wedges (Slide2 help, Sarma Slice Angles: Bisection); a
+    boundary at a straight part of the base is normal to it."""
+    base = np.asarray(base, dtype=float)
+    n = base.shape[0] - 1
+    angles = [None] * (n + 1)
+    for j in range(1, n):
+        u1 = base[j - 1] - base[j]
+        u2 = base[j + 1] - base[j]
+        u1 /= np.hypot(*u1)
+        u2 /= np.hypot(*u2)
+        b = u1 + u2
+        if np.hypot(*b) < 1e-9 or b[1] <= 0.0:
+            s = base[j + 1] - base[j - 1]
+            b = np.array([-s[1], s[0]])
+            if b[1] < 0:
+                b = -b
+        angles[j] = float(np.degrees(np.arctan2(b[1], b[0])))
+    A = _tops(ground, base, angles=angles)
+    # crossing boundaries: "adjusted by sorting the top locations of the
+    # slices" (Slide2 help, Sarma Slice Angles, Bisection)
+    order = np.argsort(A[1:n, 0], kind="stable")
+    A[1:n] = A[1:n][order]
+    return A
+
+
+def _segments_cross(p1, p2, q1, q2) -> bool:
+    r, s = p2 - p1, q2 - q1
+    den = r[0] * s[1] - r[1] * s[0]
+    if den == 0.0:
+        return False
+    t = ((q1[0] - p1[0]) * s[1] - (q1[1] - p1[1]) * s[0]) / den
+    u = ((q1[0] - p1[0]) * r[1] - (q1[1] - p1[1]) * r[0]) / den
+    return 1e-9 < t < 1.0 - 1e-9 and 1e-9 < u < 1.0 - 1e-9
+
+
+def optimise_angles(ground, base: np.ndarray, tops=None, side_strength=None,
+                    fixed=None, max_sweeps: int = 30, rel_tol: float = 1e-7,
+                    n_scan: int = 11, admissible_only: bool = True
+                    ) -> tuple[Wedges, SarmaResult, dict]:
+    """Critical set of interslice boundaries: the set of boundary angles that
+    gives the lowest factor of safety (Slide2 help, Sarma Slice Angles,
+    Optimized; Sarma 1979).
+
+    Each free interior boundary is described by the x of its top on the
+    ground; the factor of safety is minimised one boundary at a time (a scan
+    of ``n_scan`` points between the neighbouring tops, then a bounded Brent
+    search around the best one), in sweeps until a sweep lowers F by less
+    than ``rel_tol`` (relative).  A boundary may not leave the sliding mass
+    (its segment must reach the ground at its top and cross no other part of
+    the base) and may not cross its neighbours.  Start: ``tops`` if given,
+    else the bisecting boundaries.  ``fixed[j]`` keeps boundary j.
+
+    With ``admissible_only`` (default) a set is accepted only if no wedge
+    base and no interior boundary carries a tensile effective normal force
+    (the acceptability conditions of Sarma 1979 and Hoek 1987); without it
+    the minimum runs into wedge systems held together by tension.
+
+    This is a local, deterministic search: it is not guaranteed to find the
+    global minimum over all angle sets.
+    """
+    from scipy.optimize import minimize_scalar
+
+    base = np.asarray(base, dtype=float)
+    n = base.shape[0] - 1
+    A = bisector_tops(ground, base) if tops is None else _tops(ground, base, tops=tops)
+    _check_tops(base, A)
+    fixed = [False] * (n + 1) if fixed is None else list(fixed)
+    wd = build_wedges(ground, base, tops=A, side_strength=side_strength)
+    ss = side_strength
+    r = factor_of_safety(ground, wd)
+    best = r.factor_of_safety if r.factor_of_safety is not None else np.inf
+    if admissible_only and r.warnings:
+        best = np.inf       # an inadmissible start: any admissible set improves on it
+    evals = 1
+    history = [best]
+
+    def set_top(j, x):
+        a = np.array([x, float(ground.y_top(x))])
+        # the boundary must reach the ground first at its top ...
+        ang = np.degrees(np.arctan2(a[1] - base[j, 1], a[0] - base[j, 0]))
+        if ang <= 0.0 or ang >= 180.0:
+            return None
+        hit = _ray_ground(ground, base[j], ang)
+        if np.hypot(*(hit - a)) > 1e-6 * max(1.0, np.hypot(*(a - base[j]))):
+            return None
+        # ... and cross no base segment other than its own two
+        for k in range(n):
+            if k in (j - 1, j):
+                continue
+            if _segments_cross(base[j], a, base[k], base[k + 1]):
+                return None
+        return a
+
+    def trial(j, x):
+        nonlocal evals
+        a = set_top(j, x)
+        if a is None:
+            return np.inf, None
+        A2 = wd.A.copy()
+        A2[j] = a
+        W2, Q2 = wd.W.copy(), wd.Q.copy()
+        for i in (j - 1, j):
+            W2[i] = wedge_weight(ground, base[i], base[i + 1], A2[i], A2[i + 1])
+            Q2[i] = _ponded_force(ground, A2[i], A2[i + 1])
+        PW2, cs2, ts2 = wd.PW.copy(), wd.cs.copy(), wd.tphis.copy()
+        PW2[j], cs2[j], ts2[j] = _boundary_props(ground, base[j], a,
+                                                 None if ss is None else ss[j])
+        w2 = Wedges(B=base, A=A2, W=W2, U=wd.U, c=wd.c, tphi=wd.tphi, cs=cs2,
+                    tphis=ts2, PW=PW2, Q=Q2, info=wd.info)
+        evals += 1
+        rr = factor_of_safety(ground, w2)
+        if rr.factor_of_safety is None or (admissible_only and rr.warnings):
+            return np.inf, w2
+        return rr.factor_of_safety, w2
+
+    for sweep in range(max_sweeps):
+        start = best
+        for j in range(1, n):
+            if fixed[j]:
+                continue
+            lo = wd.A[j - 1, 0]
+            hi = wd.A[j + 1, 0]
+            if hi - lo <= 1e-9:
+                continue
+            pad = 1e-6 * (hi - lo)
+            xs = np.linspace(lo + pad, hi - pad, n_scan)
+            vals = [trial(j, x)[0] for x in xs]
+            k = int(np.argmin(vals))
+            if not np.isfinite(vals[k]):
+                continue
+            a_ = xs[max(k - 1, 0)]
+            b_ = xs[min(k + 1, n_scan - 1)]
+            res = minimize_scalar(lambda x: trial(j, x)[0], bounds=(a_, b_),
+                                  method="bounded", options={"xatol": 1e-6 * (hi - lo)})
+            cand = [(vals[k], xs[k])]
+            if res.success and np.isfinite(res.fun):
+                cand.append((float(res.fun), float(res.x)))
+            fbest, xbest = min(cand)
+            if fbest < best - 1e-12:
+                f2, w2 = trial(j, xbest)
+                if w2 is not None and f2 < best:
+                    best, wd = f2, w2
+        history.append(best)
+        if not np.isfinite(best):
+            break                    # no admissible set found from this start
+        if np.isfinite(start) and start - best <= rel_tol * best:
+            break
+    r = factor_of_safety(ground, wd)
+    info = {"sweeps": len(history) - 1, "evaluations": evals, "history": history,
+            "start": "given tops" if tops is not None else "bisecting boundaries"}
+    return wd, r, info

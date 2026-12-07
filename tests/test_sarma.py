@@ -65,6 +65,18 @@ def test_closed_form_agrees_with_the_march(angle):
         assert sarma.kc_closed_form(wd, F) == pytest.approx(sarma.kc(wd, F), abs=1e-10)
 
 
+def test_vectorised_march_matches_scalar():
+    wt = np.array([[0.0, 8.0], [40.0, -1.0], [60.0, -1.0]])
+    g, wd = _two_wedges(110.0, phreatic=wt)
+    wd = sarma.mirror(wd)
+    Fs = np.array([0.6, 0.9, 1.0, 1.7])
+    ea, eb = sarma._march_last(wd, Fs)
+    for F, a, b in zip(Fs, ea, eb):
+        Ea, Eb, _, _ = sarma._march(wd, F)
+        assert a == pytest.approx(Ea[-1], rel=1e-12, abs=1e-9)
+        assert b == pytest.approx(Eb[-1], rel=1e-12, abs=1e-9)
+
+
 def test_closed_form_with_pore_pressures():
     wt = np.array([[0.0, 8.0], [40.0, -1.0], [60.0, -1.0]])
     g, wd = _two_wedges(100.0, phreatic=wt)
@@ -99,6 +111,21 @@ def test_vertical_boundaries_reduce_the_factor_of_safety_less_than_inclined():
         g, wd = _two_wedges(ang)
         fs.append(sarma.solve(sarma.mirror(wd)).factor_of_safety)
     assert len(set(np.round(fs, 6))) == 3
+
+
+def test_optimised_angles_lower_or_keep_f_and_stay_admissible():
+    g = _ground()
+    base = np.array([[5.0, 10.0], [15.0, 3.0], [28.0, 0.5], [40.0, 0.0]])
+    start = sarma.bisector_tops(g, base)
+    r0 = sarma.factor_of_safety(g, sarma.build_wedges(g, base, tops=start))
+    wd, r, info = sarma.optimise_angles(g, base)
+    assert r.status == "converged" and not r.warnings
+    assert r.factor_of_safety <= r0.factor_of_safety + 1e-12
+    assert info["history"] == sorted(info["history"], reverse=True)
+    # a fixed boundary stays where it is
+    fixed = [False, True, False, False]
+    wd2, r2, _ = sarma.optimise_angles(g, base, tops=start, fixed=fixed)
+    assert np.allclose(wd2.A[1], start[1])
 
 
 def test_boundary_must_point_upwards():

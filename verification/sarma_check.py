@@ -227,6 +227,30 @@ def check(path: Path) -> dict:
         if sw is not None and len(sw) == n and not ponded:
             s0["weight_max_rel_diff"] = float(np.max(np.abs(wd1.W - sw) / np.maximum(sw, 1e-9)))
         rec["initial"] = s0
+
+    # -- brink's own optimisation of the angles on the same slip surface
+    if key(model, "sarma_slice_angle_option") == 0 and n > 1:
+        ang = surface_angles(model)
+        fixed = [False] * (n + 1)
+        if ang is not None and len(ang) == n + 1:
+            fixed = [False] + [ang[j] >= 0 for j in range(1, n)] + [False]
+        start = sarma.bisector_tops(ground, base)
+        for j in range(1, n):
+            if fixed[j]:
+                a = np.radians(ang[j])
+                start[j] = base[j] + 1000.0 * np.array([np.cos(a), np.sin(a)])
+        import time
+        t0 = time.perf_counter()
+        wd_o, r_o, info = sarma.optimise_angles(ground, base, tops=start,
+                                                side_strength=ss, fixed=fixed)
+        o = {"slide_fs_global": res.get("fs_global"), "brink_fs": r_o.factor_of_safety,
+             "status": r_o.status, "warnings": r_o.warnings,
+             "fixed_boundaries": int(sum(fixed)), "sweeps": info["sweeps"],
+             "evaluations": info["evaluations"], "fs_start": info["history"][0],
+             "seconds": round(time.perf_counter() - t0, 1)}
+        if r_o.factor_of_safety and res.get("fs_global"):
+            o["diff_pct"] = 100 * (r_o.factor_of_safety - res["fs_global"]) / res["fs_global"]
+        rec["optimised"] = o
     return rec
 
 

@@ -36,7 +36,8 @@ Interslice shear shape (``interslice``)
   solved file of its Sarma verification problem 8 has exactly this shape
   (X / [c H + (E - P_w) tan phi] = 0.65175 on all 49 interior verticals,
   8 Dec 2026); the paper's eq. (26) does not fit it.  Observed, not
-  documented by Rocscience.
+  documented by Rocscience.  **The default** (adopted by the project owner,
+  8 Dec 2026); ``"1973"`` stays available for comparison.
 
 Assumptions of this implementation
 ----------------------------------

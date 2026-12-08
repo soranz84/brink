@@ -71,19 +71,23 @@ Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
   pass (first batch: 47), of 265 with a published value; 109 problems have a
   readable model file (\#103--\#109 since 8 December).
   Sections~\ref{sec:coverage}--\ref{sec:ledger}. \\
-Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, since 7 Dec) &
-  8 of 9 comparisons within the acceptance rule (Table~\ref{tab:sarma}); \#7 flagged
-  (manual 1.175, Slide's solved file 1.1659, brink 1.1659); \#8, \#9 (Sarma 1973
-  vertical slices) not run yet. \\
+Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, 7 Dec;
+  \texttt{brink.sarma73}, 8 Dec) &
+  9 of 11 comparisons within the acceptance rule (Table~\ref{tab:sarma}); \#7 and
+  \#9 flagged against the manual but within 0.1\,\% of Slide's solved files.
+  Section~\ref{sec:further}. \\
 Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady state) &
-  2 match Slide to $10^{-4}$, 12 agree within 1\,\%, 3 differ by 1--2\,\%, 1 not
-  converged, 7 not comparable (undocumented ``Simple'' function), 11 transient not
-  run (Table~\ref{tab:groundwater}).  Not yet linked to brink. \\
+  14 of 18 comparable files pass (2 match Slide to $10^{-4}$, 12 within 1\,\%);
+  3 differ by 1--2\,\%, 1 not converged; 7 not comparable (undocumented
+  ``Simple'' function), 11 transient not run.  Not yet linked to brink.
+  Section~\ref{sec:groundwater}. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Sarma and groundwater are reported in Section~\ref{sec:further}.
+Sarma and groundwater are reported in Sections~\ref{sec:further}
+and~\ref{sec:groundwater}; the manual's two hand calculations (\#110,
+\#111) in Section~\ref{sec:hand}.
 
 \section{Coverage}\label{sec:coverage}
 Generated from \texttt{results/slim/batch.json} by
@@ -446,42 +450,84 @@ Every claim in the per-problem reports is traceable to a run recorded in
 \texttt{results/slim/batch.json}.  Nothing in this campaign is a validation
 against observed failure, and nothing is a certification for design use.
 
-\section{Sarma and groundwater verification (separate tables)}\label{sec:further}
+\section{Sarma verification (separate table)}\label{sec:further}
 
 By the project owner's rule (2 December 2026) the Slide2 Groundwater and
 Sarma Method verification manuals are verification steps of their own, each
 with its own table, not counted in the ledger above.
 
-\paragraph{Sarma Method (since 7 December 2026).}  Sarma's method with
-non-vertical slices (Sarma 1979) is implemented in \texttt{brink.sarma} and
-checked on the nine problems of the manual (eleven model files, all with
-Slide's solved results; \texttt{verification/sarma\_check.py},
-\texttt{progress-2026-12-07.pdf}).  On exactly Slide's wedges brink agrees
-with Slide within 0.03\,\% in every case; with its own angle optimisation on
-Slide's slip surfaces within $-0.06$ to $+0.09$\,\% of Slide's minima.  \#007
-differs from the manual (Slide 7.0, 1.175) but matches the solved file
-shipped with Slide (1.1659); \#008 and \#009 use Sarma's 1973 vertical-slice
-method, not implemented.  Searches with Sarma are not verified (Slide's
-critical surfaces are used).
+Sarma's method with non-vertical slices (Sarma 1979) is implemented in
+\texttt{brink.sarma} since 7 December 2026, and with vertical slices (Sarma
+1973) in \texttt{brink.sarma73} since 8 December 2026; both are checked on
+the nine problems of the manual (eleven model files, all with Slide's solved
+results; \texttt{verification/sarma\_check.py},
+\texttt{progress-2026-12-07.pdf}, \texttt{progress-2026-12-08.pdf}).  On
+exactly Slide's wedges brink agrees with Slide within 0.03\,\% in every case;
+with its own angle optimisation on Slide's slip surfaces within $-0.06$ to
+$+0.09$\,\% of Slide's minima.  The vertical-slice problems \#008 and \#009
+agree with Slide's solved files within $+0.36$ and $-0.07$\,\%, with the
+interslice shear of a uniform local factor of safety (the shape Slide's
+solved \#008 shows; adopted as brink's default by the project owner,
+8 December 2026; the paper's eq.~26 gives $+0.51$ and $-0.16$\,\%).  \#007
+and \#009 differ from the manual but match the solved files shipped with
+Slide (1.1659 against 1.175; 1.45955 against 1.438).  How Slide determines
+the magnitude $\lambda$ of the vertical-slice interslice shear is open
+(question 43).  Searches with Sarma are not verified (Slide's critical
+surfaces are used).
 \input{tables/sarma.tex}
 
-\paragraph{Groundwater (started 7 December 2026).}  The 21 problems (36
-model files) are finite-element seepage analyses (steady and transient,
-saturated and unsaturated, consolidation).  By the project owner's decision
-the seepage solver is developed in the owner's finite-element code
-\emph{rift} (\texttt{rift.seepage}, steady state) and will be linked to brink.
-Each model file holds Slide's finite-element deck and nodal solution, so rift
-is compared node by node on Slide's own mesh
-(\texttt{rift/verification/slide\_groundwater/comparison.md}): \#002 and \#007
-match Slide to $10^{-5}$ of the head range; 12 files agree within 1\,\%; 3
-differ by 1--2\,\% (\#006\_3, \#014); \#009\_2 does not converge in rift;
-7 use Slide's ``Simple'' conductivity function, whose curve is not documented
-(not comparable); the 11 transient files are not analysed.  The remaining
-differences in unsaturated models come from where the conductivity is
-evaluated in an element (Slide's rule is not documented; rift uses the
-pressure head at each Gauss point).  The link to brink (pore pressures from
-a seepage solution) is not yet built.
+\section{Groundwater verification (separate table)}\label{sec:groundwater}
+
+The Slide2 Groundwater Verification Manual has 21 problems (36 model files):
+finite-element seepage analyses, steady and transient, saturated and
+unsaturated.  By the project owner's decision the seepage solver is developed
+in the owner's finite-element code \emph{rift} (\texttt{rift.seepage}, steady
+state, since 7 December 2026) and will be linked to brink.  Each model file
+holds Slide's finite-element deck and nodal solution, so rift is compared node
+by node on Slide's own mesh and boundary conditions
+(\texttt{rift/verification/slide\_groundwater/check.py}).
+
+\emph{Acceptance rule}: the largest difference of total head at Slide's nodes
+is at most 1\,\% of the range of Slide's heads (``matches'': at most
+$10^{-4}$, Slide prints five significant digits).
+
+\input{tables/groundwater_summary.tex}
+
+14 of the 18 comparable files pass; \#002 and \#007 (seepage face,
+infiltration, unsaturated soil) match Slide.  The three flagged files
+(\#006\_3, \#014\_1, \#014\_2) differ by 1--2\,\%; the differences in
+unsaturated models come from where the conductivity is evaluated in an element
+(Slide's rule is not documented; rift uses the pressure head at each Gauss
+point; question 41).  rift's iteration does not converge on \#009\_2.  Seven
+files use Slide's ``Simple'' conductivity function, whose curve is not
+documented (question 40), and the 11 transient files are not run.  The link to
+brink (pore pressures from a seepage solution for the 16 slope-stability files
+that use them) is not yet built.
 \input{tables/groundwater.tex}
+
+\section{Hand calculations of the manual (\#110, \#111)}\label{sec:hand}
+
+The last two problems of the Slope Stability manual come without a model file;
+each documents a support capacity by a calculation that can be repeated
+exactly.  Both capacities are implemented in \texttt{brink.supportcap} from the
+manual's equations (since 8 December 2026; \texttt{tests/test\_supportcap.py},
+table generated by \texttt{verification/hand\_calc\_table.py}).  Neither
+support type is yet available in brink's input format or slope analyses, so
+the slope-stability results of \#110 (Spencer, figure only) are not compared.
+
+\paragraph{\#110, retaining wall with an equivalent-fluid-pressure profile.}
+The support force equals the area of the pressure profile (5\,ft wall, 0 to
+125\,psf): \input{tables/hand_calc_110.tex}
+
+\paragraph{\#111, helical anchor.}  Pullout, stripping and tensile capacities
+along the anchor (Perko 2009, as written in the manual): bearing factors,
+shear strength and the three failure types of each mode, with the helices
+counted on either side of the slip surface.  All 11 rows of the manual's
+Table 111.1 are reproduced within $5\times10^{-5}$\,kN/m, failure mode
+included.  The worked example in the manual's text (individual bearing
+183.5823\,kN) rounds the helix area to 0.02356\,m$^2$; its table (183.5974)
+and brink use the exact area.
+\input{tables/hand_calc.tex}
 
 \section{Solved Slide files used as references}
 

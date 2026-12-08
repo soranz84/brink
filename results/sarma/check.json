@@ -20,7 +20,7 @@
    "sweeps": 2,
    "evaluations": 138,
    "fs_start": 1.3967694472498897,
-   "seconds": 0.9,
+   "seconds": 0.8,
    "diff_pct": -0.005137627376639692
   }
  },
@@ -45,7 +45,7 @@
    "sweeps": 2,
    "evaluations": 507,
    "fs_start": 1.3261536509773542,
-   "seconds": 5.5,
+   "seconds": 5.2,
    "diff_pct": -0.05697181563017504
   }
  },
@@ -70,7 +70,7 @@
    "sweeps": 3,
    "evaluations": 479,
    "fs_start": 1.126156720941845,
-   "seconds": 3.5,
+   "seconds": 3.6,
    "diff_pct": -0.0016423827479517881
   }
  },
@@ -104,7 +104,7 @@
    "sweeps": 2,
    "evaluations": 1695,
    "fs_start": 1.5150405902145117,
-   "seconds": 48.6,
+   "seconds": 48.0,
    "diff_pct": 0.025567212467670006
   }
  },
@@ -240,18 +240,102 @@
    "sweeps": 2,
    "evaluations": 1653,
    "fs_start": 1.1897700428827382,
-   "seconds": 38.9,
+   "seconds": 38.6,
    "diff_pct": -0.00189552913781282
   }
  },
  {
   "file": "slope stability sarma #008.slim",
-  "status": "skipped: vertical-slice Sarma (Sarma 1973) not implemented",
-  "slide_fs_global": 1.26172
+  "method": "Sarma 1973 (vertical slices)",
+  "slide_fs_global": 1.26172,
+  "n_slices": 50,
+  "interslice_strength": "computed average",
+  "slide_slices_uniform": {
+   "brink_fs": 1.2662483825419821,
+   "lambda": 0.6800729191011949,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals"
+   ],
+   "diff_pct": 0.35890550534050175
+  },
+  "slide_slices_1973": {
+   "brink_fs": 1.2682122569712828,
+   "lambda": 0.594854933433779,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals"
+   ],
+   "diff_pct": 0.5145560798975098
+  },
+  "brink_slices_uniform": {
+   "brink_fs": 1.266248382541992,
+   "lambda": 0.6800729191012405,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals"
+   ],
+   "diff_pct": 0.35890550534127613
+  },
+  "brink_slices_1973": {
+   "brink_fs": 1.248042520938055,
+   "lambda": 0.49850010084022484,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective base normal force on some slices"
+   ],
+   "diff_pct": -1.0840344182500825
+  },
+  "weight_max_abs_diff_kN": 12.629561187116536,
+  "weight_sum_rel_diff": -0.00031294233695911
  },
  {
   "file": "slope stability sarma #009.slim",
-  "status": "skipped: vertical-slice Sarma (Sarma 1973) not implemented",
-  "slide_fs_global": 1.45955
+  "method": "Sarma 1973 (vertical slices)",
+  "slide_fs_global": 1.45955,
+  "n_slices": 50,
+  "interslice_strength": "computed average",
+  "slide_slices_uniform": {
+   "brink_fs": 1.458600511592609,
+   "lambda": 0.08857311105083442,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals",
+    "tension: negative effective base normal force on some slices"
+   ],
+   "diff_pct": -0.06505350329833454
+  },
+  "slide_slices_1973": {
+   "brink_fs": 1.4571845479230554,
+   "lambda": 0.07831251284867198,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals",
+    "tension: negative effective base normal force on some slices"
+   ],
+   "diff_pct": -0.16206721776879837
+  },
+  "brink_slices_uniform": {
+   "brink_fs": 1.4585088435034383,
+   "lambda": 0.08841310211148,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals",
+    "tension: negative effective base normal force on some slices"
+   ],
+   "diff_pct": -0.07133407533565532
+  },
+  "brink_slices_1973": {
+   "brink_fs": 1.4569914488123232,
+   "lambda": 0.07820439169231923,
+   "status": "converged",
+   "warnings": [
+    "tension: negative effective interslice normal force on some verticals",
+    "tension: negative effective base normal force on some slices"
+   ],
+   "diff_pct": -0.17529726201066576
+  },
+  "weight_max_abs_diff_kN": 0.004858774583226477,
+  "weight_sum_rel_diff": 5.270333347517919e-08
  }
 ]

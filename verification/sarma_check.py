@@ -52,6 +52,7 @@ def read_s01(path: Path) -> dict:
             # wedges in "minimum slice info" (after angle optimisation)
             v = lines[k + 1].split()
             out["fs_global"] = float(v[7])
+            out["circle"] = (float(v[0]), float(v[1]), float(v[2]))
         if ln.startswith("* minimum slice info"):
             pts = []
             for ln2 in lines[k + 1:]:
@@ -154,6 +155,59 @@ def _solve_on(ground, base, tops, ss):
     return wd, sarma.solve(wd_s), wd_s
 
 
+def check_vertical(model, ground, res, rec) -> dict:
+    """Sarma (1973), vertical slices (brink.sarma73, default interslice shape
+    "uniform"; the paper's eq. 26 as "1973" for comparison), on Slide's
+    critical circle:
+
+    * ``slide_slices``: Slide's slice boundaries (minimum slice info), with
+      brink's own weights, pore forces and strengths;
+    * ``brink_slices``: brink's standard slicing (``lem.build_slices``) of
+      the same slip surface (Slide's base polyline).
+    """
+    from brink import sarma73
+    rec["method"] = "Sarma 1973 (vertical slices)"
+    rec["slide_fs_global"] = fs = res.get("fs_global")
+    sl = res["slices"]
+    order = np.argsort(sl[:, 0])
+    xb, yb = sl[order, 0], sl[order, 3]
+    n = len(xb) - 1
+    rec["n_slices"] = n
+    rec["interslice_strength"] = "computed average"
+    if key(model, "sarma_interslice") == 1:
+        rec["status"] = "skipped: user-defined interslice strength with vertical slices not implemented"
+        return rec
+    # brink's own slicing of Slide's slip surface (the polyline of its slice
+    # base points: #009's circle is cut off by the weak layer, so the surface
+    # is not the circle there), with brink's standard slicer: n slices,
+    # boundaries also at the surface's vertices and material changes.  (Equal
+    # widths without that alignment gave #009 -2.0 %, 8 Dec 2026.)
+    from brink.geometry import PolylineSurface
+    from brink.lem import build_slices
+    s = build_slices(ground, PolylineSurface(np.column_stack([xb, yb])), n_slices=n,
+                     interval=(xb[0], xb[-1]))
+    xe = np.unique(np.r_[s.x_mid - 0.5 * s.b, s.x_mid + 0.5 * s.b])
+    xe = xe[(xe >= xb[0] - 1e-9) & (xe <= xb[-1] + 1e-9)]
+    for label, xs, ybase in (("slide_slices", xb, yb),
+                             ("brink_slices", xe, np.interp(xe, xb, yb))):
+        vs = sarma73.build_vertical(ground, xs, ybase)
+        for mode in ("uniform", "1973"):
+            r = sarma73.solve(vs, mode)
+            o = {"brink_fs": r.factor_of_safety, "lambda": r.lam, "status": r.status,
+                 "warnings": r.warnings}
+            if r.factor_of_safety and fs:
+                o["diff_pct"] = 100 * (r.factor_of_safety - fs) / fs
+            rec[f"{label}_{mode}"] = o
+    if "Slice Weight" in res["blocks"]:
+        vs = sarma73.build_vertical(ground, xb, yb)
+        W = vs.wd.W[::-1] if vs.wd.mirrored else vs.wd.W
+        sw = res["blocks"]["Slice Weight"]
+        if len(sw) == n:
+            rec["weight_max_abs_diff_kN"] = float(np.max(np.abs(W - sw)))
+            rec["weight_sum_rel_diff"] = float(W.sum() / sw.sum() - 1.0)
+    return rec
+
+
 def check(path: Path) -> dict:
     """Two comparisons per file, each on one consistent Slide record:
 
@@ -169,9 +223,7 @@ def check(path: Path) -> dict:
     res = read_s01(path)
     rec: dict = {"file": path.name}
     if key(model, "slices_type") != 1:
-        rec["status"] = "skipped: vertical-slice Sarma (Sarma 1973) not implemented"
-        rec["slide_fs_global"] = res.get("fs_global")
-        return rec
+        return check_vertical(model, ground, res, rec)
     sl = res["slices"]
     base = np.column_stack([sl[:, 0], sl[:, 3]])
     tops0 = np.column_stack([sl[:, 1], sl[:, 2]])

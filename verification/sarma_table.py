@@ -60,9 +60,19 @@ def main() -> None:
             g["slide_fs"] = r["slide_fs_global"]
         s0 = r.get("initial", {})
         o = r.get("optimised", {})
+        if "slide_slices_uniform" in r:
+            # vertical slices (Sarma 1973, uniform shape): Slide's slices
+            # in the "opt. wedges" column, brink's own slicing of Slide's
+            # slip surface in the "own" columns
+            g = {"slide_fs": r.get("slide_fs_global"),
+                 "diff_pct": r["slide_slices_uniform"].get("diff_pct")}
+            o = {"diff_pct": r["brink_slices_uniform"].get("diff_pct")}
+            s0 = {}
         # brink's end-to-end value on Slide's slip surface: own angle
         # optimisation where Slide optimised, else the given wedges
-        if o.get("brink_fs") is not None:
+        if "brink_slices_uniform" in r and r["brink_slices_uniform"].get("brink_fs"):
+            f_end, how = r["brink_slices_uniform"]["brink_fs"], "own sl."
+        elif o.get("brink_fs") is not None:
             f_end, how = o["brink_fs"], "opt."
         elif s0.get("brink_fs") is not None:
             f_end, how = s0["brink_fs"], "fixed"
@@ -94,8 +104,12 @@ surface against the global minimum; brink's end-to-end value against the
 published value.  Slip surfaces are Slide's (searches not verified).
 Problem 7: the solved file's critical circle has the manual's centre
 (39.88, 33.63) but Slide's own FS on it is 1.1659, not the manual's 1.175;
-brink reproduces the file (1.1659).  Problems 8 and 9 use Sarma's 1973
-vertical-slice method, which brink does not implement.}}
+brink reproduces the file (1.1659).  Problems 8 and 9: Sarma's 1973
+vertical-slice method (\texttt{{brink.sarma73}}, uniform local factor of
+safety, since 8 December 2026); ``opt.\ wedges'' column: brink on Slide's
+slices, ``own'' columns: brink's standard slicing of Slide's slip surface.
+Problem 9's solved file (1.45955) differs from the manual (1.438) by
+$+1.5\,\%$.}}
 \label{{tab:sarma}}
 \setlength{{\tabcolsep}}{{3.5pt}}
 \begin{{tabular}}{{@{{}}lrrrrrrrl@{{}}}}

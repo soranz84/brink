@@ -87,7 +87,14 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
             water = line.split(":", 1)[1].strip().lower()
             break
     if water == "groundwater":
-        reasons.append("fe_seepage_pore_pressure")
+        # since 8 Dec 2026 the model's seepage deck is solved by rift
+        # (brink.fepore); refused only without rift or without a deck
+        try:
+            from rift.slide_io import has_deck
+            if not has_deck(model.path):
+                reasons.append("fe_seepage_no_deck")
+        except ImportError:
+            reasons.append("fe_seepage_pore_pressure")
     elif water in GRID_METHODS and _interp_code(model) not in INTERP_CODES:
         reasons.append("pore_pressure_grid_interpolation")
     # reinforcement and tension-crack polylines are implemented; they are no
@@ -95,8 +102,16 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
     low = fname.lower()
     polylines = model.noncircular_surfaces()
     has_grid = bool(model.grids) or bool(model.specified_circles) or bool(polylines)
-    if not has_grid and any(h in low for h in NONCIRC_HINTS):
-        reasons.append("noncircular_search")
+    # A non-circular model whose search is the block or path search is run
+    # (implemented 29 Nov 2026).  Until 8 Dec 2026 this file-name rule fired
+    # first and skipped 12 such files (#014, #016, #017, #039, #043, ...).
+    # Slide's non-circular Auto Refine is undocumented: refused, by name.
+    kind = noncircular_search_kind(model)
+    if not has_grid and kind not in ("block", "path"):
+        if kind == "autorefine":
+            reasons.append("noncircular_autorefine")
+        elif any(h in low for h in NONCIRC_HINTS):
+            reasons.append("noncircular_search")
     # A reinforced wall (nailed / tieback / geotextile face) with no circular
     # search defined in the model is analysed by Slide on a *planar wedge*: the
     # published factor of safety belongs to that mechanism, so a circular search
@@ -124,9 +139,11 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
             pass        # power curve: implemented since 29 Nov 2026
         elif t not in ("0", "1", "3"):
             reasons.append("non_mohr_coulomb_strength")
-    stype = {m.raw.get("STYPE", "General") for m in model.materials.values()}
-    if stype - {"General"}:
-        reasons.append("non_mohr_coulomb_strength")
+    # ``STYPE`` (General, Sand, Silt, Clay ...) is the soil type of Slide's
+    # "Simple" hydraulic function, a groundwater property, not a strength
+    # envelope.  Until 8 Dec 2026 a non-General value was refused as a
+    # non-Mohr-Coulomb strength (#102_2, #102_3: Silt); it now only matters
+    # for the seepage solution (brink.fepore warns about the Simple function).
     if [l for l in model.raw_sections.get("weak layers", []) if l.strip()]:
         reasons.append("weak_layers")
     if [l for l in model.raw_sections.get("anisotropic surfaces", []) if l.strip()]:
@@ -634,6 +651,10 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     except UnsupportedModel as exc:
         out.update(status="skipped", reasons=[f"model_build: {exc}"])
         return out
+    # pore pressures from rift's seepage solution (brink.fepore): record how
+    # they were obtained, and whether they can stand for Slide's
+    if getattr(ground.pore_grid, "info", None) is not None:
+        out["seepage"] = dict(ground.pore_grid.info)
 
     # Water above the ground surface (reservoir / ponding): its pressure on the
     # ground is applied per slice by lem.ponded_loads (since 27 Nov 2026; before

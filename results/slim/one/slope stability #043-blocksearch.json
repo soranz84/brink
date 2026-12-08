@@ -1,6 +1,6 @@
 {
  "file": "slope stability #043-blocksearch.slim",
- "status": "skipped",
+ "status": "ok",
  "name": "slope stability #043-blocksearch",
  "units": "metric",
  "direction": "right to left",
@@ -9,7 +9,64 @@
  "seismic": 0.0,
  "n_materials": 1,
  "n_cells": 2,
- "reasons": [
-  "noncircular_search"
- ]
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "search": "block",
+ "best": {
+  "surface": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    8.526431628162424,
+    10.0
+   ]
+  ],
+  "values": {
+   "janbu": 1.3519866724500342,
+   "bishop": 1.2876543103395064
+  },
+  "critical_by_method": {
+   "janbu": {
+    "surface": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      8.526431628162424,
+      10.0
+     ]
+    ],
+    "F": 1.3519866724500342
+   },
+   "bishop": {
+    "surface": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      8.480732025432381,
+      10.0
+     ]
+    ],
+    "F": 1.2876543103395064
+   }
+  }
+ },
+ "grid": {
+  "search": "block",
+  "surfaces": 10000,
+  "attempted": 10000,
+  "mp_screen": 0.25,
+  "mp_surfaces": 5985,
+  "samples": 10000,
+  "optimize_in_model": false,
+  "convex_only": false,
+  "optimize_max_concave_deg": null
+ },
+ "seconds": 485.86101627349854
 }

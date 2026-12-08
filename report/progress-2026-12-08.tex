@@ -143,6 +143,42 @@ agreement with Spencer within 1\,\% on a plain slope.
 \textbf{Status: not verified}; not yet in the ledger, the CLI or the MCP
 server.  The choice of the shape is the project owner's.
 
+\section{Later on 8 December}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Sarma (1973) default and table.}  The uniform shape is brink's
+  default (project owner).  With brink's standard slicing of Slide's slip
+  surfaces: \#008 1.26623 ($+0.36\,\%$ against Slide's solved file), \#009
+  1.45851 ($-0.07\,\%$); against the manual \#008 passes, \#009 is flagged
+  ($+1.4\,\%$; Slide's solved file itself differs from the manual by
+  $+1.5\,\%$).  Sarma table: 9 of 11.  (Equal-width slices that ignore the
+  weak layer's vertices gave \#009 $-2.0\,\%$.)
+\item \textbf{Hand calculations} (\texttt{brink.supportcap}): helical anchor,
+  all 11 rows of Table 111.1 within $5\times10^{-5}$\,kN/m; EFP wall force
+  312.5 (\#110).  Not yet in the input format.
+\item \textbf{Groundwater} has its own overview section and verdicts: 14 of 18
+  comparable files pass (acceptance: head error $\le1\,\%$ of the head range).
+\item \textbf{Skipped files reviewed.}  12 non-circular files with a block or
+  path search were skipped by a file-name rule; they run now.  \#102\_2/3
+  were refused for a hydraulic soil type mistaken for a strength envelope.
+\item \textbf{Finite-element pore pressures} (\texttt{brink.fepore}): the
+  model's seepage deck is solved by rift (\texttt{rift.slide\_io}, moved into
+  the rift package) and $u=\gamma_w(h-y)\ge0$ is interpolated on its mesh.
+  With the unsaturated strength of the manual's \#38
+  ($\tau=c'+(\sigma_n-u_a)\tan\phi'+(u_a-u_w)\tan\phi^b$, \texttt{Material.phi\_b}):
+  \#038 Bishop 1.6130, 1.5299, 1.4040 against 1.621, 1.538, 1.407.  \#076
+  $+1.1\,\%$ (open).  Models with Slide's ``Simple'' conductivity function
+  are not comparable (rift solves it as saturated).  Tests:
+  \texttt{tests/test\_fepore.py}, rift \texttt{tests/test\_slide\_io.py}.
+\item \textbf{Ledger}: 98 problems, 221 of 266 comparisons pass (\#38 gained;
+  \#76's primary file is now its finite-element case, $+1.1\,\%$, where the
+  water-table case passed before).
+\item \textbf{Still refused, documentation needed}: Shear/Normal function
+  (\#046-stage3), anisotropic strength with an Anisotropic Surface (\#105),
+  Ito--Matsui piles (\#106): their equations are images in the Slide2 help.
+  Non-circular Auto Refine (5 files) is undocumented.
+\end{itemize}
+
 \section{Limitations and open questions}
 
 \begin{itemize}[leftmargin=1.4em]

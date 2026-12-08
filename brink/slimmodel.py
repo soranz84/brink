@@ -240,8 +240,16 @@ def _interp_code(model: SlimModel) -> int | None:
 
 
 def _pore_grid(model: SlimModel, gamma_w: float):
-    """The model's water-pressure grid (brink.poregrid), or None."""
+    """The model's water-pressure grid (brink.poregrid), its finite-element
+    seepage solution solved by rift (brink.fepore, water method
+    ``groundwater``, since 8 Dec 2026), or None."""
     method = water_method(model)
+    if method == "groundwater":
+        from .fepore import SeepageUnavailable, from_slim
+        try:
+            return from_slim(model.path, gamma_w)
+        except SeepageUnavailable as e:
+            raise UnsupportedModel(f"finite-element seepage: {e}") from e
     if method not in GRID_METHODS:
         return None
     from .poregrid import INTERP_CODES, PoreGrid
@@ -293,14 +301,22 @@ def build_ground(model: SlimModel, *, gamma_w: float | None = None,
         poly = np.array([model.vertices[i] for i in ids], dtype=float)
         if abs(_signed_area(poly)) < 1e-12:
             continue
+        # phi_b (unsaturated strength) of a material whose pore pressures come
+        # from the seepage analysis; phi_b from the water content
+        # (gw_use_wc_for_phib 1) is not implemented
+        phi_b = 0.0
+        if water_method(model) == "groundwater":
+            if str(mat.raw.get("gw_use_wc_for_phib", "0")).strip() not in ("0", ""):
+                raise UnsupportedModel(f"material {mat_name!r}: phi_b from the water content")
+            phi_b = float(mat.raw.get("gw_phi_b", 0.0) or 0.0)
         material = Material(name=mat_name, gamma=mat.gamma, c=mat.c, phi=mat.phi,
-                            gamma_sat=mat.gamma_sat,
+                            gamma_sat=mat.gamma_sat, phi_b=phi_b,
                             power_curve=power_curve(mat), **cu_profile(model, mat_name))
         ru = mat.ru if mat.with_ru else None
         # Slide material type 3 = infinite strength (slip surface exclusion zone)
         regions.append(Region(material, poly, ru=ru,
                               excluded=str(mat.raw.get("type", "0")) == "3"))
-        if water_method(model) in GRID_METHODS:
+        if water_method(model) in GRID_METHODS + ("groundwater",):
             # grid on/off per material (``water: 1`` / ``0``); a grid-off
             # material may carry an Ru value instead (Slide2 help, Water
             # Parameters), which is not implemented here

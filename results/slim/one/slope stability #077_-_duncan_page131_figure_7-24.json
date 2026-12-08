@@ -1,6 +1,6 @@
 {
  "file": "slope stability #077_-_duncan_page131_figure_7-24.slim",
- "status": "skipped",
+ "status": "ok",
  "name": "slope stability #077_-_duncan_page131_figure_7-24",
  "units": "imperial",
  "direction": "left to right",
@@ -9,7 +9,185 @@
  "seismic": 0.0,
  "n_materials": 2,
  "n_cells": 9,
- "reasons": [
-  "fe_seepage_pore_pressure"
- ]
+ "seepage": {
+  "solver": "rift.seepage (steady)",
+  "nodes": 818,
+  "elements": 1496,
+  "iterations": 8,
+  "conductivity_models": [
+   "simple-as-saturated"
+  ],
+  "warning": "Slide's 'Simple' conductivity function is not documented; those materials are solved as saturated"
+ },
+ "ponded_length": 517.288,
+ "direction_source": "model (overrides geometry)",
+ "composite_surfaces": false,
+ "grid": {
+  "box": [
+   712.3,
+   359.1,
+   1108.45,
+   612.3
+  ],
+  "nx": 20,
+  "ny": 20,
+  "radii": "focus",
+  "focus": [
+   {
+    "type": "line_tangent",
+    "a": [
+     726.248411537897,
+     127.0
+    ],
+    "b": [
+     1234.88795201719,
+     127.0
+    ]
+   }
+  ],
+  "attempted": 1260,
+  "valid": 457,
+  "slivers": 0,
+  "seconds": 9.281206369400024,
+  "slope_limits": [
+   [
+    580.25,
+    1240.5
+   ]
+  ],
+  "outside_limits": 803,
+  "outside_model": 0,
+  "bishop_status_counts": {
+   "converged": 457
+  },
+  "edge_moves": {
+   "boxes": [
+    {
+     "box": [
+      712.3,
+      359.1,
+      1108.45,
+      612.3
+     ],
+     "bishop_min": 1.4558923247217346
+    },
+    {
+     "box": [
+      712.3,
+      485.7,
+      1108.45,
+      738.8999999999999
+     ],
+     "bishop_min": 1.4325478712385367
+    },
+    {
+     "box": [
+      712.3,
+      612.3,
+      1108.45,
+      865.4999999999998
+     ],
+     "bishop_min": 1.432165612492845
+    }
+   ],
+   "bracketed": true
+  },
+  "mp_screen": 0.25,
+  "mp_circles": 305
+ },
+ "best": {
+  "center": [
+   1049.0275000000001,
+   751.5599999999998
+  ],
+  "radius": 624.5599999999998,
+  "bishop_search": 1.432165612492845,
+  "values": {
+   "bishop": 1.432165612492845,
+   "fellenius": 1.3211813061139368,
+   "spencer": 1.493729659424272,
+   "gle": 1.504640724931141,
+   "janbu": 1.3625096720372547,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 1 of 24 slice boundaries (smallest ratio of strength to shear 1.00; lambda = -0.29). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     1049.0275000000001,
+     751.5599999999998
+    ],
+    "radius": 624.5599999999998,
+    "F": 1.432165612492845
+   },
+   "fellenius": {
+    "center": [
+     989.605,
+     561.66
+    ],
+    "radius": 434.65999999999997,
+    "F": 1.3211813061139368
+   },
+   "janbu": {
+    "center": [
+     1029.22,
+     650.2799999999999
+    ],
+    "radius": 523.2799999999999,
+    "F": 1.3625096720372547
+   },
+   "spencer": {
+    "center": [
+     1068.835,
+     789.5399999999998
+    ],
+    "radius": 662.5399999999998,
+    "F": 1.493729659424272
+   },
+   "gle": {
+    "center": [
+     1049.0275000000001,
+     751.5599999999998
+    ],
+    "radius": 624.5599999999998,
+    "F": 1.504640724931141
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.432165612492845,
+   "fellenius": 1.3525585308928942,
+   "spencer": 1.4942072334330538,
+   "gle": 1.504640724931141,
+   "janbu": 1.3749223859944109,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 1 of 24 slice boundaries (smallest ratio of strength to shear 1.00; lambda = -0.29). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 17.51982092857361
 }

@@ -1,6 +1,6 @@
 {
  "file": "slope stability #077_-_duncan_page131_figure_7-24_non-circ.slim",
- "status": "skipped",
+ "status": "ok",
  "name": "slope stability #077_-_duncan_page131_figure_7-24_non-circ",
  "units": "imperial",
  "direction": "left to right",
@@ -9,7 +9,142 @@
  "seismic": 0.0,
  "n_materials": 2,
  "n_cells": 9,
- "reasons": [
-  "fe_seepage_pore_pressure"
- ]
+ "seepage": {
+  "solver": "rift.seepage (steady)",
+  "nodes": 818,
+  "elements": 1496,
+  "iterations": 8,
+  "conductivity_models": [
+   "simple-as-saturated"
+  ],
+  "warning": "Slide's 'Simple' conductivity function is not documented; those materials are solved as saturated"
+ },
+ "ponded_length": 517.288,
+ "direction_source": "model (overrides geometry)",
+ "composite_surfaces": false,
+ "search": "block",
+ "best": {
+  "surface": [
+   [
+    543.4566646357656,
+    324.6206053220966
+   ],
+   [
+    762.9777817653762,
+    154.4334839179318
+   ],
+   [
+    1147.4549152117563,
+    127.002358905801
+   ],
+   [
+    1240.4826885766186,
+    127.00629506304779
+   ]
+  ],
+  "values": {
+   "janbu": 1.345506619516443,
+   "spencer": 1.5522726890076641,
+   "gle": 1.5537226995794258,
+   "bishop": 1.3836677648195124
+  },
+  "critical_by_method": {
+   "janbu": {
+    "surface": [
+     [
+      605.1783532685921,
+      338.0
+     ],
+     [
+      880.0493302558391,
+      127.09637208233214
+     ],
+     [
+      1210.2466038914342,
+      127.01740453341833
+     ],
+     [
+      1240.4797513129117,
+      127.00736315894117
+     ]
+    ],
+    "F": 1.345506619516443
+   },
+   "spencer": {
+    "surface": [
+     [
+      543.4566646357656,
+      324.6206053220966
+     ],
+     [
+      762.9777817653762,
+      154.4334839179318
+     ],
+     [
+      1147.4549152117563,
+      127.002358905801
+     ],
+     [
+      1240.4826885766186,
+      127.00629506304779
+     ]
+    ],
+    "F": 1.5522726890076641
+   },
+   "gle": {
+    "surface": [
+     [
+      519.3743651485811,
+      315.86340550857494
+     ],
+     [
+      837.7476309965451,
+      128.70139404589327
+     ],
+     [
+      1214.203017256451,
+      127.18552469728168
+     ],
+     [
+      1240.484587381274,
+      127.00560458862763
+     ]
+    ],
+    "F": 1.5537226995794258
+   },
+   "bishop": {
+    "surface": [
+     [
+      586.2663077327634,
+      338.0
+     ],
+     [
+      843.8503842247742,
+      127.85736953769448
+     ],
+     [
+      1212.167303722965,
+      127.00768064002985
+     ],
+     [
+      1240.4732629747677,
+      127.0097225546299
+     ]
+    ],
+    "F": 1.3836677648195124
+   }
+  }
+ },
+ "grid": {
+  "search": "block",
+  "surfaces": 5000,
+  "attempted": 5000,
+  "mp_screen": 0.25,
+  "mp_surfaces": 1471,
+  "samples": 5000,
+  "optimize_in_model": true,
+  "convex_only": false,
+  "optimize_max_concave_deg": null
+ },
+ "seconds": 113.4025731086731
 }

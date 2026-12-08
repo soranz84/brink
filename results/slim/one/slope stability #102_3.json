@@ -1,6 +1,6 @@
 {
  "file": "slope stability #102_3.slim",
- "status": "skipped",
+ "status": "ok",
  "name": "slope stability #102_3",
  "units": "metric",
  "direction": "left to right",
@@ -9,8 +9,145 @@
  "seismic": 0.0,
  "n_materials": 1,
  "n_cells": 7,
- "reasons": [
-  "fe_seepage_pore_pressure",
-  "non_mohr_coulomb_strength"
- ]
+ "seepage": {
+  "solver": "rift.seepage (steady)",
+  "nodes": 1907,
+  "elements": 892,
+  "iterations": 5,
+  "conductivity_models": [
+   "simple-as-saturated"
+  ],
+  "warning": "Slide's 'Simple' conductivity function is not documented; those materials are solved as saturated"
+ },
+ "ponded_length": 88.14,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "autorefine": {
+  "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+  "divisions": 10,
+  "circles_per_division": 10,
+  "iterations": 10,
+  "percent_kept": 50.0,
+  "slope_limits": [
+   [
+    101.635250165983,
+    28.6
+   ],
+   [
+    185.551622639371,
+    7.3
+   ]
+  ],
+  "circles": 4500,
+  "circles_valid": 2628,
+  "mp_screen": 0.25,
+  "mp_circles": 1329
+ },
+ "best": {
+  "center": [
+   146.73231263653676,
+   49.86403590279582
+  ],
+  "radius": 45.626489611211404,
+  "bishop_search": 1.6892623814034273,
+  "values": {
+   "bishop": 1.6892623814034273,
+   "fellenius": 1.5884759692276214,
+   "spencer": 1.6990941618371074,
+   "gle": 1.6986261650434262,
+   "janbu": 1.6560750329999452,
+   "janbu_simpl": 1.5372604117223563,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 6 of 24 slice boundaries (smallest ratio of strength to shear 0.91; lambda = -0.372). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     146.73231263653676,
+     49.86403590279582
+    ],
+    "radius": 45.626489611211404,
+    "F": 1.6892623814034273
+   },
+   "fellenius": {
+    "center": [
+     144.3044745297883,
+     43.39498790126877
+    ],
+    "radius": 41.277551467788165,
+    "F": 1.5884759692276214
+   },
+   "janbu": {
+    "center": [
+     144.1407910111415,
+     43.03608129947693
+    ],
+    "radius": 40.54595211013267,
+    "F": 1.6560750329999452
+   },
+   "janbu_simpl": {
+    "center": [
+     144.11996419182213,
+     43.10124278270358
+    ],
+    "radius": 40.67847246834959,
+    "F": 1.5372604117223563
+   },
+   "spencer": {
+    "center": [
+     146.69229690179114,
+     49.782380412477124
+    ],
+    "radius": 45.49969403742822,
+    "F": 1.6990941618371074
+   },
+   "gle": {
+    "center": [
+     146.76702888648646,
+     49.75905859902918
+    ],
+    "radius": 45.46350416074198,
+    "F": 1.6986261650434262
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.6892623814034273,
+   "fellenius": 1.6088175499414004,
+   "spencer": 1.6991356184607034,
+   "gle": 1.6986881146900958,
+   "janbu": 1.6670624204340998,
+   "janbu_simpl": 1.5583048229287528,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 6 of 24 slice boundaries (smallest ratio of strength to shear 0.91; lambda = -0.372). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
+   "n_slices": 25,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 97.08716535568237
 }

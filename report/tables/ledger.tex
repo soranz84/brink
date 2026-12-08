@@ -40,7 +40,7 @@ Problem & Status & Method & brink & Published & Verdict & Report \\ \midrule
 35 & ok & Bishop & 2.5497 & 2.551 & \textcolor{okg}{pass} & \href{vp035.pdf}{\texttt{vp035}} \\
 36 & ok & Bishop & 1.3399 & 1.340 & \textcolor{okg}{pass} & \href{vp036.pdf}{\texttt{vp036}} \\
 37 & ok & no FoS & -- & -- & -- & \href{vp037.pdf}{\texttt{vp037}} \\
-38 & skipped & Bishop & -- & 1.621 & -- & \href{vp038.pdf}{\texttt{vp038}} \\
+38 & ok & Bishop & 1.6130 & 1.621 & \textcolor{okg}{pass} & \href{vp038.pdf}{\texttt{vp038}} \\
 39 & ok & Spencer & 1.3495 & 1.350 & \textcolor{okg}{pass} & \href{vp039.pdf}{\texttt{vp039}} \\
 40 & ok & Janbu simpl. & 0.9443 & 0.944 & \textcolor{okg}{pass} & \href{vp040.pdf}{\texttt{vp040}} \\
 41 & ok & Bishop & 1.6592 & 1.656 & \textcolor{okg}{pass} & \href{vp041.pdf}{\texttt{vp041}} \\
@@ -78,7 +78,7 @@ Problem & Status & Method & brink & Published & Verdict & Report \\ \midrule
 73 & ok & Bishop & 1.7538 & 1.762 & \textcolor{okg}{pass} & \href{vp073.pdf}{\texttt{vp073}} \\
 74 & ok & Bishop & 1.2290 & 1.228 & \textcolor{okg}{pass} & \href{vp074.pdf}{\texttt{vp074}} \\
 75 & ok & Bishop & 1.4638 & 1.468 & \textcolor{okg}{pass} & \href{vp075.pdf}{\texttt{vp075}} \\
-76 & ok & Bishop & 1.0937 & 1.090 & \textcolor{okg}{pass} & \href{vp076.pdf}{\texttt{vp076}} \\
+76 & ok & Bishop & 1.0794 & 1.068 & \textcolor{warn}{flag} & \href{vp076.pdf}{\texttt{vp076}} \\
 77 & ok & Bishop & 1.5823 & 1.584 & \textcolor{okg}{pass} & \href{vp077.pdf}{\texttt{vp077}} \\
 78 & ok & Bishop & 1.1273 & 1.126 & \textcolor{okg}{pass} & \href{vp078.pdf}{\texttt{vp078}} \\
 79 & ok & Bishop & 1.4141 & 1.412 & \textcolor{okg}{pass} & \href{vp079.pdf}{\texttt{vp079}} \\
@@ -115,4 +115,4 @@ Problem & Status & Method & brink & Published & Verdict & Report \\ \midrule
 110 & no file$^2$ & figures only & -- & -- & -- & -- \\
 111 & no file$^2$ & no FoS & -- & -- & -- & -- \\
 \end{longtable}}
-\noindent{\small $^1$\,The model file is in Slide's \texttt{.slmd} multi-scenario format and could not be read.  $^2$\,No model file was supplied with the manual.  $^3$\,Not compared: brink has no admissible value for the method the manual publishes (e.g.\ no Spencer root, or Spencer/GLE on a non-circular surface, not implemented); the problem's report gives the values it does have.  $^4$\,Not compared: the manual's value is for a non-circular or composite surface and brink analysed plain circles; the difference would measure the surface type, not the engine.  \emph{skipped}: the model needs a feature that is not implemented; the problem's report gives the reason.  FoS values are dimensionless.}
+\noindent{\small $^1$\,The model file is in Slide's \texttt{.slmd} multi-scenario format and could not be read.  $^2$\,No model file was supplied with the manual.  $^3$\,Not compared: brink has no admissible value for the method the manual publishes (e.g.\ no Spencer root, or Spencer/GLE on a non-circular surface, not implemented); the problem's report gives the values it does have.  $^4$\,Not compared: the manual's value is for a non-circular or composite surface and brink analysed plain circles, or the pore pressures come from rift's seepage solution of a model that uses Slide's undocumented ``Simple'' conductivity function; the difference would measure that, not the engine.  \emph{skipped}: the model needs a feature that is not implemented; the problem's report gives the reason.  FoS values are dimensionless.}

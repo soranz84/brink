@@ -10,6 +10,6 @@
  "n_materials": 1,
  "n_cells": 4,
  "reasons": [
-  "noncircular_search"
+  "noncircular_autorefine"
  ]
 }

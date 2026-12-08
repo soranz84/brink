@@ -1084,6 +1084,10 @@ def build_slices(
         # (Slide2 help, Add Water Table / Add Piezometric Line)
         return None
     cohesion, tan_phi = ground.strength_at(x_mid, y_base)
+    if hasattr(ground, "suction_cohesion_at") and getattr(ground, "pore_grid", None) is not None:
+        # unsaturated strength (Material.phi_b; 8 Dec 2026): suction from a
+        # seepage solution adds (u_a - u_w) tan(phi_b) to the base cohesion
+        cohesion = np.asarray(cohesion, float) + ground.suction_cohesion_at(x_mid, y_base)
     arm = None
     if hasattr(circle, "xc") and hasattr(circle, "R") and getattr(circle, "points", None) is None:
         arm = -ground.slide_sign * (x_mid - circle.xc) / circle.R

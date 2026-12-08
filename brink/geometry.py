@@ -55,6 +55,11 @@ class Material:
     #: the Water Table"; ``gamma`` is then the unsaturated one).  None: one
     #: unit weight throughout.
     gamma_sat: float | None = None
+    #: Unsaturated shear strength (Fredlund et al. 1978, as written in the
+    #: Slide2 verification manual #38): tau = c' + (sigma_n - u_a) tan phi'
+    #: + (u_a - u_w) tan phi_b.  Applied only where the pore pressure comes
+    #: from a seepage solution that gives suction (brink.fepore); 0 = none.
+    phi_b: float = 0.0
 
     @property
     def tan_phi(self) -> float:
@@ -499,7 +504,9 @@ class Ground:
             u = np.zeros(x.shape)
             if np.any(use):
                 u[use] = self.pore_grid.pore_pressure(x[use], y[use])
-            if self.phreatic is not None:
+            # a seepage solution (brink.fepore) decides itself where the soil
+            # is saturated; a water-pressure grid is clipped at the water table
+            if self.phreatic is not None and getattr(self.pore_grid, "clip_to_water_table", True):
                 u = np.where(y > self.y_water(x), 0.0, u)
             return u
         if self.water_lines is not None:
@@ -508,6 +515,28 @@ class Ground:
             return np.zeros(x.shape)
         y_wt = self.y_water(x)
         return self.gamma_w * np.maximum(0.0, y_wt - y)
+
+    def suction_cohesion_at(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """Extra cohesion (u_a - u_w) tan(phi_b) from matric suction, kPa.
+
+        Non-zero only where the pore pressures come from a seepage solution
+        that reports suction (``pore_grid.suction``) and the material has
+        ``phi_b`` > 0; u_a = 0 (atmospheric pore air)."""
+        x = np.atleast_1d(np.asarray(x, dtype=float))
+        y = np.atleast_1d(np.asarray(y, dtype=float))
+        out = np.zeros(x.shape)
+        if self.pore_grid is None or not hasattr(self.pore_grid, "suction"):
+            return out
+        tb = np.array([np.tan(np.radians(getattr(r.material, "phi_b", 0.0) or 0.0))
+                       if r.water_surface == "grid" else 0.0 for r in self.regions])
+        if not np.any(tb > 0):
+            return out
+        idx = self.material_at(x, y)
+        t = np.where(idx >= 0, tb[np.clip(idx, 0, None)], 0.0)
+        use = t > 0
+        if np.any(use):
+            out[use] = self.pore_grid.suction(x[use], y[use]) * t[use]
+        return out
 
     def _pore_by_material(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Pore pressure with per-material water surfaces (Slide2 help, Water

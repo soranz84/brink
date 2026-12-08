@@ -64,7 +64,8 @@ TOL_REL = 0.005
 
 REASON_TEXT = {
     "noncircular_surface": "a non-circular slip surface",
-    "noncircular_search": "a *search* over non-circular surfaces (block or path search)",
+    "noncircular_search": "a *search* over non-circular surfaces of a type not implemented",
+    "noncircular_autorefine": "Slide's non-circular Auto Refine search (not documented)",
     "planar_reinforced_wall": "a reinforced wall analysed on a planar wedge",
     "wedge_sweep_empty": "a failure plane that daylights inside the model",
     "no_search_geometry": "a search box that can be derived from the model",
@@ -80,7 +81,8 @@ REASON_TEXT = {
     "rapid_drawdown_kc_envelope": "a rapid-drawdown undrained envelope of the Kc = K1 form",
     "rapid_drawdown_with_other_features": "rapid drawdown together with seismic load, supports or non-circular surfaces",
     "circle_exits_above_centre": "circle meets the ground beyond its horizontal diameter",
-    "fe_seepage_pore_pressure": "pore pressures from a finite-element seepage analysis",
+    "fe_seepage_pore_pressure": "pore pressures from a finite-element seepage analysis (rift not installed)",
+    "fe_seepage_no_deck": "pore pressures from a finite-element seepage analysis whose mesh is not in the file",
     "non_mohr_coulomb_strength": "a non-Mohr--Coulomb strength envelope (power curve, SHANSEP, Hoek--Brown)",
     "weak_layers": "explicit weak layers",
     "pile_lateral_pressure": "a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model",
@@ -130,6 +132,13 @@ def surface_mismatch(entry: dict, pub: dict | None) -> str | None:
     engine (until 29 Nov 2026 such pairs were counted as failures, e.g. #18
     against a Monte-Carlo non-circular search).
     """
+    # (8 Dec 2026) pore pressures from rift's seepage solution where the model
+    # uses Slide's undocumented "Simple" conductivity function: rift solves
+    # those materials as saturated, so the pore pressures are not Slide's and
+    # the comparison would measure that, not the engine
+    if entry.get("status") == "ok" and (entry.get("seepage") or {}).get("warning"):
+        return ("pore pressures from rift's seepage solution with Slide's undocumented "
+                "'Simple' conductivity function solved as saturated")
     kind = (pub or {}).get("_surface")
     if not kind or entry.get("status") != "ok":
         return None
@@ -831,8 +840,10 @@ def main() -> None:
              r"on a non-circular surface, not implemented); the problem's report "
              r"gives the values it does have.  "
              r"$^4$\,Not compared: the manual's value is for a non-circular or "
-             r"composite surface and brink analysed plain circles; the "
-             r"difference would measure the surface type, not the engine.  "
+             r"composite surface and brink analysed plain circles, or the pore "
+             r"pressures come from rift's seepage solution of a model that uses "
+             r"Slide's undocumented ``Simple'' conductivity function; the "
+             r"difference would measure that, not the engine.  "
              r"\emph{skipped}: the model needs a feature that is not implemented; "
              r"the problem's report gives the reason.  "
              r"FoS values are dimensionless.}")

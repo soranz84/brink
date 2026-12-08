@@ -18,8 +18,8 @@
 
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#38.
-This problem is \nay{} by the current engine: it requires pore pressures from a finite-element seepage analysis.
-No factor of safety is reported for it.
+The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#038-\allowbreak{}1 (h=61m).slim} and analysed independently.
+Bishop's factor of safety is 1.6130 against the published 1.621 --- \pass.
 \end{abstract}
 
 \section{The problem as published}
@@ -46,19 +46,45 @@ Seismic coefficient & none \\
 \end{figure}
 
 \section{Results}
-\nay.  pore pressures from a finite-element seepage analysis.
+Each stated circle was evaluated directly, with no search.
+
+\begin{center}\begin{tabular}{lcccl}\toprule
+Method & Published & brink & $\Delta$ & Verdict \\ \midrule
+Bishop simplified & 1.621 & 1.6130 & -0.0080 & \pass \\
+Ordinary/Fellenius & -- & 1.5980 & -- & -- \\
+Spencer & -- & 1.6269 & -- & -- \\
+GLE (Morgenstern--Price) & -- & 1.6148 & -- & -- \\
+Janbu corrected & -- & 1.7068 & -- & -- \\
+Janbu simplified & -- & 1.6124 & -- & -- \\
+Lowe-Karafiath & -- & 1.6490 & -- & -- \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
+Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 25 slices:
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Method & $x_c$ & $y_c$ & $R$ \\ \midrule
+Bishop simplified & 47.876 & 54.916 & 14.646 \\
+Ordinary/Fellenius & 48.434 & 55.384 & 14.989 \\
+Spencer & 45.955 & 59.548 & 19.595 \\
+GLE (Morgenstern--Price) & 48.093 & 55.060 & 14.730 \\
+Janbu corrected & 47.969 & 57.384 & 17.048 \\
+Janbu simplified & 47.969 & 57.384 & 17.048 \\
+Lowe-Karafiath & 45.955 & 59.548 & 19.595 \\
+\bottomrule\end{tabular}\end{center}
+\noindent\textit{Solver status.}  Lowe\_karafiath converged with a warning: tensile effective base normal on 1 of 25 slices (most tensile: slice 25, $N'$ = -6.639 kN/m).
 
 \section{What was verified, and what was not}
 \begin{itemize}[leftmargin=1.5em]
-\item Not modelled: pore pressures from a finite-element seepage analysis.
-\item The engine reports no number rather than an approximation.
+\item The geometry, material strengths and unit weights are the published model's own numbers, not a reconstruction.
+\item Each limit-equilibrium method was searched for its own critical circle over the same trial circles; the published methods are compared above.
+\item The engine's search radius rule is documented but is not Slide's (proprietary) rule, so the located circle can differ slightly from the manual's; the published-critical-circle column of the earlier reports in this series is the check that removes search from the comparison.
 \item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
 \end{itemize}
 
 \section{Other model files supplied for this problem}
 \begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
-\texttt{slope stability \#038-\allowbreak{}2 (h=62m).slim} & skipped & pore pressures from a finite-element seepage analysis \\
-\texttt{slope stability \#038-\allowbreak{}3 (h=63m).slim} & skipped & pore pressures from a finite-element seepage analysis \\
+\texttt{slope stability \#038-\allowbreak{}2 (h=62m).slim} & ok & Bishop 1.5299 (analysed) \\
+\texttt{slope stability \#038-\allowbreak{}3 (h=63m).slim} & ok & Bishop 1.4040 (analysed) \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}

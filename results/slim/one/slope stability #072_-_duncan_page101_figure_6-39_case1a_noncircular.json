@@ -10,7 +10,6 @@
  "n_materials": 4,
  "n_cells": 17,
  "reasons": [
-  "fe_seepage_pore_pressure",
-  "noncircular_search"
+  "noncircular_autorefine"
  ]
 }

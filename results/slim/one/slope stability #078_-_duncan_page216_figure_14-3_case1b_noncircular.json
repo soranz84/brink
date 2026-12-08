@@ -1,6 +1,6 @@
 {
  "file": "slope stability #078_-_duncan_page216_figure_14-3_case1b_noncircular.slim",
- "status": "skipped",
+ "status": "ok",
  "name": "slope stability #078_-_duncan_page216_figure_14-3_case1b_noncircular",
  "units": "imperial",
  "direction": "right to left",
@@ -9,7 +9,132 @@
  "seismic": 0.0,
  "n_materials": 1,
  "n_cells": 4,
- "reasons": [
-  "noncircular_search"
- ]
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "search": "block",
+ "best": {
+  "surface": [
+   [
+    88.62295904486244,
+    30.0
+   ],
+   [
+    118.62195904486244,
+    0.001
+   ],
+   [
+    130.94281707315136,
+    0.001
+   ],
+   [
+    210.94181707315136,
+    80.0
+   ]
+  ],
+  "values": {
+   "janbu": 1.0255917327825,
+   "spencer": 0.8036636901205125,
+   "gle": 0.7853643669601871,
+   "bishop": 0.9154077600488124
+  },
+  "critical_by_method": {
+   "janbu": {
+    "surface": [
+     [
+      68.62642499924848,
+      30.0
+     ],
+     [
+      98.62542499924848,
+      0.001
+     ],
+     [
+      121.93578736342339,
+      0.001
+     ],
+     [
+      201.93478736342337,
+      80.0
+     ]
+    ],
+    "F": 1.0255917327825
+   },
+   "spencer": {
+    "surface": [
+     [
+      88.62295904486244,
+      30.0
+     ],
+     [
+      118.62195904486244,
+      0.001
+     ],
+     [
+      130.94281707315136,
+      0.001
+     ],
+     [
+      210.94181707315136,
+      80.0
+     ]
+    ],
+    "F": 0.8036636901205125
+   },
+   "gle": {
+    "surface": [
+     [
+      91.47212086927838,
+      31.840151086598
+     ],
+     [
+      123.31127195587638,
+      0.001
+     ],
+     [
+      132.80049106473786,
+      0.001
+     ],
+     [
+      212.79949106473785,
+      80.0
+     ]
+    ],
+    "F": 0.7853643669601871
+   },
+   "bishop": {
+    "surface": [
+     [
+      68.62642499924848,
+      30.0
+     ],
+     [
+      98.62542499924848,
+      0.001
+     ],
+     [
+      121.93578736342339,
+      0.001
+     ],
+     [
+      201.93478736342337,
+      80.0
+     ]
+    ],
+    "F": 0.9154077600488124
+   }
+  }
+ },
+ "grid": {
+  "search": "block",
+  "surfaces": 5000,
+  "attempted": 6464,
+  "mp_screen": 0.25,
+  "mp_surfaces": 3116,
+  "samples": 5000,
+  "optimize_in_model": false,
+  "convex_only": false,
+  "optimize_max_concave_deg": null
+ },
+ "seconds": 135.86445546150208
 }

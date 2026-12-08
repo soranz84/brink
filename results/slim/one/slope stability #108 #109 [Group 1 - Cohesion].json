@@ -1,0 +1,161 @@
+{
+ "file": "slope stability #108 #109 [Group 1 - Cohesion].slmd",
+ "status": "ok",
+ "name": "slope stability #108 #109 [Group 1 - Cohesion]",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 3,
+ "n_cells": 33,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "grid": {
+  "box": [
+   12.9903441121278,
+   9.5213441121278,
+   18.337,
+   14.868
+  ],
+  "nx": 20,
+  "ny": 20,
+  "radii": 11,
+  "focus": [],
+  "attempted": 4851,
+  "valid": 3336,
+  "slivers": 0,
+  "seconds": 43.93238830566406,
+  "slope_limits": [
+   [
+    0.0,
+    14.472503389935
+   ],
+   [
+    18.0,
+    30.0
+   ]
+  ],
+  "outside_limits": 126,
+  "outside_model": 0,
+  "bishop_status_counts": {
+   "converged": 3336
+  },
+  "mp_screen": 0.25,
+  "mp_circles": 369
+ },
+ "best": {
+  "center": [
+   15.93100485045751,
+   10.05600970091502
+  ],
+  "radius": 5.753597574861634,
+  "bishop_search": 1.7857563202288864,
+  "values": {
+   "bishop": 1.7857563202288864,
+   "fellenius": 1.5089361225500522,
+   "spencer": 1.7927707078592297,
+   "gle": 1.7903106029842213,
+   "janbu": 1.701923285564428,
+   "janbu_simpl": 1.5655905211508159,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -0.7182 kN/m)"
+    ],
+    "gle": [
+     "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -1.168 kN/m)"
+    ]
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     15.93100485045751,
+     10.05600970091502
+    ],
+    "radius": 5.753597574861634,
+    "F": 1.7857563202288864
+   },
+   "fellenius": {
+    "center": [
+     15.93100485045751,
+     9.5213441121278
+    ],
+    "radius": 5.294637319055115,
+    "F": 1.5089361225500522
+   },
+   "janbu": {
+    "center": [
+     15.93100485045751,
+     9.5213441121278
+    ],
+    "radius": 5.294637319055115,
+    "F": 1.701923285564428
+   },
+   "janbu_simpl": {
+    "center": [
+     15.93100485045751,
+     9.5213441121278
+    ],
+    "radius": 5.294637319055115,
+    "F": 1.5655905211508159
+   },
+   "spencer": {
+    "center": [
+     15.93100485045751,
+     10.05600970091502
+    ],
+    "radius": 5.753597574861634,
+    "F": 1.7927707078592297
+   },
+   "gle": {
+    "center": [
+     15.93100485045751,
+     10.05600970091502
+    ],
+    "radius": 5.753597574861634,
+    "F": 1.7903106029842213
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.7857563202288864,
+   "fellenius": 1.5292081020102994,
+   "spencer": 1.7927707078592297,
+   "gle": 1.7903106029842213,
+   "janbu": 1.7093959215801038,
+   "janbu_simpl": 1.5755993987801054,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -0.7182 kN/m)"
+    ],
+    "gle": [
+     "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -1.168 kN/m)"
+    ]
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 56.956300497055054
+}

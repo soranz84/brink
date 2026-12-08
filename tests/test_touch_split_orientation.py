@@ -51,10 +51,21 @@ def test_bisector_orientation_halves_the_angle_to_the_tangent():
     assert ang == pytest.approx(36.0, abs=0.1)        # Slide #087-1: 35.9 deg
 
 
+def test_tangent_orientation_follows_the_slip_surface():
+    # same crossing: the circle's tangent is inclined at 72 deg (8 Dec 2026, fo_flag 2)
+    c = Circle(-5.71259686972846, 20.4317167374193, 18.5472155609182)
+    s = Support(head=(8.7, 14.7), tip=(15.0, 14.7), kind="geotextile", tensile=10.0,
+                orientation="tangent")
+    r = resolve([s], c)
+    assert len(r) == 1
+    ang = np.degrees(np.arctan2(r[0].direction[1], r[0].direction[0]))
+    assert ang == pytest.approx(72.0, abs=0.1)
+
+
 def test_unknown_orientation_is_refused():
     c = Circle(-5.71259686972846, 20.4317167374193, 18.5472155609182)
     s = Support(head=(8.7, 14.7), tip=(15.0, 14.7), kind="geotextile", tensile=10.0,
-                orientation="fo_flag 2")
+                orientation="fo_flag 4")
     with pytest.raises(ValueError):
         resolve([s], c)
 

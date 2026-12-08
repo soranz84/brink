@@ -1,0 +1,121 @@
+{
+ "file": "slope stability #104 [Seismic Analysis - No Seismic].slmd",
+ "status": "ok",
+ "name": "slope stability #104 [Seismic Analysis - No Seismic]",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 3,
+ "n_cells": 14,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "autorefine": {
+  "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+  "divisions": 20,
+  "circles_per_division": 10,
+  "iterations": 10,
+  "percent_kept": 50.0,
+  "slope_limits": [
+   [
+    20.0,
+    25.0
+   ],
+   [
+    70.0,
+    35.0
+   ]
+  ],
+  "circles": 19000,
+  "circles_valid": 10770,
+  "mp_screen": 0.25,
+  "mp_circles": 8691
+ },
+ "best": {
+  "center": [
+   34.34211303791646,
+   43.206750277403884
+  ],
+  "radius": 18.75007506519361,
+  "bishop_search": 1.4035607303805764,
+  "values": {
+   "bishop": 1.4035607303805764,
+   "fellenius": 1.2315226843471796,
+   "spencer": 1.3731859016455215,
+   "gle": 1.372280926709253,
+   "janbu": 1.3563443033288058,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     34.34211303791646,
+     43.206750277403884
+    ],
+    "radius": 18.75007506519361,
+    "F": 1.4035607303805764
+   },
+   "fellenius": {
+    "center": [
+     35.910967639228716,
+     38.342369087877515
+    ],
+    "radius": 14.914919947856554,
+    "F": 1.2315226843471796
+   },
+   "janbu": {
+    "center": [
+     35.229226384025786,
+     40.4816036310818
+    ],
+    "radius": 16.48278338658608,
+    "F": 1.3563443033288058
+   },
+   "spencer": {
+    "center": [
+     34.275276747857845,
+     43.12157107088538
+    ],
+    "radius": 18.628098061877896,
+    "F": 1.3731859016455215
+   },
+   "gle": {
+    "center": [
+     34.164405747709765,
+     43.05490475504325
+    ],
+    "radius": 18.53316862783994,
+    "F": 1.372280926709253
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.4035607303805764,
+   "fellenius": 1.260973922079568,
+   "spencer": 1.3734933704123837,
+   "gle": 1.3730575599147063,
+   "janbu": 1.375349690053854,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 1643.1971077919006
+}

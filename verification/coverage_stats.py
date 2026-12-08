@@ -78,7 +78,7 @@ def main() -> None:
         ("Model files that crashed or failed to parse",
          status.get("crash", 0) + status.get("parse_failure", 0)),
         ("Problems in the verification manual", len(subtitles())),
-        ("Problems with a readable model file (.slim)", len(by_problem)),
+        ("Problems with a readable model file (.slim or .slmd scenario)", len(by_problem)),
         ("Distinct problems with an admissible result", n_prob_ok),
         ("Method-level comparisons against a published value", n_cmp),
         (r"\quad within 0.5\,\% of the published value", n05),

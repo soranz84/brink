@@ -1,0 +1,16 @@
+{
+ "file": "slope stability #105 [UMO - Master Scenario].slmd",
+ "status": "skipped",
+ "name": "slope stability #105 [UMO - Master Scenario]",
+ "units": "metric",
+ "direction": "left to right",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 2,
+ "n_cells": 32,
+ "reasons": [
+  "non_mohr_coulomb_strength",
+  "anisotropic_strength"
+ ]
+}

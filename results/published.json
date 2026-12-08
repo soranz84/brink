@@ -481,36 +481,22 @@
   }
  },
  "104": {
-  "_sec": "104 Table 104.1, No Seismic scenario, uni-modal (MMO 1.359)",
-  "spencer": 1.36
+  "_sec": "104 Table 104.1, No Seismic scenario, uni-modal (MMO 1.359) [8 Dec 2026: values moved to published_by_file.json, per scenario]"
  },
  "105": {
-  "_sec": "105 Table 105.1, uni-modal column (Janbu simplified 0.938 not recorded: the ledger's Janbu is corrected)",
-  "bishop": 0.976,
-  "spencer": 1.084,
-  "gle": 1.015
+  "_sec": "105 Table 105.1, uni-modal column (Janbu simplified 0.938 not recorded: the ledger's Janbu is corrected) [8 Dec 2026: values moved to published_by_file.json, per scenario]"
  },
  "106": {
-  "_sec": "106.2 Table 106.1, Slide2, no pile (spacing scenarios: 2 -> 1.54, 3 -> 1.43, 4 -> 1.33, 6 -> 1.25)",
-  "bishop": 1.14
+  "_sec": "106.2 Table 106.1, Slide2, no pile (spacing scenarios: 2 -> 1.54, 3 -> 1.43, 4 -> 1.33, 6 -> 1.25) [8 Dec 2026: values moved to published_by_file.json, per scenario]"
  },
  "107": {
-  "_sec": "107 Table 107.4, equivalent cohesion method, grid search (circular); mesh method 1.378/1.392/1.394",
-  "bishop": 1.373,
-  "spencer": 1.386,
-  "gle": 1.387
+  "_sec": "107 Table 107.4, equivalent cohesion method, grid search (circular); mesh method 1.378/1.392/1.394 [8 Dec 2026: values moved to published_by_file.json, per scenario]"
  },
  "108": {
-  "_sec": "108 Table 108.4, equivalent cohesion method, grid search (circular); mesh method 1.835/1.839/1.837",
-  "bishop": 1.787,
-  "spencer": 1.791,
-  "gle": 1.791
+  "_sec": "108 Table 108.4, equivalent cohesion method, grid search (circular); mesh method 1.835/1.839/1.837 [8 Dec 2026: values moved to published_by_file.json, per scenario]"
  },
  "109": {
-  "_sec": "109 Table 109.2, block search (non-circular)",
-  "bishop": 1.799,
-  "spencer": 1.803,
-  "gle": 1.804
+  "_sec": "109 Table 109.2, block search (non-circular) [8 Dec 2026: values moved to published_by_file.json, per scenario]"
  },
  "110": {
   "_sec": "110 Results: Figure 110.3 only (support force check 312.5 = 5*125/2), no FoS table",

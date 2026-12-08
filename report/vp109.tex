@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{microtype}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small brink verification report VRP-109}
+\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+\newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}
+\newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}
+\newcommand{\nay}{\textbf{not modelled}}
+
+\title{\textbf{brink Verification Report VRP-109}\\[4pt]
+\large Verification Problem \#109: Retaining walls, gabion walls, weak layers}
+\author{brink project}\date{\today}
+\begin{document}\maketitle\thispagestyle{fancy}\sloppy
+
+\begin{abstract}\noindent
+This report verifies brink against \emph{Slide} Verification Problem \#109.
+This problem is \nay{} by the current engine: it requires explicit weak layers.
+No factor of safety is reported for it.
+\end{abstract}
+
+\section{The problem as published}
+\emph{Slide} Verification Problem \#109 is documented in \S109 of the Slide2 Slope Stability Verification Manual~\cite{roc}.  The published factors of safety quoted below are the manual's own table.
+\begin{center}\begin{tabular}{lr}\toprule Method & Published FoS \\ \midrule
+Bishop simplified & 1.799 \\
+Spencer & 1.803 \\
+GLE (Morgenstern--Price) & 1.804 \\
+Janbu simplified & 1.610 \\
+\bottomrule\end{tabular}\end{center}
+\section{Model, as read from the published model file}
+The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
+\begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
+Source file & \texttt{slope stability \#108 \#109 [Group 1 -\allowbreak{} Weak Layer].slmd} \\
+Units & metric (metres, kN, kPa) \\
+Failure direction & right to left \\
+Materials & 3 \\
+Mesh cells (material regions) & 33 \\
+Slices (as published) & 50 \\
+Seismic coefficient & none \\
+\bottomrule\end{tabular}\end{center}
+\noindent The material regions come from the model's triangulation: each triangle is one region, so the stratigraphy is reproduced exactly as published rather than approximately.
+
+\section{Results}
+\nay.  explicit weak layers.
+
+\section{What was verified, and what was not}
+\begin{itemize}[leftmargin=1.5em]
+\item Not modelled: explicit weak layers.
+\item The engine reports no number rather than an approximation.
+\item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
+\end{itemize}
+
+\section{Provenance}
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+
+\begin{thebibliography}{9}
+\bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S109.
+\bibitem{bishop} Bishop, A.W.  The use of the slip circle in the stability analysis of slopes. \emph{G\'eotechnique} 5(1), 7--17, 1955.
+\bibitem{spencer} Spencer, E.  A method of analysis of the stability of embankments assuming parallel inter-slice forces. \emph{G\'eotechnique} 17(1), 11--26, 1967.
+\bibitem{mp} Morgenstern, N.R. \& Price, V.E.  The analysis of the stability of general slip surfaces. \emph{G\'eotechnique} 15(1), 79--93, 1965.
+\bibitem{janbu} Janbu, N.  Slope stability computations.  In \emph{Embankment-Dam Engineering, Casagrande Volume}, Wiley, New York, 47--86, 1973.
+\end{thebibliography}
+\end{document}

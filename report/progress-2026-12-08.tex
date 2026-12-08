@@ -1,0 +1,162 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{xcolor}\usepackage{enumitem}\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+
+\title{\textbf{brink progress report}\\[4pt]
+\large Multi-scenario model files (\#103--\#109), tangent support forces,
+a first Sarma (1973) solver}
+\author{brink project}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\noindent\textit{brink is a developing engineering tool under verification.
+It does not replace qualified engineering judgement or independent review.}
+
+\section{Purpose and scope}
+
+Three steps: (i) read the seven problems of the Slide2 verification manual
+whose model files are Slide~9 multi-scenario archives (\texttt{.slmd},
+\#103--\#109) and add them to the ledger; (ii) implement the support-force
+orientation those models use; (iii) a first implementation of Sarma's method
+with vertical slices (Sarma 1973) for problems \#8 and \#9 of the Sarma
+manual, now that the paper is available.  The pass-history figure of the
+overview now starts at the first archived batch.
+
+\section{Changes made}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{\texttt{.slmd} reader} (\texttt{brink.slim}).  The archive is
+  a ZIP: a master list (\texttt{.slmm}) of groups and scenarios, one
+  \texttt{.slsc} per scenario --- a complete model description in the
+  \texttt{.sli} format, except that its material lines carry only the
+  per-scenario keys (water, anisotropy) --- and one shared \texttt{.slsp}
+  with the materials' strengths and unit weights, the support types and the
+  strength functions.  A scenario is read by joining each material line of
+  the scenario with the shared one (scenario keys last) and appending the
+  shared sections the scenario lacks.  Each scenario is addressed by a
+  virtual file name, \texttt{slope stability \#104 [MMO - No Seismic].slmd},
+  so the batch, the per-file results and the ledger treat it as a model file
+  of its own.  Tests: \texttt{tests/test\_slmd.py} (synthetic archive; the
+  Rocscience files are not redistributed).
+\item \textbf{Published values per scenario}
+  (\texttt{results/published\_by\_file.json}); the ledger's primary file of
+  such a problem is the scenario the manual tabulates.
+\item \textbf{Ito--Matsui piles refused.}  \#106's piles have
+  \texttt{pile\_failure: 1} (lateral-pressure piles of Cai \& Ugai 2000);
+  every micro-pile file has 0.  They are refused rather than analysed as
+  micro-piles.
+\item \textbf{Support force tangent to the slip surface}
+  (\texttt{fo\_flag 2}; \texttt{brink.reinforcement}).  The manual names the
+  orientation of the geosynthetics of \#107 and \#108 ``Tangent to Slip
+  Surface'' (Tables 107.3, 108.3), which fixes the code with the two already
+  known (1 parallel, 3 bisector).  Test: the force follows the circle's
+  tangent (72$^\circ$) at the crossing.
+\item \textbf{Pass history from the beginning.}  Archived batches are dated
+  by the date in their file name; copying the archive on 3 December had
+  reset the file times, so the whole history appeared on that day.
+\item \textbf{Overview}: a section ``Three verification sets at a glance''
+  near the top; the groundwater comparison as a table
+  (\texttt{verification/groundwater\_table.py}, from rift's results).
+\end{itemize}
+
+\section{Results: problems \#103--\#109}
+
+Batch k (8 December): the 250 earlier model files unchanged (identical
+results), 33 scenarios added.
+
+\begin{center}\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Problem, scenario & Method & brink & Manual & Verdict \\
+\midrule
+\#103 MMO/UMO, 8 scenarios & Spencer & 1.3052--1.3513 & figures only & -- \\
+\#104 No Seismic & Spencer & 1.3732 & 1.360 & n/s (non-circular PSO) \\
+\#104 Seismic 0.15 & Spencer & 0.9898 & 0.980 & n/s (non-circular PSO) \\
+\#105 & -- & refused & 0.976 & anisotropic surface \\
+\#106 no pile & Bishop & 1.1420 & 1.14 & \textcolor{okg}{pass} \\
+\#106 piles, 4 scenarios & -- & refused & 1.25--1.54 & Ito--Matsui piles \\
+\#107 mesh method & Bishop & 1.3717 & 1.378 & \textcolor{okg}{pass} \\
+ & Spencer & 1.3997 & 1.392 & \textcolor{warn}{flag} ($+0.55\,\%$) \\
+ & GLE & 1.3886 & 1.394 & \textcolor{okg}{pass} \\
+ & Janbu simpl. & 1.1527 & 1.156 & \textcolor{okg}{pass} \\
+\#107 cohesion method & Bishop & 1.1457 & 1.373 & not compared$^1$ \\
+\#108 cohesion method & Bishop & 1.7858 & 1.787 & \textcolor{okg}{pass} \\
+ & Spencer & 1.7928 & 1.791 & \textcolor{okg}{pass} \\
+ & GLE & 1.7903 & 1.791 & \textcolor{okg}{pass} \\
+ & Janbu simpl. & 1.5656 & 1.566 & \textcolor{okg}{pass} \\
+\#108 mesh method$^2$ & Bishop & 1.8338 & 1.835 & \textcolor{okg}{pass} \\
+ & Spencer & 1.8387 & 1.839 & \textcolor{okg}{pass} \\
+ & GLE & 1.8366 & 1.837 & \textcolor{okg}{pass} \\
+ & Janbu simpl. & 1.6045 & 1.604 & \textcolor{okg}{pass} \\
+\#109 weak layers & -- & refused & 1.799 & weak layers \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small $^1$\,The shipped file stores the gabion with $c=0$ in every
+scenario (Table 107.1: 100\,kPa for this method); question 42.
+$^2$\,The file keeps $c=59.7$\,kPa in the mesh scenario (Table 108.1: 0) and
+reproduces the manual as shipped.}
+
+The ledger counts one primary file per problem: 98 problems and 222 of 265
+method comparisons pass (95 and 214 of 256 on 3 December; 22 and 47 in the
+first archived batch, 26 November).
+
+\section{Sarma (1973), vertical slices: first implementation}
+
+\texttt{brink/sarma73.py} implements the paper's formulation: force
+equilibrium slice by slice (the 1979 wedge march with vertical boundaries),
+interslice shear $X_j=\lambda\,Q_j$, and the two closing conditions --- zero
+effective normal force on the last vertical and moment equilibrium of the
+whole mass --- solved for $(F,\lambda)$ at $K_c=0$.  Two shapes of $Q$:
+eq.~(26)--(28) of the paper (\texttt{"1973"}), and the uniform local factor
+of safety with the actual interslice force,
+$X=\lambda[cH+(E-P_w)\tan\phi]$ (\texttt{"uniform"}).  Slide's solved
+\#008 has exactly the second shape: $X/[cH+(E-P_w)\tan\phi]=0.65175$ on all
+49 interior verticals; the paper's eq.~(26) does not fit it.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Slide, solved file & uniform & eq.~(26) & manual \\
+\midrule
+\#008 (Slide's slices) & 1.26172 & 1.26625 ($+0.36\,\%$) & 1.26821 ($+0.51\,\%$) & 1.263 \\
+\#009 (Slide's slices) & 1.45955 & 1.45860 ($-0.07\,\%$) & 1.45718 ($-0.16\,\%$) & 1.438 \\
+plain slope, 40 slices & -- & 2.3343 & 2.3362 & Spencer 2.3352 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With Slide's own $\lambda=0.65175$ the force march gives $F=1.26161$
+($-0.01\,\%$): the interslice shape is Slide's, but its $\lambda$ does not
+come from moment equilibrium as formulated here (question 43).  Both shapes
+report small tensile effective normal forces near the ends, as warnings.
+Tests (\texttt{tests/test\_sarma73.py}, 6): every slice in force
+equilibrium at the solution, both closing conditions, the prescribed shape,
+$1/\lambda$ equal to the local factor of safety, mirror invariance, and
+agreement with Spencer within 1\,\% on a plain slope.
+\textbf{Status: not verified}; not yet in the ledger, the CLI or the MCP
+server.  The choice of the shape is the project owner's.
+
+\section{Limitations and open questions}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \#104's and \#105's published values come from Slide's particle-swarm
+  search on non-circular surfaces, which brink does not implement.
+\item \#107 Spencer $+0.55\,\%$ (mesh method): flagged, not investigated.
+\item Rocscience questions 42 (scenario materials of \#107/\#108) and 43
+  (Sarma's $\lambda$) added.
+\end{itemize}
+
+\section{References and provenance}
+Sarma, S.K. (1973).  Stability analysis of embankments and slopes.
+G\'eotechnique 23(3), 423--433.  Rocscience Slide2 Slope Stability
+Verification Manual and its model files (not redistributed); Slide2 Sarma
+verification manual and solved files supplied by the project owner.
+
+\end{document}

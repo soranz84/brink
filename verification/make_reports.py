@@ -83,6 +83,7 @@ REASON_TEXT = {
     "fe_seepage_pore_pressure": "pore pressures from a finite-element seepage analysis",
     "non_mohr_coulomb_strength": "a non-Mohr--Coulomb strength envelope (power curve, SHANSEP, Hoek--Brown)",
     "weak_layers": "explicit weak layers",
+    "pile_lateral_pressure": "a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model",
     "anisotropic_strength": "anisotropic strength",
     "ponded_water": "the load of water standing above the ground surface (reservoir or ponding)",
     "search_focus_polyline": "a polyline search focus object",
@@ -96,13 +97,27 @@ REASON_TEXT = {
 
 # ---------------------------------------------------------------------------
 def problem_of(fname: str) -> int | None:
+    # "#108 #109.slmd" holds both problems; its "Weak Layer" scenario is #109
+    # (manual 109.2: the stepped gabion wall with weak layers)
+    if "#108 #109" in fname:
+        return 109 if "Weak Layer" in fname else 108
     m = re.search(r"#0*(\d+)", fname)
     return int(m.group(1)) if m else None
 
 
 def variant_of(fname: str) -> str:
+    m = re.search(r"\[(.*)\]\.slmd$", fname)          # a scenario of a .slmd file
+    if m:
+        return m.group(1)
     m = re.search(r"#\d+[-\s]*(.*?)\.slim$", fname)
     return (m.group(1) or "").strip() if m else ""
+
+
+def _published_by_file_keys() -> set[str]:
+    try:
+        return {k for k in json.loads(PUBFILE.read_text(encoding="utf-8")) if not k.startswith("_")}
+    except OSError:
+        return set()
 
 
 def surface_mismatch(entry: dict, pub: dict | None) -> str | None:
@@ -141,8 +156,14 @@ def pick_primary(cands: list[dict], comparable=None) -> dict | None:
     if not ok:
         return None
 
+    keys = _published_by_file_keys()
+
     def rank(c):
-        return (0 if comparable is None or comparable(c) else 1,) + _rank(c)
+        # a scenario of a .slmd file: the one the manual tabulates comes first
+        # (8 Dec 2026; #106 "no pile", not the shorter "D1-D3=2")
+        f = c["file"]
+        scen = 1 if f.endswith(".slmd") and f.replace("slope stability ", "") not in keys else 0
+        return (scen, 0 if comparable is None or comparable(c) else 1) + _rank(c)
 
     def _rank(c):
         v = variant_of(c["file"]).lower()
@@ -321,7 +342,8 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     a(r"\newcommand{\nay}{\textbf{not modelled}}")
     a("")
     a(r"\title{\textbf{brink Verification Report VRP-%03d}\\[4pt]" % pid)
-    a(r"\large Verification Problem \#%d: %s}" % (pid, subtitle))
+    # an unescaped '&' in a manual heading (#106 "Ito & Matsui pile") breaks the title
+    a(r"\large Verification Problem \#%d: %s}" % (pid, re.sub(r"(?<!\\)&", r"\\&", subtitle)))
     a(r"\author{brink project}\date{\today}")
     a(r"\begin{document}\maketitle\thispagestyle{fancy}\sloppy")
     a("")
@@ -802,7 +824,7 @@ def main() -> None:
             "--" if p is None else f"{p:.3f}", mark, link))
     a.append(r"\end{longtable}}")
     a.append(r"\noindent{\small $^1$\,The model file is in Slide's \texttt{.slmd} "
-             r"multi-scenario format, which this reader does not read yet.  "
+             r"multi-scenario format and could not be read.  "
              r"$^2$\,No model file was supplied with the manual.  "
              r"$^3$\,Not compared: brink has no admissible value for the "
              r"method the manual publishes (e.g.\ no Spencer root, or Spencer/GLE "

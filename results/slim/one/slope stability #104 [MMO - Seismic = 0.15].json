@@ -1,0 +1,131 @@
+{
+ "file": "slope stability #104 [MMO - Seismic = 0.15].slmd",
+ "status": "ok",
+ "name": "slope stability #104 [MMO - Seismic = 0.15]",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.15,
+ "n_materials": 3,
+ "n_cells": 14,
+ "ponded_length": 0.0,
+ "direction_source": "model",
+ "composite_surfaces": false,
+ "autorefine": {
+  "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+  "divisions": 20,
+  "circles_per_division": 10,
+  "iterations": 10,
+  "percent_kept": 50.0,
+  "slope_limits": [
+   [
+    20.0,
+    25.0
+   ],
+   [
+    70.0,
+    35.0
+   ]
+  ],
+  "circles": 19000,
+  "circles_valid": 10388,
+  "mp_screen": 0.25,
+  "mp_circles": 8286
+ },
+ "best": {
+  "center": [
+   34.56372540083012,
+   43.26029644314572
+  ],
+  "radius": 18.827132104993908,
+  "bishop_search": 1.0135918067771785,
+  "values": {
+   "bishop": 1.0135918067771785,
+   "fellenius": 0.8839313032781355,
+   "spencer": 0.9898323824350352,
+   "gle": 0.9878481383037131,
+   "janbu": 0.9635803683925646,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 1 of 49 slice boundaries (smallest ratio of strength to shear 1.00; lambda = -0.712). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     34.56372540083012,
+     43.26029644314572
+    ],
+    "radius": 18.827132104993908,
+    "F": 1.0135918067771785
+   },
+   "fellenius": {
+    "center": [
+     35.30899571479713,
+     40.630832880953946
+    ],
+    "radius": 16.765911813831423,
+    "F": 0.8839313032781355
+   },
+   "janbu": {
+    "center": [
+     35.556480632619525,
+     40.4816036310818
+    ],
+    "radius": 16.48278338658608,
+    "F": 0.9635803683925646
+   },
+   "spencer": {
+    "center": [
+     34.374227474771004,
+     43.16163063036698
+    ],
+    "radius": 18.685369624108255,
+    "F": 0.9898323824350352
+   },
+   "gle": {
+    "center": [
+     34.374227474771004,
+     43.16163063036698
+    ],
+    "radius": 18.685369624108255,
+    "F": 0.9878481383037131
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.0135918067771785,
+   "fellenius": 0.900248391864946,
+   "spencer": 0.9901578972944568,
+   "gle": 0.98858276760122,
+   "janbu": 0.9734843457130016,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu": "converged"
+   },
+   "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 1 of 49 slice boundaries (smallest ratio of strength to shear 1.00; lambda = -0.712). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 1474.473973274231
+}

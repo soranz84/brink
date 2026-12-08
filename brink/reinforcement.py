@@ -65,7 +65,9 @@ class Support:
     #: parallel and the slip-surface tangent.  File codes (``fo_flag``): 1 =
     #: parallel (every model verified so far), 3 = bisector (read from the
     #: solved #087-1: Slide's forces lie within 0.2 deg of the bisector,
-    #: 1 Dec 2026); other codes are not read (``orientation`` = "fo_flag N").
+    #: 1 Dec 2026), 2 = "tangent" to the slip surface (the manual's tables
+    #: 107.3 and 108.3 for models with fo_flag 2, 8 Dec 2026); other codes
+    #: are not read (``orientation`` = "fo_flag N").
     orientation: str = "parallel"
     #: geosynthetic (Slide2 help, "Geosynthetic"): anchorage "none", "face"
     #: (the head, x1/y1, at the slope face), "embedded" (the tip) or "both";
@@ -318,6 +320,13 @@ def resolve(supports: list[Support], surface, ground=None) -> list[ResolvedSuppo
                 tg = -tg
             bis = direction + tg
             direction = bis / float(np.linalg.norm(bis))
+        elif s.orientation == "tangent":
+            # tangent to the slip surface at the crossing (Slide2 help, Force
+            # Orientation; fo_flag 2, named "Tangent to Slip Surface" by the
+            # manual for #107/#108, 8 Dec 2026), in the sense with a positive
+            # component along the element's pull
+            tg = _tangent_at(surface, p)
+            direction = tg if float(tg @ direction) >= 0.0 else -tg
         elif s.orientation != "parallel":
             raise ValueError(f"support force orientation {s.orientation!r} not implemented")
         if RESIST_SLIDING and ground is not None and s.kind in RESIST_SLIDING_KINDS:

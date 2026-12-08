@@ -36,8 +36,134 @@ _SECTION_RE = re.compile(r"^([a-z_0-9 ]+):\s*$")
 # ---------------------------------------------------------------------------
 # low-level lexing
 # ---------------------------------------------------------------------------
+#: A scenario of a multi-scenario ``.slmd`` file is addressed by a *virtual*
+#: path: the archive's name with ``[<model> - <scenario>]`` inserted before the
+#: extension, e.g. ``slope stability #104 [MMO - No Seismic].slmd``.  It is
+#: a valid file name (characters Windows forbids are replaced by ``-``), so the
+#: batch's per-file results keep working.
+_SLMD_VIRTUAL_RE = re.compile(r"^(?P<base>.*) \[(?P<tag>[^\[\]]+)\]\.slmd$", re.I)
+
+
+def _safe(s: str) -> str:
+    return re.sub(r'[\\/:*?"<>|]', "-", s).strip()
+
+
+def slmd_scenarios(path: str) -> list[tuple[str, str, str]]:
+    """``[(model name, scenario name, entry name)]`` of a ``.slmd`` archive.
+
+    The ``.slmd`` format (Slide 9, read 8 Dec 2026 from the verification
+    files #103--#109): a ZIP archive with a master list (``.slmm``: groups
+    ("models") of scenarios, each naming its ``.slsc`` entry), one ``.slsc``
+    per scenario (a complete model description in the ``.sli`` text format)
+    and one shared ``.slsp`` (materials, support types, functions).
+    """
+    with zipfile.ZipFile(path) as z:
+        mm = [n for n in z.namelist() if n.lower().endswith(".slmm")]
+        if not mm:
+            raise ValueError(f"{path}: no .slmm entry in the archive")
+        text = z.read(mm[0]).decode("latin-1")
+    out, model = [], ""
+    for m in re.finditer(r'model_name:\s*"([^"]*)"|sc_name:\s*"([^"]*)"\s+'
+                         r'sc_filename:\s*"([^"]*)"', text):
+        if m.group(1) is not None:
+            model = m.group(1)
+        else:
+            out.append((model, m.group(2), m.group(3)))
+    return out
+
+
+def scenario_path(path: str, model: str, scenario: str) -> str:
+    """The virtual path of one scenario of the ``.slmd`` file ``path``."""
+    return f"{path[:-5]} [{_safe(model)} - {_safe(scenario)}].slmd"
+
+
+def _merge_scenario(scenario: str, shared: str) -> str:
+    """One scenario's model text completed with the shared project data.
+
+    A scenario's ``material types`` lines carry only per-scenario settings
+    (water, anisotropy); strength and unit weight are in the shared file.
+    The two lines of a material are joined, scenario keys last (they win in
+    ``_kv``).  Sections present only in the shared file (``anchor types``,
+    strength functions ...) are appended.
+    """
+    def blocks(t):
+        out, cur = {}, "__header__"
+        order = [cur]
+        out[cur] = []
+        for line in t.splitlines():
+            m = _SECTION_RE.match(line.rstrip())
+            if m:
+                cur = m.group(1).strip()
+                if cur not in out:
+                    out[cur] = []
+                    order.append(cur)
+                continue
+            out[cur].append(line.rstrip("\r\n"))
+        return out, order
+
+    sc, order = blocks(scenario)
+    sp, sp_order = blocks(shared)
+
+    def mats(lines):
+        d = {}
+        for line in lines:
+            if "=" in line:
+                name, rest = line.split("=", 1)
+                d[name.strip()] = rest.strip()
+        return d
+
+    shared_m = mats(sp.get("material types", []))
+    merged = []
+    for line in sc.get("material types", []):
+        if "=" not in line:
+            merged.append(line)
+            continue
+        name, rest = line.split("=", 1)
+        name = name.strip()
+        # "wtable: 0," -- a stray comma after a value in the scenario lines
+        rest = re.sub(r",(\s)", r"\1", rest.strip() + " ")
+        merged.append(f"  {name} = {shared_m.get(name, '')} {rest}".rstrip())
+    for name, rest in shared_m.items():       # materials not mentioned
+        if not any(re.match(rf"\s*{re.escape(name)}\s*=", l) for l in merged):
+            merged.append(f"  {name} = {rest}")
+    sc["material types"] = merged
+    for k in sp_order:
+        if k in ("__header__", "shared model description", "material types"):
+            continue
+        if not [l for l in sc.get(k, []) if l.strip()] and [l for l in sp[k] if l.strip()]:
+            if k not in sc:
+                order.append(k)
+            sc[k] = sp[k]
+    lines = []
+    for k in order:
+        if k != "__header__":
+            lines.append(f"{k}:")
+        lines.extend(sc[k])
+    return "\n".join(lines) + "\n"
+
+
+def _read_scenario_text(path: str) -> str:
+    m = _SLMD_VIRTUAL_RE.match(path)
+    real = m.group("base") + ".slmd"
+    tag = m.group("tag")
+    for model, scen, entry in slmd_scenarios(real):
+        if f"{_safe(model)} - {_safe(scen)}" == tag:
+            with zipfile.ZipFile(real) as z:
+                shared = [n for n in z.namelist() if n.lower().endswith(".slsp")]
+                sp = z.read(shared[0]).decode("latin-1") if shared else ""
+                return _merge_scenario(z.read(entry).decode("latin-1"), sp)
+    raise ValueError(f"{real}: no scenario '{tag}'")
+
+
 def _read_text(path: str) -> str:
-    """Return the ``.sli`` text of a ``.slim`` archive (or of a plain file)."""
+    """Return the ``.sli`` text of a ``.slim`` archive (or of a plain file),
+    or the merged text of one scenario of a ``.slmd`` archive."""
+    if _SLMD_VIRTUAL_RE.match(path):
+        return _read_scenario_text(path)
+    if path.lower().endswith(".slmd"):
+        names = [scenario_path(path, a, b) for a, b, _ in slmd_scenarios(path)]
+        raise ValueError(f"{path} holds several scenarios; read one of: "
+                         + "; ".join(os.path.basename(n) for n in names))
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as z:
             names = [n for n in z.namelist() if n.lower().endswith(".sli")]
@@ -326,7 +452,7 @@ class SlimModel:
                 active=(num(t, "fa", 1.0) == 0.0),
                 name=d.get("material", ""),
                 **geo,
-                orientation={1: "parallel", 3: "bisector"}.get(
+                orientation={1: "parallel", 2: "tangent", 3: "bisector"}.get(
                     int(num(t, "fo_flag", 1) or 1), f"fo_flag {int(num(t, 'fo_flag', 1) or 1)}"),
             ))
         return out
@@ -480,7 +606,7 @@ def read_slim(path: str) -> SlimModel:
     name = os.path.basename(path)
     return SlimModel(
         path=path,
-        name=re.sub(r"\.slim$", "", name),
+        name=re.sub(r"\.(slim|slmd)$", "", name),
         units=str(_get("units", "metric")),
         # gammaw is stored outside "model description" (in the section
         # that follows it); read it wherever it is (7 Dec 2026: Sarma #005
@@ -507,15 +633,24 @@ def read_slim(path: str) -> SlimModel:
     )
 
 
-def list_models(directory: str) -> list[str]:
-    """Every ``.slim`` file in ``directory``, sorted by problem number."""
+def list_models(directory: str, scenarios: bool = True) -> list[str]:
+    """Every ``.slim`` file in ``directory``, sorted by problem number, and
+    (``scenarios``) every scenario of every ``.slmd`` file as a virtual path
+    (see :func:`scenario_path`; since 8 Dec 2026)."""
     names = [f for f in os.listdir(directory) if f.lower().endswith(".slim")]
+    paths = [os.path.join(directory, f) for f in names]
+    if scenarios:
+        for f in os.listdir(directory):
+            if f.lower().endswith(".slmd") and not _SLMD_VIRTUAL_RE.match(f):
+                p = os.path.join(directory, f)
+                paths += [scenario_path(p, a, b) for a, b, _ in slmd_scenarios(p)]
 
-    def key(f):
+    def key(p):
+        f = os.path.basename(p)
         m = re.search(r"#(\d+)", f)
         return (int(m.group(1)) if m else 0, f)
 
-    return [os.path.join(directory, f) for f in sorted(names, key=key)]
+    return sorted(paths, key=key)
 
 
 def piezo_lines(model: SlimModel) -> dict[int, list[tuple[float, float]]]:

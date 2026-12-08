@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #108 #109 [Group 1 - Weak Layer].slmd",
+ "status": "skipped",
+ "name": "slope stability #108 #109 [Group 1 - Weak Layer]",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 3,
+ "n_cells": 33,
+ "reasons": [
+  "weak_layers"
+ ]
+}

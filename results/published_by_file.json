@@ -12,7 +12,8 @@
   "the manual's M-P column.",
   "'_surface' (29 Nov 2026): the manual's slip-surface type when it is not a plain circle ('noncircular': a non-circular search; 'composite': Slide's composite circular surface).  A SlideVibes result on a plain circle is not compared with such a value.",
   "Rapid drawdown (30 Nov 2026): the value is filed under the model file's own limit-equilibrium method (file key 'methods': 2 Bishop, 16 Corps #1 'corps1', 32 Corps #2 'corps2', 64 Lowe-Karafiath 'lowe_karafiath'); the drawdown procedure is the file's (advanced_options_rdd_method).",
-  "30 Nov 2026 (item 4): per-file values for the multi-file problems #015, #020, #027, #039, #042, #082, #085-#094 (circular and non-circular columns of the manual's tables; before, every file of such a problem was compared with the problem's first table)."
+  "30 Nov 2026 (item 4): per-file values for the multi-file problems #015, #020, #027, #039, #042, #082, #085-#094 (circular and non-circular columns of the manual's tables; before, every file of such a problem was compared with the problem's first table).",
+  "8 Dec 2026: scenarios of the .slmd files #103-#109 are keyed by their virtual file name ('#104 [model - scenario].slmd', brink.slim.scenario_path).  The tables' 'Janbu' is Janbu simplified (#105 says so; #108 Cohesion and Mesh reproduce it).  #107 Cohesion is NOT listed: the shipped file stores one gabion material for all scenarios with c = 0 (the mesh method's value), so it cannot hold the inputs of Table 107.4's equivalent-cohesion column (1.373/1.156/1.386/1.387).  #108's file keeps c = 59.7 in every scenario, and its Mesh scenario reproduces the manual's mesh column as shipped."
  ],
  "#021-1.slim": {
   "_sec": "21.4 Table 21.2 case 1 (dry)",
@@ -1072,5 +1073,72 @@
   "janbu_simpl": 1.178,
   "spencer": 1.325,
   "_surface": "noncircular"
+ },
+ "#104 [Seismic Analysis - No Seismic].slmd": {
+  "_sec": "104 Table 104.1, No Seismic, uni-modal particle swarm with surface altering (non-circular)",
+  "_surface": "noncircular",
+  "spencer": 1.36
+ },
+ "#104 [Seismic Analysis - Seismic = 0.15].slmd": {
+  "_sec": "104 Table 104.1, seismic coefficient 0.15, uni-modal (non-circular)",
+  "_surface": "noncircular",
+  "spencer": 0.98
+ },
+ "#105 [UMO - Master Scenario].slmd": {
+  "_sec": "105 Table 105.1, uni-modal column (non-circular particle swarm)",
+  "_surface": "noncircular",
+  "bishop": 0.976,
+  "janbu_simpl": 0.938,
+  "spencer": 1.084,
+  "gle": 1.015
+ },
+ "#106 [Group 1 - Master Scenario].slmd": {
+  "_sec": "106.2 Table 106.1, Slide2, no pile (Bishop, circular)",
+  "bishop": 1.14
+ },
+ "#106 [Group 1 - D1-D3=2].slmd": {
+  "_sec": "106.2 Table 106.1, Slide2, pile spacing/diameter 2",
+  "bishop": 1.54
+ },
+ "#106 [Group 1 - D1-D3=3].slmd": {
+  "_sec": "106.2 Table 106.1, Slide2, pile spacing/diameter 3",
+  "bishop": 1.43
+ },
+ "#106 [Group 1 - D1-D3=4].slmd": {
+  "_sec": "106.2 Table 106.1, Slide2, pile spacing/diameter 4",
+  "bishop": 1.33
+ },
+ "#106 [Group 1 - D1-D3=6].slmd": {
+  "_sec": "106.2 Table 106.1, Slide2, pile spacing/diameter 6",
+  "bishop": 1.25
+ },
+ "#107 [Vancouver Gabion - Mesh].slmd": {
+  "_sec": "107 Table 107.4, mesh method, grid search (circular); the file's gabion has c = 0 as Table 107.1 states for this method",
+  "bishop": 1.378,
+  "spencer": 1.392,
+  "gle": 1.394,
+  "janbu_simpl": 1.156
+ },
+ "#108 #109 [Group 1 - Cohesion].slmd": {
+  "_sec": "108 Table 108.4, equivalent cohesion method, grid search (circular); the file's gabion has c = 59.7 as Table 108.1 states",
+  "bishop": 1.787,
+  "spencer": 1.791,
+  "gle": 1.791,
+  "janbu_simpl": 1.566
+ },
+ "#108 #109 [Group 1 - Weak Layer].slmd": {
+  "_sec": "109 Table 109.2, block search (non-circular)",
+  "_surface": "noncircular",
+  "bishop": 1.799,
+  "spencer": 1.803,
+  "gle": 1.804,
+  "janbu_simpl": 1.61
+ },
+ "#108 #109 [Group 1 - Mesh].slmd": {
+  "_sec": "108 Table 108.4, mesh method, grid search (circular).  The file's gabion keeps c = 59.7 (Table 108.1 says c = 0 for the mesh method); brink on the file as shipped reproduces all four values within 0.001, so the manual's values were computed with it",
+  "bishop": 1.835,
+  "janbu_simpl": 1.604,
+  "spencer": 1.839,
+  "gle": 1.837
  }
 }

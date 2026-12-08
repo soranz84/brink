@@ -9,9 +9,12 @@ current published values, so that the curve shows progress of the engine,
 not changes of the bookkeeping.  It also counts passing method-level
 comparisons.
 
-The time of a batch is the modification time of its file: for the current
-batch the end of its run; for an archive the moment it was archived, i.e. the
-start of the run that replaced it.
+The date of an archived batch is the one in its file name
+(``batch_2026-11-27b_...json``); the batches of one day are spread evenly
+over that day in the order of their names.  (Until 8 Dec 2026 the file
+modification time was used; copying the archive on 3 Dec 2026 reset it, so
+the whole history appeared on 3 December.)  The current batch is dated by its
+modification time.
 
     python verification/pass_history.py
 
@@ -68,11 +71,22 @@ def main() -> None:
     published = {int(k): norm_pub(v) for k, v in json.loads(PUB.read_text()).items()}
     by_file = {k: norm_pub(v) for k, v in json.loads(PUBFILE.read_text()).items()
                if not k.startswith("_")}
-    files = sorted((ROOT / "results" / "slim").glob("batch_*.json")) + \
-        [ROOT / "results" / "slim" / "batch.json"]
+    import re
+    archives = sorted((ROOT / "results" / "slim").glob("batch_*.json"))
+    by_day: dict = defaultdict(list)
+    for f in archives:
+        m = re.match(r"batch_(\d{4}-\d{2}-\d{2})", f.name)
+        if m:
+            by_day[m.group(1)].append(f)
+    dated = []
+    for day, fs in by_day.items():
+        d0 = dt.datetime.fromisoformat(day)
+        for k, f in enumerate(sorted(fs, key=lambda p: p.name)):
+            dated.append((d0 + dt.timedelta(hours=24.0 * (k + 0.5) / len(fs)), f))
+    cur = ROOT / "results" / "slim" / "batch.json"
+    dated.append((dt.datetime.fromtimestamp(cur.stat().st_mtime), cur))
     rows = []
-    for f in files:
-        t = dt.datetime.fromtimestamp(f.stat().st_mtime)
+    for t, f in dated:
         vp, cmp_ = counts(json.loads(f.read_text()), published, by_file)
         rows.append((t, f.name, vp, cmp_))
     rows.sort()
@@ -87,20 +101,26 @@ def main() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import matplotlib.dates as mdates
-    fig, ax = plt.subplots(figsize=(6.4, 3.3))
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(6.4, 4.6), sharex=True,
+                                  gridspec_kw={"height_ratios": [1, 1], "hspace": 0.12})
     ts = [r[0] for r in rows]
-    vps = [r[2] for r in rows]
-    ax.step(ts, vps, where="post", color="#1f5fa8", lw=1.6)
-    ax.plot(ts, vps, "o", color="#1f5fa8", ms=4)
-    for t, v in zip(ts[-1:], vps[-1:]):
-        ax.annotate(f"{v}", (t, v), textcoords="offset points", xytext=(4, 4), fontsize=8)
-    ax.set_ylabel("verification problems passing")
-    ax.set_xlabel("date and time of the batch (2026)")
-    ax.set_ylim(0, max(vps) * 1.15 + 1)
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%H:%M"))
-    ax.grid(True, color="0.88", lw=0.6)
-    ax.set_title("Slide verification set: problems whose ledger verdict is pass",
-                 fontsize=9)
+    for a_, vals, lab in ((ax, [r[2] for r in rows], "problems passing"),
+                          (ax2, [r[3] for r in rows], "method comparisons passing")):
+        a_.step(ts, vals, where="post", color="#1f5fa8", lw=1.6)
+        a_.plot(ts, vals, "o", color="#1f5fa8", ms=3)
+        a_.annotate(f"{vals[0]}", (ts[0], vals[0]), textcoords="offset points",
+                    xytext=(0, 6), fontsize=8, ha="center")
+        a_.annotate(f"{vals[-1]}\n({vals[-1] - vals[0]:+d} since {ts[0]:%d %b})", (ts[-1], vals[-1]),
+                    textcoords="offset points", xytext=(-4, -26), fontsize=8, ha="right")
+        a_.set_ylabel(lab)
+        a_.set_ylim(0, max(vals) * 1.18 + 1)
+        a_.grid(True, color="0.88", lw=0.6)
+    ax2.set_xlabel("date of the batch (2026)")
+    ax2.xaxis.set_major_locator(mdates.DayLocator(interval=2))
+    ax2.xaxis.set_minor_locator(mdates.DayLocator())
+    ax2.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+    ax.set_title("Slide verification set, every batch with the current ledger rules "
+                 f"({ts[0]:%d %b} to {ts[-1]:%d %b})", fontsize=9)
     fig.tight_layout()
     fig_path = ROOT / "report" / "figs" / "pass_history.pdf"
     fig_path.parent.mkdir(parents=True, exist_ok=True)

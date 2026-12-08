@@ -23,6 +23,7 @@ import argparse
 import dataclasses
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -130,6 +131,22 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
         reasons.append("weak_layers")
     if [l for l in model.raw_sections.get("anisotropic surfaces", []) if l.strip()]:
         reasons.append("anisotropic_strength")
+    # A pile with ``pile_failure`` other than 0 (#106: 1, the Ito & Matsui
+    # lateral-pressure pile of Cai & Ugai 2000) is not the micro-pile shear
+    # model brink implements (every micro-pile file checked has 0); refused
+    # since 8 Dec 2026 rather than analysed as a micro-pile.
+    try:
+        piles = [s for s in model.supports() if s.kind == "pile"]
+    except Exception:  # noqa: BLE001
+        piles = []
+    if piles:
+        types = {}
+        for line in model.raw_sections.get("anchor types", []):
+            if "=" in line:
+                n, rest = line.split("=", 1)
+                types[n.strip()] = rest
+        if any(re.search(r"pile_failure:\s*[1-9]", types.get(s.name, "")) for s in piles):
+            reasons.append("pile_lateral_pressure")
     return list(dict.fromkeys(reasons))
 
 
@@ -1256,15 +1273,15 @@ def main() -> None:
     one.mkdir(exist_ok=True)
 
     if args.resume:
-        have = {p.stem + ".slim" for p in one.glob("*.json")}
+        have = {p.stem for p in one.glob("*.json")}
         before = len(files)
-        files = [f for f in files if os.path.basename(f) not in have]
+        files = [f for f in files if Path(f).stem not in have]
         print(f"resume: {before - len(files)} already done, {len(files)} to go")
     if args.newer_than:
         t_ref = os.path.getmtime(args.newer_than)
-        done = {p.stem + ".slim" for p in one.glob("*.json") if p.stat().st_mtime > t_ref}
+        done = {p.stem for p in one.glob("*.json") if p.stat().st_mtime > t_ref}
         before = len(files)
-        files = [f for f in files if os.path.basename(f) not in done]
+        files = [f for f in files if Path(f).stem not in done]
         print(f"newer-than: {before - len(files)} already re-run, {len(files)} to go")
 
     if args.supported_only:

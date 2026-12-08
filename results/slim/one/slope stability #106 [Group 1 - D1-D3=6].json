@@ -1,0 +1,15 @@
+{
+ "file": "slope stability #106 [Group 1 - D1-D3=6].slmd",
+ "status": "skipped",
+ "name": "slope stability #106 [Group 1 - D1-D3=6]",
+ "units": "metric",
+ "direction": "right to left",
+ "slices": 50,
+ "rinc": 10,
+ "seismic": 0.0,
+ "n_materials": 1,
+ "n_cells": 4,
+ "reasons": [
+  "pile_lateral_pressure"
+ ]
+}

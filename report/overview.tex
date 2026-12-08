@@ -38,18 +38,54 @@ assignment, the same unit weights, the same water table, the same centre grid
 and the same number of radii per centre.
 
 Of the manual's 111 problems, 102 (\#1--\#102) come with a \texttt{.slim}
-model file and are analysed here.  \#103--\#109 come as \texttt{.slmd} files
-(a newer multi-scenario container, six files; \#108 and \#109 share one),
-which this reader does not read yet.  \#110 and \#111 come with no model file.
-These nine are listed in the ledger with that reason and are not counted as
-verified or failed.
+model file.  \#103--\#109 come as \texttt{.slmd} files (Slide~9's
+multi-scenario container, six files, 33 scenarios; \#108 and \#109 share
+one).  Since 8 December 2026 they are read too
+(\texttt{brink.slim.slmd\_scenarios}): each scenario's \texttt{.slsc} is a
+complete model description in the \texttt{.sli} format, completed with the
+shared \texttt{.slsp} (strengths and unit weights of the materials, support
+types).  Each scenario is analysed as a model file of its own, named
+\texttt{slope stability \#104 [MMO - No Seismic].slmd}, and the manual's
+values are attached to the scenario they belong to.  \#110 and \#111 come
+with no model file; they are listed in the ledger with that reason and are
+not counted as verified or failed.
 
 Everything sits in one folder, \texttt{report/}: this overview, one
 standalone report per problem (\texttt{vpNNN.pdf}, linked from the ledger in
 Section~\ref{sec:ledger}) and the dated progress reports
 (\texttt{progress-<date>.pdf}).
 
-\section{Coverage}
+\section{Three verification sets at a glance}
+
+brink is checked against three Rocscience Slide2 verification manuals.  By
+the project owner's rule (2 December 2026) each has its own table; only the
+first is counted in the ledger of this overview.
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
+\toprule
+Manual & Engine & Status (8 December 2026) \\
+\midrule
+Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
+  98 problems pass (first batch, 26 November: 22); 222 method comparisons
+  pass (first batch: 47), of 265 with a published value; 109 problems have a
+  readable model file (\#103--\#109 since 8 December).
+  Sections~\ref{sec:coverage}--\ref{sec:ledger}. \\
+Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, since 7 Dec) &
+  8 of 9 comparisons within the acceptance rule (Table~\ref{tab:sarma}); \#7 flagged
+  (manual 1.175, Slide's solved file 1.1659, brink 1.1659); \#8, \#9 (Sarma 1973
+  vertical slices) not run yet. \\
+Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady state) &
+  2 match Slide to $10^{-4}$, 12 agree within 1\,\%, 3 differ by 1--2\,\%, 1 not
+  converged, 7 not comparable (undocumented ``Simple'' function), 11 transient not
+  run (Table~\ref{tab:groundwater}).  Not yet linked to brink. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Sarma and groundwater are reported in Section~\ref{sec:further}.
+
+\section{Coverage}\label{sec:coverage}
 Generated from \texttt{results/slim/batch.json} by
 \texttt{verification/coverage\_stats.py}, using the ledger's own rules (one
 primary model file per problem; a comparison needs a published value and an
@@ -373,6 +409,20 @@ non-circular wall files from 3 to 5 of 30 passing comparisons
 the slope surface and per-method random streams (batch j), 95 problems and
 214 of 256 (\#063 Spencer lost by search noise, $+0.53$\,\%), and 48 of 116
 non-circular comparisons (44 before; \texttt{progress-2026-12-03c.pdf}).
+On 8 December 2026 the multi-scenario files \#103--\#109 were read for the
+first time (batch k): 98 problems and 222 of 265 method comparisons pass,
+against 22 problems and 47 comparisons in the first archived batch of
+26 November, evaluated with the same rules (figure at the end of this
+section).  The new passes are \#106 (no pile, Bishop 1.1420 against 1.14),
+\#107 (mesh method, Bishop 1.3717 against 1.378; Spencer $+0.55\,\%$,
+flagged) and \#108 (mesh method, all four methods within 0.001; the
+cohesion scenario too, not counted: one primary file per problem).  \#104
+(Spencer 1.3732 against 1.360) is not compared: the manual's value comes
+from a non-circular particle-swarm search.  \#105 (anisotropic surface),
+\#109 (weak layers) and the pile scenarios of \#106 (Ito--Matsui piles,
+\texttt{pile\_failure} 1) are refused.  \#107's cohesion scenario cannot be
+compared: the shipped file stores the gabion with $c = 0$ in every scenario
+(question 42).
 Spencer and GLE on the non-circular
 reinforced walls found surfaces at about half of Bishop until 2 December
 2026: they were concave surfaces made by our optimiser, which the models'
@@ -396,7 +446,7 @@ Every claim in the per-problem reports is traceable to a run recorded in
 \texttt{results/slim/batch.json}.  Nothing in this campaign is a validation
 against observed failure, and nothing is a certification for design use.
 
-\section{Further verification sets (separate tables)}
+\section{Sarma and groundwater verification (separate tables)}\label{sec:further}
 
 By the project owner's rule (2 December 2026) the Slide2 Groundwater and
 Sarma Method verification manuals are verification steps of their own, each
@@ -431,6 +481,7 @@ differences in unsaturated models come from where the conductivity is
 evaluated in an element (Slide's rule is not documented; rift uses the
 pressure head at each Gauss point).  The link to brink (pore pressures from
 a seepage solution) is not yet built.
+\input{tables/groundwater.tex}
 
 \section{Solved Slide files used as references}
 
@@ -522,9 +573,15 @@ slope surface''; adopted; question 35). \\
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\textwidth]{figs/pass_history.pdf}
-\caption{Verification problems passing (ledger verdict) against time, every
-batch re-evaluated with the current ledger rules
-(\texttt{verification/pass\_history.py}).}
+\caption{Verification problems passing (ledger verdict, top) and passing
+method comparisons (bottom) against time, from the first archived batch
+(26 November 2026: 22 problems, 47 comparisons) to the current one
+(8 December 2026: 98 problems, 222 comparisons).  Every batch is
+re-evaluated with the current ledger rules and published values
+(\texttt{verification/pass\_history.py}); batches are dated by the date in
+their file name, those of one day spread over the day in run order.  No
+batch was run between 3 and 8 December (Sarma and groundwater work, reported
+separately).}
 \end{figure}
 
 \section{Problem-by-problem ledger}\label{sec:ledger}

@@ -148,22 +148,17 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
         reasons.append("weak_layers")
     if [l for l in model.raw_sections.get("anisotropic surfaces", []) if l.strip()]:
         reasons.append("anisotropic_strength")
-    # A pile with ``pile_failure`` other than 0 (#106: 1, the Ito & Matsui
-    # lateral-pressure pile of Cai & Ugai 2000) is not the micro-pile shear
-    # model brink implements (every micro-pile file checked has 0); refused
-    # since 8 Dec 2026 rather than analysed as a micro-pile.
+    # Pile failure modes: ``pile_failure`` 0 = shear, 1 = Ito & Matsui (#106,
+    # Cai & Ugai 2000), 2 = EFW, all implemented since 9 Dec 2026 (refused
+    # 8 Dec as pile_lateral_pressure).  Other codes, or an unread force
+    # location, are still refused.
     try:
         piles = [s for s in model.supports() if s.kind == "pile"]
     except Exception:  # noqa: BLE001
         piles = []
-    if piles:
-        types = {}
-        for line in model.raw_sections.get("anchor types", []):
-            if "=" in line:
-                n, rest = line.split("=", 1)
-                types[n.strip()] = rest
-        if any(re.search(r"pile_failure:\s*[1-9]", types.get(s.name, "")) for s in piles):
-            reasons.append("pile_lateral_pressure")
+    if any(s.pile_mode not in ("shear", "ito_matsui", "efw")
+           or s.force_location not in ("intersection", "centroid") for s in piles):
+        reasons.append("pile_lateral_pressure")
     return list(dict.fromkeys(reasons))
 
 

@@ -294,9 +294,12 @@ batch, so it is current; its causes were reviewed one by one.
   $-14$ to $+8$\,\%).
 \item \emph{Needs documentation that is not readable}: the Shear/Normal
   strength function (\#046-stage3; the help does not state the interpolation
-  between points), the anisotropic strength models used with an Anisotropic
-  Surface (\#105) and the Ito--Matsui pile (\#106): their equations appear
-  only as images in the Slide2 help.  Slide's non-circular Auto Refine
+  between points) and the anisotropic strength models used with an
+  Anisotropic Surface (\#105): their equations appear only as images in the
+  Slide2 help (the help's reference list names Mercer 2012, 2013 for the
+  anisotropic linear model).  The Ito--Matsui pile (\#106) was in this
+  group until 9 December 2026; it is now implemented from the original
+  paper (Section~\ref{sec:piles}).  Slide's non-circular Auto Refine
   search (5 files) is not documented.  The undrained profile of \#029 (a
   material above its datum) is not described in the help.
 \item \emph{Not started}: weak layers (\#109) and the seepage deck missing
@@ -463,9 +466,10 @@ section).  The new passes are \#106 (no pile, Bishop 1.1420 against 1.14),
 flagged) and \#108 (mesh method, all four methods within 0.001; the
 cohesion scenario too, not counted: one primary file per problem).  \#104
 (Spencer 1.3732 against 1.360) is not compared: the manual's value comes
-from a non-circular particle-swarm search.  \#105 (anisotropic surface),
-\#109 (weak layers) and the pile scenarios of \#106 (Ito--Matsui piles,
-\texttt{pile\_failure} 1) are refused.  \#107's cohesion scenario cannot be
+from a non-circular particle-swarm search.  \#105 (anisotropic surface) and
+\#109 (weak layers) are refused; the pile scenarios of \#106 (Ito--Matsui
+piles) were refused until 9 December 2026 and now run
+(Section~\ref{sec:piles}).  \#107's cohesion scenario cannot be
 compared: the shipped file stores the gabion with $c = 0$ in every scenario
 (question 42).
 Spencer and GLE on the non-circular
@@ -569,6 +573,57 @@ included.  The worked example in the manual's text (individual bearing
 183.5823\,kN) rounds the helix area to 0.02356\,m$^2$; its table (183.5974)
 and brink use the exact area.
 \input{tables/hand_calc.tex}
+
+\section{Lateral-pressure piles (\#106)}\label{sec:piles}
+
+Slide's piles fail by shear, by the lateral pressure of Ito \& Matsui (1975)
+or by an equivalent fluid weight (EFW) (Slide2 help, ``Pile / Micro Pile'',
+read 9 December 2026).  The help gives the EFW equations in text,
+$P = cH + \mathrm{efw}\,H^2/2$ and $F = P/S$ ($H$: pile top to slip surface,
+$S$: out-of-plane spacing), but the Ito--Matsui equation only as an image;
+brink implements it from the original paper (Eq.~13, and Eq.~23 for
+$\phi = 0$; \texttt{brink.supportcap}), integrated from the pile top to the
+slip surface with the spacing as $D_1$ and $D_2 = D_1 - d$, as the help
+describes.  Assumptions not stated in the help: the paper's $\gamma z$ is
+the vertical effective stress, the layer thickness is measured vertically,
+and the force per metre is the pile force divided by $D_1$.  The pile force
+acts at the slip-surface crossing or at the centroid of the pressure
+diagram; the file key \texttt{loc\_flag} is read as 0 = crossing, 1 =
+centroid (assumed; question 44).  Unit tests check the EFW hand
+calculations and the paper's own limits (Eq.~13 tends to Eq.~23 as
+$\phi \to 0$, equals Eq.~14 for $c = 0$ and vanishes without a pile;
+\texttt{tests/test\_pile\_pressure.py}).  No verification file uses EFW.
+
+\#106 (Cai \& Ugai 2000; all four pile scenarios \texttt{loc\_flag} 1) with
+the force at the centroid and, for comparison, at the crossing (Bishop):
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+spacing/diameter & manual (Slide2) & brink, centroid & brink, crossing \\
+\midrule
+2 & 1.54 & 1.5413 ($+0.08$\,\%) & 1.5413 ($+0.08$\,\%) \\
+3 & 1.43 & 1.4320 ($+0.14$\,\%) & 1.4430 ($+0.91$\,\%) \\
+4 & 1.33 & 1.3218 ($-0.62$\,\%) & 1.3306 ($+0.05$\,\%) \\
+6 & 1.25 & 1.2440 ($-0.48$\,\%) & 1.2516 ($+0.13$\,\%) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each reading passes three of the four scenarios; the manual gives two
+decimals and attributes its own differences from Cai \& Ugai to the search,
+so \#106 does not decide the meaning of \texttt{loc\_flag}.  At spacing 2
+the critical circle passes beside the pile (no pile force), so both readings
+agree there.  The micro-pile shear force is now divided by the spacing too
+($F = P/S$, as the help states); the two shear-pile files (\#049, \#054)
+have $S = 1$, so no result changed.
+
+A survey of the 283 files (9 December 2026) found Slide's further support
+options switched off in every file: shear and compression capacities of
+tiebacks and nails (\texttt{shear\_cap\_flag}, \texttt{comp\_cap\_flag}),
+``Apply Support Forces to Interslice Boundaries''
+(\texttt{apply\_support\_to\_interslice}) and the design-standard factors;
+brink does not implement them, and no comparison depends on them.
 
 \section{Solved Slide files used as references}
 

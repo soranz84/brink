@@ -16,7 +16,10 @@ Element kinds and their capacity, per metre of slope width
 ``nail``        soil nail:        min(tensile, plate, bond x bonded length)/spacing
 ``geotextile``  sheet:            min(tensile, pullout, stripping) (Slide2 help,
                 Geosynthetic; see ``_geosynthetic_options``)
-``pile``        micro-pile:       lateral shear capacity (already per metre)
+``pile``        micro-pile:       lateral shear capacity / spacing, or
+                the lateral pressure of the sliding soil from the pile top
+                to the slip surface: equivalent fluid weight or Ito & Matsui
+                (1975), divided by the spacing (``_pile_pressure_force``)
 
 The capacity is always the *minimum* of the governing modes, which is what Slide
 reports as the "applied force" in its support force diagram.
@@ -57,6 +60,18 @@ class Support:
     #: micro-pile force direction code (``mpforcedirection``); only 0 is read
     #: (parallel to the slip surface, PILE_PARALLEL_TO_SURFACE)
     pile_direction: int = 0
+    #: pile failure mode (Slide2 help, "Pile / Micro Pile"): "shear" (the
+    #: shear capacity ``shear``), "efw" (equivalent fluid weight: pressure
+    #: ``top_pressure`` at the pile top growing by ``efw`` per metre down to
+    #: the slip surface) or "ito_matsui" (Ito & Matsui 1975, plastic
+    #: deformation, with ``pile_diameter``); see brink.supportcap
+    pile_mode: str = "shear"
+    pile_diameter: float = 0.0
+    efw: float = 0.0            # kN/m3 (kPa per m)
+    top_pressure: float = 0.0   # kPa
+    #: where a lateral-pressure pile force acts: "intersection" (the slip
+    #: surface crossing) or "centroid" (of the pressure diagram)
+    force_location: str = "intersection"
     spacing: float = 1.0        # out-of-plane spacing, m
     active: bool = False
     name: str = ""
@@ -202,6 +217,9 @@ class ResolvedSupport:
     mode: str               # governing mode
     bonded_length: float = 0.0
     active: bool = False    # Slide "force application": active or passive
+    #: the slip-surface crossing when the force acts elsewhere (a pile force
+    #: at the centroid of its pressure diagram); None: ``point`` is the crossing
+    crossing: tuple[float, float] | None = None
 
 
 def _tangent_at(surface, p) -> np.ndarray:
@@ -262,6 +280,86 @@ def _resisting_sense(surface, p, direction, slide_sign: float) -> np.ndarray:
     if float(np.dot(direction, t)) > 0.0:
         return -np.asarray(direction, float)
     return np.asarray(direction, float)
+
+
+N_PILE_SEGMENTS = 50      # integration points of a pile's lateral pressure
+
+
+def _vertical_effective_stress(ground, x: float, y: float) -> float:
+    """Weight of the soil column above (x, y) plus water standing on the
+    ground, less the pore pressure at (x, y); never negative (the same
+    vertical stress as the geosynthetic interface, :func:`_interface_shear`)."""
+    top = float(ground.y_top(np.array([x]))[0])
+    sv = 0.0
+    if top > y:
+        nz = min(max(4, int(np.ceil((top - y) / 0.05))), 200)
+        ys = y + (np.arange(nz) + 0.5) / nz * (top - y)
+        sv = float(np.sum(ground.gamma_at(np.full(nz, x), ys)) * (top - y) / nz)
+    yw = float(ground.y_water(np.array([x]))[0])
+    if np.isfinite(yw) and yw > top:
+        sv += ground.gamma_w * (yw - top)
+    u = float(ground.pore_pressure_at(np.array([x]), np.array([y]))[0])
+    return max(0.0, sv - max(u, 0.0))
+
+
+def _pile_pressure_force(s: Support, ground, p) -> tuple[float, np.ndarray]:
+    """Force per metre of slope width of a lateral-pressure pile ("efw" or
+    "ito_matsui") crossed by the slip surface at ``p``, and the point where
+    it acts.
+
+    Slide2 help, "Pile / Micro Pile" (read 9 Dec 2026): the force is the
+    pressure diagram integrated "from the top of the pile to the
+    intersection with the slip surface"; it acts at the intersection or at
+    the centroid of the pressure diagram (``force_location``).
+
+    * EFW: P = c H + efw H^2/2, F = P / S (:func:`brink.supportcap.pile_efw_force`),
+      H measured along the pile from its top (the higher end).
+    * Ito & Matsui: p(z) of :func:`brink.supportcap.ito_matsui_p` with the
+      out-of-plane spacing as D1 (help: "the D1 bolt spacing"), D2 = D1 - d,
+      c and phi of the soil at each depth, the vertical effective stress for
+      the paper's gamma z; integrated over the vertical thickness of the
+      soil between the pile top (or the ground surface, if lower) and the
+      crossing (midpoint rule, :data:`N_PILE_SEGMENTS`), divided by D1.
+      Assumptions not stated in the help: vertical EFFECTIVE stress (as
+      Slide's geosynthetics use), thickness measured vertically, force per
+      metre = pile force / D1; to be confirmed against #106.
+    """
+    from .supportcap import ito_matsui_p, pile_efw_force
+
+    if s.force_location not in ("intersection", "centroid"):
+        raise ValueError(f"pile force location {s.force_location!r} not implemented")
+    a = np.array(s.head, float)
+    b = np.array(s.tip, float)
+    top = a if a[1] >= b[1] else b
+    p = np.asarray(p, float)
+    L = float(np.linalg.norm(p - top))
+    if L <= 0.0:
+        return 0.0, p
+    unit = (p - top) / L
+    sp = s.spacing if s.spacing > 0 else 1.0
+    if s.pile_mode == "efw":
+        F, zc = pile_efw_force(L, s.top_pressure, s.efw, sp)
+        at = top + zc * unit if s.force_location == "centroid" else p
+        return F, at
+    if ground is None:
+        raise ValueError("an Ito-Matsui pile needs the ground model (soil strength, stress)")
+    D1, D2 = sp, sp - s.pile_diameter
+    t = (np.arange(N_PILE_SEGMENTS) + 0.5) / N_PILE_SEGMENTS
+    pts = top + (t * L)[:, None] * unit
+    dz = abs(float(p[1] - top[1])) / N_PILE_SEGMENTS
+    pk = np.zeros(N_PILE_SEGMENTS)
+    for k, (x, y) in enumerate(pts):
+        if y >= float(ground.y_top(np.array([x]))[0]):
+            continue                      # pile standing above the ground
+        c, tphi = ground.strength_at(np.array([x]), np.array([y]))
+        phi = float(np.degrees(np.arctan(float(tphi[0]))))
+        pk[k] = ito_matsui_p(float(c[0]), phi, _vertical_effective_stress(ground, x, y), D1, D2)
+    P = float(np.sum(pk)) * dz
+    if P <= 0.0:
+        return 0.0, p
+    if s.force_location == "centroid":
+        return P / D1, top + float(np.sum(pk * t * L) / np.sum(pk)) * unit
+    return P / D1, p
 
 
 def resolve(supports: list[Support], surface, ground=None) -> list[ResolvedSupport]:
@@ -359,11 +457,24 @@ def resolve(supports: list[Support], surface, ground=None) -> list[ResolvedSuppo
                 if float(tg[0]) * ground.slide_sign > 0.0:
                     tg = -tg                    # against the sliding sense
                 ax_dir = tg / float(np.linalg.norm(tg))
+            # shear: F = P / S (Slide2 help, "Pile / Micro Pile"; until
+            # 9 Dec 2026 P alone: the two verified shear-pile files, #049
+            # and #054, have S = 1)
+            sp_pile = s.spacing if s.spacing > 0 else 1.0
+            force, mode, at = float(s.shear) / sp_pile, "pile shear", p
+            if s.pile_mode in ("efw", "ito_matsui"):
+                force, at = _pile_pressure_force(s, ground, p)
+                mode = f"pile {s.pile_mode}"
+            elif s.pile_mode != "shear":
+                raise ValueError(f"pile failure mode {s.pile_mode!r} not implemented")
+            if force <= 0.0:
+                continue
             out.append(ResolvedSupport(
-                name=s.name, kind="pile", point=(float(p[0]), float(p[1])),
+                name=s.name, kind="pile", point=(float(at[0]), float(at[1])),
                 direction=(float(ax_dir[0]), float(ax_dir[1])),
-                force=float(s.shear), mode="pile shear",
-                bonded_length=float(bonded), active=s.active))
+                force=force, mode=mode,
+                bonded_length=float(bonded), active=s.active,
+                crossing=None if at is p else (float(p[0]), float(p[1]))))
             continue
 
         sp = s.spacing if s.spacing > 0 else 1.0
@@ -452,14 +563,17 @@ def apply_supports(sl, resolved: list[ResolvedSupport], surface, slide_sign: flo
             loads.append(PointLoad(fx=float(fvec[0]), fy=float(fvec[1]),
                                    x=r.point[0], y=r.point[1], role="support"))
             continue
-        t = _tangent_at(surface, r.point)
+        # tangent and base-shear slice at the slip-surface crossing; the
+        # normal part acts where the force acts (a pile's pressure centroid)
+        cross = r.crossing if r.crossing is not None else r.point
+        t = _tangent_at(surface, cross)
         if t[0] * slide_sign < 0.0:
             t = -t                              # unit vector in the sliding sense
         t_s = -float(fvec @ t)                  # > 0 when the support resists
         f_n = fvec + t_s * t                    # the normal part, T_N n
         loads.append(PointLoad(fx=float(f_n[0]), fy=float(f_n[1]),
                                x=r.point[0], y=r.point[1], role="support_normal"))
-        i = int(np.searchsorted(edges, r.point[0], side="right")) - 1
+        i = int(np.searchsorted(edges, cross[0], side="right")) - 1
         extra[min(max(i, 0), sl.n_slices - 1)] += t_s
         full.append(PointLoad(fx=float(fvec[0]), fy=float(fvec[1]),
                               x=r.point[0], y=r.point[1], role="passive"))

@@ -39945,7 +39945,7 @@
  },
  {
   "file": "slope stability #106 [Group 1 - D1-D3=2].slmd",
-  "status": "skipped",
+  "status": "ok",
   "name": "slope stability #106 [Group 1 - D1-D3=2]",
   "units": "metric",
   "direction": "right to left",
@@ -39954,13 +39954,136 @@
   "seismic": 0.0,
   "n_materials": 1,
   "n_cells": 4,
-  "reasons": [
-   "pile_lateral_pressure"
-  ]
+  "ponded_length": 0.0,
+  "direction_source": "model",
+  "composite_surfaces": false,
+  "min_depth": 2.0,
+  "autorefine": {
+   "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+   "divisions": 20,
+   "circles_per_division": 10,
+   "iterations": 10,
+   "percent_kept": 50.0,
+   "slope_limits": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     35.0,
+     20.0
+    ]
+   ],
+   "circles": 19000,
+   "circles_valid": 8368,
+   "mp_screen": 0.25,
+   "mp_circles": 3772
+  },
+  "best": {
+   "center": [
+    18.814893194388286,
+    23.649689907969403
+   ],
+   "radius": 8.74781127449278,
+   "bishop_search": 1.5412531186544347,
+   "values": {
+    "bishop": 1.5412531186544347,
+    "fellenius": 1.4683845296056826,
+    "spencer": 1.537802039660203,
+    "gle": 1.5370369823024765,
+    "janbu": 1.540753538602486,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -1.368 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 2 of 50 slices (most tensile: slice 50, N' = -2.566 kN/m)"
+     ]
+    },
+    "n_slices": 50,
+    "n_supports": 0,
+    "support_force": 0.0
+   },
+   "critical_by_method": {
+    "bishop": {
+     "center": [
+      18.814893194388286,
+      23.649689907969403
+     ],
+     "radius": 8.74781127449278,
+     "F": 1.5412531186544347
+    },
+    "fellenius": {
+     "center": [
+      19.400325652739504,
+      22.416378334122783
+     ],
+     "radius": 7.650448545801201,
+     "F": 1.4683845296056826
+    },
+    "janbu": {
+     "center": [
+      19.31048708087816,
+      22.383699423613816
+     ],
+     "radius": 7.591486404201848,
+     "F": 1.540753538602486
+    },
+    "spencer": {
+     "center": [
+      18.807237490670364,
+      23.646153857540547
+     ],
+     "radius": 8.743168750661937,
+     "F": 1.537802039660203
+    },
+    "gle": {
+     "center": [
+      18.807237490670364,
+      23.646153857540547
+     ],
+     "radius": 8.743168750661937,
+     "F": 1.5370369823024765
+    }
+   },
+   "values_on_bishop_circle": {
+    "bishop": 1.5412531186544347,
+    "fellenius": 1.4759688648013147,
+    "spencer": 1.5378059792587278,
+    "gle": 1.5370419055160194,
+    "janbu": 1.5416932663797447,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -1.368 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 2 of 50 slices (most tensile: slice 50, N' = -2.566 kN/m)"
+     ]
+    },
+    "n_slices": 50,
+    "n_supports": 0,
+    "support_force": 0.0
+   }
+  },
+  "seconds": 592.216305732727
  },
  {
   "file": "slope stability #106 [Group 1 - D1-D3=3].slmd",
-  "status": "skipped",
+  "status": "ok",
   "name": "slope stability #106 [Group 1 - D1-D3=3]",
   "units": "metric",
   "direction": "right to left",
@@ -39969,13 +40092,210 @@
   "seismic": 0.0,
   "n_materials": 1,
   "n_cells": 4,
-  "reasons": [
-   "pile_lateral_pressure"
-  ]
+  "ponded_length": 0.0,
+  "direction_source": "model",
+  "composite_surfaces": false,
+  "min_depth": 2.0,
+  "autorefine": {
+   "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+   "divisions": 20,
+   "circles_per_division": 10,
+   "iterations": 10,
+   "percent_kept": 50.0,
+   "slope_limits": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     35.0,
+     20.0
+    ]
+   ],
+   "circles": 19000,
+   "circles_valid": 9651,
+   "mp_screen": 0.25,
+   "mp_circles": 6017
+  },
+  "best": {
+   "center": [
+    8.223607967314251,
+    35.078279727205356
+   ],
+   "radius": 25.13974015393619,
+   "bishop_search": 1.4319749781510585,
+   "values": {
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "pieces": [
+     [
+      6.466786709623975,
+      9.980429225004528
+     ],
+     [
+      10.002314058459795,
+      28.33957216184342
+     ]
+    ],
+    "bishop": 1.4319749781510585,
+    "piece_of": {
+     "bishop": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "fellenius": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "spencer": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "gle": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "janbu": [
+      10.002314058459795,
+      28.33957216184342
+     ]
+    },
+    "fellenius": 1.3927918181776089,
+    "spencer": 1.4430291314979193,
+    "gle": 1.4429528061144055,
+    "janbu": 1.4527432510180864,
+    "n_slices": 50,
+    "n_supports": 1,
+    "support_application": [
+     "passive"
+    ],
+    "support_force": 127.12,
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -0.225 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 9 of 49 slice boundaries (smallest ratio of strength to shear 0.85; lambda = -0.512). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -1.752 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 11 of 49 slice boundaries (smallest ratio of strength to shear 0.75; lambda = -0.603). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    }
+   },
+   "critical_by_method": {
+    "bishop": {
+     "center": [
+      8.223607967314251,
+      35.078279727205356
+     ],
+     "radius": 25.13974015393619,
+     "F": 1.4319749781510585
+    },
+    "fellenius": {
+     "center": [
+      8.163999602411018,
+      35.03541944755273
+     ],
+     "radius": 25.100825440167,
+     "F": 1.3927918181776089
+    },
+    "janbu": {
+     "center": [
+      8.209403402606696,
+      35.066997148246244
+     ],
+     "radius": 25.1294822567793,
+     "F": 1.4527432510180864
+    },
+    "spencer": {
+     "center": [
+      8.107503352904565,
+      35.008368783613726
+     ],
+     "radius": 25.07633955504594,
+     "F": 1.4430291314979193
+    },
+    "gle": {
+     "center": [
+      8.107503352904565,
+      35.008368783613726
+     ],
+     "radius": 25.07633955504594,
+     "F": 1.4429528061144055
+    }
+   },
+   "values_on_bishop_circle": {
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "pieces": [
+     [
+      6.466786709623975,
+      9.980429225004528
+     ],
+     [
+      10.002314058459795,
+      28.33957216184342
+     ]
+    ],
+    "bishop": 1.4319749781510585,
+    "piece_of": {
+     "bishop": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "fellenius": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "spencer": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "gle": [
+      10.002314058459795,
+      28.33957216184342
+     ],
+     "janbu": [
+      10.002314058459795,
+      28.33957216184342
+     ]
+    },
+    "fellenius": 1.3928581029542817,
+    "spencer": 1.4432751990194854,
+    "gle": 1.443199321568383,
+    "janbu": 1.4527469173797694,
+    "n_slices": 50,
+    "n_supports": 1,
+    "support_application": [
+     "passive"
+    ],
+    "support_force": 127.12,
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -0.225 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 9 of 49 slice boundaries (smallest ratio of strength to shear 0.85; lambda = -0.512). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -1.752 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 11 of 49 slice boundaries (smallest ratio of strength to shear 0.75; lambda = -0.603). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    }
+   }
+  },
+  "seconds": 1143.6080873012543
  },
  {
   "file": "slope stability #106 [Group 1 - D1-D3=4].slmd",
-  "status": "skipped",
+  "status": "ok",
   "name": "slope stability #106 [Group 1 - D1-D3=4]",
   "units": "metric",
   "direction": "right to left",
@@ -39984,13 +40304,208 @@
   "seismic": 0.0,
   "n_materials": 1,
   "n_cells": 4,
-  "reasons": [
-   "pile_lateral_pressure"
-  ]
+  "ponded_length": 0.0,
+  "direction_source": "model",
+  "composite_surfaces": false,
+  "min_depth": 2.0,
+  "autorefine": {
+   "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+   "divisions": 20,
+   "circles_per_division": 10,
+   "iterations": 10,
+   "percent_kept": 50.0,
+   "slope_limits": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     35.0,
+     20.0
+    ]
+   ],
+   "circles": 19000,
+   "circles_valid": 8755,
+   "mp_screen": 0.25,
+   "mp_circles": 5867
+  },
+  "best": {
+   "center": [
+    8.152067129909241,
+    35.008368783613726
+   ],
+   "radius": 25.07633955504594,
+   "bishop_search": 1.321815423861642,
+   "values": {
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "pieces": [
+     [
+      6.306993618437119,
+      9.997140641381364
+     ],
+     [
+      10.000356165336942,
+      28.241160487624782
+     ]
+    ],
+    "bishop": 1.321815423861642,
+    "piece_of": {
+     "bishop": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "fellenius": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "spencer": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "gle": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "janbu": [
+      10.000356165336942,
+      28.241160487624782
+     ]
+    },
+    "fellenius": 1.2789879861923745,
+    "spencer": 1.3333532006816537,
+    "gle": 1.3332175962075907,
+    "janbu": 1.3288121619119664,
+    "n_slices": 50,
+    "n_supports": 1,
+    "support_application": [
+     "passive"
+    ],
+    "support_force": 76.67,
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -0.4146 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -2.044 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 8 of 49 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.59). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    }
+   },
+   "critical_by_method": {
+    "bishop": {
+     "center": [
+      8.152067129909241,
+      35.008368783613726
+     ],
+     "radius": 25.07633955504594,
+     "F": 1.321815423861642
+    },
+    "fellenius": {
+     "center": [
+      10.440102134543181,
+      30.24575578156132
+     ],
+     "radius": 20.24367197921484,
+     "F": 1.2789879861923745
+    },
+    "janbu": {
+     "center": [
+      10.440102134543181,
+      30.24575578156132
+     ],
+     "radius": 20.24367197921484,
+     "F": 1.3288121619119664
+    },
+    "spencer": {
+     "center": [
+      8.152067129909241,
+      35.008368783613726
+     ],
+     "radius": 25.07633955504594,
+     "F": 1.3333532006816537
+    },
+    "gle": {
+     "center": [
+      8.152067129909241,
+      35.008368783613726
+     ],
+     "radius": 25.07633955504594,
+     "F": 1.3332175962075907
+    }
+   },
+   "values_on_bishop_circle": {
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "pieces": [
+     [
+      6.306993618437119,
+      9.997140641381364
+     ],
+     [
+      10.000356165336942,
+      28.241160487624782
+     ]
+    ],
+    "bishop": 1.321815423861642,
+    "piece_of": {
+     "bishop": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "fellenius": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "spencer": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "gle": [
+      10.000356165336942,
+      28.241160487624782
+     ],
+     "janbu": [
+      10.000356165336942,
+      28.241160487624782
+     ]
+    },
+    "fellenius": 1.2906806156824582,
+    "spencer": 1.3333532006816537,
+    "gle": 1.3332175962075907,
+    "janbu": 1.3358721128118325,
+    "n_slices": 50,
+    "n_supports": 1,
+    "support_application": [
+     "passive"
+    ],
+    "support_force": 76.67,
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -0.4146 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 50, N' = -2.044 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 8 of 49 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.59). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    }
+   }
+  },
+  "seconds": 1085.5411748886108
  },
  {
   "file": "slope stability #106 [Group 1 - D1-D3=6].slmd",
-  "status": "skipped",
+  "status": "ok",
   "name": "slope stability #106 [Group 1 - D1-D3=6]",
   "units": "metric",
   "direction": "right to left",
@@ -39999,9 +40514,140 @@
   "seismic": 0.0,
   "n_materials": 1,
   "n_cells": 4,
-  "reasons": [
-   "pile_lateral_pressure"
-  ]
+  "ponded_length": 0.0,
+  "direction_source": "model",
+  "composite_surfaces": false,
+  "min_depth": 2.0,
+  "autorefine": {
+   "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+   "divisions": 20,
+   "circles_per_division": 10,
+   "iterations": 10,
+   "percent_kept": 50.0,
+   "slope_limits": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     35.0,
+     20.0
+    ]
+   ],
+   "circles": 19000,
+   "circles_valid": 9793,
+   "mp_screen": 0.25,
+   "mp_circles": 6421
+  },
+  "best": {
+   "center": [
+    9.96118934748863,
+    30.091282629819425
+   ],
+   "radius": 20.09189728412937,
+   "bishop_search": 1.2440192956235905,
+   "values": {
+    "bishop": 1.2440192956235905,
+    "fellenius": 1.1980065706021372,
+    "spencer": 1.2504410587144092,
+    "gle": 1.2502152131942519,
+    "janbu": 1.2457580638388068,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 49 slices (most tensile: slice 49, N' = -1.08 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 49 slices (most tensile: slice 49, N' = -3.153 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 6 of 48 slice boundaries (smallest ratio of strength to shear 0.94; lambda = -0.601). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    },
+    "n_slices": 49,
+    "n_supports": 1,
+    "support_application": [
+     "passive"
+    ],
+    "support_force": 49.34
+   },
+   "critical_by_method": {
+    "bishop": {
+     "center": [
+      9.96118934748863,
+      30.091282629819425
+     ],
+     "radius": 20.09189728412937,
+     "F": 1.2440192956235905
+    },
+    "fellenius": {
+     "center": [
+      11.74949516067906,
+      26.906670544302685
+     ],
+     "radius": 16.99640351767931,
+     "F": 1.1980065706021372
+    },
+    "janbu": {
+     "center": [
+      9.96118934748863,
+      30.091282629819425
+     ],
+     "radius": 20.09189728412937,
+     "F": 1.2457580638388068
+    },
+    "spencer": {
+     "center": [
+      9.931707513926433,
+      30.075158067372783
+     ],
+     "radius": 20.075575965110577,
+     "F": 1.2504410587144092
+    },
+    "gle": {
+     "center": [
+      9.931707513926433,
+      30.075158067372783
+     ],
+     "radius": 20.075575965110577,
+     "F": 1.2502152131942519
+    }
+   },
+   "values_on_bishop_circle": {
+    "bishop": 1.2440192956235905,
+    "fellenius": 1.1988312150864613,
+    "spencer": 1.2506969134146662,
+    "gle": 1.2504766491924775,
+    "janbu": 1.2457580638388068,
+    "status": {
+     "bishop": "converged",
+     "fellenius": "converged",
+     "spencer": "converged",
+     "gle": "converged",
+     "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 49 slices (most tensile: slice 49, N' = -1.08 kN/m)"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 49 slices (most tensile: slice 49, N' = -3.153 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 6 of 48 slice boundaries (smallest ratio of strength to shear 0.94; lambda = -0.601). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    },
+    "n_slices": 49,
+    "n_supports": 1,
+    "support_application": [
+     "passive"
+    ],
+    "support_force": 49.34
+   }
+  },
+  "seconds": 1171.6066949367523
  },
  {
   "file": "slope stability #106 [Group 1 - Master Scenario].slmd",
@@ -40139,7 +40785,7 @@
     "support_force": 0.0
    }
   },
-  "seconds": 1260.8148758411407
+  "seconds": 911.1560764312744
  },
  {
   "file": "slope stability #107 [Vancouver Gabion - Cohesion].slmd",

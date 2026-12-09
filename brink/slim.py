@@ -438,6 +438,28 @@ class SlimModel:
                 bond_length = bl if bl > 0 else float("inf")
             else:
                 bond_length = float("inf")
+            pile = {}
+            if kind == "pile":
+                # Pile failure modes (Slide2 help, "Pile / Micro Pile": Shear,
+                # Ito & Matsui, EFW).  ``pile_failure`` 0 = shear (every
+                # micro-pile file verified until 8 Dec 2026), 1 = Ito & Matsui
+                # (#106, Cai & Ugai 2000), 2 = EFW (the help's order; no
+                # verification file uses it).  ``pile_diam``, ``efp`` (fluid
+                # unit weight), ``top_pressure`` (constant pressure at the
+                # top).  ``loc_flag``: location of the force, 0 = slip-surface
+                # intersection, 1 = centroid of the pressure diagram: ASSUMED
+                # reading (the help lists the two in this order), to be
+                # checked against #106.
+                code_pf = int(num(t, "pile_failure", 0) or 0)
+                loc = int(num(t, "loc_flag", 0) or 0)
+                pile = dict(
+                    pile_mode={0: "shear", 1: "ito_matsui", 2: "efw"}.get(
+                        code_pf, f"pile_failure {code_pf}"),
+                    pile_diameter=num(t, "pile_diam", 0.0) or 0.0,
+                    efw=num(t, "efp", 0.0) or 0.0,
+                    top_pressure=num(t, "top_pressure", 0.0) or 0.0,
+                    force_location={0: "intersection", 1: "centroid"}.get(
+                        loc, f"loc_flag {loc}"))
             out.append(Support(
                 head=(float(d["x1"]), float(d["y1"])),
                 tip=(float(d["x2"]), float(d["y2"])),
@@ -452,6 +474,7 @@ class SlimModel:
                 active=(num(t, "fa", 1.0) == 0.0),
                 name=d.get("material", ""),
                 **geo,
+                **pile,
                 orientation={1: "parallel", 2: "tangent", 3: "bisector"}.get(
                     int(num(t, "fo_flag", 1) or 1), f"fo_flag {int(num(t, 'fo_flag', 1) or 1)}"),
             ))

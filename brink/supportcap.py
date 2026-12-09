@@ -5,7 +5,11 @@ Slide2 Slope Stability Verification Manual (Rocscience 2022):
 * the retaining wall with an equivalent-fluid-pressure (EFP) profile
   (problem #110).
 
-Neither is wired into brink's slope analyses or input format yet; these are
+plus the lateral-pressure pile forces (equivalent fluid weight; Ito & Matsui
+1975) used by :mod:`brink.reinforcement` (bottom of this module).
+
+The helical anchor and the EFP wall are not wired into brink's slope
+analyses or input format yet; these are
 the capacity calculations themselves, verified against the manual's hand
 calculations (tests/test_supportcap.py, report/overview "Hand calculations").
 
@@ -107,3 +111,71 @@ def efp_wall_force(height: float, rel_depth, pressure) -> tuple[float, float]:
     zc = z[:-1] + np.diff(z) * (p[:-1] + 2 * p[1:]) / (3 * np.maximum(p[:-1] + p[1:], 1e-300))
     P = float(seg.sum())
     return P, float((seg * zc).sum() / P) if P > 0 else 0.0
+
+
+# ---------------------------------------------------------------------------
+# Piles loaded by the sliding soil (Slide2 help, "Pile / Micro Pile", read
+# 9 Dec 2026): besides the shear capacity, a pile's force may be the lateral
+# pressure of the moving soil, integrated from the top of the pile down to
+# the slip surface: an equivalent fluid weight (EFW) or Ito & Matsui (1975).
+# ---------------------------------------------------------------------------
+def pile_efw_force(H: float, top_pressure: float, efw: float,
+                   spacing: float = 1.0) -> tuple[float, float]:
+    """Equivalent-fluid-weight pile force (Slide2 help, "EFW", text equations):
+
+        P = c H + efw H^2 / 2,     F = P / S
+
+    with c the constant pressure at the top of the pile, efw the fluid unit
+    weight (the slope of the pressure diagram), H the distance from the top
+    of the pile to the slip surface and S the out-of-plane spacing.  Returns
+    (F per metre of slope width, depth of the resultant below the pile top:
+    the centroid of the trapezoid)."""
+    if H <= 0.0:
+        return 0.0, 0.0
+    if spacing <= 0.0:
+        raise ValueError("pile out-of-plane spacing must be positive")
+    P = top_pressure * H + 0.5 * efw * H * H
+    if P == 0.0:
+        return 0.0, 0.0
+    z = (0.5 * top_pressure * H * H + efw * H ** 3 / 3.0) / P
+    return P / spacing, z
+
+
+def ito_matsui_p(c: float, phi_deg: float, sigma_v: float, D1: float, D2: float) -> float:
+    """Lateral force on one pile per unit thickness of the deforming layer,
+    theory of plastic deformation (Ito & Matsui 1975, Soils and Foundations
+    15(4), 43-59, Eq. 13; Eq. 23 for phi = 0):
+
+        N = tan^2(pi/4 + phi/2),  A = N^(1/2) tan(phi) + N - 1,
+        G = (2 tan(phi) + 2 N^(1/2) + N^(-1/2)) / A,
+        E = exp((D1 - D2)/D2 * N tan(phi) tan(pi/8 + phi/4)),
+        p = c D1 (D1/D2)^A [ (E - 2 N^(1/2) tan(phi) - 1) / (N tan(phi)) + G ]
+            - c (D1 G - 2 D2 N^(-1/2))
+            + sigma_v / N * (D1 (D1/D2)^A E - D2)
+
+    D1: centre-to-centre spacing of the piles in the row; D2 = D1 - d: the
+    clear opening between them (d: pile diameter).  The paper's gamma z (the
+    vertical stress at depth z) is ``sigma_v``; Slide2's help says the force
+    depends on "vertical stress".  For phi = 0 (Eq. 23):
+
+        p = c [D1 (3 ln(D1/D2) + (D1 - D2)/D2 tan(pi/8)) - 2 (D1 - D2)]
+            + sigma_v (D1 - D2)
+    """
+    if not (D1 > D2 > 0.0):
+        raise ValueError(f"Ito-Matsui needs 0 < D2 < D1 (D1 = {D1}, D2 = {D2}); "
+                         "the pile diameter must be smaller than the spacing")
+    phi = math.radians(phi_deg)
+    if phi_deg < 1e-6:
+        return (c * (D1 * (3.0 * math.log(D1 / D2) + (D1 - D2) / D2 * math.tan(math.pi / 8.0))
+                     - 2.0 * (D1 - D2))
+                + sigma_v * (D1 - D2))
+    t = math.tan(phi)
+    N = math.tan(math.pi / 4.0 + phi / 2.0) ** 2
+    sN = math.sqrt(N)
+    A = sN * t + N - 1.0
+    G = (2.0 * t + 2.0 * sN + 1.0 / sN) / A
+    E = math.exp((D1 - D2) / D2 * N * t * math.tan(math.pi / 8.0 + phi / 4.0))
+    R = (D1 / D2) ** A
+    return (c * D1 * R * ((E - 2.0 * sN * t - 1.0) / (N * t) + G)
+            - c * (D1 * G - 2.0 * D2 / sN)
+            + sigma_v / N * (D1 * R * E - D2))

@@ -18,19 +18,19 @@
 
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#106.
-The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#106 [Group 1 -\allowbreak{} Master Scenario].slmd} and analysed independently.
-Bishop's factor of safety is 1.1420 against the published 1.140 --- \pass.
+The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=2].slmd} and analysed independently.
+Bishop's factor of safety is 1.5413 against the published 1.540 --- \pass.
 \end{abstract}
 
 \section{The problem as published}
 \emph{Slide} Verification Problem \#106 is documented in \S106 of the Slide2 Slope Stability Verification Manual~\cite{roc}.  The published factors of safety quoted below are the manual's own table.
 \begin{center}\begin{tabular}{lr}\toprule Method & Published FoS \\ \midrule
-Bishop simplified & 1.140 \\
+Bishop simplified & 1.540 \\
 \bottomrule\end{tabular}\end{center}
 \section{Model, as read from the published model file}
 The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
 \begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
-Source file & \texttt{slope stability \#106 [Group 1 -\allowbreak{} Master Scenario].slmd} \\
+Source file & \texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=2].slmd} \\
 Units & metric (metres, kN, kPa) \\
 Failure direction & right to left \\
 Materials & 1 \\
@@ -45,25 +45,25 @@ Each stated circle was evaluated directly, with no search.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & 1.140 & 1.1420 & +0.0020 & \pass \\
-Ordinary/Fellenius & -- & 1.0839 & -- & -- \\
-Spencer & -- & 1.1392 & -- & -- \\
-GLE (Morgenstern--Price) & -- & 1.1389 & -- & -- \\
-Janbu corrected & -- & 1.1334 & -- & -- \\
+Bishop simplified & 1.540 & 1.5413 & +0.0013 & \pass \\
+Ordinary/Fellenius & -- & 1.4684 & -- & -- \\
+Spencer & -- & 1.5378 & -- & -- \\
+GLE (Morgenstern--Price) & -- & 1.5370 & -- & -- \\
+Janbu corrected & -- & 1.5408 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
 \noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
-Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 49 slices:
+Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 50 slices:
 \begin{center}\small\begin{tabular}{lrrr}\toprule
 Method & $x_c$ & $y_c$ & $R$ \\ \midrule
-Bishop simplified & 9.961 & 30.091 & 20.092 \\
-Ordinary/Fellenius & 11.787 & 26.923 & 17.016 \\
-Spencer & 9.961 & 30.091 & 20.092 \\
-GLE (Morgenstern--Price) & 9.961 & 30.091 & 20.092 \\
-Janbu corrected & 11.749 & 26.907 & 16.996 \\
+Bishop simplified & 18.815 & 23.650 & 8.748 \\
+Ordinary/Fellenius & 19.400 & 22.416 & 7.650 \\
+Spencer & 18.807 & 23.646 & 8.743 \\
+GLE (Morgenstern--Price) & 18.807 & 23.646 & 8.743 \\
+Janbu corrected & 19.310 & 22.384 & 7.591 \\
 \bottomrule\end{tabular}\end{center}
-\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 49 slices (most tensile: slice 49, $N'$ = -1.449 kN/m).  Gle converged with a warning: tensile effective base normal on 1 of 49 slices (most tensile: slice 49, $N'$ = -3.619 kN/m).
+\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 50 slices (most tensile: slice 50, $N'$ = -1.368 kN/m).  Gle converged with a warning: tensile effective base normal on 2 of 50 slices (most tensile: slice 50, $N'$ = -2.566 kN/m).
 
 \section{What was verified, and what was not}
 \begin{itemize}[leftmargin=1.5em]
@@ -75,10 +75,10 @@ Janbu corrected & 11.749 & 26.907 & 16.996 \\
 
 \section{Other model files supplied for this problem}
 \begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
-\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=2].slmd} & skipped & a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model \\
-\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=3].slmd} & skipped & a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model \\
-\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=4].slmd} & skipped & a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model \\
-\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=6].slmd} & skipped & a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model \\
+\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=3].slmd} & ok & Bishop 1.4320 (analysed) \\
+\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=4].slmd} & ok & Bishop 1.3218 (analysed) \\
+\texttt{slope stability \#106 [Group 1 -\allowbreak{} D1-\allowbreak{}D3=6].slmd} & ok & Bishop 1.2440 (analysed) \\
+\texttt{slope stability \#106 [Group 1 -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.1420 (analysed) \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}

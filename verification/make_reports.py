@@ -85,7 +85,7 @@ REASON_TEXT = {
     "fe_seepage_no_deck": "pore pressures from a finite-element seepage analysis whose mesh is not in the file",
     "non_mohr_coulomb_strength": "a non-Mohr--Coulomb strength envelope (power curve, SHANSEP, Hoek--Brown)",
     "weak_layers": "explicit weak layers",
-    "pile_lateral_pressure": "a pile of the lateral-pressure (Ito--Matsui) type, not the micro-pile shear model",
+    "pile_lateral_pressure": "a pile failure mode or force location code that brink does not read",
     "anisotropic_strength": "anisotropic strength",
     "ponded_water": "the load of water standing above the ground surface (reservoir or ponding)",
     "search_focus_polyline": "a polyline search focus object",

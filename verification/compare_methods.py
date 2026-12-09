@@ -15,7 +15,8 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from coverage_stats import METHODS, PUB, PUBFILE, norm_pub, pick_primary, problem_of, sane, verdict  # noqa: E402
+from coverage_stats import (METHODS, PUB, PUBFILE, norm_pub, pick_primary, problem_of,  # noqa: E402
+                            sane, surface_mismatch, verdict)
 
 NAMES = {"bishop": "Bishop", "spencer": "Spencer", "gle": "GLE", "janbu": "Janbu corr.",
          "corps1": r"Corps \#1", "corps2": r"Corps \#2", "lowe_karafiath": "Lowe-Karafiath",
@@ -32,11 +33,19 @@ def comparisons(batch: list[dict]) -> dict:
             by_problem[pid].append(r)
     out = {}
     for pid, cands in by_problem.items():
-        e = pick_primary(cands)
+        # the same primary file and the same exclusion of values published
+        # for another surface type as coverage_stats.py and the ledger (until
+        # 9 Dec 2026 neither was applied here: 270 comparisons against the
+        # ledger's 269, a different primary file for two problems)
+        def pub_of(c, pid=pid):
+            return by_file.get(c["file"].replace("slope stability ", "")) or published.get(pid, {})
+        e = pick_primary(cands, comparable=lambda c: surface_mismatch(c, pub_of(c)) is None)
         if e is None:
             continue
         v = (e.get("best") or {}).get("values") or {}
-        pu = by_file.get(e["file"].replace("slope stability ", "")) or published.get(pid, {})
+        pu = pub_of(e)
+        if surface_mismatch(e, pu) is not None:
+            continue
         for m in METHODS:
             ours, pub = v.get(m), pu.get(m)
             if pub is None or not sane(ours):

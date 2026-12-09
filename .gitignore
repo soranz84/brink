@@ -30,3 +30,6 @@ paper/**/*.pdf
 paper/cg/els-template/
 paper/cg/*.zip
 *.abs
+
+# manuscripts stay private until published (9 Dec 2026)
+paper/

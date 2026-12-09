@@ -154,21 +154,21 @@ every intermediate sum is not guaranteed on every platform.
 | Janbu simplified + corrected (f₀) | implemented, verified | d = arc-to-chord perpendicular, L = chord length |
 | Tension crack (depth or polyline, dry or water-filled) | implemented, verified | VP2 / #2, #56 |
 | Reinforcement (tieback, nail, geosynthetic, pile) | implemented; active/passive verified against the block closed form | #54 pile **not verified**: passive 1.1776 vs 1.193 (pile force direction undocumented, see the progress report) |
-| Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3 %); #48 0.8869 vs Slide 0.922 (−3.8 %) but vs the original reference (Sheahan 2003) 0.887 |
+| Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3%); #48 0.8869 vs Slide 0.922 (−3.8%) but vs the original reference (Sheahan 2003) 0.887 |
 | External point / distributed surface loads | implemented | `loads.py`; covered only through #47/#48 |
-| Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3 %, #27 +0.3 % |
+| Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3%, #27 +0.3% |
 | Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #13 pass; #12 open (see progress-2026-11-29e) |
-| Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2 % |
+| Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2% |
 | Non-circular surfaces: Spencer/GLE (any moment point), block search, path search, Monte-Carlo optimisation | implemented, verified on Slide's solved models | #7, #9, #18, #19, #46, #63 pass; Bishop only with a model axis |
-| Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27 % |
+| Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |
 | Pseudo-static seismic (k_h) | implemented, verified | VP4: 1.0156/0.9911/0.9867 vs 1.016/0.991/0.989 |
 | Non-circular surfaces (specified polyline) | implemented, validated | Janbu only; see below |
 | Undrained strength increasing with depth (below the layer top, or below a datum) | implemented, verified | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
-| Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0 % except #99_3 (−1.4 %); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7 %) |
+| Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0% except #99_3 (−1.4%); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7%) |
 | Force-equilibrium methods Corps of Engineers #1/#2, Lowe–Karafiath | implemented (drawdown models) | #99_1/#99_2 inclinations equal Slide's |
 | Saturated unit weight below the water table | implemented, verified | Slide2 help, Unit Weight; #27 1.3960 vs 1.396 |
 | Discrete strength functions, SHANSEP, Hoek–Brown | **not implemented** | models using them are refused |
-| Ponded water / reservoir load on the slope | implemented, verified | equals buoyant-weight analysis (Bishop/Janbu 1e-4, Spencer/GLE 0.2 %) |
+| Ponded water / reservoir load on the slope | implemented, verified | equals buoyant-weight analysis (Bishop/Janbu 1e-4, Spencer/GLE 0.2%) |
 | Mirror symmetry of horizontal forces | verified | seismic, point load, ponded water; all methods |
 | Infinite-strength (slip-surface exclusion) zones | implemented | surfaces through them are not candidates |
 | Search focus (point / tangent line) | implemented | #028 Example 1: 1.1275 vs 1.128 |
@@ -205,13 +205,13 @@ every intermediate sum is not guaranteed on every platform.
 | GLE 1.374 | 1.3722 | −0.002 |
 | Janbu corrected 1.357 | 1.3772 | +0.020 |
 
-Janbu corrected is the one method landing outside 0.5 % on two of the three
+Janbu corrected is the one method landing outside 0.5% on two of the three
 cases; see the reports §5. It is a semi-empirical correction-factor issue and is
 not tuned away.
 
 Two engine defects found by VP3 and fixed (both covered by tests):
 slice edges now align to material boundaries (slice-count sensitivity fell from
-1.5 % to 2e-5), and the Morgenstern–Price solver is seeded from Bishop.
+1.5% to 2e-5), and the Morgenstern–Price solver is seeded from Bishop.
 (An earlier version of this README said the Morgenstern–Price solver also
 rejected roots with a tensile base normal.  That check unpacked the wrong
 quantity and never ran; since 27 Nov 2026 it runs and records a tensile N' as a
@@ -240,8 +240,8 @@ envelopes other than the power curve 3, circle meeting the ground beyond its
 horizontal diameter 2, cohesion datum below the material top 1;
 a file can have several), never approximated.  99 problems have an admissible
 result; 67 pass in the ledger.  Of 218 method-level comparisons against a
-published value, 140 fall within 0.5 % and 160 within 1 %; 141 meet the
-ledger's acceptance rule |Δ| ≤ max(0.005, 0.5 %).
+published value, 140 fall within 0.5% and 160 within 1%; 141 meet the
+ledger's acceptance rule |Δ| ≤ max(0.005, 0.5%).
 Every published value is compared with a result on the same surface type.
 Since 30 Nov 2026: rapid drawdown, the force-equilibrium methods, the
 saturated unit weight, an exact support/surface crossing (reinforced
@@ -252,13 +252,13 @@ discrepancies, and
 
 **Per-method search.** In a grid search each method reports its own minimum
 over the grid, as Slide does: Bishop, Fellenius and Janbu corrected on every
-circle; Spencer and GLE on every circle whose Bishop F is within 25 % of the
+circle; Spencer and GLE on every circle whose Bishop F is within 25% of the
 Bishop minimum (checked to give the same minima as all circles on nine
 models, `verification/check_mp_screen.py`).  A full batch takes about 1 h
 (30 Nov 2026; 4-core laptop, numba, 8 workers, slowest models first; #44 alone
 takes 53 min).  The radii at each centre follow the Slide2 help
 (Grid Search): from the distances to the slope surface (the ground between the
-slope limits), Radius Increment + 1 circles, the range trimmed by 5 % at each
+slope limits), Radius Increment + 1 circles, the range trimmed by 5% at each
 end as in Slide's output (adopted 30 Nov 2026; with two sets of slope limits:
 no trim, from reaching both sets to ending within both; equal to Slide's radii
 at all 441 centres of three solved models); `verification/progress.py` shows a progress bar.  Models
@@ -272,7 +272,7 @@ Slide's search method is read from the `circularsearch:` key
 **Auto Refine search.** `brink/autorefine.py` implements Slide's
 circular Auto Refine search as its online help documents it (equal divisions
 along the slope, circles through division midpoints with tangent angles at
-k/n of the chord-to-vertical range, best 50 % of divisions kept per
+k/n of the chord-to-vertical range, best 50% of divisions kept per
 iteration), plus an in-model and a failure-direction check.  It is **not
 used by the batch** (`USE_AUTO_REFINE = False`): on 31 models it meets the
 acceptance rule on 6, the synthesised grid on 15
@@ -326,7 +326,7 @@ ponding) presses on the slope with p = γw (y_w − y), normal to the ground.
 γw h_w g′ b at the slice top); the base pore pressure comes from the same water
 table.  Check: the total-stress analysis equals a dry analysis with buoyant
 unit weight below the water level — to 1e-4 for Bishop and Janbu (exact in the
-limit), 0.2 % for Spencer/GLE, whose interslice assumption acts on total
+limit), 0.2% for Spencer/GLE, whose interslice assumption acts on total
 rather than effective interslice forces (`tests/test_mirror_and_ponded.py`).
 
 **Horizontal forces on right-facing slopes (fixed 27 Nov 2026).**  On a slope

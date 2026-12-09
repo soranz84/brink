@@ -27,7 +27,7 @@ and input hash, and figures show the model and the result.  An agent skill
 (\texttt{skills/brink}) teaches honest reporting.  The verification
 campaign below drives the engine from Slide's model files through an
 importer; ACADS 1(a) through brink's own format reproduces the published
-values within 0.06\,\% (\texttt{progress-2026-12-03c.pdf}).
+values within 0.06\% (\texttt{progress-2026-12-03c.pdf}).
 
 The verification set is the 111-problem Rocscience Slide2 Slope Stability
 Verification Manual.  Instead of reconstructing each model from a drawing, this
@@ -75,11 +75,11 @@ Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
 Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, 7 Dec;
   \texttt{brink.sarma73}, 8 Dec) &
   9 of 11 comparisons within the acceptance rule (Table~\ref{tab:sarma}); \#7 and
-  \#9 flagged against the manual but within 0.1\,\% of Slide's solved files.
+  \#9 flagged against the manual but within 0.1\% of Slide's solved files.
   Section~\ref{sec:further}. \\
 Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady state) &
-  14 of 18 comparable files pass (2 match Slide to $10^{-4}$, 12 within 1\,\%);
-  3 differ by 1--2\,\%, 1 not converged; 7 not comparable (undocumented
+  14 of 18 comparable files pass (2 match Slide to $10^{-4}$, 12 within 1\%);
+  3 differ by 1--2\%, 1 not converged; 7 not comparable (undocumented
   ``Simple'' function), 11 transient not run.  Not yet linked to brink.
   Section~\ref{sec:groundwater}. \\
 \bottomrule
@@ -119,7 +119,7 @@ pseudo-static seismic force (\#051; \texttt{progress-2026-12-02b.pdf}).  A Bisho
 below 0.2 is reported as rejected, as Slide does (same report).  Since 28 November 2026 (\texttt{progress-2026-11-28a.pdf})
 each method in a grid search reports its \emph{own} minimum over the grid, as
 Slide does, rather than its value on Bishop's critical circle.  Spencer and
-GLE are evaluated on the circles within 25\,\% of the Bishop minimum, a
+GLE are evaluated on the circles within 25\% of the Bishop minimum, a
 screen checked to be exact on nine models.  A Spencer/GLE root is rejected
 when a slice's base-normal denominator falls below 0.2 (the Whitman--Bailey
 $m_\alpha$ limit, extended with the interslice inclination): such roots are
@@ -171,17 +171,17 @@ among them (\#85--\#94) were analysed as a planar wedge instead, a different
 mechanism; its minimum was a face sliver (0.918 on six problems) and is
 withdrawn.  Bishop uses exact vertical
 equilibrium of each slice --- the cohesion term is retained in the base normal,
-which matters: the commonly quoted textbook form drops it and is 10\,\% low on
+which matters: the commonly quoted textbook form drops it and is 10\% low on
 a high-cohesion slope.  Slice bases are the chords between the slice's two arc
 points, and slice edges are placed on material boundaries and on their
 crossings with the trial circle.
 
 \section{Results that verify}
 Every method-level comparison that meets the ledger's acceptance rule
-\[ |\Delta| \le \max\bigl(0.005,\ 0.5\,\%\ \text{of the published value}\bigr) \]
+\[ |\Delta| \le \max\bigl(0.005,\ 0.5\%\ \text{of the published value}\bigr) \]
 on the primary model file of each problem.  Generated from the batch by
 \texttt{verification/coverage\_stats.py}; an earlier hand-typed version of this
-table listed \#84 ($-0.67\,\%$, outside the rule) and stale values for \#15 and
+table listed \#84 ($-0.67\%$, outside the rule) and stale values for \#15 and
 \#78, and is superseded.
 \input{tables/passes.tex}
 
@@ -240,7 +240,7 @@ They are reported, not hidden.  Six classes:
   own Bishop, Janbu simplified, Janbu corrected and Spencer of the same
   file); these stay flagged against the printed manual until Rocscience
   answers (question 30).  \#73 and \#74 agree with Slide on every circle
-  Slide analysed (within 0.5\,\%) and differ only in the Auto Refine search;
+  Slide analysed (within 0.5\%) and differ only in the Auto Refine search;
   \#9 differs on short steep surfaces in a thin weak layer (non-circular
   slicing, question 14).  42 comparisons remain flagged (batch j, 3 Dec;
   41 in batch h, \#063 Spencer since lost by search noise);
@@ -250,7 +250,7 @@ They are reported, not hidden.  Six classes:
   \#72 (Slide's random search: our engine gives 1.3058 on Slide's critical
   circle, Slide 1.30615; our search's minimum is 1.4075; with five seeds
   Slide's own minimum ranges from 1.287 to 1.347).  \#85 Spencer
-  ($-16.5\,\%$) is Slide's Spencer not converging on 959 circles near our
+  ($-16.5\%$) is Slide's Spencer not converging on 959 circles near our
   minimum; where both converge our minimum is 1.8829 (published 1.884).
 \end{enumerate}
 
@@ -281,9 +281,9 @@ batch, so it is current; its causes were reviewed one by one.
   unsaturated strength of the manual's \#38, $\tau=c'+(\sigma_n-u_a)\tan\phi'
   +(u_a-u_w)\tan\phi^b$, suction adds $(u_a-u_w)\tan\phi^b$ to the base
   cohesion (\texttt{Material.phi\_b}).  \#038: Bishop 1.6130, 1.5299, 1.4040
-  against 1.621, 1.538, 1.407 ($-0.50$, $-0.52$, $-0.21$\,\%; without the
+  against 1.621, 1.538, 1.407 ($-0.50$, $-0.52$, $-0.21$\%; without the
   suction term 1.34, 1.34, 1.33).  \#076 (documented conductivity only):
-  $+1.1$\,\% (Bishop 1.0794 against 1.068; its piezometric-line case passes,
+  $+1.1$\% (Bishop 1.0794 against 1.068; its piezometric-line case passes,
   so the difference is in the pore pressures; the file holds no Slide
   solution to compare heads with; open).  Models whose deck uses Slide's
   undocumented ``Simple'' conductivity function (\#046-stage2, \#071, \#072,
@@ -291,7 +291,7 @@ batch, so it is current; its causes were reviewed one by one.
   (n/s): rift solves that material as saturated, so the pore pressures are
   not Slide's (on \#072, whose file holds Slide's solution, up to 71\,kPa
   apart near the phreatic surface; deviations of the factors of safety from
-  $-14$ to $+8$\,\%).
+  $-14$ to $+8$\%).
 \item \emph{Needs documentation that is not readable}: the Shear/Normal
   strength function (\#046-stage3; the help does not state the interpolation
   between points) and the anisotropic strength models used with an
@@ -345,7 +345,7 @@ per-problem reports:
   length inside the mass (connection strength if the face end is anchored,
   plus interface shear), with the interface shear from the vertical
   effective stress (Slide2 help; since 1 December 2026, reproduced on
-  Slide's \#087-1 support output within 0.8\,\%).  Since 2 December 2026
+  Slide's \#087-1 support output within 0.8\%).  Since 2 December 2026
   (\texttt{progress-2026-12-02.pdf}; observed rules adopted by the project
   owner from Slide's solved \#091-2): a geotextile force acts in the sense
   that resists sliding, also where the slip surface crosses the layer just
@@ -369,7 +369,7 @@ per-problem reports:
   \#087-2, adopted 3 December 2026, \texttt{progress-2026-12-03b.pdf}): full
   support vectors on their slices, horizontal components and their moment
   about the axis on the resisting side (\texttt{lem.MP\_PASSIVE\_HORIZONTAL};
-  Slide's surface \#5031 within 0.01\,\%; \#091-2 surface A +0.45\,\%, open).
+  Slide's surface \#5031 within 0.01\%; \#091-2 surface A +0.45\%, open).
 \item \textbf{Invalid surfaces.}  Since 3 December 2026 two checks of the
   Slide2 help (``Summary of Error Codes'') are applied before a surface is
   solved: average slice width below $10^{-4}$ times the horizontal extent of
@@ -439,13 +439,13 @@ largest open blocks are Slide's undocumented non-circular Auto Refine and
 path searches are analysed since 8 December 2026 and 29 November 2026; rapid
 drawdown since 30 November 2026, \texttt{progress-2026-11-30b.pdf}), the
 geotextile walls \#087--\#094
-(Spencer/GLE with passive geotextiles $+0.4$--$0.6\,\%$ above Slide; small
-reverse-curvature circles beside the wall 15--18\,\% low; deep circles
-through the reinforced block 4--5\,\% low), the searches whose rules are not
+(Spencer/GLE with passive geotextiles $+0.4$--$0.6\%$ above Slide; small
+reverse-curvature circles beside the wall 15--18\% low; deep circles
+through the reinforced block 4--5\% low), the searches whose rules are not
 documented (Auto Refine with two sets of slope limits, implemented as
 observed; non-circular Auto Refine), and the random Slope Search, whose
 minimum depends on the draw (\#72).  The USACE embankments (\#65, \#66,
-\#69), 0.6--1.2\,\% low until 1 December 2026, agree within 0.11\,\% since the
+\#69), 0.6--1.2\% low until 1 December 2026, agree within 0.11\% since the
 moment-arm and ponded-load corrections.  As of 2 December 2026:
 93 problems and 206 method comparisons pass
 (\texttt{progress-2026-12-02.pdf}); as of 3 December 2026, after the
@@ -457,14 +457,14 @@ the Spencer/GLE passive-support rule (batch i), which moved the secondary
 non-circular wall files from 3 to 5 of 30 passing comparisons
 (\texttt{progress-2026-12-03b.pdf}); after the path-search start points on
 the slope surface and per-method random streams (batch j), 95 problems and
-214 of 256 (\#063 Spencer lost by search noise, $+0.53$\,\%), and 48 of 116
+214 of 256 (\#063 Spencer lost by search noise, $+0.53$\%), and 48 of 116
 non-circular comparisons (44 before; \texttt{progress-2026-12-03c.pdf}).
 On 8 December 2026 the multi-scenario files \#103--\#109 were read for the
 first time (batch k): 98 problems and 222 of 265 method comparisons pass,
 against 22 problems and 47 comparisons in the first archived batch of
 26 November, evaluated with the same rules (figure at the end of this
 section).  The new passes are \#106 (no pile, Bishop 1.1420 against 1.14),
-\#107 (mesh method, Bishop 1.3717 against 1.378; Spencer $+0.55\,\%$,
+\#107 (mesh method, Bishop 1.3717 against 1.378; Spencer $+0.55\%$,
 flagged) and \#108 (mesh method, all four methods within 0.001; the
 cohesion scenario too, not counted: one primary file per problem).  Both
 mesh scenarios are run with the circular grid the files keep, although
@@ -472,7 +472,7 @@ their surface type is non-circular Auto Refine; the owner's solve of \#108
 Mesh in Slide~9.019 searched non-circular surfaces and gave Bishop 1.52193,
 while the published 1.835 matches the circular search (question 45).  The
 owner's solves of the \#108 Master and Cohesion scenarios (Bishop 1.76941,
-1.7867) agree with brink (1.7684, 1.7858; $-0.06$ and $-0.05$\,\%).  \#104
+1.7867) agree with brink (1.7684, 1.7858; $-0.06$ and $-0.05$\%).  \#104
 (Spencer 1.3732 against 1.360) is not compared: the manual's value comes
 from a non-circular particle-swarm search.  \#105 (anisotropic surface) and
 \#109 (weak layers) are refused; the pile scenarios of \#106 (Ito--Matsui
@@ -486,8 +486,8 @@ reinforced walls found surfaces at about half of Bishop until 2 December
 Convex Surfaces Only and Maximum Concave Angle settings exclude (now
 applied).  Since the path search starts on the slope surface (vertical wall
 faces included; Slide's \#090-2 and \#093-2 critical surfaces all start on
-the face), Bishop on the walls \#087-2 to \#094-2 is within 1\,\% of the
-manual (before: 5--13\,\% high).  On models without a convexity setting the
+the face), Bishop on the walls \#087-2 to \#094-2 is within 1\% of the
+manual (before: 5--13\% high).  On models without a convexity setting the
 optimiser can still reach strongly concave surfaces with spurious
 Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; open).  An
 interslice strength check of the root (Morgenstern \& Price 1965) rejects
@@ -515,13 +515,13 @@ Sarma's method with non-vertical slices (Sarma 1979) is implemented in
 the nine problems of the manual (eleven model files, all with Slide's solved
 results; \texttt{verification/sarma\_check.py},
 \texttt{progress-2026-12-07.pdf}, \texttt{progress-2026-12-08.pdf}).  On
-exactly Slide's wedges brink agrees with Slide within 0.03\,\% in every case;
+exactly Slide's wedges brink agrees with Slide within 0.03\% in every case;
 with its own angle optimisation on Slide's slip surfaces within $-0.06$ to
-$+0.09$\,\% of Slide's minima.  The vertical-slice problems \#008 and \#009
-agree with Slide's solved files within $+0.36$ and $-0.07$\,\%, with the
+$+0.09$\% of Slide's minima.  The vertical-slice problems \#008 and \#009
+agree with Slide's solved files within $+0.36$ and $-0.07$\%, with the
 interslice shear of a uniform local factor of safety (the shape Slide's
 solved \#008 shows; adopted as brink's default by the project owner,
-8 December 2026; the paper's eq.~26 gives $+0.51$ and $-0.16$\,\%).  \#007
+8 December 2026; the paper's eq.~26 gives $+0.51$ and $-0.16$\%).  \#007
 and \#009 differ from the manual but match the solved files shipped with
 Slide (1.1659 against 1.175; 1.45955 against 1.438).  How Slide determines
 the magnitude $\lambda$ of the vertical-slice interslice shear is open
@@ -541,14 +541,14 @@ by node on Slide's own mesh and boundary conditions
 (\texttt{rift/verification/slide\_groundwater/check.py}).
 
 \emph{Acceptance rule}: the largest difference of total head at Slide's nodes
-is at most 1\,\% of the range of Slide's heads (``matches'': at most
+is at most 1\% of the range of Slide's heads (``matches'': at most
 $10^{-4}$, Slide prints five significant digits).
 
 \input{tables/groundwater_summary.tex}
 
 14 of the 18 comparable files pass; \#002 and \#007 (seepage face,
 infiltration, unsaturated soil) match Slide.  The three flagged files
-(\#006\_3, \#014\_1, \#014\_2) differ by 1--2\,\%; the differences in
+(\#006\_3, \#014\_1, \#014\_2) differ by 1--2\%; the differences in
 unsaturated models come from where the conductivity is evaluated in an element
 (Slide's rule is not documented; rift uses the pressure head at each Gauss
 point; question 41).  rift's iteration does not converge on \#009\_2.  Seven
@@ -610,10 +610,10 @@ the force at the centroid and, for comparison, at the crossing (Bishop):
 \toprule
 spacing/diameter & manual (Slide2) & brink, centroid & brink, crossing \\
 \midrule
-2 & 1.54 & 1.5413 ($+0.08$\,\%) & 1.5413 ($+0.08$\,\%) \\
-3 & 1.43 & 1.4320 ($+0.14$\,\%) & 1.4430 ($+0.91$\,\%) \\
-4 & 1.33 & 1.3218 ($-0.62$\,\%) & 1.3306 ($+0.05$\,\%) \\
-6 & 1.25 & 1.2440 ($-0.48$\,\%) & 1.2516 ($+0.13$\,\%) \\
+2 & 1.54 & 1.5413 ($+0.08$\%) & 1.5413 ($+0.08$\%) \\
+3 & 1.43 & 1.4320 ($+0.14$\%) & 1.4430 ($+0.91$\%) \\
+4 & 1.33 & 1.3218 ($-0.62$\%) & 1.3306 ($+0.05$\%) \\
+6 & 1.25 & 1.2440 ($-0.48$\%) & 1.2516 ($+0.13$\%) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -651,7 +651,7 @@ $y = 11.778$), at 0.670 of the depth from the pile top to the crossing in all
 three scenarios; this supports \texttt{loc\_flag} 1 = centroid, the reading
 brink uses.  The direction is along the slip surface in both programs
 (spacing 3: $21.9^\circ$ in Slide, $21.8^\circ$ in brink).  brink's force is
-1.3--2.0\,\% larger and acts 0.16--0.19\,m higher.  Slide's printed pressure
+1.3--2.0\% larger and acts 0.16--0.19\,m higher.  Slide's printed pressure
 diagram is linear in depth like brink's, but with other coefficients (spacing
 3: 44.42\,kN/m at the pile top and 1.862 per kPa of vertical stress; Eq.~13
 gives 30.28 and 1.902), and it integrates to 140\,kN/m, not to Slide's
@@ -681,48 +681,48 @@ recorded, not copied, and the open points are collected in
 File & What it established \\ \midrule
 \#073 & Auto Refine circle generation reproduced; Minimum Depth filter (help). \\
 \#059 & circle through the toe vertex: two sliding masses; tieback bond length
-(help); Bishop/Spencer within 0.4\,\% on 601 surfaces. \\
-\#072 case 1(b) circ. & engine $-0.4\,\%$ on Slide's critical circle; the
+(help); Bishop/Spencer within 0.4\% on 601 surfaces. \\
+\#072 case 1(b) circ. & engine $-0.4\%$ on Slide's critical circle; the
 gap is the search (Slope Search, random; implemented, result depends on the
 draw). \\
-\#072 case 1(b) non-circ. & Spencer median $+0.09\,\%$ on random surfaces,
-$+0.9\,\%$ on the optimised toe surfaces (open). \\
+\#072 case 1(b) non-circ. & Spencer median $+0.09\%$ on random surfaces,
+$+0.9\%$ on the optimised toe surfaces (open). \\
 \#087-1 & support force orientation code 3 = bisector (documented option);
-geosynthetic pullout and stripping forces reproduced within 0.8\,\%; Auto
+geosynthetic pullout and stripping forces reproduced within 0.8\%; Auto
 Refine with two sets of slope limits read off (undocumented). \\
-\#092-1 & ponded water against the wall face was missing ($-17\,\%$ on every
+\#092-1 & ponded water against the wall face was missing ($-17\%$ on every
 surface); fixed.  Reverse-curvature tension crack (207 of its 1922 circles);
-Bishop median $-0.02\,\%$ (1 Dec d). \\
+Bishop median $-0.02\%$ (1 Dec d). \\
 \#065, \#066, \#069 & moment arm of the slice weight; ponded water whose edge
-lies inside a slice; all methods within 0.11\,\% on Slide's circle. \\
+lies inside a slice; all methods within 0.11\% on Slide's circle. \\
 \#085 & Slide's Spencer does not converge near the minimum (published
 Spencer not a minimum); Bishop exact on 1531 circles. \\
 \#087-1 (again) & base shear strength floored at zero; passive geotextiles
 in Bishop as full vectors; circles meeting the ground four times; two-set
-Auto Refine read off.  Bishop median $-0.02\,\%$ on 1858 circles. \\
+Auto Refine read off.  Bishop median $-0.02\%$ on 1858 circles. \\
 \#023, \#012 & strength floor (not a no-friction-in-tension rule); \#012
-all methods median $-0.12\,\%$. \\
+all methods median $-0.12\%$. \\
 \#059 (again) & Ordinary with an active tieback: support resolved normal to
-the base; $-0.01\,\%$ on 611 circles. \\
-\#031-1 & passive horizontal geotextile in Bishop: $+0.09\,\%$. \\
+the base; $-0.01\%$ on 611 circles. \\
+\#031-1 & passive horizontal geotextile in Bishop: $+0.09\%$. \\
 \#087-1, \#094-1 with Spencer/GLE & Slide's Spencer/GLE converge on almost
 no circle near the Bishop minimum (published minima explained); agreement
-where both converge $+0.3$--$0.6\,\%$. \\
+where both converge $+0.3$--$0.6\%$. \\
 \#094-2 & 5033 non-circular surfaces: Bishop/Spencer/GLE medians within
-0.5\,\%; Slide's Spencer never below 0.95 times Bishop (our steep-$\lambda$
+0.5\%; Slide's Spencer never below 0.95 times Bishop (our steep-$\lambda$
 roots open). \\
 \#025, \#026, \#040, \#043, \#050 & automatic axis for Bishop on
 non-circular surfaces. \\
 \#091-2 (four variants, 2 Dec) & without the geotextiles our Bishop, Spencer
 and GLE equal Slide's on its critical surfaces (medians $-0.01$ to
-$-0.12\,\%$ on 300 surfaces); support forces identical layer by layer; a
+$-0.12\%$ on 300 surfaces); support forces identical layer by layer; a
 geotextile force resists sliding; Bishop about the axis with the moment form
 of passive supports (0.7747 vs 0.7746, 2.5162 vs 2.5163).  Spencer/GLE with
 passive supports: see \#087-2 below. \\
 \#058 specified circle (2 Dec) & active anchors keep their sense on a steep
 arc (Slide's forces equal ours); a point load's vertical part takes its
 moment at its own $x$ (ponded water at the slice's mid-$x$): Bishop
-$-0.003\,\%$, Ordinary $-0.007\,\%$. \\
+$-0.003\%$, Ordinary $-0.007\%$. \\
 \#091-2 surface A (2 Dec) & one layer: rule 1 confirmed; Spencer's support
 effect as the passive split, GLE's not.  A concave surface is rejected
 ($-121$): the walls' convexity settings now applied. \\
@@ -739,15 +739,15 @@ our minimum is 1.8829 (published 1.884). \\
 Slide's Spencer-minimum surface \#5031 shows the Spencer/GLE rule for
 passive supports on non-circular surfaces: horizontal components and their
 moment about the axis divided by $F$ (observed, adopted; Spencer 1.0749,
-GLE 1.0751 against 1.07484/1.07506; before 3\,\% low).  \#091-2 surface A
-then +0.45\,\% (open, question 34).  The last surfaces in Slide's file are
+GLE 1.0751 against 1.07484/1.07506; before 3\% low).  \#091-2 surface A
+then +0.45\% (open, question 34).  The last surfaces in Slide's file are
 its ``surface altering'' optimisation (not implemented). \\
 \#072 case 1(b), five seeds (3 Dec) & Slide's Bishop minimum 1.287--1.347
 depending on the seed, always a tiny toe circle; our engine matches each
-within 0.04\,\%; our search places fewer circles at the toe (sampling rule
+within 0.04\%; our search places fewer circles at the toe (sampling rule
 undocumented, question 10). \\
 \#090-2, \#093-2 (3 Dec) & surface by surface brink equals Slide (Bishop
-median $-0.01$/$-0.03$\,\%); all of Slide's critical surfaces start on the
+median $-0.01$/$-0.03$\%); all of Slide's critical surfaces start on the
 vertical wall face, which brink's path search could not draw (start $x$
 uniform): start points now drawn along the slope surface (help: ``on the
 slope surface''; adopted; question 35). \\

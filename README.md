@@ -16,6 +16,17 @@ homogeneous slope); see `report/` for the verification report.
 > use. See `report/overview.pdf` for exactly what has and
 > has not been verified, problem by problem.
 
+<p align="center">
+  <img src="docs/img/verification_058_tieback_wall.png" alt="brink: critical circle of Slide verification problem 58, a retaining wall with eight materials, a water table and grouted tiebacks" width="56%">
+  <img src="docs/img/verification_091_geotextile_wall.png" alt="brink: critical circle of Slide verification problem 91, a stepped wall reinforced with geotextiles" width="43%">
+</p>
+
+*Two verification problems as brink analyses them (brink's own figures,
+drawn from the re-encoded models): left, #58, a retaining wall in eight
+materials with a water table and grouted tiebacks (Bishop 1.149, published
+1.147); right, #91, a geotextile-reinforced wall (Bishop 0.983, published
+0.985).*
+
 
 ## What is here
 

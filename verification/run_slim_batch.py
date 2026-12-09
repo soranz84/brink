@@ -107,6 +107,14 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
     # first and skipped 12 such files (#014, #016, #017, #039, #043, ...).
     # Slide's non-circular Auto Refine is undocumented: refused, by name.
     kind = noncircular_search_kind(model)
+    # OPEN (9 Dec 2026): a model with surface type non-circular Auto Refine
+    # that also keeps a grid (#107 Cohesion and Mesh, #108 Mesh) is run here
+    # with the circular grid search.  The manual's published values for #107
+    # Mesh (1.378) and #108 Mesh (1.835) match that circular search (1.3717,
+    # 1.8338), but the owner's solve of #108 Mesh in Slide 9.019 searched
+    # non-circular surfaces and gave Bishop 1.52193.  Which mechanism the
+    # manual tabulates is asked in the Rocscience questions; until answered
+    # these results stand as circular-search results (stated in the report).
     if not has_grid and kind not in ("block", "path"):
         if kind == "autorefine":
             reasons.append("noncircular_autorefine")

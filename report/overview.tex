@@ -297,7 +297,9 @@ batch, so it is current; its causes were reviewed one by one.
   between points) and the anisotropic strength models used with an
   Anisotropic Surface (\#105): their equations appear only as images in the
   Slide2 help (the help's reference list names Mercer 2012, 2013 for the
-  anisotropic linear model).  The Ito--Matsui pile (\#106) was in this
+  anisotropic linear model; part~2, ACG Newsletter 40, July 2013, is in
+  \texttt{literature} but gives no equations, and part~1, which defines
+  the model, is not yet available).  The Ito--Matsui pile (\#106) was in this
   group until 9 December 2026; it is now implemented from the original
   paper (Section~\ref{sec:piles}).  Slide's non-circular Auto Refine
   search (5 files) is not documented.  The undrained profile of \#029 (a
@@ -464,7 +466,13 @@ against 22 problems and 47 comparisons in the first archived batch of
 section).  The new passes are \#106 (no pile, Bishop 1.1420 against 1.14),
 \#107 (mesh method, Bishop 1.3717 against 1.378; Spencer $+0.55\,\%$,
 flagged) and \#108 (mesh method, all four methods within 0.001; the
-cohesion scenario too, not counted: one primary file per problem).  \#104
+cohesion scenario too, not counted: one primary file per problem).  Both
+mesh scenarios are run with the circular grid the files keep, although
+their surface type is non-circular Auto Refine; the owner's solve of \#108
+Mesh in Slide~9.019 searched non-circular surfaces and gave Bishop 1.52193,
+while the published 1.835 matches the circular search (question 45).  The
+owner's solves of the \#108 Master and Cohesion scenarios (Bishop 1.76941,
+1.7867) agree with brink (1.7684, 1.7858; $-0.06$ and $-0.05$\,\%).  \#104
 (Spencer 1.3732 against 1.360) is not compared: the manual's value comes
 from a non-circular particle-swarm search.  \#105 (anisotropic surface) and
 \#109 (weak layers) are refused; the pile scenarios of \#106 (Ito--Matsui
@@ -617,6 +625,39 @@ the critical circle passes beside the pile (no pile force), so both readings
 agree there.  The micro-pile shear force is now divided by the spacing too
 ($F = P/S$, as the help states); the two shear-pile files (\#049, \#054)
 have $S = 1$, so no result changed.
+
+\paragraph{Solved \#106 (9 December 2026).}  The owner solved the five
+\#106 scenarios in Slide~9.019 (\texttt{slide\_runs/2026-12-09}).  Slide's
+global minima (Bishop) are 1.1443, 1.54181, 1.43088, 1.32695 and 1.25008
+(no pile, spacing 2, 3, 4, 6).  On Slide's own critical circles brink
+gives (force at the centroid):
+
+\begin{center}\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Bishop $F$} & \multicolumn{2}{c}{pile force (kN/m)} & force at $y$ (m) \\
+spacing & Slide & brink & Slide & brink & Slide / brink \\
+\midrule
+2 & 1.54181 & 1.54120 & -- & -- & no pile crossed \\
+3 & 1.43088 & 1.43246 & 120.52 & 122.94 & 12.840 / 13.029 \\
+4 & 1.32695 & 1.32184 & 76.09 & 77.31 & 12.804 / 12.978 \\
+6 & 1.25008 & 1.24727 & 51.74 & 52.41 & 12.549 / 12.713 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Slide applies the force above the crossing (spacing 3: crossing at
+$y = 11.778$), at 0.670 of the depth from the pile top to the crossing in all
+three scenarios; this supports \texttt{loc\_flag} 1 = centroid, the reading
+brink uses.  The direction is along the slip surface in both programs
+(spacing 3: $21.9^\circ$ in Slide, $21.8^\circ$ in brink).  brink's force is
+1.3--2.0\,\% larger and acts 0.16--0.19\,m higher.  Slide's printed pressure
+diagram is linear in depth like brink's, but with other coefficients (spacing
+3: 44.42\,kN/m at the pile top and 1.862 per kPa of vertical stress; Eq.~13
+gives 30.28 and 1.902), and it integrates to 140\,kN/m, not to Slide's
+reported 120.52.  No reading of $D_1$ and $D_2$ and no simple variant of
+Eq.~13 reproduces it.  The difference is not explained; it is asked in
+question 44(d) and not pursued further (undocumented behaviour).
 
 A survey of the 283 files (9 December 2026) found Slide's further support
 options switched off in every file: shear and compression capacities of

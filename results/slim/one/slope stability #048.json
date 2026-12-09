@@ -204,7 +204,7 @@
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
+     "spencer": "admissibility_unchecked",
      "gle": "no_root_in_range",
      "janbu_simpl": "converged",
      "janbu": "converged"
@@ -252,5 +252,5 @@
    "support_force": 91.3
   }
  },
- "seconds": 0.4714334011077881
+ "seconds": 0.6914467811584473
 }

@@ -36,6 +36,7 @@ class BlockObject:
     pts: np.ndarray
     left_mode: str = "poly_random"
     right_mode: str = "poly_random"
+    group: int = 1                 # Group ID (Multiple Groups)
 
 
 @dataclass
@@ -46,6 +47,19 @@ class BlockSearchSpec:
     convex: bool
     optimize: bool
     objects: list[BlockObject] = field(default_factory=list)
+    #: Slide2 help, Block Search Polyline, Multiple Groups: "the Block Search
+    #: will be carried out independently for EACH GROUP of Block Search
+    #: objects" and "The total number of surfaces specified for the Block
+    #: Search is divided equally among the number of groups" (9 Dec 2026):
+    #: :func:`generate` takes the groups in turn.
+    multiple_groups: bool = False
+    _turn: int = 0
+
+    def groups(self) -> list[list[BlockObject]]:
+        if not self.multiple_groups:
+            return [self.objects]
+        ids = sorted({o.group for o in self.objects})
+        return [[o for o in self.objects if o.group == g] for g in ids]
 
 
 def read_block_search(model) -> BlockSearchSpec | None:
@@ -57,7 +71,9 @@ def read_block_search(model) -> BlockSearchSpec | None:
     for l in lines:
         m = re.match(r"type:\s*(\w+)", l)
         if m:
-            cur = BlockObject(m.group(1).lower(), np.zeros((0, 2)))
+            g = re.search(r"group_id:\s*(-?\d+)", l)
+            cur = BlockObject(m.group(1).lower(), np.zeros((0, 2)),
+                              group=int(g.group(1)) if g else 1)
             objs.append(cur)
             continue
         m = re.match(r"\d+\s+x:\s*([-\d.eE+]+)\s+y:\s*([-\d.eE+]+)", l)
@@ -82,7 +98,8 @@ def read_block_search(model) -> BlockSearchSpec | None:
         right=(f("rightstart", 45.0), f("rightend", 45.0)),
         convex=kv.get("convex", "0") == "1",
         optimize=kv.get("optimize", "0") == "1",
-        objects=objs)
+        objects=objs,
+        multiple_groups=kv.get("multiple_groups", "0") == "1")
 
 
 def _point_on_polyline(pts: np.ndarray, s: float) -> tuple[np.ndarray, int]:
@@ -123,11 +140,16 @@ def _polyline_part(obj: BlockObject, rng) -> np.ndarray:
 
 
 def _ray_to_ground(ground, p: np.ndarray, ang_deg: float) -> np.ndarray | None:
-    """First crossing of the ray from p at angle ang (CCW from +x) with the
-    ground surface, going up out of the soil."""
+    """First crossing of the ray from p (inside the soil) at angle ang (CCW
+    from +x) with the ground surface.
+
+    Since 9 Dec 2026 also a ray pointing downwards: the projection ranges of
+    #109 (135 to 225 deg, 45 to -45 deg) and #072 case 2 (95 to 265, -85 to
+    85) include them, and Slide's solved #109 has surfaces whose end
+    segment descends to a lower step of the wall face (e.g. from (17.916,
+    8.002) to (16.770, 7.432), 206 deg).  A downward ray that never meets the
+    ground gives no surface.  Until then such rays were discarded."""
     d = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))])
-    if d[1] <= 1e-9:
-        return None
     S = ground.surface
     best = None
     for k in range(len(S) - 1):
@@ -155,7 +177,10 @@ def is_convex(pts: np.ndarray) -> bool:
 def generate(ground, spec: BlockSearchSpec, limits, rng) -> PolylineSurface | None:
     from .gridsearch import within_slope_limits
     verts = []
-    for o in spec.objects:
+    groups = spec.groups()
+    objects = groups[spec._turn % len(groups)]
+    spec._turn += 1
+    for o in objects:
         if o.kind == "window":
             Q = o.pts
             # uniform point in the quadrilateral: split into two triangles by area

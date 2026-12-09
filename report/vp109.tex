@@ -18,8 +18,10 @@
 
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#109.
-This problem is \nay{} by the current engine: it requires explicit weak layers.
-No factor of safety is reported for it.
+The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#108 \#109 [Group 1 -\allowbreak{} Weak Layer].slmd} and analysed independently.
+Bishop's factor of safety is 1.7819 against the published 1.799 --- \flag.
+Spencer gives 1.9368 against 1.803.
+GLE gives 1.9734 against 1.804.
 \end{abstract}
 
 \section{The problem as published}
@@ -40,16 +42,39 @@ Materials & 3 \\
 Mesh cells (material regions) & 33 \\
 Slices (as published) & 50 \\
 Seismic coefficient & none \\
+Non-circular search & block search, 12370 surfaces, Monte-Carlo optimisation \\
 \bottomrule\end{tabular}\end{center}
 \noindent The material regions come from the model's triangulation: each triangle is one region, so the stratigraphy is reproduced exactly as published rather than approximately.
 
 \section{Results}
-\nay.  explicit weak layers.
+The critical non-circular surface of each method was located by a block search over 12370 surfaces (each method its own minimum; Spencer and GLE on the surfaces within 25\,\% of the Janbu minimum), followed by Monte-Carlo optimisation.
+
+\begin{center}\begin{tabular}{lcccl}\toprule
+Method & Published & brink & $\Delta$ & Verdict \\ \midrule
+Bishop simplified & 1.799 & 1.7819 & -0.0171 & \flag \\
+Ordinary/Fellenius & -- & -- & -- & -- \\
+Spencer & 1.803 & 1.9368 & +0.1338 & \flag \\
+GLE (Morgenstern--Price) & 1.804 & 1.9734 & +0.1694 & \flag \\
+Janbu corrected & -- & 1.8343 & -- & -- \\
+Janbu simplified & 1.610 & -- & -- & -- \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
+Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
+\begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
+Method & Vertices \\ \midrule
+Bishop simplified & (10.49, 5.46), (16.46, 3.92), (20.24, 5.79), (23.38, 9.00) \\
+Spencer & (10.49, 5.46), (16.46, 3.92), (20.24, 5.79), (23.38, 9.00) \\
+GLE (Morgenstern--Price) & (10.49, 5.46), (16.46, 3.92), (20.24, 5.79), (23.38, 9.00) \\
+Janbu corrected & (12.00, 5.46), (17.87, 4.26), (19.17, 5.73), (21.69, 9.00) \\
+\bottomrule\end{tabular}\end{center}
+
 
 \section{What was verified, and what was not}
 \begin{itemize}[leftmargin=1.5em]
-\item Not modelled: explicit weak layers.
-\item The engine reports no number rather than an approximation.
+\item The geometry, material strengths and unit weights are the published model's own numbers, not a reconstruction.
+\item Each limit-equilibrium method was searched for its own critical circle over the same trial circles; the published methods are compared above.
+\item The engine's search radius rule is documented but is not Slide's (proprietary) rule, so the located circle can differ slightly from the manual's; the published-critical-circle column of the earlier reports in this series is the check that removes search from the comparison.
 \item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
 \end{itemize}
 

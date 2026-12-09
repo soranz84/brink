@@ -32,6 +32,14 @@
      "gle": "converged",
      "janbu": "converged"
     },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 1 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.0189). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 1 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.0281). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    },
     "n_slices": 25,
     "n_supports": 1,
     "support_application": [
@@ -61,6 +69,14 @@
     "gle": "converged",
     "janbu": "converged"
    },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 1 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.0189). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 1 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.0281). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
    "n_slices": 25,
    "n_supports": 1,
    "support_application": [
@@ -70,5 +86,5 @@
   },
   "interval": null
  },
- "seconds": 0.12263226509094238
+ "seconds": 0.08422732353210449
 }

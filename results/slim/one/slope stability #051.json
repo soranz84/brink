@@ -41,6 +41,9 @@
      "lowe_karafiath": "converged"
     },
     "warnings": {
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 24 of 99 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.336). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ],
      "corps2": [
       "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
      ],
@@ -83,6 +86,9 @@
     "lowe_karafiath": "converged"
    },
    "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 24 of 99 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.336). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
     "corps2": [
      "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
     ],
@@ -96,5 +102,5 @@
   },
   "interval": null
  },
- "seconds": 0.11267447471618652
+ "seconds": 0.10396361351013184
 }

@@ -64,12 +64,12 @@ first is counted in the ledger of this overview.
 \begin{center}\small
 \begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
 \toprule
-Manual & Engine & Status (8 December 2026) \\
+Manual & Engine & Status (9 December 2026) \\
 \midrule
 Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
-  98 problems pass (first batch, 26 November: 22); 221 method comparisons
-  pass (first batch: 47), of 266 with a published value; 109 problems have a
-  readable model file (\#103--\#109 since 8 December); 15 of 283 model files
+  99 problems pass (first batch, 26 November: 22); 222 method comparisons
+  pass (first batch: 47), of 269 with a published value; 109 problems have a
+  readable model file (\#103--\#109 since 8 December); 11 of 283 model files
   are refused (Section~\ref{sec:lacks}).
   Sections~\ref{sec:coverage}--\ref{sec:ledger}. \\
 Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, 7 Dec;
@@ -304,8 +304,9 @@ batch, so it is current; its causes were reviewed one by one.
   paper (Section~\ref{sec:piles}).  Slide's non-circular Auto Refine
   search (5 files) is not documented.  The undrained profile of \#029 (a
   material above its datum) is not described in the help.
-\item \emph{Not started}: weak layers (\#109) and the seepage deck missing
-  from \#071's circular file.
+\item \emph{Not started}: the seepage deck missing from \#071's circular
+  file.  (Weak layers, \#109, are implemented since 9 December 2026,
+  Section~\ref{sec:weak}.)
 \end{itemize}
 
 \section{Capabilities added for this campaign}
@@ -474,12 +475,19 @@ while the published 1.835 matches the circular search (question 45).  The
 owner's solves of the \#108 Master and Cohesion scenarios (Bishop 1.76941,
 1.7867) agree with brink (1.7684, 1.7858; $-0.06$ and $-0.05$\%).  \#104
 (Spencer 1.3732 against 1.360) is not compared: the manual's value comes
-from a non-circular particle-swarm search.  \#105 (anisotropic surface) and
-\#109 (weak layers) are refused; the pile scenarios of \#106 (Ito--Matsui
+from a non-circular particle-swarm search.  \#105 (anisotropic surface) is
+refused; \#109 (weak layers) runs since 9 December 2026
+(Section~\ref{sec:weak}); the pile scenarios of \#106 (Ito--Matsui
 piles) were refused until 9 December 2026 and now run
 (Section~\ref{sec:piles}).  \#107's cohesion scenario cannot be
 compared: the shipped file stores the gabion with $c = 0$ in every scenario
 (question 42).
+The full batch of 9 December 2026 (weak layers, all methods on every
+critical surface of a non-circular search, downward block-search
+projections; 3.3 hours on 8 workers) gives 99 problems and 222 of 269
+comparisons: \#063 Spencer now passes (0.995 against 0.991), \#109 adds
+three comparisons outside the rule (Section~\ref{sec:weak}) and no other
+comparison changed.
 Spencer and GLE on the non-circular
 reinforced walls found surfaces at about half of Bishop until 2 December
 2026: they were concave surfaces made by our optimiser, which the models'
@@ -581,6 +589,60 @@ included.  The worked example in the manual's text (individual bearing
 183.5823\,kN) rounds the helix area to 0.02356\,m$^2$; its table (183.5974)
 and brink use the exact area.
 \input{tables/hand_calc.tex}
+
+\section{Weak layers (\#109)}\label{sec:weak}
+
+A weak layer is a polyline of zero thickness with its own strength; it is
+not a material boundary (Slide2 help, ``Weak Layer'', read 9 December 2026).
+brink implements the documented rules (\texttt{brink/weaklayer.py},
+\texttt{brink.geometry.WeakLayer}):
+\begin{itemize}
+\item a slice base that lies on a layer takes the layer's strength (both ends
+  of the base within round-off of the layer; slice edges where the surface
+  joins or leaves a layer);
+\item a surface that crosses a layer is clipped: walking from the crest end,
+  at the first crossing it follows the layer until the layer meets the
+  original surface again (it resumes there) or reaches the ground (the
+  surface ends there); a layer that ends inside the soil cannot cut the mass
+  ``in its entirety'' and that case has no surface; with several layers the
+  highest is applied last;
+\item Weak Layer Handling: ``Always snap to highest layer'' (all touching
+  layers on) and ``Automatic case generation'' (every on/off combination of
+  the touching layers; a layer that is off neither clips nor gives its
+  strength; the lowest factor of safety is kept).  The heuristic option is
+  not implemented.
+\end{itemize}
+Assumptions not stated in the help: the walking direction, the order of
+several layers and the file code \texttt{weak\_layer\_handling} (0 = always
+snap, 1 = automatic, from the help's default and the newer files; question
+46).  The block search now takes the Multiple Groups of its objects in turn
+(help: each group searched independently, the surfaces divided equally) and
+projects also downwards (\#109's ranges 135--225$^\circ$ and 45 to
+$-45^\circ$; \#072 case 2 unchanged).  Every method is now also evaluated on
+the other methods' critical surfaces of a non-circular search (before, \#109
+Bishop stayed at 3.76 although 1.78 was found by the Janbu optimisation); no
+other comparison changed.  Eight unit tests (\texttt{tests/test\_weak\_layer.py}).
+
+\paragraph{Check on Slide's surfaces.}  The owner's solve of the shipped
+\#109 scenario (Slide~9.019, \texttt{slide\_runs/2026-12-09}) stores all
+5266 surfaces of its block search.  On the 4206 that brink can evaluate,
+brink's Bishop factor of safety is within 0.5\% of Slide's on 48\% and
+within 2\% on 91\% (without the weak strength: median $+27\%$); on Slide's
+critical surface brink gives 1.5207 against 1.51924.  The remaining
+differences are mostly brink 0.5--2\% higher on surfaces with $F>3.7$; on a
+few surfaces along a layer Slide's value matches the gabion's strength, not
+the layer's (question 46c).  983 surfaces are rejected by brink's
+non-circular evaluator as ``no driving mass'' with or without the layers
+(Slide: $F\ge4.3$).
+
+\paragraph{Search result.}  brink's block search gives Bishop 1.7819,
+Spencer 1.9368, GLE 1.9734 (manual 1.799, 1.803, 1.804; Slide~9.019 on the
+shipped file 1.519, 1.724, 1.721).  Slide's minimum is a 32-vertex surface
+under the wall that touches no weak layer, produced by its surface
+optimisation; brink's optimiser moves vertices but does not add them and
+stops higher.  The manual's second set of slope limits (wall toe and slope
+top) is not in the shipped file (question 46b).  \#109 therefore stays
+outside the rule (Bishop $-0.95\%$).
 
 \section{Lateral-pressure piles (\#106)}\label{sec:piles}
 
@@ -759,7 +821,7 @@ slope surface''; adopted; question 35). \\
 \caption{Verification problems passing (ledger verdict, top) and passing
 method comparisons (bottom) against time, from the first archived batch
 (26 November 2026: 22 problems, 47 comparisons) to the current one
-(8 December 2026: 98 problems, 222 comparisons).  Every batch is
+(9 December 2026: 99 problems, 222 comparisons).  Every batch is
 re-evaluated with the current ledger rules and published values
 (\texttt{verification/pass\_history.py}); batches are dated by the date in
 their file name, those of one day spread over the day in run order.  No

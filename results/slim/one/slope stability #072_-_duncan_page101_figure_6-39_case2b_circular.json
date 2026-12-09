@@ -38,7 +38,7 @@
   "attempted": 126,
   "valid": 126,
   "slivers": 0,
-  "seconds": 1.8361566066741943,
+  "seconds": 3.315159797668457,
   "slope_limits": [
    [
     0.0,
@@ -86,6 +86,14 @@
     "spencer": "converged",
     "gle": "converged",
     "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 3 of 9 slice boundaries (smallest ratio of strength to shear 0.90; lambda = -0.23). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 3 of 9 slice boundaries (smallest ratio of strength to shear 0.91; lambda = -0.29). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
    },
    "n_slices": 10,
    "n_supports": 0,
@@ -146,10 +154,18 @@
     "gle": "converged",
     "janbu": "converged"
    },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 3 of 9 slice boundaries (smallest ratio of strength to shear 0.90; lambda = -0.23). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 3 of 9 slice boundaries (smallest ratio of strength to shear 0.91; lambda = -0.29). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
    "n_slices": 10,
    "n_supports": 0,
    "support_force": 0.0
   }
  },
- "seconds": 3.401998519897461
+ "seconds": 5.500439167022705
 }

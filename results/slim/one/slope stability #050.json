@@ -41,6 +41,14 @@
      "gle": "converged",
      "janbu": "converged"
     },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 24 of 24 slice boundaries (smallest ratio of strength to shear 0.71; lambda = -0.584). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 16 of 24 slice boundaries (smallest ratio of strength to shear 0.59; lambda = -0.722). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
+    },
     "n_slices": 25,
     "n_supports": 4,
     "support_application": [
@@ -80,6 +88,14 @@
      "spencer": "converged",
      "gle": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 24 of 24 slice boundaries (smallest ratio of strength to shear 0.80; lambda = -0.48). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 14 of 24 slice boundaries (smallest ratio of strength to shear 0.65; lambda = -0.594). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+     ]
     },
     "n_slices": 25,
     "n_supports": 1,
@@ -122,6 +138,14 @@
     "gle": "converged",
     "janbu": "converged"
    },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 24 of 24 slice boundaries (smallest ratio of strength to shear 0.80; lambda = -0.48). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 14 of 24 slice boundaries (smallest ratio of strength to shear 0.65; lambda = -0.594). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
    "n_slices": 25,
    "n_supports": 1,
    "support_application": [
@@ -130,5 +154,5 @@
    "support_force": 2212.0
   }
  },
- "seconds": 0.18024659156799316
+ "seconds": 0.27551817893981934
 }

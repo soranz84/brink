@@ -16,6 +16,8 @@ silently producing a different mechanism.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from .geometry import Ground, Material, Region, lower_boundary
@@ -278,6 +280,37 @@ def _reverse_curvature(model) -> bool:
     return False
 
 
+def weak_layers(model: SlimModel) -> list:
+    """The model's active weak layers (section ``weak layers``, lines such as
+    ``1 unique_id: {..} vertices: [5,20]  id: 1 mat: soil4 suppress: 0``;
+    read 9 Dec 2026 from #109).  ``suppress: 1`` (help: "exclude a weak
+    layer ... without having to delete it") is left out.  The layer's
+    material must be a Mohr-Coulomb material with constant strength."""
+    from .geometry import Material, WeakLayer
+    out = []
+    for line in model.raw_sections.get("weak layers", []):
+        if not line.strip():
+            continue
+        m = re.search(r"vertices:\s*\[([^\]]*)\]", line)
+        mm = re.search(r"\bmat:\s*(\S+)", line)
+        if not m or not mm:
+            raise UnsupportedModel(f"weak layer line not understood: {line.strip()!r}")
+        if re.search(r"\bsuppress:\s*1\b", line):
+            continue
+        ids = [int(v) for v in m.group(1).replace(",", " ").split()]
+        name = mm.group(1)
+        mat = model.materials.get(name)
+        if mat is None:
+            raise UnsupportedModel(f"weak layer references unknown material {name!r}")
+        if str(mat.raw.get("type", "0")).strip() != "0":
+            raise UnsupportedModel(f"weak layer material {name!r}: strength type "
+                                   f"{mat.raw.get('type')} (only Mohr-Coulomb is implemented)")
+        pts = np.array([model.vertices[i] for i in ids], dtype=float)
+        out.append(WeakLayer(pts, Material(name=name, gamma=mat.gamma, c=mat.c, phi=mat.phi),
+                             name=name))
+    return out
+
+
 def build_ground(model: SlimModel, *, gamma_w: float | None = None,
                  allow_drawdown: bool = False) -> Ground:
     """Assemble a :class:`Ground` from the parsed Slide model."""
@@ -397,6 +430,7 @@ def build_ground(model: SlimModel, *, gamma_w: float | None = None,
         pore_grid=_pore_grid(model, gw),
         bottom=lower_boundary(np.array([model.vertices[i] for i in model.exterior], dtype=float)),
         reverse_curvature=_reverse_curvature(model),
+        weak_layers=weak_layers(model),
     )
     # The model states its failure direction explicitly; that statement wins
     # over the geometric guess (steepest ground segment), which picks the wrong

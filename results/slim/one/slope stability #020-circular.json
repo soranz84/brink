@@ -34,7 +34,7 @@
   "attempted": 1295,
   "valid": 1295,
   "slivers": 0,
-  "seconds": 57.43964338302612,
+  "seconds": 72.44277453422546,
   "slope_limits": [
    [
     0.0,
@@ -105,7 +105,12 @@
    "janbu_simpl": 0.9951678708497759,
    "n_slices": 30,
    "n_supports": 0,
-   "support_force": 0.0
+   "support_force": 0.0,
+   "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 6 of 29 slice boundaries (smallest ratio of strength to shear 0.87; lambda = -0.522). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   }
   },
   "critical_by_method": {
    "bishop": {
@@ -206,8 +211,13 @@
    "janbu_simpl": 1.0100454915720407,
    "n_slices": 30,
    "n_supports": 0,
-   "support_force": 0.0
+   "support_force": 0.0,
+   "warnings": {
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 6 of 29 slice boundaries (smallest ratio of strength to shear 0.87; lambda = -0.522). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   }
   }
  },
- "seconds": 103.89862155914307
+ "seconds": 125.81221675872803
 }

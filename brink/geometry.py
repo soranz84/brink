@@ -129,6 +129,48 @@ def _point_segment_dist(px, py, ax, ay, bx, by):
     return np.hypot(px - (ax + t * abx), py - (ay + t * aby))
 
 
+#: Distance (relative to the model width) within which a slice base counts as
+#: lying on a weak layer: round-off only
+WEAK_LAYER_TOL = 1e-7
+
+
+@dataclass
+class WeakLayer:
+    """A zero-thickness weak layer: a polyline with its own strength.
+
+    Slide2 help, "Weak Layer" (read 9 Dec 2026): "A Weak Layer boundary is an
+    independent modelling entity and is not considered part of the model
+    boundary geometry.  It does NOT get intersected with other boundary
+    types, and cannot be used to define material regions.  It is only used
+    for the specific purpose of defining a boundary which has strength
+    properties."  A slice whose base lies on the layer takes the layer's
+    strength (:meth:`Ground.weak_layer_index`); the clipping of slip surfaces
+    to the layers is :func:`brink.weaklayer.clip`.
+    """
+
+    points: np.ndarray       # (n, 2) polyline, n >= 2, in the order given
+    material: Material
+    name: str = ""
+
+    def __post_init__(self) -> None:
+        self.points = np.asarray(self.points, dtype=float)
+        if self.points.ndim != 2 or self.points.shape[0] < 2 or self.points.shape[1] != 2:
+            raise ValueError("a weak layer needs a polyline of at least two (x, y) points")
+        m = self.material
+        if m.cu_rate != 0.0 or m.power_curve is not None:
+            raise ValueError(f"weak layer {self.name!r}: only a Mohr-Coulomb material "
+                             "with constant c is implemented")
+
+    def distance(self, px: np.ndarray, py: np.ndarray) -> np.ndarray:
+        """Distance of points to the layer polyline."""
+        P = self.points
+        d = np.full(np.shape(px), np.inf)
+        for k in range(len(P) - 1):
+            d = np.minimum(d, _point_segment_dist(px, py, P[k, 0], P[k, 1],
+                                                  P[k + 1, 0], P[k + 1, 1]))
+        return d
+
+
 # --------------------------------------------------------------------------
 # Ground profile and stratigraphy
 # --------------------------------------------------------------------------
@@ -188,6 +230,9 @@ class Ground:
     #: stage after drawdown keeps the model's (initial) Water Table here while
     #: ``phreatic`` is the drawdown line (30 Nov 2026).
     weight_table: np.ndarray | None = None
+    #: Weak layers (:class:`WeakLayer`), in the model's order; None or empty:
+    #: none (9 Dec 2026)
+    weak_layers: list | None = None
 
     def __post_init__(self) -> None:
         self.surface = np.asarray(self.surface, dtype=float)
@@ -420,6 +465,33 @@ class Ground:
                 raise ValueError(
                     f"cohesion profile of material {m.name!r} gives c < 0")
         return c * self.mult_c, tphi[idx] * self.mult_tanphi
+
+    def weak_layer_index(self, xa, ya, xb, yb, active=None) -> np.ndarray:
+        """Index of the weak layer each slice base (chord from (xa, ya) to
+        (xb, yb)) lies on, -1 for none.
+
+        A base lies on a layer when both its ends are within
+        ``WEAK_LAYER_TOL`` (relative to the model width) of the layer
+        polyline.  The help says only that "failure surfaces which coincide
+        with a weak layer will use the strength parameters assigned to the
+        weak layer"; the tolerance is this project's (round-off only).  If a
+        base lies on several layers (overlapping layers), the first in the
+        model's order wins.  ``active``: indices of the layers switched on
+        (a case of automatic case generation, :mod:`brink.weaklayer`); None:
+        all.
+        """
+        xa = np.atleast_1d(np.asarray(xa, float))
+        out = np.full(xa.shape, -1, dtype=int)
+        if not self.weak_layers:
+            return out
+        tol = WEAK_LAYER_TOL * max(1.0, float(np.ptp(self.surface[:, 0])))
+        ya, xb, yb = (np.atleast_1d(np.asarray(v, float)) for v in (ya, xb, yb))
+        for k, wl in enumerate(self.weak_layers):
+            if active is not None and k not in active:
+                continue
+            on = (wl.distance(xa, ya) <= tol) & (wl.distance(xb, yb) <= tol)
+            out[(out < 0) & on] = k
+        return out
 
     def envelope_at(self, x: np.ndarray, y: np.ndarray) -> np.ndarray | None:
         """(n, 4) power-curve parameters (a, b, c, d) per point, NaN rows for

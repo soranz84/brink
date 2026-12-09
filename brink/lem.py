@@ -35,7 +35,7 @@ import numpy as np
 
 from . import _kernels
 from scipy.optimize import brentq
-from .geometry import Circle, Ground, PolylineSurface, circle_ground_interval
+from .geometry import WEAK_LAYER_TOL, Circle, Ground, PolylineSurface, circle_ground_interval
 #: Below this value a "converged" factor of safety is the trivial root F = 0 of
 #: the Bishop / Janbu fixed-point iteration, onto which the iteration can
 #: collapse for a cohesionless mass; it is reported as not converged (nan).
@@ -1021,6 +1021,14 @@ def build_slices(
             # polyline) must not force an edge at every sample point
             kink = np.concatenate([[False], np.abs(np.diff(ang)) > 0.5, [False]])
             vx = [float(v) for v, k in zip(P[:, 0], kink) if k and x0 + 1e-9 < v < x1 - 1e-9]
+            if getattr(ground, "weak_layers", None):
+                # where the surface joins or leaves a weak layer, also without
+                # a kink, so that no base is partly on the layer (9 Dec 2026)
+                on = np.zeros(len(P), bool)
+                for wl in ground.weak_layers:
+                    on |= wl.distance(P[:, 0], P[:, 1]) <= WEAK_LAYER_TOL * max(
+                        1.0, float(np.ptp(ground.surface[:, 0])))
+                vx += [float(v) for v in P[on, 0] if x0 + 1e-9 < v < x1 - 1e-9]
             brk = sorted(set(brk) | set(vx))
         edges = _edges_with_breaks(x0, x1, n_slices, brk)
     else:
@@ -1084,6 +1092,23 @@ def build_slices(
         # (Slide2 help, Add Water Table / Add Piezometric Line)
         return None
     cohesion, tan_phi = ground.strength_at(x_mid, y_base)
+    if getattr(ground, "weak_layers", None):
+        # bases lying on a weak layer take its strength (Slide2 help, Weak
+        # Layer: "Failure surfaces which coincide with a weak layer will use
+        # the strength parameters assigned to the weak layer"; 9 Dec 2026)
+        xl_b, xr_b = x_mid - 0.5 * b, x_mid + 0.5 * b
+        wi = ground.weak_layer_index(xl_b, circle.y_lower(xl_b), xr_b, circle.y_lower(xr_b),
+                                     active=getattr(circle, "weak_active", None))
+        if np.any(wi >= 0):
+            cohesion = np.array(cohesion, float, copy=True)
+            tan_phi = np.array(tan_phi, float, copy=True)
+            for k in np.unique(wi[wi >= 0]):
+                m_ = ground.weak_layers[int(k)].material
+                cohesion[wi == k] = m_.c * ground.mult_c
+                tan_phi[wi == k] = m_.tan_phi * ground.mult_tanphi
+            if envelope is not None:
+                envelope = np.array(envelope, float, copy=True)
+                envelope[wi >= 0] = np.nan
     if hasattr(ground, "suction_cohesion_at") and getattr(ground, "pore_grid", None) is not None:
         # unsaturated strength (Material.phi_b; 8 Dec 2026): suction from a
         # seepage solution adds (u_a - u_w) tan(phi_b) to the base cohesion

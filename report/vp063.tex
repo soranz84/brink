@@ -19,7 +19,7 @@
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#63.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#063.slim} and analysed independently.
-Spencer gives 0.9963 against 0.991.
+Spencer gives 0.9950 against 0.991.
 \end{abstract}
 
 \section{The problem as published}
@@ -53,7 +53,7 @@ The critical non-circular surface of each method was located by a path search ov
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
 Bishop simplified & -- & 0.9975 & -- & -- \\
 Ordinary/Fellenius & -- & -- & -- & -- \\
-Spencer & 0.991 & 0.9963 & +0.0053 & \flag \\
+Spencer & 0.991 & 0.9950 & +0.0040 & \pass \\
 GLE (Morgenstern--Price) & -- & 0.9939 & -- & -- \\
 Janbu corrected & -- & 0.9970 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
@@ -64,7 +64,7 @@ Each method's value is that method's own minimum over the search.  Critical non-
 \begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
 Method & Vertices \\ \midrule
 Bishop simplified & (35.60, 27.80), (47.44, 28.35), (56.81, 28.76), (66.65, 29.71), (79.02, 29.91), (89.28, 32.28), (97.97, 35.97), (107.70, 42.56), (113.71, 50.04), (118.19, 55.00) \\
-Spencer & (35.60, 27.80), (46.23, 28.28), (60.60, 29.29), (66.99, 30.11), (79.27, 31.56), (92.59, 35.24), (98.85, 37.92), (106.93, 42.55), (114.74, 50.93), (118.12, 55.00) \\
+Spencer & (35.60, 27.80), (46.77, 28.31), (56.50, 28.75), (66.59, 30.16), (78.22, 31.61), (89.30, 34.05), (97.94, 37.03), (107.77, 42.58), (114.12, 50.29), (117.34, 55.00) \\
 GLE (Morgenstern--Price) & (35.60, 27.80), (46.77, 28.31), (56.50, 28.75), (66.59, 30.16), (78.22, 31.61), (89.30, 34.05), (97.94, 37.03), (107.77, 42.58), (114.12, 50.29), (117.34, 55.00) \\
 Janbu corrected & (35.60, 27.80), (46.07, 28.28), (55.85, 28.73), (66.66, 29.41), (78.66, 29.77), (87.44, 31.98), (101.76, 38.04), (107.97, 42.57), (115.55, 51.94), (118.78, 55.00) \\
 \bottomrule\end{tabular}\end{center}

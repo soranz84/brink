@@ -152,8 +152,14 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
     # envelope.  Until 8 Dec 2026 a non-General value was refused as a
     # non-Mohr-Coulomb strength (#102_2, #102_3: Silt); it now only matters
     # for the seepage solution (brink.fepore warns about the Simple function).
+    # Weak layers (9 Dec 2026; brink.weaklayer) with the block and path
+    # searches.  Refused: circular surfaces (clipping a circle is not
+    # implemented), other non-circular searches, and an unknown handling code.
     if [l for l in model.raw_sections.get("weak layers", []) if l.strip()]:
-        reasons.append("weak_layers")
+        if noncircular_search_kind(model) not in ("block", "path"):
+            reasons.append("weak_layers_without_block_or_path_search")
+        if weak_layer_handling(model) not in ("snap", "automatic"):
+            reasons.append("weak_layer_handling")
     if [l for l in model.raw_sections.get("anisotropic surfaces", []) if l.strip()]:
         reasons.append("anisotropic_strength")
     # Pile failure modes: ``pile_failure`` 0 = shear, 1 = Ito & Matsui (#106,
@@ -300,23 +306,35 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     GLE on those within MP_SCREEN of the Janbu minimum; each method keeps its
     own minimum (as the grid search does)."""
     from brink.lem import surface_ground_interval
+    from brink.weaklayer import cases as weak_cases
     rng = np.random.default_rng(NC_SEED)
     lims = limit_ranges(model)
     n_target = n_target or bspec.samples
+    handling = weak_layer_handling(model)
     recs = []
     tries = 0
-    while len(recs) < n_target and tries < 20 * n_target:
+    n_ok = 0            # trial surfaces with at least one valid case
+    while n_ok < n_target and tries < 20 * n_target:
         tries += 1
-        surf = generate(ground, bspec, lims, rng)
-        if surf is None:
+        surf0 = generate(ground, bspec, lims, rng)
+        if surf0 is None:
             continue
-        iv = surface_ground_interval(ground, surf)
-        if iv is None:
-            continue
-        v = evaluate(surf, iv, methods=("janbu",))
-        if not v or v.get("janbu") is None or not np.isfinite(v["janbu"]) or v["janbu"] <= 0:
-            continue
-        recs.append((surf, iv, v))
+        # weak layers (9 Dec 2026, brink.weaklayer): every case of the trial
+        # surface is a record; the search minimum is then the minimum over
+        # the cases, as automatic case generation records it
+        any_ok = False
+        for surf in weak_cases(surf0, ground, handling):
+            if lims and not _within_limits(surf, lims):
+                continue
+            iv = surface_ground_interval(ground, surf)
+            if iv is None:
+                continue
+            v = evaluate(surf, iv, methods=("janbu",))
+            if not v or v.get("janbu") is None or not np.isfinite(v["janbu"]) or v["janbu"] <= 0:
+                continue
+            recs.append((surf, iv, v))
+            any_ok = True
+        n_ok += any_ok
     if not recs:
         out.update(status="no_valid_surface", reasons=[f"{search_name}_search_no_valid_surface"])
         return out
@@ -342,8 +360,26 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
         # to 69 deg in #087-2..#094-2, where the search is Convex Surfaces Only)
         cmax = optimize_concave_limit(model, bool(getattr(bspec, "convex", False)))
 
-        def fs_for(m_):
+        def as_case(sf, act):
+            # an optimised surface keeps the on/off states of its case and is
+            # clipped by its active layers again (help, Weak Layer: optimisation
+            # "while maintaining constant the states of the weak layers")
+            if act is None or not getattr(ground, "weak_layers", None):
+                return sf
+            from brink.weaklayer import clip
+            from brink.geometry import PolylineSurface
+            Q = clip(sf.points, ground, list(act))
+            if Q is None:
+                return None
+            s_ = PolylineSurface(Q)
+            s_.weak_active = act
+            return s_
+
+        def fs_for(m_, act=None):
             def fs(sf):
+                sf = as_case(sf, act)
+                if sf is None:
+                    return None
                 P = sf.points
                 if cmax is not None and max_concave_angle(P) > cmax + 1e-9:
                     return None
@@ -372,15 +408,34 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
             for st in starts:
                 P = st.points
                 step0 = 0.5 * float(np.max(np.hypot(*np.diff(P, axis=0).T)))
-                s2, f2 = optimize_surface(st, fs_for(m_), rng_m, step0, ground=ground)
+                act = getattr(st, "weak_active", None)
+                s2, f2 = optimize_surface(st, fs_for(m_, act), rng_m, step0, ground=ground)
                 if f2 is not None and f2 < vals[m_]:
-                    vals[m_], crit[m_] = f2, s2
+                    vals[m_], crit[m_] = f2, as_case(s2, act)
+    # every method on every method's critical surface (9 Dec 2026): a method
+    # keeps the lowest of them.  Slide evaluates all methods on every
+    # surface; here the screen and the per-method optimisation could leave a
+    # method on a worse surface than another method found (#109: Bishop
+    # 3.76 on its own surface, 1.79 on Janbu's optimised one).
+    for c in list({id(c): c for c in crit.values()}.values()):
+        iv_ = surface_ground_interval(ground, c)
+        if iv_ is None:
+            continue
+        v_ = evaluate(c, iv_) or {}
+        for m_ in list(vals):
+            f_ = v_.get(m_)
+            if f_ is not None and np.isfinite(f_) and f_ > 0 and f_ < vals[m_]:
+                vals[m_], crit[m_] = f_, c
     lead = crit.get("spencer", crit["janbu"])
     out.update(
         status="ok", search=search_name,
         best={"surface": lead.points.tolist(), "values": dict(vals),
-              "critical_by_method": {m_: {"surface": c.points.tolist(), "F": vals[m_]}
+              "critical_by_method": {m_: {"surface": c.points.tolist(), "F": vals[m_],
+                                          **({"weak_layers_on": list(c.weak_active)}
+                                             if getattr(c, "weak_active", None) is not None else {})}
                                      for m_, c in crit.items()}},
+        **({"weak_layers": {"n": len(ground.weak_layers), "handling": handling}}
+           if getattr(ground, "weak_layers", None) else {}),
         grid={"search": search_name, "surfaces": len(recs), "attempted": tries,
               "mp_screen": MP_SCREEN, "mp_surfaces": len(cand),
               "samples": n_target, "optimize_in_model": bspec.optimize,
@@ -388,6 +443,21 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
               "optimize_max_concave_deg": cmax})
     out["seconds"] = time.time() - t0
     return out
+
+
+def weak_layer_handling(model) -> str:
+    """Slide's Weak Layer Handling (``weak_layer_handling``): 0 = Always snap
+    to highest layer, 1 = Automatic case generation (assumed from the help's
+    default and the newer files; brink.weaklayer)."""
+    v = _doc_key(model, "weak_layer_handling")
+    return {"0": "snap", "1": "automatic", None: "snap"}.get(v, f"code {v}")
+
+
+def _within_limits(surf, lims) -> bool:
+    """The ends of a (clipped) surface within the slope limits."""
+    from brink.gridsearch import within_slope_limits
+    P = surf.points
+    return within_slope_limits((P[0, 0], P[-1, 0]), lims)
 
 
 def limit_ranges(model) -> tuple:

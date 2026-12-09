@@ -62,7 +62,7 @@ Janbu simplified & -- & -- & -- & -- \\
 
 \noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
 The governing surface is the specified non-circular surface with 4 points, evaluated with 25 slices.
-
+\noindent\textit{Solver status.}  Spencer converged with a warning: interslice shear exceeds the boundary strength mobilised at F on 24 of 24 slice boundaries (smallest ratio of strength to shear 0.80; lambda = -0.48). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface.  Gle converged with a warning: interslice shear exceeds the boundary strength mobilised at F on 14 of 24 slice boundaries (smallest ratio of strength to shear 0.65; lambda = -0.594). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface.
 
 \section{What was verified, and what was not}
 \begin{itemize}[leftmargin=1.5em]

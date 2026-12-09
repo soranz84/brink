@@ -21,7 +21,7 @@
   "attempted": 5000,
   "valid": 1594,
   "slivers": 0,
-  "seconds": 34.06923699378967,
+  "seconds": 44.09053063392639,
   "slope_limits": [
    [
     0.0,
@@ -96,7 +96,15 @@
    "janbu": 1.4439146146058601,
    "n_slices": 25,
    "n_supports": 0,
-   "support_force": 0.0
+   "support_force": 0.0,
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 22 of 24 slice boundaries (smallest ratio of strength to shear 1.00; lambda = -0.402). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 10 of 24 slice boundaries (smallest ratio of strength to shear 0.83; lambda = -0.481). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   }
   },
   "critical_by_method": {
    "bishop": {
@@ -187,8 +195,16 @@
    "janbu": 1.4439146146058601,
    "n_slices": 25,
    "n_supports": 0,
-   "support_force": 0.0
+   "support_force": 0.0,
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 22 of 24 slice boundaries (smallest ratio of strength to shear 1.00; lambda = -0.402). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 10 of 24 slice boundaries (smallest ratio of strength to shear 0.83; lambda = -0.481). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   }
   }
  },
- "seconds": 56.91684913635254
+ "seconds": 70.12381887435913
 }

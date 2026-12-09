@@ -85,6 +85,8 @@ REASON_TEXT = {
     "fe_seepage_no_deck": "pore pressures from a finite-element seepage analysis whose mesh is not in the file",
     "non_mohr_coulomb_strength": "a non-Mohr--Coulomb strength envelope (power curve, SHANSEP, Hoek--Brown)",
     "weak_layers": "explicit weak layers",
+    "weak_layers_without_block_or_path_search": "weak layers with a search other than the block or path search",
+    "weak_layer_handling": "a Weak Layer Handling option that brink does not implement",
     "pile_lateral_pressure": "a pile failure mode or force location code that brink does not read",
     "anisotropic_strength": "anisotropic strength",
     "ponded_water": "the load of water standing above the ground surface (reservoir or ponding)",

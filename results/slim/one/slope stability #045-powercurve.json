@@ -26,7 +26,7 @@
   "attempted": 18227,
   "valid": 16462,
   "slivers": 1696,
-  "seconds": 216.2044813632965,
+  "seconds": 225.94914174079895,
   "slope_limits": [
    [
     0.0,
@@ -62,6 +62,14 @@
     "gle": "converged",
     "janbu_simpl": "converged",
     "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.23). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.28). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
    },
    "n_slices": 30,
    "n_supports": 0,
@@ -132,10 +140,18 @@
     "janbu_simpl": "converged",
     "janbu": "converged"
    },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.23). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.28). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
    "n_slices": 30,
    "n_supports": 0,
    "support_force": 0.0
   }
  },
- "seconds": 1678.9849512577057
+ "seconds": 1768.1917562484741
 }

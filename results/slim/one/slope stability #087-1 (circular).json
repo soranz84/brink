@@ -61,6 +61,11 @@
     "gle": "converged",
     "janbu": "converged"
    },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.92). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
    "n_slices": 25,
    "n_supports": 14,
    "support_application": [
@@ -123,6 +128,11 @@
     "gle": "not_converged",
     "janbu": "converged"
    },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.92). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+    ]
+   },
    "n_slices": 25,
    "n_supports": 14,
    "support_application": [
@@ -131,5 +141,5 @@
    "support_force": 140.0
   }
  },
- "seconds": 193.1609969139099
+ "seconds": 344.5175039768219
 }

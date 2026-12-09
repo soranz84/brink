@@ -55,7 +55,8 @@
    },
    "warnings": {
     "spencer": [
-     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -154.3 kN/m)"
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -154.3 kN/m)",
+     "interslice shear exceeds the boundary strength mobilised at F on 2 of 24 slice boundaries (smallest ratio of strength to shear 0.85; lambda = -0.0191). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
     ]
    },
    "n_slices": 25,
@@ -119,7 +120,8 @@
    },
    "warnings": {
     "spencer": [
-     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -154.3 kN/m)"
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -154.3 kN/m)",
+     "interslice shear exceeds the boundary strength mobilised at F on 2 of 24 slice boundaries (smallest ratio of strength to shear 0.85; lambda = -0.0191). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
     ]
    },
    "n_slices": 25,
@@ -127,5 +129,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 59.15650725364685
+ "seconds": 75.39605855941772
 }

@@ -41,20 +41,32 @@ def batch_evaluator(slim_path: str):
         captured["ground"], captured["evaluator"] = ground, evaluator
         raise _Stop
 
+    def fake_noncircular(out, model, ground, evaluate, *a, **kw):
+        # non-circular searches (10 Dec 2026, particle swarm #104/#105): the
+        # full evaluate is passed directly
+        captured["ground"], captured["full"] = ground, evaluate
+        raise _Stop
+
     import brink.autorefine as ar
     import brink.slopesearch as ss
     real, real_ar, real_ss = brink.grid_search, ar.auto_refine, ss.slope_search
+    real_nc = rsb._noncircular_search
     brink.grid_search = fake_grid_search
     ar.auto_refine = fake_auto_refine
     ss.slope_search = fake_slope_search
+    rsb._noncircular_search = fake_noncircular
     try:
         rsb.analyse(slim_path)
     except _Stop:
         pass
     finally:
         brink.grid_search, ar.auto_refine, ss.slope_search = real, real_ar, real_ss
+        rsb._noncircular_search = real_nc
+    if "full" in captured:
+        fn = captured["full"]
+        return captured["ground"], (lambda c, iv=None: fn(c, iv))
     if "evaluator" not in captured:
-        raise RuntimeError("the model does not reach the grid search; cannot capture its evaluator")
+        raise RuntimeError("the model does not reach a search; cannot capture its evaluator")
     # the grid search gets `lambda c, iv: evaluate(c, iv, methods=cheap)`; the
     # full evaluate (all methods) is the function in that lambda's closure
     for cell in captured["evaluator"].__closure__ or ():

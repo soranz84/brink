@@ -247,11 +247,12 @@ def _doc_key(model, key: str) -> str | None:
 
 def noncircular_search_kind(model) -> str | None:
     """Non-circular search method of a non-circular model (file key
-    ``search``: 0 block, 1 path, 5 auto refine; consistent with the manual
-    for #7, #9 (block) and #18, #19, #41, #46, #63 (path))."""
+    ``search``: 0 block, 1 path, 5 auto refine, 6 particle swarm; consistent
+    with the manual for #7, #9 (block), #18, #19, #41, #46, #63 (path) and
+    #104, #105 (particle swarm, the only files with code 6))."""
     if surface_mode(model) != 1:
         return None
-    return {"0": "block", "1": "path", "5": "autorefine"}.get(_doc_key(model, "search"))
+    return {"0": "block", "1": "path", "5": "autorefine", "6": "pso"}.get(_doc_key(model, "search"))
 
 
 def surface_mode(model) -> int | None:
@@ -309,6 +310,13 @@ def max_slice_height(ground, circle, sl) -> float:
 #: (brink.pathsearch.refine_surface; 0 = off, the behaviour until 9 Dec 2026)
 REFINE_ROUNDS = 3
 
+#: methods that drive a particle swarm of their own (brink.pso; Janbu's swarm
+#: always runs and supplies the screened surfaces).  Tried on #105 on 10 Dec
+#: 2026 with ("janbu", "bishop", "spencer", "gle"): 3x the time, Bishop
+#: 0.9864 -> 0.9829, GLE 1.0401 -> 1.0324, Spencer 1.0976 -> 1.1084
+#: (published 0.976, 1.015, 1.084): no consistent gain, so off
+SWARM_METHODS = ("janbu",)
+
 #: seed of the non-circular searches (reproducible; not Slide's sequence)
 NC_SEED = 20261129
 #: fixed sub-stream of the surface optimiser per method (independent of which
@@ -317,10 +325,12 @@ NC_OPT_STREAM = {"janbu": 1, "spencer": 2, "gle": 3, "bishop": 4, "fellenius": 5
 
 
 def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
-                        n_target=None, search_name="block"):
+                        n_target=None, search_name="block", swarm=False):
     """Run a non-circular search: generate surfaces, Janbu on each, Spencer and
     GLE on those within MP_SCREEN of the Janbu minimum; each method keeps its
-    own minimum (as the grid search does)."""
+    own minimum (as the grid search does).  ``swarm``: the surfaces are the
+    personal bests of a particle swarm driven by Janbu simplified
+    (brink.pso, 10 Dec 2026) instead of ``generate``."""
     from brink.lem import surface_ground_interval
     from brink.weaklayer import cases as weak_cases
     rng = np.random.default_rng(NC_SEED)
@@ -330,6 +340,36 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     recs = []
     tries = 0
     n_ok = 0            # trial surfaces with at least one valid case
+    swarm_stats = None
+    swarm_best = {}
+    if swarm:
+        from brink.pso import pso_search
+
+        def fs_of(m_):
+            def fs(sf):
+                iv_ = surface_ground_interval(ground, sf)
+                if iv_ is None:
+                    return None
+                return (evaluate(sf, iv_, methods=(m_,)) or {}).get(m_)
+            return fs
+        found, swarm_stats = pso_search(fs_of("janbu"), ground, bspec, lims, rng)
+        # a swarm of its own for each further method (SWARM_METHODS): each
+        # method keeps its own minimum, and on #105 the Janbu-driven swarm
+        # left Bishop and Spencer about 1% above surfaces that exist
+        for m_ in SWARM_METHODS:
+            if m_ == "janbu":
+                continue
+            f_m, _ = pso_search(fs_of(m_), ground, bspec, lims,
+                                np.random.default_rng([NC_SEED, NC_OPT_STREAM[m_], 7]))
+            if f_m:
+                swarm_best[m_] = f_m[0]
+        for sf, _ in found:
+            iv = surface_ground_interval(ground, sf)
+            v = evaluate(sf, iv, methods=("janbu",))
+            if v and v.get("janbu") is not None and np.isfinite(v["janbu"]) and v["janbu"] > 0:
+                recs.append((sf, iv, v))
+        tries = n_ok = swarm_stats["evaluations"]
+        n_target = 0
     while n_ok < n_target and tries < 20 * n_target:
         tries += 1
         surf0 = generate(ground, bspec, lims, rng)
@@ -365,6 +405,9 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
             f_ = v.get(m_)
             if f_ is not None and np.isfinite(f_) and f_ > 0 and (m_ not in vals or f_ < vals[m_]):
                 vals[m_], crit[m_] = f_, surf
+    for m_, (sf, f_) in swarm_best.items():
+        if m_ not in vals or f_ < vals[m_]:
+            vals[m_], crit[m_] = f_, sf
     # Monte-Carlo optimisation of each method's critical surface (Slide2 help,
     # Optimize Surfaces) when the model's search asks for it
     cmax = None
@@ -467,7 +510,13 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
               "samples": n_target, "optimize_in_model": bspec.optimize,
               "convex_only": bool(getattr(bspec, "convex", False)),
               "optimize_max_concave_deg": cmax,
-              "vertex_refine_rounds": REFINE_ROUNDS if getattr(bspec, "optimize", False) else 0})
+              "vertex_refine_rounds": REFINE_ROUNDS if getattr(bspec, "optimize", False) else 0,
+              **({"swarm": {"particles": bspec.n_particles, "vertices": bspec.n_vertices,
+                            "max_iterations": bspec.max_iter, "initial": bspec.n_init,
+                            "unimodal": bspec.unimodal, "iterations": swarm_stats["iterations"],
+                            "evaluations": swarm_stats["evaluations"],
+                            "best_after_swarm": swarm_stats["best_history"][-1]}}
+                 if swarm_stats else {})})
     out["seconds"] = time.time() - t0
     return out
 
@@ -1129,6 +1178,14 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
                                    lambda g_, sp_, lim_, rng_: generate_path(g_, sp_, lim_, rng_),
                                    search_name="path")
 
+    # ---- non-circular particle swarm search (10 Dec 2026; brink/pso.py).
+    # Until 10 Dec 2026 these models (#104, #105) ran the circular grid they
+    # also keep, and their published values were marked "other surface type".
+    if noncircular_search_kind(model) == "pso" and not polylines:
+        from brink.pso import read_pso_search
+        return _noncircular_search(out, model, ground, evaluate, t0, read_pso_search(model),
+                                   None, search_name="particle swarm", swarm=True)
+
     # ---- specified circle(s): no search
     if model.specified_circles:
         cases = []
@@ -1386,7 +1443,10 @@ def main() -> None:
     files = list_models(args.dir)
     if args.only:
         want = {s.strip() for s in args.only.split(",") if s.strip()}
-        files = [f for f in files if any(f"#{w}" in f for w in want)]
+        # "7" and "007" both select #007 (until 10 Dec 2026 only the padded
+        # form matched, and an unpadded list silently selected nothing)
+        pat = re.compile(r"#0*(%s)(?!\d)" % "|".join(str(int(w)) for w in want if w.isdigit()))
+        files = [f for f in files if pat.search(f)]
     if args.limit:
         files = files[: args.limit]
     OUT.mkdir(parents=True, exist_ok=True)

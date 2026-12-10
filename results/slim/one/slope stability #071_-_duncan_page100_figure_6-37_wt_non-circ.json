@@ -276,7 +276,7 @@
  "grid": {
   "search": "path",
   "surfaces": 5000,
-  "attempted": 8527,
+  "attempted": 8525,
   "mp_screen": 0.25,
   "mp_surfaces": 499,
   "samples": 5000,
@@ -285,5 +285,5 @@
   "optimize_max_concave_deg": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 97.64733219146729
+ "seconds": 110.08137679100037
 }

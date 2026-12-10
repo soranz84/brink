@@ -67,8 +67,8 @@ first is counted in the ledger of this overview.
 Manual & Engine & Status (10 December 2026) \\
 \midrule
 Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
-  99 problems pass (first batch, 26 November: 22); 222 method comparisons
-  pass (first batch: 47), of 269 with a published value; 109 problems have a
+  100 problems pass (first batch, 26 November: 22); 223 method comparisons
+  pass (first batch: 47), of 273 with a published value; 109 problems have a
   readable model file (\#103--\#109 since 8 December); 9 of 283 model files
   are refused (Section~\ref{sec:lacks}).
   Sections~\ref{sec:coverage}--\ref{sec:ledger}. \\
@@ -480,9 +480,10 @@ while the published 1.835 matches the circular search (question 45).  The
 owner's solves of the \#108 Master and Cohesion scenarios (Bishop 1.76941,
 1.7867) agree with brink (1.7684, 1.7858; $-0.06$ and $-0.05$\%).  \#104
 (Spencer 1.3732 against 1.360) is not compared: the manual's value comes
-from a non-circular particle-swarm search.  \#105 (anisotropic surface) was
-refused until 10 December 2026 and now runs (circular search,
-Section~\ref{sec:aniso}); \#109 (weak layers) runs since 9 December 2026
+from a non-circular particle-swarm search (since 10 December 2026 brink has
+one and \#104 passes, Section~\ref{sec:pso}).  \#105 (anisotropic
+surface) was refused until 10 December 2026 and now runs
+(Section~\ref{sec:aniso}); \#109 (weak layers) runs since 9 December 2026
 (Section~\ref{sec:weak}); the pile scenarios of \#106 (Ito--Matsui
 piles) were refused until 9 December 2026 and now run
 (Section~\ref{sec:piles}).  \#107's cohesion scenario cannot be
@@ -500,7 +501,12 @@ changed: the three of \#109 (Section~\ref{sec:weak}) and four that pass
 before and after and moved closer to the published values (\#018 Spencer
 1.0136 to 1.0089, published 1.010; \#019 Spencer 1.4028 to 1.3979, 1.398;
 \#041 Bishop 1.6592 to 1.6569, 1.656; \#063 Spencer 0.9950 to 0.9931,
-0.991).
+0.991).  The second batch of 10 December 2026 (particle swarm search for
+\#104 and \#105, a slice edge at every vertex of a non-circular surface;
+the 54 problems with non-circular files rerun, 1.5 hours on 8 workers)
+gives 100 problems and 223 of 273: \#104 Spencer passes (1.3574 against
+1.360) and \#105's three comparisons fail (Section~\ref{sec:pso}); the
+other non-circular values moved by at most 0.0005.
 Spencer and GLE on the non-circular
 reinforced walls found surfaces at about half of Bishop until 2 December
 2026: they were concave surfaces made by our optimiser, which the models'
@@ -680,13 +686,64 @@ adopted by the project owner as an observed rule, 10 December 2026).
 
 \paragraph{Check on Slide's surfaces.}  On 174 random surfaces of the
 owner's solve (Slide~9.019) brink's factor of safety is within 0.5\% of
-Slide's on all.  On Slide's critical surfaces brink gives 0.98741 against
-0.97477 (UMO) and 0.97889 against 0.968038 (MMO); the remaining 1\% comes
-from slicing near a material boundary and a surface vertex.  The manual's
-values come from a particle-swarm search (search code~6), which brink does
-not have; \#105 is analysed with its circular grid and marked ``other
-surface type'' in the ledger.  Five unit tests
-(\texttt{tests/test\_aniso\_linear.py}).
+Slide's on all.  On Slide's critical surfaces brink gave 0.98741 against
+0.97477 (UMO) and 0.97889 against 0.968038 (MMO).  With Slide's slice edges
+brink gives exactly 0.97477 and 0.96804 (slice weights equal to
+round-off): the difference was the slicing.  Slide cuts a slice edge at
+every vertex of the surface; brink cut only at kinks above $0.5^\circ$, so
+a base could span a vertex; with this strength model a base's averaged
+angle changes its strength.  Since 10 December 2026 every vertex is a slice
+edge when the surface has fewer vertices than slices (above that, a
+densely sampled curve, kinks only, as before; \texttt{lem.build\_slices}).
+UMO is then 0.97494 ($+0.02\%$, one extra edge at a material boundary);
+MMO 0.9839 ($+1.6\%$): the edges differ in one place, where the two
+programs split different segments to reach 50 slices (Slide's allocation
+is not documented) and this surface is that sensitive to it.  Five unit
+tests (\texttt{tests/test\_aniso\_linear.py}).
+
+\section{Particle swarm search (\#104, \#105)}\label{sec:pso}
+
+\#104 and \#105 use Slide's particle swarm search (file code~6, section
+\texttt{pso search}: 8 vertices, 50 particles, 500 iterations,
+\texttt{nsurf} 1000, convex surfaces only, optimisation on; unimodal or
+multimodal).  The Slide2 help (``Particle Swarm Search'', read 10 December
+2026) states the swarm size, the unimodal guide (the swarm's best and the
+particle's own best), the multimodal guide (the two nearest neighbours),
+the radius filter and the ``enhanced'' relocation of the particles with the
+highest factors of safety; its update equations are images we could not
+read.  \texttt{brink/pso.py} implements those statements and makes its own,
+stated choices for the rest (question 48): the encoding (ends on the ground
+within the slope limits, inner vertices equally spaced in $x$, depths or,
+for convex surfaces, non-negative slope increments, so that every decoded
+surface is convex), the constriction update of Clerc \& Kennedy (2002), the
+initial swarm as the best 50 of \texttt{nsurf} random surfaces, 10\%
+relocation and a stall stop after 100 iterations.  Janbu drives the swarm;
+then every method is optimised as in the block and path searches
+(Monte-Carlo walk and vertex refinement, Section on non-circular surfaces).
+Four unit tests (\texttt{tests/test\_pso.py}).
+
+Slide's own run of \#105 (UMO) evaluates about 100\,000 surfaces: the first
+$\sim$25\,000 have 8 vertices (the swarm, best about 1.02); the critical
+surface (Bishop 0.97477, 30 vertices) comes from the Surface Altering
+optimisation that follows.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & Bishop & Spencer & GLE & verdict \\ \midrule
+\#104 no seismic (manual) & -- & 1.36 & -- & \\
+\#104 no seismic (brink) & 1.3299 & 1.3574 & 1.3420 & pass ($-0.19\%$) \\
+\#104 $k=0.15$ (manual / brink) & -- & 0.98 / 0.9768 & -- & within ($-0.33\%$; not counted) \\
+\#105 UMO (manual) & 0.976 & 1.084 & 1.015 & \\
+\#105 UMO (brink) & 0.9864 & 1.0976 & 1.0401 & fail ($+1.1$, $+1.3$, $+2.5\%$) \\
+\bottomrule\end{tabular}\end{center}
+
+The \#105 gap is the search, not the engine: brink evaluates Slide's
+critical surface at 0.97494.  A swarm of its own for each method (3 times
+the time) moved Bishop to 0.9829 and GLE to 1.0324 but Spencer to 1.1084;
+it is not used.  brink's local optimiser (a random walk) stops about 1\%
+above Slide's Surface Altering, which the help describes as a BOBYQA
+optimisation (Powell 2009); implementing a comparable local optimiser is
+the next step for \#105.
 
 \section{Lateral-pressure piles (\#106)}\label{sec:piles}
 

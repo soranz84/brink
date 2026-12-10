@@ -1017,9 +1017,19 @@ def build_slices(
             # cut a kink: #008, vertex at x = 44 between edges 43.5 and 45.1)
             P = np.asarray(pts, dtype=float)
             ang = np.degrees(np.arctan2(np.diff(P[:, 1]), np.diff(P[:, 0])))
-            # kinks only: a densely sampled smooth curve (a circle given as a
-            # polyline) must not force an edge at every sample point
-            kink = np.concatenate([[False], np.abs(np.diff(ang)) > 0.5, [False]])
+            inside = (P[:, 0] > x0 + 1e-9) & (P[:, 0] < x1 - 1e-9)
+            if int(inside.sum()) < n_slices:
+                # every vertex (10 Dec 2026).  Until then only kinks above
+                # 0.5 deg: on Slide's critical #105 surface (30 vertices, some
+                # kinks below 0.5 deg) that cut bases across vertices, and with
+                # the anisotropic strength a chord's averaged angle changed the
+                # strength: Bishop 0.98741 against Slide's 0.97477; with an
+                # edge at every vertex, as in Slide's solved file, 0.97477
+                kink = np.ones(len(P), bool)
+            else:
+                # a densely sampled smooth curve (a circle given as a
+                # polyline) must not force an edge at every sample point
+                kink = np.concatenate([[False], np.abs(np.diff(ang)) > 0.5, [False]])
             vx = [float(v) for v, k in zip(P[:, 0], kink) if k and x0 + 1e-9 < v < x1 - 1e-9]
             if getattr(ground, "weak_layers", None):
                 # where the surface joins or leaves a weak layer, also without

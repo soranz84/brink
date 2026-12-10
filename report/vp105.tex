@@ -19,9 +19,9 @@
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#105.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#105 [UMO -\allowbreak{} Master Scenario].slmd} and analysed independently.
-Bishop's factor of safety is 1.2476 against the published 0.976 --- not compared (other surface type).
-Spencer gives 1.2961 against 1.084.
-GLE gives 1.2659 against 1.015.
+Bishop's factor of safety is 0.9864 against the published 0.976 --- \flag.
+Spencer gives 1.0976 against 1.084.
+GLE gives 1.0401 against 1.015.
 \end{abstract}
 
 \section{The problem as published}
@@ -50,26 +50,22 @@ Each stated circle was evaluated directly, with no search.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & 0.976 & 1.2476 & +0.2716 & n/s \\
-Ordinary/Fellenius & -- & 1.1530 & -- & -- \\
-Spencer & 1.084 & 1.2961 & +0.2121 & n/s \\
-GLE (Morgenstern--Price) & 1.015 & 1.2659 & +0.2509 & n/s \\
-Janbu corrected & -- & 1.2667 & -- & -- \\
-Janbu simplified & 0.938 & 1.1854 & +0.2474 & n/s \\
+Bishop simplified & 0.976 & 0.9864 & +0.0104 & \flag \\
+Ordinary/Fellenius & -- & -- & -- & -- \\
+Spencer & 1.084 & 1.0976 & +0.0136 & \flag \\
+GLE (Morgenstern--Price) & 1.015 & 1.0401 & +0.0251 & \flag \\
+Janbu corrected & -- & 1.0135 & -- & -- \\
+Janbu simplified & 0.938 & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
-\noindent\textbf{Not a like-for-like comparison:} published value is for a non-circular surface; brink analysed circles (manual 105 Table 105.1, uni-modal column (non-circular particle swarm)).  The differences are printed for information and marked n/s; they are not verdicts, and the problem is neither verified nor failed by them.
-
 \noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
-Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 50 slices:
-\begin{center}\small\begin{tabular}{lrrr}\toprule
-Method & $x_c$ & $y_c$ & $R$ \\ \midrule
-Bishop simplified & 520.096 & 578.151 & 491.116 \\
-Ordinary/Fellenius & 525.880 & 583.954 & 499.923 \\
-Spencer & 520.096 & 578.151 & 491.116 \\
-GLE (Morgenstern--Price) & 526.283 & 583.638 & 499.441 \\
-Janbu corrected & 520.010 & 578.178 & 491.156 \\
-Janbu simplified & 520.010 & 578.178 & 491.156 \\
+Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
+\begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
+Method & Vertices \\ \midrule
+Bishop simplified & (128.80, 327.23), (170.00, 223.18), (257.15, 173.39), (343.81, 123.88), (445.69, 87.32), (514.21, 89.98), (599.38, 92.97), (654.04, 112.08) \\
+Spencer & (102.82, 354.42), (133.26, 287.76), (168.65, 223.77), (214.28, 197.73), (257.36, 173.15), (300.28, 148.63), (343.02, 124.26), (395.19, 105.53), (447.37, 86.81), (478.63, 88.03), (511.05, 89.30), (557.69, 90.73), (602.81, 92.51), (639.40, 102.18), (677.29, 112.16) \\
+GLE (Morgenstern--Price) & (98.61, 354.42), (133.89, 287.18), (169.28, 223.56), (214.24, 197.93), (257.53, 173.20), (300.47, 148.67), (343.43, 124.16), (393.08, 106.34), (442.73, 88.53), (475.50, 89.16), (510.72, 90.11), (556.93, 89.80), (601.71, 91.56), (632.34, 102.45), (656.59, 112.09) \\
+Janbu corrected & (128.80, 327.23), (170.00, 223.18), (257.15, 173.39), (343.81, 123.88), (445.69, 87.32), (514.21, 89.98), (599.38, 92.97), (654.04, 112.08) \\
 \bottomrule\end{tabular}\end{center}
 
 
@@ -83,7 +79,7 @@ Janbu simplified & 520.010 & 578.178 & 491.156 \\
 
 \section{Other model files supplied for this problem}
 \begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
-\texttt{slope stability \#105 [MMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.2476 (analysed) \\
+\texttt{slope stability \#105 [MMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 0.9793 (analysed) \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}

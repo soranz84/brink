@@ -19,9 +19,9 @@
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#109.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#108 \#109 [Group 1 -\allowbreak{} Weak Layer].slmd} and analysed independently.
-Bishop's factor of safety is 1.7819 against the published 1.799 --- \flag.
-Spencer gives 1.9368 against 1.803.
-GLE gives 1.9734 against 1.804.
+Bishop's factor of safety is 1.5108 against the published 1.799 --- \flag.
+Spencer gives 1.7420 against 1.803.
+GLE gives 1.7159 against 1.804.
 \end{abstract}
 
 \section{The problem as published}
@@ -51,11 +51,11 @@ The critical non-circular surface of each method was located by a block search o
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & 1.799 & 1.7819 & -0.0171 & \flag \\
+Bishop simplified & 1.799 & 1.5108 & -0.2882 & \flag \\
 Ordinary/Fellenius & -- & -- & -- & -- \\
-Spencer & 1.803 & 1.9368 & +0.1338 & \flag \\
-GLE (Morgenstern--Price) & 1.804 & 1.9734 & +0.1694 & \flag \\
-Janbu corrected & -- & 1.8343 & -- & -- \\
+Spencer & 1.803 & 1.7420 & -0.0610 & \flag \\
+GLE (Morgenstern--Price) & 1.804 & 1.7159 & -0.0881 & \flag \\
+Janbu corrected & -- & 1.5534 & -- & -- \\
 Janbu simplified & 1.610 & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
@@ -63,10 +63,10 @@ Janbu simplified & 1.610 & -- & -- & -- \\
 Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
 \begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
 Method & Vertices \\ \midrule
-Bishop simplified & (10.49, 5.46), (16.46, 3.92), (20.24, 5.79), (23.38, 9.00) \\
-Spencer & (10.49, 5.46), (16.46, 3.92), (20.24, 5.79), (23.38, 9.00) \\
-GLE (Morgenstern--Price) & (10.49, 5.46), (16.46, 3.92), (20.24, 5.79), (23.38, 9.00) \\
-Janbu corrected & (12.00, 5.46), (17.87, 4.26), (19.17, 5.73), (21.69, 9.00) \\
+Bishop simplified & (12.52, 5.46), (13.85, 4.57), (14.53, 4.05), (15.05, 3.97), (15.67, 3.84), (16.32, 3.94), (16.78, 4.01), (17.32, 4.24), (17.91, 4.47), (18.10, 4.60), (18.11, 4.61), (18.36, 4.82), (18.52, 4.99), (18.65, 5.17), (18.78, 5.35), (18.91, 5.53), (19.05, 5.72), (19.38, 6.18), (19.71, 6.66), (20.03, 7.11), (20.34, 7.55), (20.61, 7.93), (20.81, 8.22), (21.08, 8.61), (21.38, 9.00) \\
+Spencer & (12.57, 5.46), (12.82, 5.26), (13.01, 5.11), (13.82, 4.60), (14.51, 4.23), (14.91, 4.21), (15.41, 4.18), (15.53, 4.16), (15.66, 4.15), (16.16, 4.23), (16.79, 4.30), (17.53, 4.52), (18.15, 4.72), (18.64, 5.03), (19.06, 5.36), (19.92, 6.02), (20.49, 6.56), (20.96, 7.05), (21.50, 7.58), (21.59, 7.68), (21.69, 7.78), (22.01, 8.14), (22.43, 8.59), (22.77, 8.89), (23.03, 9.00) \\
+GLE (Morgenstern--Price) & (12.57, 5.46), (12.82, 5.26), (13.01, 5.11), (13.82, 4.60), (14.51, 4.23), (14.91, 4.21), (15.41, 4.18), (15.53, 4.16), (15.66, 4.15), (16.16, 4.23), (16.79, 4.30), (17.53, 4.52), (18.15, 4.72), (18.64, 5.03), (19.06, 5.36), (19.92, 6.02), (20.49, 6.56), (20.96, 7.05), (21.50, 7.58), (21.59, 7.68), (21.69, 7.78), (22.01, 8.14), (22.43, 8.59), (22.77, 8.89), (23.03, 9.00) \\
+Janbu corrected & (12.52, 5.46), (13.85, 4.57), (14.53, 4.05), (15.05, 3.97), (15.67, 3.84), (16.32, 3.94), (16.78, 4.01), (17.32, 4.24), (17.91, 4.47), (18.10, 4.60), (18.11, 4.61), (18.36, 4.82), (18.52, 4.99), (18.65, 5.17), (18.78, 5.35), (18.91, 5.53), (19.05, 5.72), (19.38, 6.18), (19.71, 6.66), (20.03, 7.11), (20.34, 7.55), (20.61, 7.93), (20.81, 8.22), (21.08, 8.61), (21.38, 9.00) \\
 \bottomrule\end{tabular}\end{center}
 
 

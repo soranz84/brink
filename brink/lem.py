@@ -1092,6 +1092,23 @@ def build_slices(
         # (Slide2 help, Add Water Table / Add Piezometric Line)
         return None
     cohesion, tan_phi = ground.strength_at(x_mid, y_base)
+    if any(r.material.aniso is not None for r in ground.regions):
+        # Anisotropic Linear materials (9 Dec 2026): strength from the angle
+        # between the slice base and the bedding (geometry.aniso_linear)
+        from .geometry import aniso_linear
+        idx = ground.material_at(x_mid, y_base)
+        xl_a, xr_a = x_mid - 0.5 * b, x_mid + 0.5 * b
+        base_deg = np.degrees(np.arctan2(circle.y_lower(xr_a) - circle.y_lower(xl_a), xr_a - xl_a))
+        cohesion = np.array(cohesion, float, copy=True)
+        tan_phi = np.array(tan_phi, float, copy=True)
+        for k in np.unique(idx[idx >= 0]):
+            m_ = ground.regions[int(k)].material
+            if m_.aniso is None:
+                continue
+            sel = idx == k
+            c_a, t_a = aniso_linear(m_, base_deg[sel], x_mid[sel], y_base[sel])
+            cohesion[sel] = c_a * ground.mult_c
+            tan_phi[sel] = t_a * ground.mult_tanphi
     if getattr(ground, "weak_layers", None):
         # bases lying on a weak layer take its strength (Slide2 help, Weak
         # Layer: "Failure surfaces which coincide with a weak layer will use

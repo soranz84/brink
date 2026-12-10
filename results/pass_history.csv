@@ -47,4 +47,5 @@ time,batch,problems_passing,comparisons_passing
 2026-12-03T12:00,batch_2026-12-03i_walls.json,96,215
 2026-12-03T20:00,batch_2026-12-03j_noncirc.json,95,214
 2026-12-09T12:00,batch_2026-12-09a_weak-layers.json,99,222
-2026-12-09T14:46,batch.json,99,222
+2026-12-10T01:40,batch.json,99,222
+2026-12-10T12:00,batch_2026-12-10a_refine-aniso.json,99,222

@@ -60,10 +60,70 @@ class Material:
     #: + (u_a - u_w) tan phi_b.  Applied only where the pore pressure comes
     #: from a seepage solution that gives suction (brink.fepore); 0 = none.
     phi_b: float = 0.0
+    #: Anisotropic Linear Model (Slide2 help, "Anisotropic Linear", equations
+    #: read 9 Dec 2026; Mercer 2012): ``(c2, phi2, A, B, direction)`` with
+    #: ``c``/``phi`` above the bedding strength (c1, phi1), ``c2``/``phi2``
+    #: the rock-mass strength, A < B in degrees and ``direction`` the bedding
+    #: direction: an angle in degrees from horizontal (counter-clockwise) or
+    #: an (n, 2) polyline (Anisotropic Surface).  See :func:`aniso_linear`.
+    aniso: tuple | None = None
 
     @property
     def tan_phi(self) -> float:
         return float(np.tan(np.radians(self.phi)))
+
+
+def anisotropy_direction(direction, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Bedding direction (degrees from horizontal) at points (x, y).
+
+    ``direction`` is an angle (constant) or an Anisotropic Surface polyline.
+    Slide2 help, "Anisotropic Surface" (read 9 Dec 2026; the page's body was
+    available only as a summary): the program "first computes the point on
+    the anisotropic surface that's closest to the point in space" and takes
+    "the orientation of the surface at this point"; at a vertex one of the
+    two adjoining segments is used, the one drawn first.  Here: the segment
+    of the polyline (in its given order) nearest to the point; on a tie (the
+    nearest point is a vertex) the LATER segment.  The tie rule is observed,
+    not documented: Slide's solved #105 (UMO, critical surface, slice 6,
+    9.98 m from both segments at the vertex (170.4, 214.7)) uses the second
+    segment; adopted by the project owner on 9 Dec 2026 (question 47).
+    """
+    x = np.atleast_1d(np.asarray(x, float))
+    y = np.atleast_1d(np.asarray(y, float))
+    if np.isscalar(direction) or np.ndim(direction) == 0:
+        return np.full(x.shape, float(direction))
+    P = np.asarray(direction, float)
+    best = np.full(x.shape, np.inf)
+    ang = np.zeros(x.shape)
+    for k in range(len(P) - 1):
+        d = _point_segment_dist(x, y, P[k, 0], P[k, 1], P[k + 1, 0], P[k + 1, 1])
+        tie = 1e-9 * max(1.0, float(np.max(np.abs(P))))
+        sel = d <= best + tie                         # a later segment wins a tie
+        best = np.where(sel, np.minimum(d, best), best)
+        ang = np.where(sel, np.degrees(np.arctan2(P[k + 1, 1] - P[k, 1], P[k + 1, 0] - P[k, 0])), ang)
+    return ang
+
+
+def aniso_linear(m: "Material", base_angle_deg: np.ndarray, x: np.ndarray, y: np.ndarray):
+    """Cohesion and tan(phi) of an Anisotropic Linear material on slice bases
+    inclined at ``base_angle_deg`` (from horizontal) with midpoints (x, y).
+
+    Slide2 help, "Anisotropic Linear" (equations read 9 Dec 2026):
+    alpha is the acute angle between the base and the bedding direction,
+    t = (|alpha| - A) / (B - A);  t <= 0: c = c1, tan phi = tan phi1;
+    0 < t < 1: c = c1 (1 - t) + c2 t, tan phi = tan phi1 (1 - t) + tan phi2 t;
+    t >= 1: c = c2, tan phi = tan phi2.
+    """
+    c2, phi2, A, B, direction = m.aniso
+    if not B > A:
+        raise ValueError(f"material {m.name!r}: Anisotropic Linear needs A < B (A={A}, B={B})")
+    theta = anisotropy_direction(direction, x, y)
+    d = np.mod(np.asarray(base_angle_deg, float) - theta, 180.0)
+    alpha = np.where(d > 90.0, 180.0 - d, d)          # acute angle, 0..90
+    t = np.clip((alpha - A) / (B - A), 0.0, 1.0)
+    c = m.c * (1.0 - t) + c2 * t
+    tphi = m.tan_phi * (1.0 - t) + float(np.tan(np.radians(phi2))) * t
+    return c, tphi
 
 
 @dataclass

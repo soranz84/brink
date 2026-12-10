@@ -213,15 +213,60 @@ def generate_path(ground, spec: PathSearchSpec, limits, rng) -> PolylineSurface 
     return None
 
 
+def _midpoints(P: np.ndarray) -> np.ndarray:
+    """P with a vertex inserted at the midpoint of every segment."""
+    M = 0.5 * (P[:-1] + P[1:])
+    out = np.empty((2 * len(P) - 1, 2))
+    out[0::2] = P
+    out[1::2] = M
+    return out
+
+
 def optimize_surface(surf: PolylineSurface, fs, rng, step0: float,
                      max_iter: int = 600, tol: float = 1e-4, reduction: float = 0.5,
-                     ground=None):
+                     ground=None, refine: int = 0, max_vertices: int = 33):
     """Monte-Carlo random walking (help: Optimize Surfaces; Greco 1996).
     ``fs(surface) -> F or None``.  Inner vertices move in a random direction;
     with ``ground``, the two end points move along the ground surface (the
-    surface's exits).  Returns (surface, F)."""
+    surface's exits).  Returns (surface, F).
+
+    ``refine`` (brink's own refinement, 9 Dec 2026; the Slide2 help does not
+    say whether or how its optimisation adds vertices): after the walk has
+    converged, a vertex is inserted at the midpoint of every segment (the
+    surface and its F are unchanged, the new vertices are collinear) and the
+    walk continues from half the initial step, with a fresh ``max_iter``.  This
+    is repeated up to ``refine`` times, while the number of vertices stays at
+    most ``max_vertices`` and the previous round improved F.  A surface with
+    few vertices cannot follow a curved critical mechanism (#109: Slide's
+    critical surface has 32 vertices)."""
+    best, fbest = _walk(surf, fs, rng, step0, max_iter, tol, reduction, ground)
+    if fbest is None:
+        return surf, None
+    return refine_surface(best, fbest, fs, rng, step0, refine, max_iter, tol, reduction,
+                          ground, max_vertices)
+
+
+def refine_surface(best: PolylineSurface, fbest: float, fs, rng, step0: float, refine: int = 3,
+                   max_iter: int = 600, tol: float = 1e-4, reduction: float = 0.5,
+                   ground=None, max_vertices: int = 33):
+    """The vertex-doubling rounds of :func:`optimize_surface` on an already
+    optimised surface (``best`` with factor of safety ``fbest``)."""
+    step = step0
+    for _ in range(refine):
+        P = _midpoints(best.points)
+        if len(P) > max_vertices:
+            break
+        step *= 0.5
+        b2, f2 = _walk(PolylineSurface(P), fs, rng, step, max_iter, tol, reduction, ground)
+        if f2 is None or f2 >= fbest - 1e-9:
+            break
+        best, fbest = b2, f2
+    return best, fbest
+
+
+def _walk(surf, fs, rng, step0, max_iter, tol, reduction, ground, f0=None):
     best = surf
-    fbest = fs(surf)
+    fbest = fs(surf) if f0 is None else f0
     if fbest is None:
         return surf, None
     step = step0

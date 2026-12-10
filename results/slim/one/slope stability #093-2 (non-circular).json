@@ -170,7 +170,8 @@
   "samples": 5000,
   "optimize_in_model": false,
   "convex_only": true,
-  "optimize_max_concave_deg": null
+  "optimize_max_concave_deg": null,
+  "vertex_refine_rounds": 0
  },
- "seconds": 470.7283020019531
+ "seconds": 241.86935901641846
 }

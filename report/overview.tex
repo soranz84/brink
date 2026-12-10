@@ -64,12 +64,12 @@ first is counted in the ledger of this overview.
 \begin{center}\small
 \begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
 \toprule
-Manual & Engine & Status (9 December 2026) \\
+Manual & Engine & Status (10 December 2026) \\
 \midrule
 Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
   99 problems pass (first batch, 26 November: 22); 222 method comparisons
   pass (first batch: 47), of 269 with a published value; 109 problems have a
-  readable model file (\#103--\#109 since 8 December); 11 of 283 model files
+  readable model file (\#103--\#109 since 8 December); 9 of 283 model files
   are refused (Section~\ref{sec:lacks}).
   Sections~\ref{sec:coverage}--\ref{sec:ledger}. \\
 Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, 7 Dec;
@@ -294,14 +294,11 @@ batch, so it is current; its causes were reviewed one by one.
   $-14$ to $+8$\%).
 \item \emph{Needs documentation that is not readable}: the Shear/Normal
   strength function (\#046-stage3; the help does not state the interpolation
-  between points) and the anisotropic strength models used with an
-  Anisotropic Surface (\#105): their equations appear only as images in the
-  Slide2 help (the help's reference list names Mercer 2012, 2013 for the
-  anisotropic linear model; part~2, ACG Newsletter 40, July 2013, is in
-  \texttt{literature} but gives no equations, and part~1, which defines
-  the model, is not yet available).  The Ito--Matsui pile (\#106) was in this
-  group until 9 December 2026; it is now implemented from the original
-  paper (Section~\ref{sec:piles}).  Slide's non-circular Auto Refine
+  between points).  The Anisotropic Linear model with an Anisotropic
+  Surface (\#105) was in this group until 10 December 2026; it is now
+  implemented from Mercer's part~1 (Section~\ref{sec:aniso}).  The
+  Ito--Matsui pile (\#106) was in this group until 9 December 2026; it is
+  now implemented from the original paper (Section~\ref{sec:piles}).  Slide's non-circular Auto Refine
   search (5 files) is not documented.  The undrained profile of \#029 (a
   material above its datum) is not described in the help.
 \item \emph{Not started}: the seepage deck missing from \#071's circular
@@ -415,6 +412,14 @@ above it; undocumented, adopted by the project owner as an observed rule,
 are implemented as documented (29 November 2026), with the Convex Surfaces
 Only option of the path search and the concave-angle checks of Optimize
 Surfaces since 2 December 2026; Slide's non-circular Auto Refine is not.
+Since 10 December 2026 the optimiser also adds vertices
+(\texttt{pathsearch.refine\_surface}): after the vertex moves converge, the
+midpoint of every segment is inserted, the step is halved and the moves are
+repeated, for up to three rounds (4 vertices become 25; at most 33).  A
+round is kept only if it lowers $F$, so refinement never worsens a
+surface (unit test).  Slide's documentation does not say how its Surface
+Altering Optimization adds vertices (question 46d); this rule is brink's
+own.
 
 \paragraph{Status of the non-circular verification problems.}  The model files
 were re-read from a local copy and the encoding was confirmed: a specified
@@ -475,8 +480,9 @@ while the published 1.835 matches the circular search (question 45).  The
 owner's solves of the \#108 Master and Cohesion scenarios (Bishop 1.76941,
 1.7867) agree with brink (1.7684, 1.7858; $-0.06$ and $-0.05$\%).  \#104
 (Spencer 1.3732 against 1.360) is not compared: the manual's value comes
-from a non-circular particle-swarm search.  \#105 (anisotropic surface) is
-refused; \#109 (weak layers) runs since 9 December 2026
+from a non-circular particle-swarm search.  \#105 (anisotropic surface) was
+refused until 10 December 2026 and now runs (circular search,
+Section~\ref{sec:aniso}); \#109 (weak layers) runs since 9 December 2026
 (Section~\ref{sec:weak}); the pile scenarios of \#106 (Ito--Matsui
 piles) were refused until 9 December 2026 and now run
 (Section~\ref{sec:piles}).  \#107's cohesion scenario cannot be
@@ -487,7 +493,14 @@ critical surface of a non-circular search, downward block-search
 projections; 3.3 hours on 8 workers) gives 99 problems and 222 of 269
 comparisons: \#063 Spencer now passes (0.995 against 0.991), \#109 adds
 three comparisons outside the rule (Section~\ref{sec:weak}) and no other
-comparison changed.
+comparison changed.  The batch of 10 December 2026 (vertex refinement of
+the non-circular optimiser, the Anisotropic Linear model; 3.5 hours on
+8 workers) gives the same 99 problems and 222 of 269.  Seven values
+changed: the three of \#109 (Section~\ref{sec:weak}) and four that pass
+before and after and moved closer to the published values (\#018 Spencer
+1.0136 to 1.0089, published 1.010; \#019 Spencer 1.4028 to 1.3979, 1.398;
+\#041 Bishop 1.6592 to 1.6569, 1.656; \#063 Spencer 0.9950 to 0.9931,
+0.991).
 Spencer and GLE on the non-circular
 reinforced walls found surfaces at about half of Bishop until 2 December
 2026: they were concave surfaces made by our optimiser, which the models'
@@ -635,14 +648,45 @@ the layer's (question 46c).  983 surfaces are rejected by brink's
 non-circular evaluator as ``no driving mass'' with or without the layers
 (Slide: $F\ge4.3$).
 
-\paragraph{Search result.}  brink's block search gives Bishop 1.7819,
-Spencer 1.9368, GLE 1.9734 (manual 1.799, 1.803, 1.804; Slide~9.019 on the
-shipped file 1.519, 1.724, 1.721).  Slide's minimum is a 32-vertex surface
-under the wall that touches no weak layer, produced by its surface
-optimisation; brink's optimiser moves vertices but does not add them and
-stops higher.  The manual's second set of slope limits (wall toe and slope
-top) is not in the shipped file (question 46b).  \#109 therefore stays
-outside the rule (Bishop $-0.95\%$).
+\paragraph{Search result.}  Until 9 December brink's block search gave
+Bishop 1.7819, Spencer 1.9368, GLE 1.9734: Slide's minimum is a 32-vertex
+surface under the wall that touches no weak layer, produced by its surface
+optimisation; brink's optimiser moved vertices without adding them.
+With vertex refinement (10 December) brink gives Bishop 1.5108, Spencer
+1.7420, GLE 1.7159, against Slide~9.019 on the shipped file 1.519, 1.724,
+1.721 ($-0.5$, $+1.0$, $-0.3\%$).  The manual's values (1.799, 1.803,
+1.804) are not reproduced by the shipped file: its second set of slope
+limits (wall toe and slope top) is missing (question 46b).  \#109
+therefore stays outside the rule against the manual (Bishop $-16\%$).
+
+\section{Anisotropic Linear strength (\#105)}\label{sec:aniso}
+
+The Anisotropic Linear model of Mercer (2012, part~1;
+\texttt{literature}) gives a material two Mohr--Coulomb strengths, one
+along the bedding ($c_b$, $\varphi_b$) and one across it ($c_2$,
+$\varphi_2$); it interpolates between them by the angle $\alpha$ between
+the slice base and the bedding (acute, $0$--$90^\circ$):
+$t=(\alpha-A)/(B-A)$ clipped to $[0,1]$, $c=c_b(1-t)+c_2\,t$,
+$\tan\varphi=\tan\varphi_b(1-t)+\tan\varphi_2\,t$; bedding strength below
+$A$, full strength above $B$ (\texttt{brink.geometry.aniso\_linear}; the
+file stores the bedding strength as the material's $c$, $\varphi$ and the
+other as \texttt{c2}, \texttt{phi2}).  The bedding direction is a fixed
+angle or, with an Anisotropic Surface, the direction of the surface
+segment nearest to the slice base midpoint.  Where the nearest point is a
+vertex of the surface (equal distance to two segments), brink takes the
+later segment: Slide's solved \#105 does so (slice 6 of the UMO critical
+surface), although the help says the segment ``drawn first'' (question 47;
+adopted by the project owner as an observed rule, 10 December 2026).
+
+\paragraph{Check on Slide's surfaces.}  On 174 random surfaces of the
+owner's solve (Slide~9.019) brink's factor of safety is within 0.5\% of
+Slide's on all.  On Slide's critical surfaces brink gives 0.98741 against
+0.97477 (UMO) and 0.97889 against 0.968038 (MMO); the remaining 1\% comes
+from slicing near a material boundary and a surface vertex.  The manual's
+values come from a particle-swarm search (search code~6), which brink does
+not have; \#105 is analysed with its circular grid and marked ``other
+surface type'' in the ledger.  Five unit tests
+(\texttt{tests/test\_aniso\_linear.py}).
 
 \section{Lateral-pressure piles (\#106)}\label{sec:piles}
 

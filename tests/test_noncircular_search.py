@@ -69,6 +69,29 @@ def test_optimisation_never_returns_a_worse_surface():
     assert f1 <= fs(s0)
 
 
+def test_vertex_refinement_adds_vertices_and_never_worsens():
+    """refine_surface (9 Dec 2026): midpoints inserted, walk continued.  The
+    stand-in objective rewards a surface close to a parabola, which four
+    vertices cannot follow: the refined surface has more vertices and a
+    lower value; zero rounds leave the surface unchanged."""
+    from brink.geometry import PolylineSurface
+    from brink.pathsearch import _midpoints, refine_surface
+    np.testing.assert_allclose(_midpoints(np.array([[0.0, 0.0], [2.0, 2.0], [4.0, 0.0]])),
+                               [[0, 0], [1, 1], [2, 2], [3, 1], [4, 0]])
+    xs = np.linspace(10.0, 55.0, 400)
+
+    def fs(s):
+        target = 4.0 + 16.0 * ((xs - 32.5) / 22.5) ** 2
+        return float(np.mean((s.y_lower(xs) - target) ** 2))
+    s0, f0 = optimize_surface(PolylineSurface(np.array([[10.0, 20.0], [25.0, 6.0], [40.0, 6.0],
+                                                         [55.0, 20.0]])), fs,
+                              np.random.default_rng(5), 2.0)
+    s1, f1 = refine_surface(s0, f0, fs, np.random.default_rng(6), 2.0, refine=3)
+    assert f1 < 0.5 * f0 and len(s1.points) > len(s0.points) and len(s1.points) <= 33
+    s2, f2 = refine_surface(s0, f0, fs, np.random.default_rng(6), 2.0, refine=0)
+    assert s2 is s0 and f2 == f0
+
+
 def test_polyline_outside_the_model_is_not_a_trial_surface():
     """A polyline beyond the model's sides or below its base is refused
     (30 Nov 2026; #075's optimised block search ended on such a surface)."""

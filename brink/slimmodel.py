@@ -280,6 +280,42 @@ def _reverse_curvature(model) -> bool:
     return False
 
 
+def aniso_linear_params(model: SlimModel, mat) -> tuple | None:
+    """``Material.aniso`` of a Slide material of type 15 (Anisotropic Linear;
+    read 9 Dec 2026 from #105): ``c``/``phi`` = c1/phi1 (bedding), ``c2``/
+    ``phi2`` (rock mass), ``snowA``/``snowB`` = A/B (degrees), ``ang`` the
+    bedding angle or, with ``anisoDef: 1``, the Anisotropic Surface whose
+    ``id`` is ``aniso_surface`` (section ``anisotropic surfaces``, vertices in
+    the order given).  Assumed (the file format is not documented):
+    anisoDef 0 = Angle, 1 = Surface, as the help's two options; in #105 the
+    surface-defined material names the model's only surface."""
+    raw = mat.raw
+    if str(raw.get("type", "0")).strip() != "15":
+        return None
+
+    def num(k):
+        v = raw.get(k)
+        if v is None:
+            raise UnsupportedModel(f"material {mat.name!r}: Anisotropic Linear without {k!r}")
+        return float(v)
+    c2, phi2, A, B = num("c2"), num("phi2"), num("snowA"), num("snowB")
+    if not B > A:
+        raise UnsupportedModel(f"material {mat.name!r}: Anisotropic Linear with A >= B")
+    how = str(raw.get("anisoDef", "0")).strip()
+    if how == "0":
+        return (c2, phi2, A, B, num("ang"))
+    if how != "1":
+        raise UnsupportedModel(f"material {mat.name!r}: anisotropy definition {how!r}")
+    sid = str(raw.get("aniso_surface", "")).strip()
+    for line in model.raw_sections.get("anisotropic surfaces", []):
+        m = re.search(r"vertices:\s*\[([^\]]*)\].*?\bid:\s*(\d+)", line)
+        if m and m.group(2) == sid:
+            ids = [int(v) for v in m.group(1).replace(",", " ").split()]
+            pts = tuple((float(model.vertices[i][0]), float(model.vertices[i][1])) for i in ids)
+            return (c2, phi2, A, B, pts)
+    raise UnsupportedModel(f"material {mat.name!r}: Anisotropic Surface {sid!r} not found")
+
+
 def weak_layers(model: SlimModel) -> list:
     """The model's active weak layers (section ``weak layers``, lines such as
     ``1 unique_id: {..} vertices: [5,20]  id: 1 mat: soil4 suppress: 0``;
@@ -344,7 +380,8 @@ def build_ground(model: SlimModel, *, gamma_w: float | None = None,
             phi_b = float(mat.raw.get("gw_phi_b", 0.0) or 0.0)
         material = Material(name=mat_name, gamma=mat.gamma, c=mat.c, phi=mat.phi,
                             gamma_sat=mat.gamma_sat, phi_b=phi_b,
-                            power_curve=power_curve(mat), **cu_profile(model, mat_name))
+                            power_curve=power_curve(mat), aniso=aniso_linear_params(model, mat),
+                            **cu_profile(model, mat_name))
         ru = mat.ru if mat.with_ru else None
         # Slide material type 3 = infinite strength (slip surface exclusion zone)
         regions.append(Region(material, poly, ru=ru,

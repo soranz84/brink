@@ -145,6 +145,14 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
                 reasons.append("undrained_strength_profile")
         elif t == "11" and float(m.raw.get("wav", 0.0) or 0.0) == 0.0:
             pass        # power curve: implemented since 29 Nov 2026
+        elif t == "15":
+            # Anisotropic Linear: implemented since 9 Dec 2026
+            # (geometry.aniso_linear, slimmodel.aniso_linear_params)
+            try:
+                from brink.slimmodel import aniso_linear_params
+                aniso_linear_params(model, m)
+            except UnsupportedModel:
+                reasons.append("anisotropic_linear_input")
         elif t not in ("0", "1", "3"):
             reasons.append("non_mohr_coulomb_strength")
     # ``STYPE`` (General, Sand, Silt, Clay ...) is the soil type of Slide's
@@ -160,8 +168,12 @@ def unsupported_reasons(model, fname: str = "") -> list[str]:
             reasons.append("weak_layers_without_block_or_path_search")
         if weak_layer_handling(model) not in ("snap", "automatic"):
             reasons.append("weak_layer_handling")
+    # An Anisotropic Surface used by a material other than Anisotropic Linear
+    # (e.g. Generalized Anisotropic) is still refused (9 Dec 2026).
     if [l for l in model.raw_sections.get("anisotropic surfaces", []) if l.strip()]:
-        reasons.append("anisotropic_strength")
+        if any(str(m.raw.get("type", "0")) != "15" and str(m.raw.get("aniso_surface", "-1")).strip()
+               not in ("-1", "") for n_, m in model.materials.items() if n_ in used):
+            reasons.append("anisotropic_strength")
     # Pile failure modes: ``pile_failure`` 0 = shear, 1 = Ito & Matsui (#106,
     # Cai & Ugai 2000), 2 = EFW, all implemented since 9 Dec 2026 (refused
     # 8 Dec as pile_lateral_pressure).  Other codes, or an unread force
@@ -293,6 +305,10 @@ def max_slice_height(ground, circle, sl) -> float:
     return float(max(np.max(sl.y_top - sl.y_base), np.max(he)))
 
 
+#: vertex-doubling rounds after the optimisation of a non-circular search
+#: (brink.pathsearch.refine_surface; 0 = off, the behaviour until 9 Dec 2026)
+REFINE_ROUNDS = 3
+
 #: seed of the non-circular searches (reproducible; not Slide's sequence)
 NC_SEED = 20261129
 #: fixed sub-stream of the surface optimiser per method (independent of which
@@ -354,7 +370,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     cmax = None
     if getattr(bspec, "optimize", False):
         from brink.pathsearch import (max_concave_angle, optimize_concave_limit,
-                                           optimize_surface)
+                                           optimize_surface, refine_surface)
         # Use checks / Maximum Concave Angle (Slide2 help, Optimize Surfaces;
         # since 2 Dec 2026: before, the optimiser made surfaces concave by up
         # to 69 deg in #087-2..#094-2, where the search is Convex Surfaces Only)
@@ -412,6 +428,16 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
                 s2, f2 = optimize_surface(st, fs_for(m_, act), rng_m, step0, ground=ground)
                 if f2 is not None and f2 < vals[m_]:
                     vals[m_], crit[m_] = f2, as_case(s2, act)
+            # vertex refinement of the method's best surface (9 Dec 2026;
+            # brink.pathsearch.refine_surface): midpoints inserted and the walk
+            # continued, up to 3 rounds (25 vertices from 4)
+            c_ = crit[m_]
+            act = getattr(c_, "weak_active", None)
+            step0 = 0.5 * float(np.max(np.hypot(*np.diff(c_.points, axis=0).T)))
+            s2, f2 = refine_surface(c_, vals[m_], fs_for(m_, act), rng_m, step0, refine=REFINE_ROUNDS,
+                                    ground=ground)
+            if f2 is not None and f2 < vals[m_]:
+                vals[m_], crit[m_] = f2, as_case(s2, act)
     # every method on every method's critical surface (9 Dec 2026): a method
     # keeps the lowest of them.  Slide evaluates all methods on every
     # surface; here the screen and the per-method optimisation could leave a
@@ -440,7 +466,8 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
               "mp_screen": MP_SCREEN, "mp_surfaces": len(cand),
               "samples": n_target, "optimize_in_model": bspec.optimize,
               "convex_only": bool(getattr(bspec, "convex", False)),
-              "optimize_max_concave_deg": cmax})
+              "optimize_max_concave_deg": cmax,
+              "vertex_refine_rounds": REFINE_ROUNDS if getattr(bspec, "optimize", False) else 0})
     out["seconds"] = time.time() - t0
     return out
 

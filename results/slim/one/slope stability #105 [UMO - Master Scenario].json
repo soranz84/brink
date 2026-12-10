@@ -1,6 +1,6 @@
 {
  "file": "slope stability #105 [UMO - Master Scenario].slmd",
- "status": "skipped",
+ "status": "ok",
  "name": "slope stability #105 [UMO - Master Scenario]",
  "units": "metric",
  "direction": "left to right",
@@ -9,8 +9,125 @@
  "seismic": 0.0,
  "n_materials": 2,
  "n_cells": 32,
- "reasons": [
-  "non_mohr_coulomb_strength",
-  "anisotropic_strength"
- ]
+ "ponded_length": 0.0,
+ "direction_source": "model (overrides geometry)",
+ "composite_surfaces": false,
+ "autorefine": {
+  "method": "auto refine (Slide2 help; ranking and angles from Slide's output)",
+  "divisions": 20,
+  "circles_per_division": 10,
+  "iterations": 10,
+  "percent_kept": 50.0,
+  "slope_limits": [
+   [
+    0.0999500629986869,
+    354.42196226148
+   ],
+   [
+    699.624999999998,
+    112.223
+   ]
+  ],
+  "circles": 19000,
+  "circles_valid": 13167,
+  "mp_screen": 0.25,
+  "mp_circles": 808
+ },
+ "best": {
+  "center": [
+   520.096407004455,
+   578.1513321964953
+  ],
+  "radius": 491.11600412191575,
+  "bishop_search": 1.2476134566480486,
+  "values": {
+   "bishop": 1.2476134566480486,
+   "fellenius": 1.1530334437470904,
+   "spencer": 1.2960581988505362,
+   "gle": 1.2658563242243854,
+   "janbu": 1.2666998548193036,
+   "janbu_simpl": 1.1853888445834015,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  },
+  "critical_by_method": {
+   "bishop": {
+    "center": [
+     520.096407004455,
+     578.1513321964953
+    ],
+    "radius": 491.11600412191575,
+    "F": 1.2476134566480486
+   },
+   "fellenius": {
+    "center": [
+     525.8797475557509,
+     583.9538995787108
+    ],
+    "radius": 499.92345107310666,
+    "F": 1.1530334437470904
+   },
+   "janbu": {
+    "center": [
+     520.010191709338,
+     578.1775675173063
+    ],
+    "radius": 491.15585823961743,
+    "F": 1.2666998548193036
+   },
+   "janbu_simpl": {
+    "center": [
+     520.010191709338,
+     578.1775675173063
+    ],
+    "radius": 491.15585823961743,
+    "F": 1.1853888445834015
+   },
+   "spencer": {
+    "center": [
+     520.096407004455,
+     578.1513321964953
+    ],
+    "radius": 491.11600412191575,
+    "F": 1.2960581988505362
+   },
+   "gle": {
+    "center": [
+     526.2831850863533,
+     583.6379707499963
+    ],
+    "radius": 499.44057220504175,
+    "F": 1.2658563242243854
+   }
+  },
+  "values_on_bishop_circle": {
+   "bishop": 1.2476134566480486,
+   "fellenius": 1.1565650082609298,
+   "spencer": 1.2960581988505362,
+   "gle": 1.265943675282749,
+   "janbu": 1.2667309900213468,
+   "janbu_simpl": 1.1854200848793548,
+   "status": {
+    "bishop": "converged",
+    "fellenius": "converged",
+    "spencer": "converged",
+    "gle": "converged",
+    "janbu_simpl": "converged",
+    "janbu": "converged"
+   },
+   "n_slices": 50,
+   "n_supports": 0,
+   "support_force": 0.0
+  }
+ },
+ "seconds": 191.84359860420227
 }

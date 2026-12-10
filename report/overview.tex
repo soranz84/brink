@@ -783,8 +783,11 @@ read off.  Such files are used as reference values and to identify which
 recorded, not copied, and the open points are collected in
 \texttt{slide\_runs/questions\_for\_rocscience\_support.md}.
 
-\begin{center}\small\begin{tabular}{p{0.2\textwidth}p{0.72\textwidth}}\toprule
-File & What it established \\ \midrule
+{\small\begin{longtable}{p{0.2\textwidth}p{0.72\textwidth}}\toprule
+File & What it established \\ \midrule\endfirsthead
+\toprule File & What it established (continued) \\ \midrule\endhead
+\midrule\multicolumn{2}{r}{\emph{continued on the next page}} \\ \endfoot
+\bottomrule\endlastfoot
 \#073 & Auto Refine circle generation reproduced; Minimum Depth filter (help). \\
 \#059 & circle through the toe vertex: two sliding masses; tieback bond length
 (help); Bishop/Spencer within 0.4\% on 601 surfaces. \\
@@ -857,7 +860,20 @@ median $-0.01$/$-0.03$\%); all of Slide's critical surfaces start on the
 vertical wall face, which brink's path search could not draw (start $x$
 uniform): start points now drawn along the slope surface (help: ``on the
 slope surface''; adopted; question 35). \\
-\bottomrule\end{tabular}\end{center}
+\#106 (9 Dec) & pile force applied above the slip-surface crossing, at 0.670
+of the depth: supports \texttt{loc\_flag} 1 = centroid (question 44d;
+Section~\ref{sec:piles}). \\
+\#108 (9 Dec) & Master and Cohesion scenarios agree ($-0.06$, $-0.05\%$);
+the Mesh scenario searches non-circular surfaces (1.522), the manual's 1.835
+matches the circular grid (question 45). \\
+\#109 (9 Dec) & 5266 block-search surfaces: brink's Bishop within 0.5\% of
+Slide's on 48\%, within 2\% on 91\%; Slide's critical surface has 32
+vertices from its surface optimisation (question 46;
+Section~\ref{sec:weak}). \\
+\#105 (9--10 Dec) & Anisotropic Linear on 174 surfaces within 0.5\%; on a
+vertex tie Slide takes the later segment (question 47;
+Section~\ref{sec:aniso}). \\
+\end{longtable}}
 
 \begin{figure}[ht]
 \centering

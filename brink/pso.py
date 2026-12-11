@@ -20,8 +20,13 @@ Everything else is brink's own and is stated here (no Slide behaviour copied):
   n = ``n_vertices``.  The first two coordinates place the two ends of the
   surface on the ground surface within the Slope Limits (one set: the left end
   anywhere in it, the right end between the left end and the limit; two sets:
-  one end in each).  The inner vertices are equally spaced in x between the
-  ends.  Without the Convex Surfaces Only option, the other n - 2 coordinates
+  one end in each).  The inner vertices are free in x: n - 1 further
+  coordinates are the relative widths of the segments (``W_MIN`` + z, so the
+  widest segment is at most 11 times the narrowest).  (Until 10 Dec 2026 they
+  were equally spaced in x, ``free_x=False``; on #105 that kept the swarm from
+  the shape of Slide's best swarm surfaces, whose inner vertices are spaced
+  irregularly, and the local optimisation from Slide's best 8-vertex surface
+  reaches Bishop 0.962, from brink's 0.986.)  Without the Convex Surfaces Only option, the other n - 2 coordinates
   are the depths of the inner vertices as fractions of the height between the
   ground and the bottom of the model.  With it, they are the increments of the
   segment slopes from left to right (non-negative, so every decoded surface is
@@ -75,6 +80,15 @@ class PsoSpec:
     relocate: float = 0.1
     stall: int = 100
     ftol: float = 1e-4
+    #: inner vertices free in x (10 Dec 2026); False: equally spaced in x
+    free_x: bool = True
+
+    @property
+    def dim(self) -> int:
+        """Coordinates of a particle: 2 ends, n - 2 depths or slope
+        increments and, with ``free_x``, n - 1 segment widths."""
+        n = self.n_vertices
+        return n + (n - 1 if self.free_x else 0)
 
     @property
     def samples(self) -> int:          # interface of the block/path specs
@@ -111,25 +125,36 @@ def _ends(z0: float, z1: float, ground, limits) -> tuple[float, float]:
     return r1[0] + z0 * (r1[1] - r1[0]), r2[0] + z1 * (r2[1] - r2[0])
 
 
-def decode(z: np.ndarray, ground, limits, convex: bool) -> np.ndarray | None:
+#: smallest relative width of a segment (free_x): widths are W_MIN + z
+W_MIN = 0.1
+
+
+def decode(z: np.ndarray, ground, limits, convex: bool, n: int | None = None) -> np.ndarray | None:
     """Vertices (n x 2, x increasing) of the surface of particle ``z``, or
-    None if the surface is infeasible."""
-    n = len(z)
+    None if the surface is infeasible.  ``n`` (the vertex count) is given
+    when ``z`` also carries the n - 1 segment widths (free x)."""
+    n = n or len(z)
     xl, xr = _ends(z[0], z[1], ground, limits)
     if xr - xl <= 1e-6 * max(1.0, abs(xr)):
         return None
-    x = np.linspace(xl, xr, n)
+    if len(z) > n:
+        w = W_MIN + np.asarray(z[n:2 * n - 1], float)
+        x = xl + (xr - xl) * np.concatenate([[0.0], np.cumsum(w) / w.sum()])
+        x[-1] = xr
+    else:
+        x = np.linspace(xl, xr, n)
     yt = np.asarray(ground.y_top(x), float)
+    zz = np.asarray(z[2:n], float)
     if convex:
-        dx = x[1] - x[0]
-        e = z[2:] * (2.0 * TAN_MAX / max(1, n - 2))           # slope increments >= 0
+        dx = np.diff(x)
+        e = zz * (2.0 * TAN_MAX / max(1, n - 2))              # slope increments >= 0
         cum = np.concatenate([[0.0], np.cumsum(e)])           # n - 1 segments
-        t1 = ((yt[-1] - yt[0]) / dx - cum.sum()) / (n - 1)
-        y = yt[0] + dx * np.concatenate([[0.0], np.cumsum(t1 + cum)])
+        t1 = (yt[-1] - yt[0] - float(cum @ dx)) / float(dx.sum())
+        y = yt[0] + np.concatenate([[0.0], np.cumsum((t1 + cum) * dx)])
         y[-1] = yt[-1]
     else:
         y = yt.copy()
-        y[1:-1] = yt[1:-1] - z[2:] * (yt[1:-1] - ground.base_y)
+        y[1:-1] = yt[1:-1] - zz * (yt[1:-1] - ground.base_y)
     inner = slice(1, n - 1)
     if np.any(y[inner] > yt[inner] - 1e-9) or np.any(y < ground.base_y - 1e-9):
         return None
@@ -143,12 +168,12 @@ def pso_search(fs, ground, spec: PsoSpec, limits, rng):
     ``(surface, F)`` with every particle's personal best at the end (the best
     first), ``stats`` the numbers of evaluations and iterations and the best
     F after each iteration."""
-    n = spec.n_vertices
+    n = spec.dim
     n_eval = 0
 
     def f_of(z):
         nonlocal n_eval
-        P = decode(z, ground, limits, spec.convex)
+        P = decode(z, ground, limits, spec.convex, spec.n_vertices)
         if P is None:
             return np.inf, None
         n_eval += 1

@@ -19,7 +19,7 @@
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#104.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} No Seismic].slmd} and analysed independently.
-Spencer gives 1.3574 against 1.360.
+Spencer gives 1.3575 against 1.360.
 \end{abstract}
 
 \section{The problem as published}
@@ -45,11 +45,11 @@ Each stated circle was evaluated directly, with no search.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & -- & 1.3299 & -- & -- \\
+Bishop simplified & -- & 1.3287 & -- & -- \\
 Ordinary/Fellenius & -- & -- & -- & -- \\
-Spencer & 1.360 & 1.3574 & -0.0026 & \pass \\
-GLE (Morgenstern--Price) & -- & 1.3420 & -- & -- \\
-Janbu corrected & -- & 1.3399 & -- & -- \\
+Spencer & 1.360 & 1.3575 & -0.0025 & \pass \\
+GLE (Morgenstern--Price) & -- & 1.3412 & -- & -- \\
+Janbu corrected & -- & 1.3374 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
@@ -57,10 +57,10 @@ Janbu simplified & -- & -- & -- & -- \\
 Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
 \begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
 Method & Vertices \\ \midrule
-Bishop simplified & (29.51, 25.00), (29.96, 24.69), (30.28, 24.48), (30.87, 24.18), (31.51, 23.97), (32.49, 23.78), (33.10, 23.73), (34.12, 23.70), (35.18, 23.75), (36.25, 23.89), (37.25, 24.09), (38.11, 24.32), (38.82, 24.53), (39.89, 24.90), (41.00, 25.37), (41.81, 25.74), (42.82, 26.28), (43.42, 26.67), (44.01, 27.05), (44.75, 27.56), (45.48, 28.09), (46.04, 28.79), (46.60, 29.48), (47.17, 30.20), (47.89, 31.11), (48.58, 31.97), (49.21, 32.79), (49.97, 33.84), (50.85, 35.00) \\
-Spencer & (30.00, 25.00), (30.44, 24.83), (31.04, 24.67), (31.79, 24.53), (32.34, 24.48), (33.22, 24.43), (34.40, 24.46), (34.78, 24.49), (35.45, 24.56), (36.49, 24.71), (37.32, 24.85), (37.41, 24.88), (38.57, 25.16), (39.48, 25.42), (40.39, 25.70), (41.10, 25.96), (42.29, 26.43), (43.55, 27.07), (44.16, 27.39), (44.69, 27.69), (45.34, 28.07), (46.09, 28.88), (46.84, 29.69), (47.67, 30.63), (48.58, 31.69), (49.19, 32.46), (49.82, 33.29), (50.53, 34.30), (51.02, 35.00) \\
-GLE (Morgenstern--Price) & (29.94, 25.00), (30.21, 24.79), (30.37, 24.66), (31.01, 24.38), (31.73, 24.19), (33.00, 24.11), (33.63, 24.14), (34.15, 24.20), (34.63, 24.26), (35.44, 24.41), (36.32, 24.59), (37.30, 24.84), (38.37, 25.15), (39.07, 25.36), (39.87, 25.63), (40.86, 25.99), (42.07, 26.47), (42.88, 26.85), (43.58, 27.20), (44.38, 27.62), (45.11, 28.02), (46.18, 29.13), (47.25, 30.29), (48.07, 31.21), (48.81, 32.11), (49.35, 32.80), (49.59, 33.12), (50.27, 34.15), (50.83, 35.00) \\
-Janbu corrected & (29.51, 25.00), (29.96, 24.69), (30.28, 24.48), (30.87, 24.18), (31.51, 23.97), (32.49, 23.78), (33.10, 23.73), (34.12, 23.70), (35.18, 23.75), (36.25, 23.89), (37.25, 24.09), (38.11, 24.32), (38.82, 24.53), (39.89, 24.90), (41.00, 25.37), (41.81, 25.74), (42.82, 26.28), (43.42, 26.67), (44.01, 27.05), (44.75, 27.56), (45.48, 28.09), (46.04, 28.79), (46.60, 29.48), (47.17, 30.20), (47.89, 31.11), (48.58, 31.97), (49.21, 32.79), (49.97, 33.84), (50.85, 35.00) \\
+Bishop simplified & (29.44, 25.00), (29.94, 24.66), (30.47, 24.33), (31.14, 24.04), (31.75, 23.85), (32.57, 23.70), (33.17, 23.63), (33.94, 23.60), (34.81, 23.62), (35.81, 23.72), (36.75, 23.87), (37.82, 24.10), (39.00, 24.42), (39.77, 24.68), (40.89, 25.10), (42.07, 25.63), (43.10, 26.15), (43.76, 26.55), (44.60, 27.10), (45.38, 27.64), (46.21, 28.24), (46.77, 28.96), (47.32, 29.68), (47.88, 30.41), (48.62, 31.40), (49.16, 32.14), (49.82, 33.08), (50.50, 34.08), (51.17, 35.00) \\
+Spencer & (29.78, 25.00), (30.10, 24.84), (30.44, 24.70), (31.07, 24.52), (31.60, 24.41), (32.34, 24.32), (33.26, 24.27), (34.06, 24.27), (34.75, 24.31), (35.88, 24.43), (36.85, 24.58), (37.15, 24.64), (38.54, 24.94), (39.48, 25.19), (40.51, 25.50), (41.52, 25.86), (42.71, 26.32), (44.16, 27.05), (44.79, 27.39), (45.45, 27.77), (46.25, 28.25), (46.90, 28.98), (47.47, 29.63), (48.23, 30.53), (48.95, 31.42), (49.58, 32.25), (50.24, 33.18), (50.96, 34.22), (51.48, 35.00) \\
+GLE (Morgenstern--Price) & (29.74, 25.00), (29.95, 24.82), (30.21, 24.64), (30.68, 24.38), (31.46, 24.13), (32.44, 24.01), (33.38, 24.02), (33.76, 24.04), (34.16, 24.08), (35.01, 24.19), (36.22, 24.42), (36.76, 24.54), (38.90, 25.12), (39.97, 25.46), (41.00, 25.81), (41.87, 26.12), (42.53, 26.37), (43.60, 26.88), (44.42, 27.29), (45.28, 27.74), (46.17, 28.23), (46.84, 28.96), (47.40, 29.61), (48.10, 30.44), (48.69, 31.17), (49.42, 32.14), (49.83, 32.73), (50.58, 33.94), (51.24, 35.00) \\
+Janbu corrected & (29.64, 25.00), (30.01, 24.71), (30.51, 24.39), (30.85, 24.22), (31.59, 23.95), (32.22, 23.79), (32.64, 23.71), (33.71, 23.61), (34.78, 23.61), (35.50, 23.67), (36.57, 23.81), (37.16, 23.92), (38.30, 24.21), (39.55, 24.62), (40.82, 25.15), (41.97, 25.68), (43.12, 26.22), (43.93, 26.70), (44.67, 27.17), (45.67, 27.86), (46.19, 28.24), (46.96, 29.24), (47.70, 30.22), (48.10, 30.76), (48.56, 31.40), (49.15, 32.23), (49.86, 33.26), (50.55, 34.26), (51.09, 35.00) \\
 \bottomrule\end{tabular}\end{center}
 
 
@@ -75,15 +75,15 @@ Janbu corrected & (29.51, 25.00), (29.96, 24.69), (30.28, 24.48), (30.87, 24.18)
 \section{Other model files supplied for this problem}
 \begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
 \texttt{slope stability \#104 [Critical Acceleration Verif -\allowbreak{} Master Scenario].slmd} & ok & Bishop 0.9933 (analysed) \\
-\texttt{slope stability \#104 [MMO -\allowbreak{} Critical Acceleration].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [MMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [MMO -\allowbreak{} Newmark Displacement].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [MMO -\allowbreak{} No Seismic].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [MMO -\allowbreak{} Seismic = 0.15].slmd} & ok & Bishop 0.9600 (analysed) \\
-\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Critical Acceleration].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Newmark Displacement].slmd} & ok & Bishop 1.3299 (analysed) \\
-\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Seismic = 0.15].slmd} & ok & Bishop 0.9600 (analysed) \\
+\texttt{slope stability \#104 [MMO -\allowbreak{} Critical Acceleration].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [MMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [MMO -\allowbreak{} Newmark Displacement].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [MMO -\allowbreak{} No Seismic].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [MMO -\allowbreak{} Seismic = 0.15].slmd} & ok & Bishop 0.9585 (analysed) \\
+\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Critical Acceleration].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Newmark Displacement].slmd} & ok & Bishop 1.3287 (analysed) \\
+\texttt{slope stability \#104 [Seismic Analysis -\allowbreak{} Seismic = 0.15].slmd} & ok & Bishop 0.9585 (analysed) \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}

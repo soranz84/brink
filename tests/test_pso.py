@@ -73,3 +73,25 @@ def test_swarm_improves_on_its_initial_population():
     spec = PsoSpec(n_vertices=6, n_particles=20, max_iter=80, n_init=40)
     _, st = pso_search(_target, G, spec, LIMS, np.random.default_rng(2))
     assert st["best_history"][-1] < st["best_history"][0]
+
+
+def test_free_x_encoding_irregular_spacing_and_convexity():
+    """free_x (10 Dec 2026): the n - 1 extra coordinates set the segment
+    widths; spacing is irregular, x increases, the ends stay on the ground
+    and convex surfaces stay convex and close on their right end."""
+    spec = PsoSpec(n_vertices=8, convex=True)
+    assert spec.dim == 15 and PsoSpec(n_vertices=8, free_x=False).dim == 8
+    rng = np.random.default_rng(11)
+    n_ok, irregular = 0, 0
+    for _ in range(500):
+        P = decode(rng.random(15), G, LIMS, True, 8)
+        if P is None:
+            continue
+        n_ok += 1
+        dx = np.diff(P[:, 0])
+        assert len(P) == 8 and np.all(dx > 0)
+        assert dx.max() / dx.min() <= (1.0 + 0.1) / 0.1 + 1e-9
+        irregular += dx.max() / dx.min() > 1.5
+        np.testing.assert_allclose(P[[0, -1], 1], G.y_top(P[[0, -1], 0]), atol=1e-9)
+        assert max_concave_angle(P) < 1e-6
+    assert n_ok > 20 and irregular > 0.5 * n_ok

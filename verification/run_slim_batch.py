@@ -30,7 +30,15 @@ import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-import numpy as np
+# One BLAS thread per process (11 Dec 2026): the parallelism is the worker
+# pool.  With OpenBLAS's default (one thread per core in every worker) 8
+# workers ran 64+ threads on 8 cores, and BOBYQA's 134x134 matrix inverse took
+# 2.6 s instead of ~10 ms: a model took hours.  Must be set before numpy is
+# imported; spawned workers import this module again and inherit it.
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from brink.slimmodel import UnsupportedModel, cu_profile  # noqa: E402
@@ -310,6 +318,21 @@ def max_slice_height(ground, circle, sl) -> float:
 #: (brink.pathsearch.refine_surface; 0 = off, the behaviour until 9 Dec 2026)
 REFINE_ROUNDS = 3
 
+#: local optimiser of a non-circular search's critical surfaces: "walk"
+#: (Monte-Carlo random walk, brink.pathsearch.optimize_surface; until 10 Dec
+#: 2026) or "bobyqa" (brink.bobyqa via pathsearch.bobyqa_surface; the
+#: Slide2 help names BOBYQA for its Surface Altering optimisation)
+LOCAL_OPTIMISER = "walk+bobyqa"
+#: start surfaces per method for the local optimiser.  "bobyqa" alone from
+#: 10 starts was tried on #105 on 10 Dec 2026 and gave higher minima than the
+#: walk (UMO Bishop 0.9923 against 0.9864): from the swarm's 8-vertex
+#: surfaces BOBYQA settles in the nearest local minimum, the walk's large
+#: random steps reach lower ones.  "walk+bobyqa": the walk and its vertex
+#: refinement as before, then BOBYQA from the method's final surface.
+NC_STARTS = {"walk": 5, "bobyqa": 10, "walk+bobyqa": 5}
+#: evaluation limit of one BOBYQA run
+BOBYQA_MAXFUN = 3000
+
 #: methods that drive a particle swarm of their own (brink.pso; Janbu's swarm
 #: always runs and supplies the screened surfaces).  Tried on #105 on 10 Dec
 #: 2026 with ("janbu", "bishop", "spencer", "gle"): 3x the time, Bishop
@@ -410,14 +433,17 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
             vals[m_], crit[m_] = f_, sf
     # Monte-Carlo optimisation of each method's critical surface (Slide2 help,
     # Optimize Surfaces) when the model's search asks for it
-    cmax = None
+    cmax = ctot = None
     if getattr(bspec, "optimize", False):
-        from brink.pathsearch import (max_concave_angle, optimize_concave_limit,
-                                           optimize_surface, refine_surface)
+        from brink.pathsearch import (bobyqa_surface, max_concave_angle, optimize_concave_limit,
+                                           optimize_total_concave_limit, total_concave_angle,
+                                           optimize_surface, refine_bobyqa, refine_surface)
         # Use checks / Maximum Concave Angle (Slide2 help, Optimize Surfaces;
         # since 2 Dec 2026: before, the optimiser made surfaces concave by up
         # to 69 deg in #087-2..#094-2, where the search is Convex Surfaces Only)
         cmax = optimize_concave_limit(model, bool(getattr(bspec, "convex", False)))
+        # Total Concave Angle (10 Dec 2026; read as the sum, question 29)
+        ctot = optimize_total_concave_limit(model, bool(getattr(bspec, "convex", False)))
 
         def as_case(sf, act):
             # an optimised surface keeps the on/off states of its case and is
@@ -442,6 +468,8 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
                 P = sf.points
                 if cmax is not None and max_concave_angle(P) > cmax + 1e-9:
                     return None
+                if ctot is not None and total_concave_angle(P) > ctot + 1e-9:
+                    return None
                 if np.any(P[1:-1, 1] > ground.y_top(P[1:-1, 0]) + 1e-9):
                     return None
                 # the ends stay within the slope limits (as at generation)
@@ -457,30 +485,48 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
             return fs
         # start from the best few surfaces of each method (Janbu ranking for
         # Spencer/GLE among the screened ones), ends sliding along the ground
-        ranked = sorted(recs, key=lambda r: r[2]["janbu"])[:5]
+        n_starts = NC_STARTS[LOCAL_OPTIMISER]
+        ranked = sorted(recs, key=lambda r: r[2]["janbu"])[:n_starts]
         for m_ in list(crit):
             # each method draws from its own random stream (3 Dec 2026): with
             # one shared stream a change in one method's optimisation changed
             # the numbers, and so the optimised minimum, of the methods after it
             rng_m = np.random.default_rng([NC_SEED, NC_OPT_STREAM[m_]])
-            starts = [crit[m_]] + [r[0] for r in ranked if r[0] is not crit[m_]][:4]
+            starts = [crit[m_]] + [r[0] for r in ranked if r[0] is not crit[m_]][:n_starts - 1]
             for st in starts:
                 P = st.points
-                step0 = 0.5 * float(np.max(np.hypot(*np.diff(P, axis=0).T)))
                 act = getattr(st, "weak_active", None)
-                s2, f2 = optimize_surface(st, fs_for(m_, act), rng_m, step0, ground=ground)
+                if LOCAL_OPTIMISER == "bobyqa":
+                    seg = float(np.mean(np.hypot(*np.diff(P, axis=0).T)))
+                    s2, f2, _r = bobyqa_surface(st, fs_for(m_, act), ground, 0.2 * seg, 1e-3,
+                                                maxfun=BOBYQA_MAXFUN)
+                else:
+                    step0 = 0.5 * float(np.max(np.hypot(*np.diff(P, axis=0).T)))
+                    s2, f2 = optimize_surface(st, fs_for(m_, act), rng_m, step0, ground=ground)
                 if f2 is not None and f2 < vals[m_]:
                     vals[m_], crit[m_] = f2, as_case(s2, act)
             # vertex refinement of the method's best surface (9 Dec 2026;
-            # brink.pathsearch.refine_surface): midpoints inserted and the walk
-            # continued, up to 3 rounds (25 vertices from 4)
+            # brink.pathsearch.refine_surface / refine_bobyqa): midpoints
+            # inserted and the optimisation continued, up to 3 rounds
             c_ = crit[m_]
             act = getattr(c_, "weak_active", None)
-            step0 = 0.5 * float(np.max(np.hypot(*np.diff(c_.points, axis=0).T)))
-            s2, f2 = refine_surface(c_, vals[m_], fs_for(m_, act), rng_m, step0, refine=REFINE_ROUNDS,
-                                    ground=ground)
+            if LOCAL_OPTIMISER == "bobyqa":
+                s2, f2 = refine_bobyqa(c_, vals[m_], fs_for(m_, act), ground, refine=REFINE_ROUNDS,
+                                       maxfun=BOBYQA_MAXFUN)
+            else:
+                step0 = 0.5 * float(np.max(np.hypot(*np.diff(c_.points, axis=0).T)))
+                s2, f2 = refine_surface(c_, vals[m_], fs_for(m_, act), rng_m, step0,
+                                        refine=REFINE_ROUNDS, ground=ground)
             if f2 is not None and f2 < vals[m_]:
                 vals[m_], crit[m_] = f2, as_case(s2, act)
+            if LOCAL_OPTIMISER == "walk+bobyqa":
+                c_ = crit[m_]
+                act = getattr(c_, "weak_active", None)
+                seg = float(np.mean(np.hypot(*np.diff(c_.points, axis=0).T)))
+                s2, f2, _r = bobyqa_surface(c_, fs_for(m_, act), ground, 0.2 * seg, 1e-3,
+                                            maxfun=BOBYQA_MAXFUN, f0=vals[m_])
+                if f2 is not None and f2 < vals[m_]:
+                    vals[m_], crit[m_] = f2, as_case(s2, act)
     # every method on every method's critical surface (9 Dec 2026): a method
     # keeps the lowest of them.  Slide evaluates all methods on every
     # surface; here the screen and the per-method optimisation could leave a
@@ -510,7 +556,12 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
               "samples": n_target, "optimize_in_model": bspec.optimize,
               "convex_only": bool(getattr(bspec, "convex", False)),
               "optimize_max_concave_deg": cmax,
+              "optimize_total_concave_deg": ctot if getattr(bspec, "optimize", False) else None,
               "vertex_refine_rounds": REFINE_ROUNDS if getattr(bspec, "optimize", False) else 0,
+              **({"local_optimiser": LOCAL_OPTIMISER, "local_starts": NC_STARTS[LOCAL_OPTIMISER],
+                  **({"bobyqa_maxfun": BOBYQA_MAXFUN, "bobyqa_rhobeg": "0.2 x mean segment",
+                      "bobyqa_rhoend": 1e-3} if "bobyqa" in LOCAL_OPTIMISER else {})}
+                 if getattr(bspec, "optimize", False) else {}),
               **({"swarm": {"particles": bspec.n_particles, "vertices": bspec.n_vertices,
                             "max_iterations": bspec.max_iter, "initial": bspec.n_init,
                             "unimodal": bspec.unimodal, "iterations": swarm_stats["iterations"],

@@ -135,7 +135,8 @@
   "optimize_in_model": false,
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 124.29763984680176
+ "seconds": 146.91919255256653
 }

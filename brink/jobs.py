@@ -76,6 +76,13 @@ class JobManager:
 
     def _executor(self) -> cf.ProcessPoolExecutor:
         if self._pool is None:
+            # one BLAS thread per worker process (11 Dec 2026): OpenBLAS
+            # otherwise starts a thread per core in every worker, and the
+            # oversubscription made a 134x134 inverse take 2.6 s instead of
+            # ~10 ms in the batch.  The workers inherit the environment.
+            import os
+            for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+                os.environ.setdefault(v, "1")
             self._pool = cf.ProcessPoolExecutor(max_workers=self.workers)
         return self._pool
 

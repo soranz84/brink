@@ -61,6 +61,37 @@ def max_concave_angle(pts: np.ndarray) -> float:
     return float(max(0.0, -d.min())) if d.size else 0.0
 
 
+def total_concave_angle(pts: np.ndarray) -> float:
+    """Sum (degrees) of the concave angles between adjacent segments (see
+    :func:`max_concave_angle`); 0 for a convex surface."""
+    a = np.degrees(np.arctan2(np.diff(pts[:, 1]), np.diff(pts[:, 0])))
+    d = np.diff(a)
+    return float(np.sum(np.maximum(0.0, -d))) if d.size else 0.0
+
+
+def optimize_total_concave_limit(model, search_convex: bool) -> float | None:
+    """Limit of the total concave angle of an optimised surface, or None
+    (10 Dec 2026).  The model keys ``total_concave_angle`` and
+    ``use_total_concave_angle`` (Optimize Surfaces) are not described in the
+    help text read; brink reads the total as the sum of the concave angles
+    over all vertices (support question 29) and applies it under the same
+    conditions as the Maximum Concave Angle (Convex Surfaces Only and Use
+    checks).  On #105, without it, the optimisation turned the convex swarm
+    surfaces into surfaces with several concave kinks of almost 2 degrees
+    each (Bishop 0.9645, below Slide's critical surface 0.97477, which is
+    convex)."""
+    kv = {}
+    for l in model.raw_sections.get("optimize surfaces", []):
+        if ":" in l:
+            k, v = l.split(":", 1)
+            kv[k.strip()] = v.strip()
+    if not search_convex or kv.get("use_checks", "0") != "1":
+        return None
+    if kv.get("use_total_concave_angle", "0") == "1":
+        return float(kv.get("total_concave_angle", "0"))
+    return None
+
+
 def optimize_concave_limit(model, search_convex: bool) -> float | None:
     """Concave-angle limit for surfaces made by Optimize Surfaces, or None.
 
@@ -70,8 +101,8 @@ def optimize_concave_limit(model, search_convex: bool) -> float | None:
     this checkbox is not selected, then concave angles will not be allowed").
     Applied here when the search's Convex Surfaces Only option is set
     (project reading, 2 Dec 2026; support question 29).  The model's
-    "Total Concave Angle" is not documented in the help text read and is not
-    applied."""
+    "Total Concave Angle" is not documented in the help text read; see
+    :func:`optimize_total_concave_limit` (applied since 10 Dec 2026)."""
     kv = {}
     for l in model.raw_sections.get("optimize surfaces", []):
         if ":" in l:
@@ -258,6 +289,71 @@ def refine_surface(best: PolylineSurface, fbest: float, fs, rng, step0: float, r
             break
         step *= 0.5
         b2, f2 = _walk(PolylineSurface(P), fs, rng, step, max_iter, tol, reduction, ground)
+        if f2 is None or f2 >= fbest - 1e-9:
+            break
+        best, fbest = b2, f2
+    return best, fbest
+
+
+def bobyqa_surface(surf: PolylineSurface, fs, ground, rhobeg: float, rhoend: float = 1e-3,
+                   maxfun: int = 3000, f0: float | None = None, x_range=None):
+    """Optimise a polyline surface with :func:`brink.bobyqa.bobyqa` (10 Dec
+    2026; the Slide2 help names BOBYQA (Powell 2009) for its Surface
+    Altering optimisation but does not state the variables; these are
+    brink's own).  Variables, all in model length units: the x of the two
+    ends, which move along the ground surface, and x and y of every inner
+    vertex.  Bounds: ``x_range`` (default the ground's extent) for every x,
+    ``ground.base_y`` and the highest ground point for every y.  A surface
+    whose x do not increase, or that ``fs`` rejects, is inadmissible
+    (``None``).  Returns (surface, F, BobyqaResult)."""
+    from brink.bobyqa import bobyqa
+    P0 = surf.points
+    k = len(P0)
+    if x_range is None:
+        gx = np.asarray(ground.surface)[:, 0]
+        x_range = (float(gx.min()), float(gx.max()))
+    ytop = float(np.max(ground.y_top(np.linspace(x_range[0], x_range[1], 201))))
+
+    def unpack(z):
+        P = np.empty((k, 2))
+        P[0] = (z[0], float(ground.y_top(np.array([z[0]]))[0]))
+        P[-1] = (z[1], float(ground.y_top(np.array([z[1]]))[0]))
+        P[1:-1] = z[2:].reshape(-1, 2)
+        return P
+
+    def obj(z):
+        P = unpack(z)
+        if np.any(np.diff(P[:, 0]) <= 1e-9):
+            return None
+        return fs(PolylineSurface(P))
+
+    z0 = np.concatenate([[P0[0, 0], P0[-1, 0]], P0[1:-1].ravel()])
+    lo = np.empty_like(z0)
+    hi = np.empty_like(z0)
+    lo[:2], hi[:2] = x_range
+    lo[2::2], hi[2::2] = x_range
+    lo[3::2], hi[3::2] = ground.base_y, ytop
+    z0 = np.clip(z0, lo, hi)
+    res = bobyqa(obj, z0, lo, hi, rhobeg, rhoend, maxfun=maxfun, f0=f0)
+    if res.f is None:
+        return surf, None, res
+    return PolylineSurface(unpack(res.x)), res.f, res
+
+
+def refine_bobyqa(best: PolylineSurface, fbest: float, fs, ground, refine: int = 3,
+                  max_vertices: int = 33, rhoend: float = 1e-3, maxfun: int = 3000):
+    """Vertex doubling with :func:`bobyqa_surface` (10 Dec 2026): as
+    :func:`refine_surface`, with BOBYQA in place of the random walk.  Each
+    round inserts the segment midpoints and optimises from ``rhobeg`` = 0.2
+    of the mean segment length; rounds stop when the vertex count would
+    exceed ``max_vertices`` or a round does not lower F."""
+    for _ in range(refine):
+        P = _midpoints(best.points)
+        if len(P) > max_vertices:
+            break
+        seg = float(np.mean(np.hypot(*np.diff(P, axis=0).T)))
+        b2, f2, _r = bobyqa_surface(PolylineSurface(P), fs, ground, 0.2 * seg, rhoend,
+                                    maxfun=maxfun, f0=fbest)
         if f2 is None or f2 >= fbest - 1e-9:
             break
         best, fbest = b2, f2

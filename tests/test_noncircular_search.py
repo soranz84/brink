@@ -103,3 +103,14 @@ def test_polyline_outside_the_model_is_not_a_trial_surface():
     assert surface_ground_interval(G, inside) is not None
     assert surface_ground_interval(G, beyond) is None
     assert surface_ground_interval(G, below) is None
+
+
+def test_total_concave_angle_is_the_sum_of_concave_kinks():
+    """total_concave_angle (10 Dec 2026): two concave kinks of 2 degrees each
+    give 4; convex kinks do not count; max_concave_angle gives 2."""
+    from brink.pathsearch import total_concave_angle, max_concave_angle
+    ang = np.radians([-30.0, -32.0, -20.0, -22.0, 10.0])
+    P = np.vstack([[0.0, 0.0], np.cumsum(np.column_stack([np.cos(ang), np.sin(ang)]) * 10, axis=0)])
+    assert abs(total_concave_angle(P) - 4.0) < 1e-9
+    assert abs(max_concave_angle(P) - 2.0) < 1e-9
+    assert total_concave_angle(np.array([[0, 0], [1, -1], [2, -1], [3, 0]], float)) == 0.0

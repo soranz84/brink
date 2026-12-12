@@ -58,7 +58,7 @@ python -m pytest tests/ -q
 python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
 ```
 
-### Command line (input format 0.3)
+### Command line (input format 0.4)
 
 brink's native input is a YAML file validated against a JSON Schema
 (`brink/schema/model.schema.json`; print it with `brink schema`). Every
@@ -106,13 +106,17 @@ non-circular slip surfaces (a given polyline, block search, path search or
 particle swarm, each optionally optimised locally), weak layers, the
 Anisotropic Linear strength model, a moment axis for Bishop and Ordinary
 on non-circular surfaces, distributed surface loads (`loads`) and the Hu of
-the water table (`water.hu`, a number or `auto`). Point loads, other
-reinforcement, tension cracks, seismic loading and the other features of the
-engine are not in the format yet.
+the water table (`water.hu`, a number or `auto`). Format 0.4 adds
+pseudo-static seismic loading (`seismic: {kh: ...}`, horizontal) and names
+the Hu option `parallel_seepage` (cos² of the water table's inclination;
+`auto` is still read). Point loads, other reinforcement, tension cracks,
+vertical seismic coefficients and the other features of the engine are not
+in the format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/acads_1a_noncircular.yaml` (a path search),
 `verification/models/vp009.yaml` (Slide2 Verification Problem #9 re-encoded:
 block search, weak band, Auto Hu, two loads),
+`verification/models/vp004.yaml` (Problem #4: three materials, kh = 0.15),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
 (soil nails and reliability).
 

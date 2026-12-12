@@ -94,21 +94,23 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
     loads = (loads + ponded_loads(ground, sl, circle)) or None
-    dist = ground.distributed or None
+    # every external force: ponded water and supports (loads), surface loads
+    # (distributed) and the pseudo-static seismic force (kh)
+    kw = dict(loads=loads, distributed=ground.distributed or None, kh=ground.kh)
     out = {}
-    b = bishop_solve(sl, loads=loads, circle=circle, distributed=dist)
+    b = bishop_solve(sl, circle=circle, **kw)
     seed = b.F if b.ok else None
     for m in methods:
         if m == "bishop":
             out[m] = _status(b)
         elif m == "ordinary":
-            out[m] = _status(fellenius_solve(sl, loads=loads, circle=circle, distributed=dist))
+            out[m] = _status(fellenius_solve(sl, circle=circle, **kw))
         elif m == "spencer":
-            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=seed, loads=loads, circle=circle, distributed=dist))
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=seed, circle=circle, **kw))
         elif m == "gle":
-            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=seed, loads=loads, circle=circle, distributed=dist))
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=seed, circle=circle, **kw))
         elif m == "janbu_corrected":
-            out[m] = _status(janbu_corrected_solve(sl, circle, loads=loads, distributed=dist))
+            out[m] = _status(janbu_corrected_solve(sl, circle, **kw))
     return out, surf
 
 
@@ -159,23 +161,23 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
     loads = (loads + ponded_loads(ground, sl, surf)) or None
-    dist = ground.distributed or None
+    kw = dict(loads=loads, distributed=ground.distributed or None, kh=ground.kh)
     ms = _moment_surface(surf, axis)
-    js = janbu_simplified_solve(sl, loads=loads, circle=ms, distributed=dist)
+    js = janbu_simplified_solve(sl, circle=ms, **kw)
     out = {}
     for m in methods:
         if m in ("bishop", "ordinary") and axis is None:
             out[m] = _fail("needs_axis")
         elif m == "bishop":
-            out[m] = _status(bishop_solve(sl, loads=loads, circle=ms, distributed=dist))
+            out[m] = _status(bishop_solve(sl, circle=ms, **kw))
         elif m == "ordinary":
-            out[m] = _status(fellenius_solve(sl, loads=loads, circle=ms, distributed=dist))
+            out[m] = _status(fellenius_solve(sl, circle=ms, **kw))
         elif m == "spencer":
-            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, loads=loads, circle=ms, distributed=dist))
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, circle=ms, **kw))
         elif m == "gle":
-            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, loads=loads, circle=ms, distributed=dist))
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, circle=ms, **kw))
         elif m == "janbu_corrected":
-            out[m] = _status(janbu_corrected_solve(sl, ms, loads=loads, distributed=dist, simplified=js))
+            out[m] = _status(janbu_corrected_solve(sl, ms, simplified=js, **kw))
     return out, desc
 
 
@@ -333,9 +335,10 @@ def _grid(model, a, methods):
     gm = tuple(dict.fromkeys(["bishop"] + [METHODS[m][0] for m in methods if m not in mp]))
     sup = list(model.supports or [])
     evaluator = None
-    if sup or ground.distributed:
+    if sup or ground.distributed or ground.kh:
         # the search minimises the reported problem: every circle with the
-        # nails and the surface loads (the built-in evaluator has neither)
+        # nails, the surface loads and the seismic force (the built-in
+        # evaluator has none of them)
         inv = {v[0]: k for k, v in METHODS.items()}
 
         def evaluator(circle, interval):
@@ -682,6 +685,7 @@ def run(model, processes: int | None = 1) -> dict:
         "search": search,
         "settings": {"methods": methods, "slices": a["slices"], "surface": s,
                      "unit_weight_water": (model.data.get("water") or {}).get("unit_weight_water", 9.81),
+                     "seismic_kh": float(model.ground.kh),
                      "solver": {"bishop_tolerance": 1e-12, "morgenstern_price_tolerance": 1e-10}},
         "warnings": warnings,
         "verification": "see report/overview.pdf in the brink repository for which cases and "

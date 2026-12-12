@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover - the mcp extra is optional
 INSTRUCTIONS = f"""brink {__version__}: two-dimensional limit-equilibrium slope stability
 (Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces, and
 non-circular ones by block search, path search or particle swarm; weak layers;
-anisotropic strength).
+anisotropic strength; surface loads; pseudo-static seismic kh).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);
 write a model in brink's input format (brink_schema; example: resource
@@ -45,7 +45,8 @@ Report a factor of safety only for methods whose result has "converged": true;
 otherwise give the status and message. Pass on every warning (a critical centre on
 the edge of the search grid means: extend the grid and run again; a non-circular
 search is random: for a design check run it again with another seed). Give the
-critical surface, the search settings, brink_version and input.sha256. Never call a
+critical surface, the search settings, brink_version and input.sha256 (and kh if
+the model has seismic loading). Never call a
 result verified, safe or compliant. brink is a developing engineering tool under
 verification; it does not replace qualified engineering judgement or independent
 review. The full guidance is the resource brink://skill."""

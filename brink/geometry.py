@@ -298,6 +298,11 @@ class Ground:
     #: the solvers.  The verification batch passes its loads itself and
     #: leaves this None.
     distributed: list | None = None
+    #: Pseudo-static horizontal seismic coefficient of a native model (format
+    #: 0.4, 12 Dec 2026): a force kh * W at each slice's centroid, in the
+    #: direction of sliding (lem._seismic_terms); brink.analysis passes it
+    #: to the solvers.  The verification batch passes its own and leaves 0.
+    kh: float = 0.0
 
     def __post_init__(self) -> None:
         self.surface = np.asarray(self.surface, dtype=float)

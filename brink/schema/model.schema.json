@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/soranz84/brink/schema/model-0.3.json",
-  "title": "brink model, format version 0.3",
+  "$id": "https://github.com/soranz84/brink/schema/model-0.4.json",
+  "title": "brink model, format version 0.4",
   "description": "A two-dimensional limit-equilibrium slope-stability model for brink. Units are SI throughout: lengths in m, stresses in kPa, unit weights in kN/m3, angles in degrees. x increases to the right, y upwards.",
   "type": "object",
   "additionalProperties": false,
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'. Older models are read unchanged.",
-      "enum": ["0.1", "0.2", "0.3"]
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read). Older models are read unchanged.",
+      "enum": ["0.1", "0.2", "0.3", "0.4"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
     "units": {
@@ -65,8 +65,9 @@
           "type": "number", "minimum": 0, "maximum": 1
         },
         "hu": {
-          "description": "Format 0.3; only with 'water_table'. Pore pressure below the water table is u = unit_weight_water * h * Hu, with h the vertical distance up to the water table. A number (0 to 1) is used everywhere; 'auto' uses Hu = cos^2(a), with a the inclination of the water table above the point (the equipotentials are then normal to the water table). Default 1 (hydrostatic).",
+          "description": "Format 0.3; only with 'water_table'. Pore pressure below the water table is u = unit_weight_water * h * Hu, with h the vertical distance up to the water table. A number (0 to 1) is used everywhere. 'parallel_seepage' (format 0.4; 'auto' in format 0.3, still read) assumes steady seepage parallel to the water table: the lines of equal pressure head are then perpendicular to it and Hu = cos^2(a), with a the inclination of the water table above the point (20 deg: 0.88; 30 deg: 0.75). Default 1 (hydrostatic, still water).",
           "oneOf": [
+            {"const": "parallel_seepage"},
             {"const": "auto"},
             {"type": "number", "minimum": 0, "maximum": 1}
           ],
@@ -81,6 +82,16 @@
         {"required": ["water_table"], "not": {"required": ["ru"]}},
         {"required": ["ru"], "not": {"required": ["water_table"]}}
       ]
+    },
+    "seismic": {
+      "description": "Pseudo-static seismic loading (format 0.4): a horizontal force kh * W at the centroid of each slice (W its weight), in the direction of sliding, in every method. A vertical coefficient is not available.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kh"],
+      "properties": {
+        "kh": {"type": "number", "minimum": 0, "exclusiveMaximum": 1,
+               "description": "Horizontal seismic coefficient (fraction of g), e.g. 0.15."}
+      }
     },
     "loads": {
       "description": "External loads on the ground surface (format 0.3). Each load is a force per metre of slope width; it enters every method's equilibrium like the weight of the slices it acts on.",

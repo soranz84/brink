@@ -108,10 +108,10 @@ their code or standard, not brink's. Do not describe a feature as verified
 unless the user's question is about a case listed as verified in the
 repository's `report/overview.pdf`.
 
-## Input format 0.3 (SI units: m, kPa, kN/m3, degrees; y up)
+## Input format 0.4 (SI units: m, kPa, kN/m3, degrees; y up)
 
 ```yaml
-brink: "0.3"
+brink: "0.4"
 title: Cut slope, section A
 units: SI
 geometry:
@@ -249,15 +249,18 @@ Reporting a non-circular result:
   it follows. A warning that an end lies on a slope limit means: widen the
   limits and run again.
 
-## Surface loads and Hu (format 0.3)
+## Surface loads, Hu and seismic loading (formats 0.3 and 0.4)
 
 ```yaml
+brink: "0.4"
 loads:                           # force per metre of slope width
   - {type: distributed, points: [[23, 27.75], [43, 27.75]], intensity: [20, 20]}   # kPa at each end
   - {type: distributed, points: [[80, 40], [70, 40]], intensity: [20, 40], direction: 270}
 water:
   water_table: [[0, 8], [50, 14]]
-  hu: auto                       # or a number 0..1; default 1 (hydrostatic)
+  hu: parallel_seepage           # or a number 0..1; default 1 (hydrostatic)
+seismic:
+  kh: 0.15                       # pseudo-static, horizontal (format 0.4)
 ```
 
 Both ends of a load lie on the ground surface, on one straight piece of it
@@ -265,14 +268,21 @@ Both ends of a load lie on the ground surface, on one straight piece of it
 the first end to the second; `direction` is the direction the load acts, in
 degrees counter-clockwise from +x (270, downwards, is the default). Ask the
 user whether a load is characteristic or design (factored) and say which.
-`hu: auto` reduces the pore pressure below a sloping water table to
-u = gamma_w h cos²(a), a the water table's inclination; ask before using it
-(it assumes steady seepage parallel to the water table).
+`hu: parallel_seepage` (format 0.3 called it `auto`) reduces the pore
+pressure below a sloping water table to u = gamma_w h cos²(a), a the water
+table's inclination; ask before using it (it assumes steady seepage parallel
+to the water table).
 
-## Not available in format 0.3
+`seismic.kh` puts a horizontal force kh x W at each slice's centroid, in the
+direction of sliding, in every method. Ask the user for kh and where it comes
+from (e.g. a design code's formula); report it with the result
+(`settings.seismic_kh`). A vertical coefficient is not available: say so if
+the user needs one.
+
+## Not available in format 0.4
 
 Point (line) loads, reinforcement other than soil nails (anchors, geotextiles,
-piles), tension cracks, seismic loading, rapid drawdown, non-linear strength,
+piles), tension cracks, vertical seismic coefficients, rapid drawdown, non-linear strength,
 finite-element seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate

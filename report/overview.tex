@@ -80,6 +80,29 @@ the engine called directly (polyline and circle), Auto Hu reducing the
 pore pressure by $\cos^2\alpha$ and the \#009 model on its critical
 surface.
 
+\emph{Input format 0.4: seismic loading; Problem \#4 (12 December 2026).}
+Format 0.4 adds \texttt{seismic: \{kh: \ldots\}}, the pseudo-static
+horizontal coefficient that the engine already had and that the batch
+verifies (\#004, \#051, \#062, \#063 pass; \#104 within the manual's two
+decimals): a force $k_h W$ at each slice's centroid in the direction of
+sliding, in every method and every search; the grid search then evaluates
+every circle with it.  The Hu option is renamed \texttt{parallel\_seepage}
+(steady seepage parallel to the water table, $H_u=\cos^2\alpha$; format
+0.3's \texttt{auto} is still read).  Problem \#4 (three materials,
+$k_h = 0.15$, grid of $21\times21$ centres with 11 radii, 25 slices) was
+re-encoded from its model file (\texttt{verification/models/vp004.yaml})
+and gives in 53\,s Bishop 1.0155, Spencer 0.9913, GLE 0.9886 and Janbu
+corrected 0.9651 (published 1.016, 0.991, 0.989, 0.965; all pass): the
+batch's values and critical circles exactly, with the same 4371 circles
+analysed and 88 thin slivers rejected.  New tests
+(\texttt{tests/test\_format\_04.py}): validation, $k_h$ lowering $F$ and
+agreeing with the engine called directly, \texttt{parallel\_seepage} equal
+to \texttt{auto}, the \#004 model on its four critical circles.
+\emph{Importer fix:} the reader took the larger of the horizontal and the
+vertical seismic coefficient as the horizontal one; a vertical coefficient
+is now kept apart and the batch skips such a model (no verification model
+has one, so no result changes).
+
 \emph{Speed (12 December 2026).}  On a non-circular surface the time goes
 to Spencer and GLE: about 70 moment residuals per solve, each scanning
 $\lambda$ in steps of 0.05 with one slice march per step (about 1\,$\mu$s
@@ -111,9 +134,9 @@ longer depend on the computer's thread count and are computed as the
 batch computes them.
 
 \emph{Interface.}  brink is driven by an agent through its own input format
-(YAML, JSON Schema, version 0.3: circular and non-circular surfaces,
+(YAML, JSON Schema, version 0.4: circular and non-circular surfaces,
 Mohr--Coulomb and Anisotropic Linear regions, weak layers, water table
-with Hu or $r_u$, distributed surface loads, soil nails, reliability), a command line (\texttt{brink validate | run | plot |
+with Hu or $r_u$, distributed surface loads, pseudo-static seismic loading, soil nails, reliability), a command line (\texttt{brink validate | run | plot |
 schema}), a library (\texttt{brink.api}) and an MCP server (\texttt{brink
 mcp}); results always carry the solver status, warnings, settings, version
 and input hash, and figures show the model and the result.  An agent skill

@@ -1,5 +1,5 @@
 """brink's native input: a YAML (or JSON) model validated against
-``brink/schema/model.schema.json`` (format versions 0.1 to 0.3).
+``brink/schema/model.schema.json`` (format versions 0.1 to 0.4).
 
 Validation has two stages, and both report every problem found, not only the
 first, as :class:`Issue` records (where, what, how to fix) so that an agent
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.3"
+FORMAT_VERSION = "0.4"
 
 #: surface types of each kind
 CIRCULAR = ("circle", "grid_search")
@@ -315,9 +315,17 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     w = d.get("water") or {}
     if "hu" in w and w["hu"] != 1:
         used.append("'water.hu'")
-    if used and d["brink"] != "0.3":
-        issues.append(Issue("brink", f"{', '.join(used)} needs input format 0.3",
-                            "set brink: \"0.3\""))
+    if used and d["brink"] not in ("0.3", "0.4"):
+        issues.append(Issue("brink", f"{', '.join(used)} needs input format 0.3 or later",
+                            f"set brink: \"{FORMAT_VERSION}\""))
+    used4 = []
+    if d.get("seismic") is not None:
+        used4.append("'seismic'")
+    if w.get("hu") == "parallel_seepage":
+        used4.append("water.hu: parallel_seepage")
+    if used4 and d["brink"] != "0.4":
+        issues.append(Issue("brink", f"{', '.join(used4)} needs input format 0.4",
+                            "set brink: \"0.4\""))
     if nc:
         for m in ("bishop", "ordinary"):
             if m in a["methods"] and "axis" not in a:
@@ -479,7 +487,7 @@ def build_ground(d: dict):
             # every region on the water table with this Hu (None: Auto Hu,
             # cos^2 of the water table's inclination; Ground._pore_by_material)
             for r in regions:
-                r.water_surface, r.hu = "wt", (None if hu == "auto" else float(hu))
+                r.water_surface, r.hu = "wt", (None if hu in ("auto", "parallel_seepage") else float(hu))
             kw["water_lines"] = {"wt": kw["phreatic"]}
     if "ru" in w:
         kw["pwp_ratio"] = float(w["ru"])
@@ -489,6 +497,8 @@ def build_ground(d: dict):
         kw["weak_layers"] = wls
     if d.get("loads"):
         kw["distributed"] = build_loads(d)
+    if d.get("seismic"):
+        kw["kh"] = float(d["seismic"]["kh"])
     return Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
                   base_y=float(d["geometry"]["base_y"]), **kw)
 
@@ -534,5 +544,10 @@ def load(source) -> Model:
     if issues:
         raise ModelError(issues)
     ground = build_ground(data)
+    warns = []
+    if (data.get("water") or {}).get("hu") == "auto" and data["brink"] == "0.4":
+        warns.append("water.hu: 'auto' is the format-0.3 name of 'parallel_seepage' "
+                     "(Hu = cos^2 of the water table's inclination); read as such")
     return Model(data=data, sha256=hashlib.sha256(raw).hexdigest(), ground=ground,
-                 source=name, supports=build_supports(data, ground), loads=build_loads(data))
+                 source=name, supports=build_supports(data, ground), loads=build_loads(data),
+                 warnings=warns)

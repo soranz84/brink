@@ -265,6 +265,9 @@ class SlimModel:
     specified_circles: list[tuple[float, float, float]]
     seismic: float
     kh: float
+    #: vertical seismic coefficient (``seismicv``); not implemented, the
+    #: batch skips a model where it is not 0 (12 Dec 2026)
+    kv: float = 0.0
     raw_sections: dict[str, list[str]] = field(default_factory=dict)
 
     # -- conveniences ----------------------------------------------------
@@ -619,12 +622,19 @@ def read_slim(path: str) -> SlimModel:
                 pass
 
     # ---- seismic
-    seismic = 0.0
-    for key in ("seismic", "seismicv"):
-        try:
-            seismic = max(seismic, abs(float(_get(key, 0.0) or 0.0)))
-        except ValueError:
-            pass
+    # horizontal (``seismic``) and vertical (``seismicv``) coefficients.
+    # Until 12 Dec 2026 the larger of the two was taken as the horizontal
+    # one, which would have applied a vertical coefficient horizontally; no
+    # verification model has a vertical one.  It is now kept apart (kv).
+    seismic = kv = 0.0
+    try:
+        seismic = abs(float(_get("seismic", 0.0) or 0.0))
+    except ValueError:
+        pass
+    try:
+        kv = float(_get("seismicv", 0.0) or 0.0)
+    except ValueError:
+        pass
 
     name = os.path.basename(path)
     return SlimModel(
@@ -652,6 +662,7 @@ def read_slim(path: str) -> SlimModel:
         specified_circles=circles,
         seismic=seismic,
         kh=seismic,
+        kv=kv,
         raw_sections=sec,
     )
 

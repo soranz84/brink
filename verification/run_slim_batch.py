@@ -66,6 +66,8 @@ NONCIRC_HINTS = ("noncircular", "noncirc", "blocksearch", "block search",
 def unsupported_reasons(model, fname: str = "") -> list[str]:
     """Features this engine cannot represent, as short machine-readable tags."""
     reasons = []
+    if getattr(model, "kv", 0.0):
+        reasons.append("vertical_seismic_coefficient")
     # Rapid drawdown (30 Nov 2026; brink/drawdown.py): the Corps 2-stage,
     # Duncan-Wright-Wong and Lowe-Karafiath procedures on circles.  The B-bar
     # method is not implemented (its equation is not in the readable help).

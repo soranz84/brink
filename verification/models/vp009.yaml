@@ -9,7 +9,7 @@
 # would need analysis.axis on a non-circular surface, so it is left out.
 # The model file has no slope limits other than the model's ends and its
 # block search is not optimised ("optimize: 0"), as here.
-brink: "0.3"
+brink: "0.4"
 title: Slide2 Verification Problem 9 (block search, weak band, Auto Hu, two loads)
 units: SI
 geometry:
@@ -29,10 +29,10 @@ regions:
   - {material: soil1, polygon: [[43, 27.75], [20, 18.88], [84, 36.8]]}
   - {material: soil2, polygon: [[84, 36.2], [84, 36.8], [20, 18.88]]}
 water:
-  # piezometric line 1, assigned to every material with Auto Hu
+  # piezometric line 1, assigned to every material with Auto Hu (Slide's name)
   water_table: [[20, 27.75], [43, 27.75], [49, 29.8], [60, 34], [66, 35.8],
                 [74, 37.6], [80, 38.4], [84, 38.4]]
-  hu: auto
+  hu: parallel_seepage
   unit_weight_water: 9.81
 loads:
   - {type: distributed, points: [[23, 27.75], [43, 27.75]], intensity: [20, 20], direction: 270}

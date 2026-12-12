@@ -44,6 +44,19 @@ def materials_table(data: dict) -> str:
         out += f"\n\nPore pressure: r_u = {w['ru']:g}."
     elif "water_table" in w:
         out += f"\n\nPore pressure: water table through {len(w['water_table'])} points (γ_w = {w['unit_weight_water']:g} kN/m³)."
+        hu = w.get("hu", 1)
+        if hu in ("auto", "parallel_seepage"):
+            out += " Hu = cos² of the water table's inclination (seepage parallel to it)."
+        elif hu != 1:
+            out += f" Hu = {hu:g}."
+    for i, ld in enumerate(data.get("loads") or []):
+        (x1, y1), (x2, y2) = ld["points"]
+        q1, q2 = ld["intensity"]
+        out += (f"\n\nLoad {ld.get('name', i + 1)}: {q1:g} to {q2:g} kPa from ({x1:g}, {y1:g}) "
+                f"to ({x2:g}, {y2:g}), acting at {ld.get('direction', 270):g}°.")
+    if data.get("seismic"):
+        out += (f"\n\nSeismic (pseudo-static): k_h = {data['seismic']['kh']:g}, a horizontal "
+                "force k_h·W on each slice in the direction of sliding.")
     return out
 
 

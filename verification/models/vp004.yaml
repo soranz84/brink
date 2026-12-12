@@ -1,0 +1,48 @@
+# Slide2 Verification Problem #4 (Slope Stability Verification Manual, Sec. 4;
+# Rocscience 2022; the ACADS 1(c) slope with three materials) with a
+# pseudo-static seismic coefficient kh = 0.15, re-encoded by the brink
+# project in brink's own input format.  Numbers read from the published model
+# file "slope stability #004.slim" (not redistributed): three dry materials,
+# the model's own triangulation, the model's grid of centres (21 x 21 nodes,
+# radius increment 10, i.e. 11 radii), 25 slices, slope limits at the model's
+# ends.
+# Published factors of safety (manual's table): Bishop 1.016, Spencer 0.991,
+# GLE 0.989, Janbu corrected 0.965.
+brink: "0.4"
+title: Slide2 Verification Problem 4 (three materials, kh = 0.15)
+units: SI
+geometry:
+  ground_surface: [[20, 25], [30, 25], [50, 35], [70, 35]]
+  base_y: 20
+materials:
+  soil1: {unit_weight: 19.5, cohesion: 0, friction_angle: 38}
+  soil2: {unit_weight: 19.5, cohesion: 5.3, friction_angle: 23}
+  soil3: {unit_weight: 19.5, cohesion: 7.2, friction_angle: 20}
+# the model's own triangulation, in the file's order
+regions:
+  - {material: soil2, polygon: [[52, 24], [54, 31], [50, 29]]}
+  - {material: soil2, polygon: [[50, 29], [40, 27], [52, 24]]}
+  - {material: soil3, polygon: [[52, 24], [40, 27], [30, 25]]}
+  - {material: soil1, polygon: [[54, 31], [50, 35], [50, 29]]}
+  - {material: soil1, polygon: [[40, 27], [50, 29], [50, 35]]}
+  - {material: soil1, polygon: [[40, 27], [50, 35], [30, 25]]}
+  - {material: soil1, polygon: [[54, 31], [70, 35], [50, 35]]}
+  - {material: soil1, polygon: [[70, 35], [54, 31], [70, 31]]}
+  - {material: soil2, polygon: [[52, 24], [70, 24], [54, 31]]}
+  - {material: soil2, polygon: [[70, 31], [54, 31], [70, 24]]}
+  - {material: soil3, polygon: [[70, 24], [52, 24], [70, 20]]}
+  - {material: soil3, polygon: [[20, 25], [20, 20], [30, 25]]}
+  - {material: soil3, polygon: [[70, 20], [52, 24], [20, 20]]}
+  - {material: soil3, polygon: [[30, 25], [20, 20], [52, 24]]}
+seismic:
+  kh: 0.15
+analysis:
+  methods: [bishop, spencer, gle, janbu_corrected]
+  slices: 25
+  surface:
+    type: grid_search
+    x: [25.2280379446, 44.9892180271]
+    y: [36.1795867479, 56.3933129391]
+    intervals: [20, 20]
+    radii: 11
+    slope_limits: [20, 70]

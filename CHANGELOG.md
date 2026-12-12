@@ -3,6 +3,26 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
+## Unreleased
+
+### Input format 0.4
+- `seismic: {kh: ...}`: pseudo-static horizontal seismic coefficient, a force
+  kh·W at each slice's centroid in the direction of sliding, in every method
+  and every search. No vertical coefficient.
+- `water.hu: parallel_seepage` is the new name of format 0.3's `auto`
+  (still read; with a warning in format 0.4).
+
+### Verification
+- Slide2 Verification Problem #4 (kh = 0.15) in brink's own input
+  (`verification/models/vp004.yaml`): the batch's values and critical circles
+  exactly (Bishop 1.0155, Spencer 0.9913, GLE 0.9886, Janbu corrected 0.9651;
+  published 1.016, 0.991, 0.989, 0.965).
+
+### Importer
+- A vertical seismic coefficient (`seismicv`) was taken as the horizontal one
+  when it was the larger; it is now kept apart and the batch skips such a
+  model. No verification model has one.
+
 ## 0.3.0 — 2026-12-12
 
 brink is a developing engineering tool under verification; it does not

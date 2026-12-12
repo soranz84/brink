@@ -1045,6 +1045,62 @@ def e_one_p(pre, ca, sa, W, t, H, fb, invF, lam):
     return True, E_prev
 
 
+#: lambda values of one scan marched together by e_block_p (12 Dec 2026)
+SCAN_BLOCK = 8
+
+
+@njit(cache=True, nogil=True)
+def e_block_p(pre, ca, sa, W, t, H, fb, invF, lams, ok_out, e_out, Xw):
+    """:func:`e_one_p` at several lambda at once (12 Dec 2026, speed).
+
+    Each lane performs e_one_p's operations in the same order, so ``e_out[j]``
+    is bitwise e_one_p's E at ``lams[j]`` wherever ``ok_out[j]``.  The march
+    is a chain of dependent divisions from slice to slice; several
+    independent chains keep the processor busy where one leaves it waiting
+    (about 1 us per march of 30 slices alone).  A lane whose denominator
+    vanishes is marked not ok (e_one_p returns there) and carried on with a
+    dummy denominator; its value is not used.
+    """
+    n = ca.shape[0]
+    m = lams.shape[0]
+    for j in range(m):
+        ok_out[j] = True
+        e_out[j] = 0.0
+        Xw[j] = 0.0
+    for i in range(n):
+        A = pre[0, i]
+        if A <= 1e-9:
+            for j in range(m):
+                ok_out[j] = False
+            return
+        P = pre[4, i]
+        Wi = W[i]
+        p1 = pre[1, i]
+        p2 = pre[2, i]
+        p3 = pre[3, i]
+        p5 = pre[5, i]
+        p6 = pre[6, i]
+        p7 = pre[7, i]
+        Hi = H[i]
+        fbi = fb[i]
+        ti = t[i]
+        cai = ca[i]
+        sai = sa[i]
+        for j in range(m):
+            R0 = Wi + Xw[j] - p2 - p3
+            k = lams[j] * fbi
+            C = e_out[j] + p5 - p6 + P * R0 + Hi
+            den = 1.0 + k * P
+            if abs(den) <= 1e-12:
+                ok_out[j] = False
+                den = 1.0
+            X_i = k * C / den
+            N_i = (R0 - X_i) / A
+            S_i = p1 + ti * N_i * invF
+            e_out[j] = e_out[j] + S_i * cai - (N_i + p7) * sai + Hi
+            Xw[j] = X_i
+
+
 @njit(cache=True, nogil=True)
 def _brent_e_p(pre, ca, sa, W, t, H, fb, invF, xa, xb, xtol, rtol, maxiter):
     """Brent root of E(lambda) on [xa, xb].
@@ -1164,8 +1220,112 @@ def lambda_root_p(pre, ca, sa, W, t, H, fb, invF, a, b, rtol):
 
 @njit(cache=True, nogil=True)
 def solve_lambda_p(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, scale):
+    """:func:`solve_lambda_p_scalar` with each scan's steps marched
+    SCAN_BLOCK at a time (:func:`e_block_p`; 12 Dec 2026, speed).
+
+    A scan's next lambda values are the same sums lam + d * 0.05, formed in
+    the same order, and their E values are bitwise e_one_p's; they are then
+    consumed one by one exactly as before.  The brackets, their order and
+    the root are therefore unchanged (tests/test_kernels.py compares the two
+    functions); the steps marched beyond a scan's sign change are wasted
+    work, cheap beside the latency they save.
+    """
+    lam_c = np.empty(4)
+    prev_l = np.empty(4)
+    prev_v = np.empty(4)
+    dirs = np.empty(4)
+    state = np.zeros(4, dtype=np.int64)     # 0 absent, 1 active, 2 found, 3 done (no bracket), 4 tried
+    A = np.empty(4)
+    B = np.empty(4)
+    nb = SCAN_BLOCK
+    buf_l = np.empty((4, nb))
+    buf_v = np.empty((4, nb))
+    buf_ok = np.empty((4, nb), dtype=np.bool_)
+    buf_pos = np.zeros(4, dtype=np.int64)
+    buf_n = np.zeros(4, dtype=np.int64)
+    Xw = np.empty(nb)
+    for p in range(2):
+        if p == 1 and lam_hint == 0.0:
+            break
+        lam0 = lam_hint if p == 0 else 0.0
+        ok, e0 = e_one_p(pre, ca, sa, W, t, H, fb, invF, lam0)
+        if not ok:
+            continue
+        for d in range(2):
+            k = 2 * p + d
+            direction = 1.0 if d == 0 else -1.0
+            dirs[k] = direction
+            lam_c[k] = lam0 + direction * 0.05
+            prev_l[k] = lam0
+            prev_v[k] = e0
+            state[k] = 1
+    eps4 = 4.0 * 2.220446049250313e-16
+    while True:
+        best_lb = np.inf
+        best_s = -1
+        for k in range(4):
+            if state[k] == 1:
+                if abs(lam_c[k]) > lam_max:
+                    state[k] = 3
+                    continue
+                m = 0.5 * (prev_l[k] + lam_c[k])
+                lb = m if dirs[k] > 0 else -m
+                if lb < 0.0:
+                    lb = 0.0
+                lb -= 1e-12
+                if lb < best_lb:
+                    best_lb = lb
+                    best_s = k
+        cand = -1
+        cm = np.inf
+        for k in range(4):
+            if state[k] == 2:
+                mk = abs(0.5 * (A[k] + B[k]))
+                if mk < cm:
+                    cm = mk
+                    cand = k
+        if cand >= 0 and (best_s < 0 or cm < best_lb):
+            state[cand] = 4
+            code, root, res = lambda_root_p(pre, ca, sa, W, t, H, fb, invF, A[cand], B[cand], eps4)
+            if code == 1 and abs(res) < 1e-6 * scale:
+                return root
+            continue
+        if best_s < 0:
+            return np.nan
+        k = best_s
+        lam = lam_c[k]
+        if buf_pos[k] >= buf_n[k]:
+            # the scan's next lambda values, formed as the scan forms them
+            lj = lam
+            for j in range(nb):
+                buf_l[k, j] = lj
+                lj = lj + dirs[k] * 0.05
+            e_block_p(pre, ca, sa, W, t, H, fb, invF, buf_l[k], buf_ok[k], buf_v[k], Xw)
+            buf_pos[k] = 0
+            buf_n[k] = nb
+        j = buf_pos[k]
+        buf_pos[k] = j + 1
+        val = buf_v[k, j] if buf_ok[k, j] else np.nan
+        if val == val:
+            if prev_v[k] * val <= 0.0:
+                if prev_l[k] < lam:
+                    A[k] = prev_l[k]
+                    B[k] = lam
+                else:
+                    A[k] = lam
+                    B[k] = prev_l[k]
+                state[k] = 2
+                continue
+            prev_l[k] = lam
+            prev_v[k] = val
+        lam_c[k] = lam + dirs[k] * 0.05
+
+
+@njit(cache=True, nogil=True)
+def solve_lambda_p_scalar(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, scale):
     """lem._solve_lambda in one compiled call, with the scans run lazily
-    (30 Nov 2026).
+    (30 Nov 2026).  Reference for :func:`solve_lambda_p` (one march per
+    scan step).
 
     The reference (Python, and the first compiled version) scans E(lambda)
     in steps of 0.05 from the warm start, both directions, then from 0 (if the

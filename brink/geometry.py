@@ -293,6 +293,11 @@ class Ground:
     #: Weak layers (:class:`WeakLayer`), in the model's order; None or empty:
     #: none (9 Dec 2026)
     weak_layers: list | None = None
+    #: Distributed surface loads (:class:`brink.loads.DistributedLoad`) of a
+    #: native model (format 0.3, 12 Dec 2026); brink.analysis passes them to
+    #: the solvers.  The verification batch passes its loads itself and
+    #: leaves this None.
+    distributed: list | None = None
 
     def __post_init__(self) -> None:
         self.surface = np.asarray(self.surface, dtype=float)

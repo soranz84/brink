@@ -22,7 +22,27 @@ before 1.0 the input format and interfaces may still change.
 - Example `brink/examples/acads_1a_noncircular.yaml` (MCP resource
   `brink://examples/acads_1a_noncircular`); the agent skill and the MCP
   instructions describe the new input and how to report a random search.
+- `loads`: distributed surface loads (two points on the ground, intensities
+  varying linearly, direction); they enter every method, in grid and
+  non-circular searches alike.
+- `water.hu`: Hu of the water table, a number or `auto` (cos² of the water
+  table's inclination).
 - Formats 0.1 and 0.2 are read unchanged.
+
+### Verification
+- Slide2 Verification Problem #9 in brink's own input
+  (`verification/models/vp009.yaml`: block search, weak band, Auto Hu, two
+  distributed loads). It gives the batch's values on the batch's critical
+  surface (Spencer 0.7617, GLE 0.7280, Janbu corrected 0.7434; published
+  0.760, 0.720, 0.734).
+
+### Speed
+- Spencer/GLE: the λ scan marches 8 steps at once (`_kernels.e_block_p`).
+  The results are bit-for-bit those of one march per step (tested). The λ
+  solve is about 1.8 times faster.
+- The local optimisation of a non-circular search runs one process per
+  method (`BRINK_WORKERS` caps the number). The methods are independent, so
+  the results are the same.
 
 ### Engine
 - The non-circular search moved from the verification batch to

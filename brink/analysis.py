@@ -10,6 +10,7 @@ A factor of safety is only reported when its solver status is
 from __future__ import annotations
 
 import math
+import os
 import platform
 import time
 
@@ -93,20 +94,21 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
     loads = (loads + ponded_loads(ground, sl, circle)) or None
+    dist = ground.distributed or None
     out = {}
-    b = bishop_solve(sl, loads=loads, circle=circle)
+    b = bishop_solve(sl, loads=loads, circle=circle, distributed=dist)
     seed = b.F if b.ok else None
     for m in methods:
         if m == "bishop":
             out[m] = _status(b)
         elif m == "ordinary":
-            out[m] = _status(fellenius_solve(sl, loads=loads, circle=circle))
+            out[m] = _status(fellenius_solve(sl, loads=loads, circle=circle, distributed=dist))
         elif m == "spencer":
-            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=seed, loads=loads, circle=circle))
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=seed, loads=loads, circle=circle, distributed=dist))
         elif m == "gle":
-            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=seed, loads=loads, circle=circle))
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=seed, loads=loads, circle=circle, distributed=dist))
         elif m == "janbu_corrected":
-            out[m] = _status(janbu_corrected_solve(sl, circle, loads=loads))
+            out[m] = _status(janbu_corrected_solve(sl, circle, loads=loads, distributed=dist))
     return out, surf
 
 
@@ -157,22 +159,23 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
     loads = (loads + ponded_loads(ground, sl, surf)) or None
+    dist = ground.distributed or None
     ms = _moment_surface(surf, axis)
-    js = janbu_simplified_solve(sl, loads=loads, circle=ms)
+    js = janbu_simplified_solve(sl, loads=loads, circle=ms, distributed=dist)
     out = {}
     for m in methods:
         if m in ("bishop", "ordinary") and axis is None:
             out[m] = _fail("needs_axis")
         elif m == "bishop":
-            out[m] = _status(bishop_solve(sl, loads=loads, circle=ms))
+            out[m] = _status(bishop_solve(sl, loads=loads, circle=ms, distributed=dist))
         elif m == "ordinary":
-            out[m] = _status(fellenius_solve(sl, loads=loads, circle=ms))
+            out[m] = _status(fellenius_solve(sl, loads=loads, circle=ms, distributed=dist))
         elif m == "spencer":
-            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, loads=loads, circle=ms))
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, loads=loads, circle=ms, distributed=dist))
         elif m == "gle":
-            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, loads=loads, circle=ms))
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, loads=loads, circle=ms, distributed=dist))
         elif m == "janbu_corrected":
-            out[m] = _status(janbu_corrected_solve(sl, ms, loads=loads, simplified=js))
+            out[m] = _status(janbu_corrected_solve(sl, ms, loads=loads, distributed=dist, simplified=js))
     return out, desc
 
 
@@ -215,7 +218,26 @@ def _nc_spec(s, ground, limits, n_slices):
     return spec, None
 
 
-def _noncircular(model, a, methods):
+class _NcEvaluator:
+    """``evaluate`` of brink.ncsearch.search for a native model: the factors
+    of safety by search key of one surface.  A class (not a closure) so that
+    the optimisation can send it to other processes."""
+
+    def __init__(self, ground, n, axis, sup, keys, want):
+        self.ground, self.n, self.axis, self.sup = ground, n, axis, sup
+        self.keys, self.want = keys, want
+
+    def __call__(self, surf, iv, methods=None):
+        methods = self.keys if methods is None else methods
+        ms = [_NC_METHOD[k] for k in methods if k in self.keys]
+        if any(k in methods for k in ("spencer", "gle")):
+            # Bishop and Ordinary on the screened surfaces, as Spencer/GLE
+            ms += [m for m in ("bishop", "ordinary") if m in self.want and m not in ms]
+        r, _ = solve_surface(self.ground, surf, self.n, ms, self.axis, self.sup, interval=iv)
+        return {_NC_KEY[m]: r[m]["factor_of_safety"] for m in ms}
+
+
+def _noncircular(model, a, methods, processes=1):
     """A given polyline, or a non-circular search (brink.ncsearch)."""
     from .geometry import PolylineSurface
     from .ncsearch import NC_STARTS, SearchSettings, search
@@ -234,17 +256,16 @@ def _noncircular(model, a, methods):
     want = [m for m in methods]
     keys = tuple(dict.fromkeys(["janbu"] + [_NC_KEY[m] for m in want]))
 
-    def evaluate(surf, iv, methods=keys):
-        ms = [_NC_METHOD[k] for k in methods if k in keys]
-        if any(k in methods for k in ("spencer", "gle")):
-            # Bishop and Ordinary on the screened surfaces, as Spencer/GLE
-            ms += [m for m in ("bishop", "ordinary") if m in want and m not in ms]
-        r, _ = solve_surface(ground, surf, n, ms, axis, sup, interval=iv)
-        return {_NC_KEY[m]: r[m]["factor_of_safety"] for m in ms}
-
+    evaluate = _NcEvaluator(ground, n, axis, sup, keys, tuple(want))
     hand = a.get("weak_layer_handling", "automatic")
+    # one process per optimised method (the result does not depend on it);
+    # BRINK_WORKERS caps the number
+    if processes is None:
+        cap = int(os.environ.get("BRINK_WORKERS", "0") or 0) or (os.cpu_count() or 1)
+        processes = min(cap, len(want))
     st = SearchSettings(seed=int(s["seed"]), max_concave_angle=cmax, weak_layer_handling=hand,
-                        optimise_methods=tuple(_NC_KEY[m] for m in want))
+                        optimise_methods=tuple(_NC_KEY[m] for m in want),
+                        workers=max(1, int(processes)))
     out = search(ground, evaluate, spec, generate, limits, st,
                  swarm=s["type"] == "particle_swarm")
     info = {"type": s["type"], "seed": int(s["seed"]),
@@ -270,7 +291,8 @@ def _noncircular(model, a, methods):
                          "evaluations": ss["evaluations"]}
     info["optimize"] = ({"local_optimiser": st.local_optimiser, "starts": NC_STARTS[st.local_optimiser],
                          "vertex_refine_rounds": st.refine_rounds,
-                         "bobyqa_maxfun": st.bobyqa_maxfun, "max_concave_angle": cmax}
+                         "bobyqa_maxfun": st.bobyqa_maxfun, "max_concave_angle": cmax,
+                         "processes": st.workers}
                         if spec.optimize else False)
     res, surfaces = {}, {}
     vals, crit = out["vals"], out["crit"]
@@ -311,8 +333,9 @@ def _grid(model, a, methods):
     gm = tuple(dict.fromkeys(["bishop"] + [METHODS[m][0] for m in methods if m not in mp]))
     sup = list(model.supports or [])
     evaluator = None
-    if sup:
-        # the search minimises the reported problem: every circle with the nails
+    if sup or ground.distributed:
+        # the search minimises the reported problem: every circle with the
+        # nails and the surface loads (the built-in evaluator has neither)
         inv = {v[0]: k for k, v in METHODS.items()}
 
         def evaluator(circle, interval):
@@ -604,8 +627,16 @@ def _refine(ground, c0: Circle, m, n_slices, limits, sup, min_area, maxfev):
     return best[1][0], best[1][1], info
 
 
-def run(model) -> dict:
-    """Analyse a validated model; returns a JSON-serialisable dict."""
+def run(model, processes: int | None = 1) -> dict:
+    """Analyse a validated model; returns a JSON-serialisable dict.
+
+    ``processes``: processes for the local optimisation of a non-circular
+    search, one method per process (the result does not depend on it).
+    None: one per optimised method, capped by the processor count and the
+    environment variable BRINK_WORKERS.  More than one starts new Python
+    processes, which on Windows and macOS import the calling script again:
+    a script must then run brink under ``if __name__ == "__main__":``.
+    The command line and the MCP server pass None."""
     t0 = time.time()
     a = model.data["analysis"]
     methods = list(a["methods"])
@@ -620,7 +651,7 @@ def run(model) -> dict:
         res, surfaces, search, w = _grid(model, a, methods)
         warnings += w
     else:
-        res, surfaces, search, w = _noncircular(model, a, methods)
+        res, surfaces, search, w = _noncircular(model, a, methods, processes)
         warnings += w
     for m in methods:
         res[m]["method"] = METHODS[m][1]

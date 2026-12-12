@@ -196,3 +196,81 @@ def test_noncircular_example_validates():
     p = resources.files("brink").joinpath("examples/acads_1a_noncircular.yaml")
     m = model.load(str(p))
     assert m.data["analysis"]["surface"]["type"] == "path_search"
+
+
+# --- distributed loads and Hu (added to format 0.3 for Problem #9) ----------
+
+LOAD = dict(type="distributed", points=[[52, 35], [62, 35]], intensity=[30, 50])
+
+
+def test_load_checks():
+    d = _model(dict(type="polyline", points=POLY), loads=[dict(LOAD, points=[[52, 36], [62, 35]])])
+    assert any(i.path == "loads/0/points/0" and "35" in i.hint for i in _issues(d))
+    d = _model(dict(type="polyline", points=POLY), loads=[dict(LOAD, points=[[45, 32.5], [60, 35]])])
+    assert any(i.path == "loads/0/points" and "split" in i.hint for i in _issues(d))
+    d = _model(dict(type="polyline", points=POLY), loads=[LOAD])
+    d["brink"] = "0.2"
+    assert any(i.path == "brink" and "'loads'" in i.message for i in _issues(d))
+    d = _model(dict(type="polyline", points=POLY), water=dict(ru=0.2, hu="auto"))
+    assert any(i.path == "water/hu" for i in _issues(d))
+
+
+@pytest.mark.parametrize("surface", [dict(type="polyline", points=POLY),
+                                     dict(type="circle", center=[35, 45], radius=23)])
+def test_loads_reach_the_solvers(surface):
+    """The load lowers F, and the analysis gives what the engine gives with
+    the same load passed directly."""
+    from brink.analysis import _moment_surface
+    from brink.geometry import Circle
+    from brink.loads import DistributedLoad
+    LOAD_ = dict(LOAD, points=[[45, 32.5], [50, 35]]) if surface["type"] == "circle" else LOAD
+    free = analysis.run(model.load(_model(surface)))["results"]["spencer"]["factor_of_safety"]
+    m = model.load(_model(surface, loads=[LOAD_]))
+    got = analysis.run(m)["results"]["spencer"]["factor_of_safety"]
+    assert got < free
+    (x1, y1), (x2, y2) = LOAD_["points"]
+    dl = [DistributedLoad(x1, y1, x2, y2, *LOAD_["intensity"], 270.0)]
+    if surface["type"] == "circle":
+        surf = Circle(35, 45, 23)
+        from brink.geometry import circle_ground_interval
+        iv = circle_ground_interval(m.ground, surf)
+        arm = surf
+    else:
+        surf = PolylineSurface(np.asarray(POLY, float)).with_ends_on_ground(m.ground)
+        iv = surface_ground_interval(m.ground, surf)
+        arm = _moment_surface(surf, None)
+    sl = build_slices(m.ground, surf, n_slices=30, interval=iv)
+    ref = morgenstern_price_solve(sl, "constant", f_seed=1.0, circle=arm, distributed=dl)
+    assert got == pytest.approx(ref.F, rel=1e-8)
+
+
+def test_auto_hu_lowers_the_pore_pressure_under_a_sloping_water_table():
+    wt = [[20, 24], [30, 24], [50, 31], [70, 31]]
+    s = dict(type="polyline", points=POLY)
+    f1 = analysis.run(model.load(_model(s, water=dict(water_table=wt))))
+    m = model.load(_model(s, water=dict(water_table=wt, hu="auto")))
+    fa = analysis.run(m)
+    # below the sloping part: u = gamma_w h cos^2(a); below the flat parts: hydrostatic
+    tan_a = 7 / 20
+    assert m.ground.pore_pressure_at(np.array([40.0]), np.array([22.0]))[0] == pytest.approx(
+        9.81 * (27.5 - 22.0) / (1 + tan_a ** 2))
+    assert m.ground.pore_pressure_at(np.array([60.0]), np.array([30.0]))[0] == pytest.approx(9.81)
+    assert fa["results"]["spencer"]["factor_of_safety"] > f1["results"]["spencer"]["factor_of_safety"]
+
+
+def test_problem_9_model_on_its_critical_surface():
+    """verification/models/vp009.yaml (Slide2 Verification Problem #9 in
+    brink's input) on the critical block-search surface that both the
+    verification batch and brink's own input find (12 Dec 2026, 5000
+    surfaces, seed 20261129, not optimised): the values of both runs."""
+    from pathlib import Path
+    import yaml
+    p = Path(__file__).resolve().parents[1] / "verification" / "models" / "vp009.yaml"
+    d = yaml.safe_load(p.read_text(encoding="utf-8"))
+    d["analysis"]["surface"] = dict(type="polyline", points=[
+        [42.98462339819925, 27.75], [46.37618599509836, 25.816468018104054],
+        [78.78961441897603, 34.903129617837315], [83.36182967645784, 40.0]])
+    r = analysis.run(model.load(d))["results"]
+    assert r["spencer"]["factor_of_safety"] == pytest.approx(0.7616862499727255, rel=1e-12)
+    assert r["gle"]["factor_of_safety"] == pytest.approx(0.7279853773361971, rel=1e-12)
+    assert r["janbu_corrected"]["factor_of_safety"] == pytest.approx(0.7433940421466912, rel=1e-12)

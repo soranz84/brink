@@ -1,0 +1,54 @@
+# Slide2 Verification Problem #9 (Slope Stability Verification Manual, Sec. 9;
+# Rocscience 2022), re-encoded by the brink project in brink's own input format.
+# Numbers read from the published model file "slope stability #009.slim" (not
+# redistributed): two materials, a thin weak band (soil2) modelled as a
+# region, a piezometric line with Auto Hu for every material, two distributed
+# loads and a block search on one polyline.
+# Published factors of safety (manual's table): Spencer 0.760, GLE 0.720,
+# Janbu corrected 0.734.  Bishop is not published for this problem and
+# would need analysis.axis on a non-circular surface, so it is left out.
+# The model file has no slope limits other than the model's ends and its
+# block search is not optimised ("optimize: 0"), as here.
+brink: "0.3"
+title: Slide2 Verification Problem 9 (block search, weak band, Auto Hu, two loads)
+units: SI
+geometry:
+  ground_surface: [[20, 27.75], [43, 27.75], [67.5, 40], [84, 40]]
+  base_y: 15
+materials:
+  soil1: {unit_weight: 18.84, cohesion: 28.5, friction_angle: 20}
+  soil2: {unit_weight: 18.84, cohesion: 0, friction_angle: 10}
+# the model's own triangulation, in the file's order
+regions:
+  - {material: soil1, polygon: [[84, 40], [67.5, 40], [84, 36.8]]}
+  - {material: soil1, polygon: [[20, 27.75], [20, 18.88], [43, 27.75]]}
+  - {material: soil1, polygon: [[20, 15], [84, 15], [20, 18.28]]}
+  - {material: soil1, polygon: [[84, 15], [84, 36.2], [20, 18.28]]}
+  - {material: soil2, polygon: [[20, 18.28], [84, 36.2], [20, 18.88]]}
+  - {material: soil1, polygon: [[67.5, 40], [43, 27.75], [84, 36.8]]}
+  - {material: soil1, polygon: [[43, 27.75], [20, 18.88], [84, 36.8]]}
+  - {material: soil2, polygon: [[84, 36.2], [84, 36.8], [20, 18.88]]}
+water:
+  # piezometric line 1, assigned to every material with Auto Hu
+  water_table: [[20, 27.75], [43, 27.75], [49, 29.8], [60, 34], [66, 35.8],
+                [74, 37.6], [80, 38.4], [84, 38.4]]
+  hu: auto
+  unit_weight_water: 9.81
+loads:
+  - {type: distributed, points: [[23, 27.75], [43, 27.75]], intensity: [20, 20], direction: 270}
+  - {type: distributed, points: [[80, 40], [70, 40]], intensity: [20, 40], direction: 270}
+analysis:
+  methods: [spencer, gle, janbu_corrected]
+  slices: 25
+  surface:
+    type: block_search
+    surfaces: 5000
+    left_projection_angle: [135, 155]
+    right_projection_angle: [45, 65]
+    objects:
+      - type: polyline
+        points: [[32.295, 21.869], [81.889, 35.772]]
+        left_end: random
+        right_end: random
+    optimize: false
+    seed: 20261129

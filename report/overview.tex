@@ -45,20 +45,73 @@ except the recorded run times.  New tests (\texttt{tests/test\_format\_03.py},
 called directly, Spencer independent of the axis and Bishop dependent on it,
 reproducibility of the three searches, a weak layer that the critical
 surface follows and that lowers $F$, an anisotropic material with equal
-strengths giving the isotropic $F$, figures and tables.  \emph{Not verified
-through the new input:} no published benchmark has been run through format
-0.3 yet; the numerics are those verified through the batch.  \emph{Run
-time:} the local optimisation evaluates about $10^4$ surfaces per method;
-on ACADS 1(a) with 30 slices a path search of 100 surfaces optimised for
-Spencer takes about 4 minutes (Spencer 0.980, the circle 0.986); without
-optimisation a search of 150 to 300 surfaces gives 1.11 to 1.13 in seconds
-(13--15\% too high), so the optimisation
-stays on by default.
+strengths giving the isotropic $F$, figures and tables.  \emph{Run
+time:} the local optimisation evaluates about $5\times10^3$ to $10^4$
+surfaces per method; without optimisation a path search of 150 to 300
+surfaces on ACADS 1(a) gives 1.11 to 1.13 in seconds (13--15\% above the
+optimised 0.980; the circle gives 0.986), so the optimisation stays on by
+default.
+
+\emph{Problem \#9 through format 0.3; loads and Hu (12 December 2026).}
+Problem \#9 needs two inputs that format 0.3 did not have, so they were
+added (the format is not released yet): \texttt{loads}, distributed surface
+loads (two points on one straight piece of the ground, intensities varying
+linearly, a direction), passed to every method in circular and non-circular
+analyses; and \texttt{water.hu}, the Hu of the water table, a number or
+\texttt{auto} ($\cos^2$ of the water table's inclination, the engine's Auto
+Hu).  The model, re-encoded from the numbers of the published model file
+(\texttt{verification/models/vp009.yaml}: two materials, the thin weak band
+as a region, piezometric line~1 with Auto Hu in every material, loads of
+20\,kPa and 20--40\,kPa, a block search of 5000 surfaces on one polyline
+without optimisation, as in the model file), gives in 36\,s Spencer 0.7617,
+GLE 0.7280 and Janbu corrected 0.7434 (published 0.760, 0.720, 0.734).
+These are the batch's values to $3\times10^{-16}$ on the same critical
+surface; \emph{the check:} the batch was rerun on \#009 the same day.  The
+batch drew 5591 trial surfaces to obtain 5000 valid ones, brink's input
+5496: the batch also applies Slide's documented invalid-surface checks
+(error codes $-106$, $-108$) and a model's minimum depth, which brink's
+own input does not; on \#009 they remove no surface near the minimum.  The
+comparison with the manual is that of the batch: Spencer passes, GLE
+($+0.008$) and Janbu corrected ($+0.009$) are flagged (issue \#7).  New
+tests: validation of loads and Hu, a load lowering $F$ and agreeing with
+the engine called directly (polyline and circle), Auto Hu reducing the
+pore pressure by $\cos^2\alpha$ and the \#009 model on its critical
+surface.
+
+\emph{Speed (12 December 2026).}  On a non-circular surface the time goes
+to Spencer and GLE: about 70 moment residuals per solve, each scanning
+$\lambda$ in steps of 0.05 with one slice march per step (about 1\,$\mu$s
+for 30 slices, a chain of dependent divisions).  The scan now marches 8
+steps at once in independent lanes (\texttt{\_kernels.e\_block\_p}); each
+lane performs the same operations in the same order, so the values, the
+brackets and the root are bit-for-bit those of one march per step
+(16\,800 cases of $F$, starting $\lambda$ and surface compared; also a new
+test).  The $\lambda$ solve is 1.8 times faster; ACADS 1(a), path search
+optimised for Spencer: 128\,s before, 78\,s after, $F$ identical
+(0.9795166327231832).  The local optimisation of the three methods now
+runs in one process per method from the command line and the MCP server
+(library calls: \texttt{processes=None}); the methods are independent
+(own start surfaces, own random stream), so the values are identical to a
+run in one process: ACADS 1(a), Spencer, GLE and Janbu corrected, 195\,s
+in one process, 118\,s in three.  \emph{Check on the batch} (which keeps one
+process per file): \#020 circular and non-circular (block search,
+optimised), \#071 with water table (circular, path search) and without
+(path search, optimised; compared with a run of the previous commit, the
+stored result being older) and \#105 MMO and UMO (particle swarm) give
+identical values and critical surfaces before and after, in 0.46 to 0.72
+of the recorded time (the earlier runs were not made under the same load).  \emph{Found on the way:} the optimised
+values depended on the number of BLAS threads (BOBYQA's matrix inverses
+round differently): Spencer 0.9795166 with 8 threads, 0.9795173 with 1,
+so a result could change in the seventh digit from one computer to
+another.  brink now uses one BLAS thread (set on import as the batch
+always did; enforced during the optimisation), so its values no
+longer depend on the computer's thread count and are computed as the
+batch computes them.
 
 \emph{Interface.}  brink is driven by an agent through its own input format
 (YAML, JSON Schema, version 0.3: circular and non-circular surfaces,
-Mohr--Coulomb and Anisotropic Linear regions, weak layers, water table or
-$r_u$, soil nails, reliability), a command line (\texttt{brink validate | run | plot |
+Mohr--Coulomb and Anisotropic Linear regions, weak layers, water table
+with Hu or $r_u$, distributed surface loads, soil nails, reliability), a command line (\texttt{brink validate | run | plot |
 schema}), a library (\texttt{brink.api}) and an MCP server (\texttt{brink
 mcp}); results always carry the solver status, warnings, settings, version
 and input hash, and figures show the model and the result.  An agent skill

@@ -62,14 +62,15 @@ def validate(model) -> dict:
             "input": {"file": m.source, "sha256": m.sha256}, "warnings": m.warnings}
 
 
-def run(model) -> dict:
-    """Analyse; returns the result dict (see brink.analysis.run)."""
+def run(model, processes: int | None = 1) -> dict:
+    """Analyse; returns the result dict (see brink.analysis.run, also for
+    ``processes``)."""
     from .analysis import run as _run
     try:
         m = _load(model)
     except ModelError as e:
         return _invalid(e)
-    return _run(m)
+    return _run(m, processes=processes)
 
 
 def tables(model, result: dict) -> str:

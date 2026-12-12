@@ -57,6 +57,7 @@ class Model:
     source: str = ""
     warnings: list[str] = field(default_factory=list)
     supports: list = field(default_factory=list)   # brink.reinforcement.Support
+    loads: list = field(default_factory=list)      # brink.loads.DistributedLoad
 
 
 def schema() -> dict:
@@ -149,6 +150,10 @@ def _fill_defaults(d: dict) -> None:
         a.setdefault("weak_layer_handling", "automatic")
     if "water" in d:
         d["water"].setdefault("unit_weight_water", 9.81)
+        if "water_table" in d["water"]:
+            d["water"].setdefault("hu", 1)
+    for ld in d.get("loads") or []:
+        ld.setdefault("direction", 270.0)
     if "reliability" in d:
         r = d["reliability"]
         r.setdefault("method", "spencer")
@@ -305,6 +310,11 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
         used.append("'anisotropic_linear'")
     if "axis" in a:
         used.append("'analysis.axis'")
+    if d.get("loads"):
+        used.append("'loads'")
+    w = d.get("water") or {}
+    if "hu" in w and w["hu"] != 1:
+        used.append("'water.hu'")
     if used and d["brink"] != "0.3":
         issues.append(Issue("brink", f"{', '.join(used)} needs input format 0.3",
                             "set brink: \"0.3\""))
@@ -352,6 +362,41 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
             issues.append(Issue(f"weak_layers/{i}/material",
                                 "a weak layer takes a Mohr-Coulomb material; this one is Anisotropic Linear",
                                 "give the layer a material without 'anisotropic_linear'"))
+    if "hu" in w and "water_table" not in w:
+        issues.append(Issue("water/hu", "'hu' applies to a water table only",
+                            "remove 'hu' or give a 'water_table' instead of 'ru'"))
+    for i, ld in enumerate(d.get("loads") or []):
+        (x1, y1), (x2, y2) = ld["points"]
+        if abs(x2 - x1) <= 1e-9:
+            issues.append(Issue(f"loads/{i}/points", "the load's two ends have the same x; a "
+                                "distributed load needs a loaded length along x",
+                                "give two different points on the ground surface"))
+            continue
+        n_before = len(issues)
+        for j, (px, py) in enumerate(ld["points"]):
+            if not (S[0, 0] - 1e-9 <= px <= S[-1, 0] + 1e-9):
+                issues.append(Issue(f"loads/{i}/points/{j}", f"x = {px:g} m is outside the ground "
+                                    f"surface (x = {S[0, 0]:g} to {S[-1, 0]:g})",
+                                    "put the load on the ground surface"))
+                continue
+            gy = float(np.interp(px, S[:, 0], S[:, 1]))
+            if abs(py - gy) > 0.05:
+                issues.append(Issue(f"loads/{i}/points/{j}",
+                                    f"({px:g}, {py:g}) is not on the ground surface "
+                                    f"(ground at x = {px:g}: y = {gy:g})",
+                                    f"set y to {gy:g}"))
+        if len(issues) == n_before:
+            # one straight piece of ground: the load's line is its chord
+            lo, hi = sorted((x1, x2))
+            inner = S[(S[:, 0] > lo + 1e-9) & (S[:, 0] < hi - 1e-9)]
+            for px, py in inner:
+                t = (px - x1) / (x2 - x1)
+                if abs(y1 + t * (y2 - y1) - py) > 0.05:
+                    issues.append(Issue(f"loads/{i}/points",
+                                        f"the ground bends at ({px:g}, {py:g}) between the load's ends",
+                                        "split the load at the ground's vertices into one load per "
+                                        "straight piece"))
+                    break
     for k, m in d["materials"].items():
         al = m.get("anisotropic_linear")
         if al and not al["angle_a"] < al["angle_b"]:
@@ -429,14 +474,33 @@ def build_ground(d: dict):
     kw = {}
     if "water_table" in w:
         kw["phreatic"] = np.asarray(w["water_table"], float)
+        hu = w.get("hu", 1)
+        if hu != 1:
+            # every region on the water table with this Hu (None: Auto Hu,
+            # cos^2 of the water table's inclination; Ground._pore_by_material)
+            for r in regions:
+                r.water_surface, r.hu = "wt", (None if hu == "auto" else float(hu))
+            kw["water_lines"] = {"wt": kw["phreatic"]}
     if "ru" in w:
         kw["pwp_ratio"] = float(w["ru"])
     if w:
         kw["gamma_w"] = float(w["unit_weight_water"])
     if wls:
         kw["weak_layers"] = wls
+    if d.get("loads"):
+        kw["distributed"] = build_loads(d)
     return Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
                   base_y=float(d["geometry"]["base_y"]), **kw)
+
+
+def build_loads(d: dict) -> list:
+    """Distributed loads of the input as :class:`brink.loads.DistributedLoad`."""
+    from .loads import DistributedLoad
+    return [DistributedLoad(float(ld["points"][0][0]), float(ld["points"][0][1]),
+                            float(ld["points"][1][0]), float(ld["points"][1][1]),
+                            float(ld["intensity"][0]), float(ld["intensity"][1]),
+                            float(ld["direction"]))
+            for ld in d.get("loads") or []]
 
 
 def load(source) -> Model:
@@ -471,4 +535,4 @@ def load(source) -> Model:
         raise ModelError(issues)
     ground = build_ground(data)
     return Model(data=data, sha256=hashlib.sha256(raw).hexdigest(), ground=ground,
-                 source=name, supports=build_supports(data, ground))
+                 source=name, supports=build_supports(data, ground), loads=build_loads(data))

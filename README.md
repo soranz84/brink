@@ -104,11 +104,15 @@ Monte Carlo and importance sampling at the design point (an
 independent check of FORM around beta = 3-5) are optional. Format 0.3 adds
 non-circular slip surfaces (a given polyline, block search, path search or
 particle swarm, each optionally optimised locally), weak layers, the
-Anisotropic Linear strength model and a moment axis for Bishop and Ordinary
-on non-circular surfaces. Loads, other reinforcement, tension cracks, seismic
-loading and the other features of the engine are not in the format yet.
+Anisotropic Linear strength model, a moment axis for Bishop and Ordinary
+on non-circular surfaces, distributed surface loads (`loads`) and the Hu of
+the water table (`water.hu`, a number or `auto`). Point loads, other
+reinforcement, tension cracks, seismic loading and the other features of the
+engine are not in the format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/acads_1a_noncircular.yaml` (a path search),
+`verification/models/vp009.yaml` (Slide2 Verification Problem #9 re-encoded:
+block search, weak band, Auto Hu, two loads),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
 (soil nails and reliability).
 
@@ -373,7 +377,10 @@ groups and downward projections), path search, a particle swarm
 (`brink/pso.py`, free vertex spacing), Monte-Carlo surface optimisation with
 vertex refinement and a BOBYQA polish (`brink/bobyqa.py`, brink's own
 implementation of Powell 2009).  Weak layers (`brink/weaklayer.py`) and the
-Anisotropic Linear strength model are supported in these searches.
+Anisotropic Linear strength model are supported in these searches. In
+brink's own input the local optimisation runs one process per method
+(`BRINK_WORKERS` caps the number); the methods are independent, so the result
+does not depend on it.
 
 ## Citing brink
 

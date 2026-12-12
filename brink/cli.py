@@ -82,7 +82,7 @@ def main(argv=None) -> int:
                 "file": m.source, "sha256": m.sha256}, "warnings": m.warnings})
             return 0
         from .analysis import run
-        res = run(m)
+        res = run(m, processes=None)
         if args.tables:
             from .tables import markdown
             Path(args.tables).write_text(markdown(m, res), encoding="utf-8")

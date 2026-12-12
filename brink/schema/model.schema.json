@@ -8,7 +8,7 @@
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material) and 'analysis.axis'. Older models are read unchanged.",
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'. Older models are read unchanged.",
       "enum": ["0.1", "0.2", "0.3"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
@@ -64,6 +64,14 @@
           "description": "Pore-pressure ratio r_u = u / (vertical total stress), the same in every material.",
           "type": "number", "minimum": 0, "maximum": 1
         },
+        "hu": {
+          "description": "Format 0.3; only with 'water_table'. Pore pressure below the water table is u = unit_weight_water * h * Hu, with h the vertical distance up to the water table. A number (0 to 1) is used everywhere; 'auto' uses Hu = cos^2(a), with a the inclination of the water table above the point (the equipotentials are then normal to the water table). Default 1 (hydrostatic).",
+          "oneOf": [
+            {"const": "auto"},
+            {"type": "number", "minimum": 0, "maximum": 1}
+          ],
+          "default": 1
+        },
         "unit_weight_water": {
           "type": "number", "exclusiveMinimum": 0, "default": 9.81,
           "description": "kN/m3."
@@ -73,6 +81,11 @@
         {"required": ["water_table"], "not": {"required": ["ru"]}},
         {"required": ["ru"], "not": {"required": ["water_table"]}}
       ]
+    },
+    "loads": {
+      "description": "External loads on the ground surface (format 0.3). Each load is a force per metre of slope width; it enters every method's equilibrium like the weight of the slices it acts on.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/distributed_load"}
     },
     "weak_layers": {
       "description": "Weak layers (format 0.3): zero-thickness seams with their own strength, given as polylines. A slip surface that reaches a layer follows it (it is clipped to the layer) and a slice base lying on the layer takes the layer's material. How several layers are combined: analysis.weak_layer_handling. Only the non-circular searches clip surfaces to the layers; a given polyline is not clipped.",
@@ -334,6 +347,29 @@
         "optimize": {"$ref": "#/$defs/optimize"},
         "max_concave_angle": {"$ref": "#/$defs/max_concave_angle"},
         "seed": {"$ref": "#/$defs/seed"}
+      }
+    },
+    "distributed_load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "points", "intensity"],
+      "properties": {
+        "type": {"const": "distributed"},
+        "name": {"type": "string"},
+        "points": {
+          "description": "The two ends [[x1, y1], [x2, y2]] (m) of the loaded part of the ground surface; both on the ground surface.",
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"$ref": "#/$defs/point"}
+        },
+        "intensity": {
+          "description": "[q1, q2]: the load per metre of loaded length (kPa) at the first and the second end, varying linearly between them (equal values: a uniform load).",
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "number", "minimum": 0}
+        },
+        "direction": {
+          "description": "Direction in which the load acts, in degrees counter-clockwise from +x: 270 is vertically downwards.",
+          "type": "number", "default": 270
+        }
       }
     },
     "soil_nail": {

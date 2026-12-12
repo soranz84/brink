@@ -24,7 +24,7 @@ from . import api
 
 def _run(model):
     """Worker entry point (module level, so that it can be pickled)."""
-    return api.run(model)
+    return api.run(model, processes=None)
 
 
 def estimate(model) -> dict:

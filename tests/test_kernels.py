@@ -101,6 +101,30 @@ def test_lambda_solve_identical_with_and_without_kernels(seed, python_only):
                     assert (math.isnan(x) and math.isnan(y)) or x == y
 
 
+@pytest.mark.parametrize("seed", range(12))
+def test_blocked_lambda_scan_identical_to_one_march_per_step(seed):
+    """solve_lambda_p marches SCAN_BLOCK scan steps at once (12 Dec 2026,
+    speed); it must return exactly what one march per step returns."""
+    arr = _arrays(seed)
+    n = arr["cos_a"].size
+    ca, sa, W, u, c, t, l, H = lem._kernel_arrays(arr)
+    scale = max(1.0, abs(float(arr["W"].sum())))
+    lams = np.array([-0.9, -0.05, 0.0, 0.3, 0.35, 1.7, 5.98])
+    for fb in (np.ones(n), np.ascontiguousarray(np.sin(np.pi * np.linspace(0, 1, n + 1))[1:])):
+        for F in np.linspace(0.3, 3.0, 19):
+            pre, invF = _kernels.pre_f(ca, sa, W, u, c, t, l, F)
+            ok = np.empty(lams.size, dtype=bool)
+            e = np.empty(lams.size)
+            _kernels.e_block_p(pre, ca, sa, W, t, H, fb, invF, lams, ok, e, np.empty(lams.size))
+            for j, lam in enumerate(lams):
+                ok1, e1 = _kernels.e_one_p(pre, ca, sa, W, t, H, fb, invF, lam)
+                assert ok[j] == ok1 and (not ok1 or e[j] == e1)
+            for hint in (0.0, 0.37, -0.81, 2.5):
+                a_ = _kernels.solve_lambda_p(pre, ca, sa, W, t, H, fb, invF, hint, 6.0, scale)
+                b_ = _kernels.solve_lambda_p_scalar(pre, ca, sa, W, t, H, fb, invF, hint, 6.0, scale)
+                assert (math.isnan(a_) and math.isnan(b_)) or a_ == b_
+
+
 @pytest.mark.skipif(not _kernels.HAVE_NUMBA, reason="numba not installed")
 def test_mp_solution_identical_on_vp03(python_only):
     """Spencer and GLE on VP03 circles: same F and status either way."""

@@ -249,9 +249,29 @@ Reporting a non-circular result:
   it follows. A warning that an end lies on a slope limit means: widen the
   limits and run again.
 
+## Surface loads and Hu (format 0.3)
+
+```yaml
+loads:                           # force per metre of slope width
+  - {type: distributed, points: [[23, 27.75], [43, 27.75]], intensity: [20, 20]}   # kPa at each end
+  - {type: distributed, points: [[80, 40], [70, 40]], intensity: [20, 40], direction: 270}
+water:
+  water_table: [[0, 8], [50, 14]]
+  hu: auto                       # or a number 0..1; default 1 (hydrostatic)
+```
+
+Both ends of a load lie on the ground surface, on one straight piece of it
+(split a load at the ground's vertices). The intensity varies linearly from
+the first end to the second; `direction` is the direction the load acts, in
+degrees counter-clockwise from +x (270, downwards, is the default). Ask the
+user whether a load is characteristic or design (factored) and say which.
+`hu: auto` reduces the pore pressure below a sloping water table to
+u = gamma_w h cos²(a), a the water table's inclination; ask before using it
+(it assumes steady seepage parallel to the water table).
+
 ## Not available in format 0.3
 
-External loads, reinforcement other than soil nails (anchors, geotextiles,
+Point (line) loads, reinforcement other than soil nails (anchors, geotextiles,
 piles), tension cracks, seismic loading, rapid drawdown, non-linear strength,
 finite-element seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.

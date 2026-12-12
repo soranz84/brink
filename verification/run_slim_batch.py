@@ -336,7 +336,7 @@ APPLY_TOTAL_CONCAVE_ANGLE = False
 #: surfaces BOBYQA settles in the nearest local minimum, the walk's large
 #: random steps reach lower ones.  "walk+bobyqa": the walk and its vertex
 #: refinement as before, then BOBYQA from the method's final surface.
-NC_STARTS = {"walk": 5, "bobyqa": 10, "walk+bobyqa": 5}
+from brink.ncsearch import NC_STARTS  # noqa: E402  (5, 10, 5)
 #: evaluation limit of one BOBYQA run
 BOBYQA_MAXFUN = 3000
 
@@ -349,9 +349,6 @@ SWARM_METHODS = ("janbu",)
 
 #: seed of the non-circular searches (reproducible; not Slide's sequence)
 NC_SEED = 20261129
-#: fixed sub-stream of the surface optimiser per method (independent of which
-#: other methods are optimised, and in which order)
-NC_OPT_STREAM = {"janbu": 1, "spencer": 2, "gle": 3, "bishop": 4, "fellenius": 5}
 
 
 def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
@@ -361,90 +358,15 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     own minimum (as the grid search does).  ``swarm``: the surfaces are the
     personal bests of a particle swarm driven by Janbu simplified
     (brink.pso, 10 Dec 2026) instead of ``generate``."""
-    from brink.lem import surface_ground_interval
-    from brink.weaklayer import cases as weak_cases
-    rng = np.random.default_rng(NC_SEED)
+    # the search itself is brink.ncsearch.search (12 Dec 2026, shared with
+    # brink's own input format); this function reads its settings from the
+    # Slide model and writes the batch's record
+    from brink.ncsearch import SearchSettings, search
     lims = limit_ranges(model)
-    n_target = n_target or bspec.samples
     handling = weak_layer_handling(model)
-    recs = []
-    tries = 0
-    n_ok = 0            # trial surfaces with at least one valid case
-    swarm_stats = None
-    swarm_best = {}
-    if swarm:
-        from brink.pso import pso_search
-
-        def fs_of(m_):
-            def fs(sf):
-                iv_ = surface_ground_interval(ground, sf)
-                if iv_ is None:
-                    return None
-                return (evaluate(sf, iv_, methods=(m_,)) or {}).get(m_)
-            return fs
-        found, swarm_stats = pso_search(fs_of("janbu"), ground, bspec, lims, rng)
-        # a swarm of its own for each further method (SWARM_METHODS): each
-        # method keeps its own minimum, and on #105 the Janbu-driven swarm
-        # left Bishop and Spencer about 1% above surfaces that exist
-        for m_ in SWARM_METHODS:
-            if m_ == "janbu":
-                continue
-            f_m, _ = pso_search(fs_of(m_), ground, bspec, lims,
-                                np.random.default_rng([NC_SEED, NC_OPT_STREAM[m_], 7]))
-            if f_m:
-                swarm_best[m_] = f_m[0]
-        for sf, _ in found:
-            iv = surface_ground_interval(ground, sf)
-            v = evaluate(sf, iv, methods=("janbu",))
-            if v and v.get("janbu") is not None and np.isfinite(v["janbu"]) and v["janbu"] > 0:
-                recs.append((sf, iv, v))
-        tries = n_ok = swarm_stats["evaluations"]
-        n_target = 0
-    while n_ok < n_target and tries < 20 * n_target:
-        tries += 1
-        surf0 = generate(ground, bspec, lims, rng)
-        if surf0 is None:
-            continue
-        # weak layers (9 Dec 2026, brink.weaklayer): every case of the trial
-        # surface is a record; the search minimum is then the minimum over
-        # the cases, as automatic case generation records it
-        any_ok = False
-        for surf in weak_cases(surf0, ground, handling):
-            if lims and not _within_limits(surf, lims):
-                continue
-            iv = surface_ground_interval(ground, surf)
-            if iv is None:
-                continue
-            v = evaluate(surf, iv, methods=("janbu",))
-            if not v or v.get("janbu") is None or not np.isfinite(v["janbu"]) or v["janbu"] <= 0:
-                continue
-            recs.append((surf, iv, v))
-            any_ok = True
-        n_ok += any_ok
-    if not recs:
-        out.update(status="no_valid_surface", reasons=[f"{search_name}_search_no_valid_surface"])
-        return out
-    best = {"janbu": min(recs, key=lambda r: r[2]["janbu"])}
-    jmin = best["janbu"][2]["janbu"]
-    vals = {"janbu": jmin}
-    crit = {"janbu": best["janbu"][0]}
-    cand = [r for r in recs if r[2]["janbu"] <= jmin * (1.0 + MP_SCREEN)]
-    for surf, iv, _ in cand:
-        v = evaluate(surf, iv, methods=("spencer", "gle")) or {}
-        for m_ in ("spencer", "gle", "bishop", "fellenius"):
-            f_ = v.get(m_)
-            if f_ is not None and np.isfinite(f_) and f_ > 0 and (m_ not in vals or f_ < vals[m_]):
-                vals[m_], crit[m_] = f_, surf
-    for m_, (sf, f_) in swarm_best.items():
-        if m_ not in vals or f_ < vals[m_]:
-            vals[m_], crit[m_] = f_, sf
-    # Monte-Carlo optimisation of each method's critical surface (Slide2 help,
-    # Optimize Surfaces) when the model's search asks for it
     cmax = ctot = ctot_read = None
     if getattr(bspec, "optimize", False):
-        from brink.pathsearch import (bobyqa_surface, max_concave_angle, optimize_concave_limit,
-                                           optimize_total_concave_limit, total_concave_angle,
-                                           optimize_surface, refine_bobyqa, refine_surface)
+        from brink.pathsearch import optimize_concave_limit, optimize_total_concave_limit
         # Use checks / Maximum Concave Angle (Slide2 help, Optimize Surfaces;
         # since 2 Dec 2026: before, the optimiser made surfaces concave by up
         # to 69 deg in #087-2..#094-2, where the search is Convex Surfaces Only)
@@ -453,103 +375,17 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
         # recorded always, applied only with APPLY_TOTAL_CONCAVE_ANGLE
         ctot_read = optimize_total_concave_limit(model, bool(getattr(bspec, "convex", False)))
         ctot = ctot_read if APPLY_TOTAL_CONCAVE_ANGLE else None
-
-        def as_case(sf, act):
-            # an optimised surface keeps the on/off states of its case and is
-            # clipped by its active layers again (help, Weak Layer: optimisation
-            # "while maintaining constant the states of the weak layers")
-            if act is None or not getattr(ground, "weak_layers", None):
-                return sf
-            from brink.weaklayer import clip
-            from brink.geometry import PolylineSurface
-            Q = clip(sf.points, ground, list(act))
-            if Q is None:
-                return None
-            s_ = PolylineSurface(Q)
-            s_.weak_active = act
-            return s_
-
-        def fs_for(m_, act=None):
-            def fs(sf):
-                sf = as_case(sf, act)
-                if sf is None:
-                    return None
-                P = sf.points
-                if cmax is not None and max_concave_angle(P) > cmax + 1e-9:
-                    return None
-                if ctot is not None and total_concave_angle(P) > ctot + 1e-9:
-                    return None
-                if np.any(P[1:-1, 1] > ground.y_top(P[1:-1, 0]) + 1e-9):
-                    return None
-                # the ends stay within the slope limits (as at generation)
-                from brink.gridsearch import within_slope_limits
-                if lims and not within_slope_limits((P[0, 0], P[-1, 0]), lims):
-                    return None
-                iv_ = surface_ground_interval(ground, sf)
-                if iv_ is None:
-                    return None
-                v_ = evaluate(sf, iv_, methods=(m_,)) or {}
-                f_ = v_.get(m_)
-                return f_ if f_ is not None and np.isfinite(f_) and f_ > 0 else None
-            return fs
-        # start from the best few surfaces of each method (Janbu ranking for
-        # Spencer/GLE among the screened ones), ends sliding along the ground
-        n_starts = NC_STARTS[LOCAL_OPTIMISER]
-        ranked = sorted(recs, key=lambda r: r[2]["janbu"])[:n_starts]
-        for m_ in list(crit):
-            # each method draws from its own random stream (3 Dec 2026): with
-            # one shared stream a change in one method's optimisation changed
-            # the numbers, and so the optimised minimum, of the methods after it
-            rng_m = np.random.default_rng([NC_SEED, NC_OPT_STREAM[m_]])
-            starts = [crit[m_]] + [r[0] for r in ranked if r[0] is not crit[m_]][:n_starts - 1]
-            for st in starts:
-                P = st.points
-                act = getattr(st, "weak_active", None)
-                if LOCAL_OPTIMISER == "bobyqa":
-                    seg = float(np.mean(np.hypot(*np.diff(P, axis=0).T)))
-                    s2, f2, _r = bobyqa_surface(st, fs_for(m_, act), ground, 0.2 * seg, 1e-3,
-                                                maxfun=BOBYQA_MAXFUN)
-                else:
-                    step0 = 0.5 * float(np.max(np.hypot(*np.diff(P, axis=0).T)))
-                    s2, f2 = optimize_surface(st, fs_for(m_, act), rng_m, step0, ground=ground)
-                if f2 is not None and f2 < vals[m_]:
-                    vals[m_], crit[m_] = f2, as_case(s2, act)
-            # vertex refinement of the method's best surface (9 Dec 2026;
-            # brink.pathsearch.refine_surface / refine_bobyqa): midpoints
-            # inserted and the optimisation continued, up to 3 rounds
-            c_ = crit[m_]
-            act = getattr(c_, "weak_active", None)
-            if LOCAL_OPTIMISER == "bobyqa":
-                s2, f2 = refine_bobyqa(c_, vals[m_], fs_for(m_, act), ground, refine=REFINE_ROUNDS,
-                                       maxfun=BOBYQA_MAXFUN)
-            else:
-                step0 = 0.5 * float(np.max(np.hypot(*np.diff(c_.points, axis=0).T)))
-                s2, f2 = refine_surface(c_, vals[m_], fs_for(m_, act), rng_m, step0,
-                                        refine=REFINE_ROUNDS, ground=ground)
-            if f2 is not None and f2 < vals[m_]:
-                vals[m_], crit[m_] = f2, as_case(s2, act)
-            if LOCAL_OPTIMISER == "walk+bobyqa":
-                c_ = crit[m_]
-                act = getattr(c_, "weak_active", None)
-                seg = float(np.mean(np.hypot(*np.diff(c_.points, axis=0).T)))
-                s2, f2, _r = bobyqa_surface(c_, fs_for(m_, act), ground, 0.2 * seg, 1e-3,
-                                            maxfun=BOBYQA_MAXFUN, f0=vals[m_])
-                if f2 is not None and f2 < vals[m_]:
-                    vals[m_], crit[m_] = f2, as_case(s2, act)
-    # every method on every method's critical surface (9 Dec 2026): a method
-    # keeps the lowest of them.  Slide evaluates all methods on every
-    # surface; here the screen and the per-method optimisation could leave a
-    # method on a worse surface than another method found (#109: Bishop
-    # 3.76 on its own surface, 1.79 on Janbu's optimised one).
-    for c in list({id(c): c for c in crit.values()}.values()):
-        iv_ = surface_ground_interval(ground, c)
-        if iv_ is None:
-            continue
-        v_ = evaluate(c, iv_) or {}
-        for m_ in list(vals):
-            f_ = v_.get(m_)
-            if f_ is not None and np.isfinite(f_) and f_ > 0 and f_ < vals[m_]:
-                vals[m_], crit[m_] = f_, c
+    st = SearchSettings(mp_screen=MP_SCREEN, local_optimiser=LOCAL_OPTIMISER,
+                        refine_rounds=REFINE_ROUNDS, bobyqa_maxfun=BOBYQA_MAXFUN,
+                        swarm_methods=SWARM_METHODS, seed=NC_SEED, max_concave_angle=cmax,
+                        total_concave_angle=ctot, weak_layer_handling=handling)
+    if n_target:
+        bspec.samples = n_target
+    res = search(ground, evaluate, bspec, generate, lims, st, swarm=swarm)
+    if res is None:
+        out.update(status="no_valid_surface", reasons=[f"{search_name}_search_no_valid_surface"])
+        return out
+    vals, crit, swarm_stats = res["vals"], res["crit"], res["swarm_stats"]
     lead = crit.get("spencer", crit["janbu"])
     out.update(
         status="ok", search=search_name,
@@ -560,9 +396,9 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
                                      for m_, c in crit.items()}},
         **({"weak_layers": {"n": len(ground.weak_layers), "handling": handling}}
            if getattr(ground, "weak_layers", None) else {}),
-        grid={"search": search_name, "surfaces": len(recs), "attempted": tries,
-              "mp_screen": MP_SCREEN, "mp_surfaces": len(cand),
-              "samples": n_target, "optimize_in_model": bspec.optimize,
+        grid={"search": search_name, "surfaces": res["surfaces"], "attempted": res["attempted"],
+              "mp_screen": MP_SCREEN, "mp_surfaces": res["mp_surfaces"],
+              "samples": res["samples"], "optimize_in_model": bspec.optimize,
               "convex_only": bool(getattr(bspec, "convex", False)),
               "optimize_max_concave_deg": cmax,
               "optimize_total_concave_deg": ctot_read if getattr(bspec, "optimize", False) else None,
@@ -588,13 +424,6 @@ def weak_layer_handling(model) -> str:
     default and the newer files; brink.weaklayer)."""
     v = _doc_key(model, "weak_layer_handling")
     return {"0": "snap", "1": "automatic", None: "snap"}.get(v, f"code {v}")
-
-
-def _within_limits(surf, lims) -> bool:
-    """The ends of a (clipped) surface within the slope limits."""
-    from brink.gridsearch import within_slope_limits
-    P = surf.points
-    return within_slope_limits((P[0, 0], P[-1, 0]), lims)
 
 
 def limit_ranges(model) -> tuple:

@@ -42,6 +42,14 @@ def estimate(model) -> dict:
         out["grid_circles"] = circles
         out["refine_evaluations"] = (s.get("refine_evaluations", 200) * 4 * len(a["methods"])
                                      if s.get("refine") else 0)
+    elif s["type"] in ("block_search", "path_search", "particle_swarm"):
+        out["grid_circles"] = 0
+        out["noncircular_trial_surfaces"] = (s["surfaces"] if "surfaces" in s else
+                                             s["initial_surfaces"] + s["particles"] * s["max_iterations"])
+        out["optimize"] = bool(s["optimize"])
+        out["note"] = ("a non-circular search with optimize takes minutes to tens of minutes; "
+                       "wait with brink_job_result" if s["optimize"] else
+                       "a non-circular search without optimize takes seconds to minutes")
     else:
         out["grid_circles"] = 1
     if "reliability" in d:

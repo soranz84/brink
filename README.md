@@ -58,7 +58,7 @@ python -m pytest tests/ -q
 python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
 ```
 
-### Command line (input format 0.1)
+### Command line (input format 0.3)
 
 brink's native input is a YAML file validated against a JSON Schema
 (`brink/schema/model.schema.json`; print it with `brink schema`). Every
@@ -82,8 +82,8 @@ b.plot(model, result, "result.png")      # figure of the model and the result
 ```
 
 Figures (`pip install -e .[plot]`) show the material regions with their
-properties, the water table, the search grid, each method's critical circle
-with its factor of safety, the slices of the governing one, the status and
+properties, the water table, weak layers, the search grid or block-search
+objects, each method's critical surface with its factor of safety, the slices of the governing one, the status and
 the input hash.
 
 A result gives, for each method, the factor of safety **only if the solver
@@ -101,9 +101,14 @@ several starts) with Ordinary, Bishop, Janbu corrected, Spencer and GLE
 F − 1 = 0: the critical surface is searched again at the design point and if
 another surface fails there FORM is repeated on it and the lowest β governs;
 Monte Carlo and importance sampling at the design point (an
-independent check of FORM around beta = 3-5) are optional. Non-circular surfaces, loads, other
-reinforcement and the other features of the engine are not in the format
-yet. Examples: `brink/examples/acads_1a.yaml` (a benchmark),
+independent check of FORM around beta = 3-5) are optional. Format 0.3 adds
+non-circular slip surfaces (a given polyline, block search, path search or
+particle swarm, each optionally optimised locally), weak layers, the
+Anisotropic Linear strength model and a moment axis for Bishop and Ordinary
+on non-circular surfaces. Loads, other reinforcement, tension cracks, seismic
+loading and the other features of the engine are not in the format yet.
+Examples: `brink/examples/acads_1a.yaml` (a benchmark),
+`brink/examples/acads_1a_noncircular.yaml` (a path search),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
 (soil nails and reliability).
 
@@ -116,7 +121,8 @@ of the result). Analyses run as jobs: `brink_run` answers within
 `wait_seconds` or returns a job id for `brink_job_result` and sends progress
 notifications meanwhile, so a long reliability analysis never exceeds an agent
 client's time limit. The server's instructions and the resource `brink://skill`
-carry the reporting rules; `brink://examples/acads_1a` is an example model.
+carry the reporting rules; `brink://examples/acads_1a` and
+`brink://examples/acads_1a_noncircular` are example models.
 
 ```bash
 pip install -e .[mcp]
@@ -162,7 +168,7 @@ every intermediate sum is not guaranteed on every platform.
 | Non-circular surfaces: Spencer/GLE (any moment point), block search, path search, Monte-Carlo optimisation | implemented, verified on Slide's solved models | #7, #9, #18, #19, #46, #63 pass; Bishop only with a model axis |
 | Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |
 | Pseudo-static seismic (k_h) | implemented, verified | VP4: 1.0156/0.9911/0.9867 vs 1.016/0.991/0.989 |
-| Non-circular surfaces (specified polyline) | implemented, validated | Janbu only; see below |
+| Non-circular surfaces (specified polyline) | implemented, validated | all methods (Bishop and Ordinary about an axis); see below |
 | Undrained strength increasing with depth (below the layer top or below a datum) | implemented, verified | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
 | Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0% except #99_3 (−1.4%); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7%) |
 | Force-equilibrium methods Corps of Engineers #1/#2, Lowe–Karafiath | implemented (drawdown models) | #99_1/#99_2 inclinations equal Slide's |
@@ -172,8 +178,6 @@ every intermediate sum is not guaranteed on every platform.
 | Mirror symmetry of horizontal forces | verified | seismic, point load, ponded water; all methods |
 | Infinite-strength (slip-surface exclusion) zones | implemented | surfaces through them are not candidates |
 | Search focus (point / tangent line) | implemented | #028 Example 1: 1.1275 vs 1.128 |
-| Search *over* non-circular surfaces (block / path) | **not implemented** | |
-| Spencer / GLE on a non-circular surface | **not implemented** | needs the general moment arms |
 
 ## Verification so far
 
@@ -363,8 +367,8 @@ formulation) and **Bishop and Ordinary** take moments about an axis point
 see the overview report).  Until then only Janbu was available on a general
 surface.
 
-Non-circular searches (used by the verification batch on Slide's model files;
-not yet in brink's own input format): block search (including multiple block
+Non-circular searches (`brink/ncsearch.py`, used by the verification batch on
+Slide's model files and, since input format 0.3, by brink's own input): block search (including multiple block
 groups and downward projections), path search, a particle swarm
 (`brink/pso.py`, free vertex spacing), Monte-Carlo surface optimisation with
 vertex refinement and a BOBYQA polish (`brink/bobyqa.py`, brink's own

@@ -58,6 +58,26 @@ def _draw_model(ax, model):
                         lw=0)
     if "ru" in w:
         handles.append(Patch(facecolor="none", edgecolor="none", label=f"pore pressure: $r_u$ = {w['ru']:g}"))
+    for i, wl in enumerate(d.get("weak_layers") or []):
+        W = np.asarray(wl["polyline"], float)
+        mat = d["materials"][wl["material"]]
+        (h,) = ax.plot(W[:, 0], W[:, 1], color="#8d0801", lw=1.6, zorder=5,
+                       label=f"weak layer {wl.get('name', i + 1)}: c {mat['cohesion']:g} kPa, "
+                             f"$\\phi$ {mat['friction_angle']:g}°")
+        handles.append(h)
+    for n in names:
+        al = d["materials"][n].get("anisotropic_linear")
+        if al:
+            how = (f"bedding {al['bedding_angle']:g}°" if "bedding_angle" in al else "bedding surface")
+            handles.append(Patch(facecolor=col[n], edgecolor="#555555", hatch="///",
+                                 label=f"{n} anisotropic: across bedding c {al['cohesion_2']:g} kPa, "
+                                       f"$\\phi$ {al['friction_angle_2']:g}°; A {al['angle_a']:g}°, "
+                                       f"B {al['angle_b']:g}°, {how}"))
+            if "bedding_surface" in al:
+                B = np.asarray(al["bedding_surface"], float)
+                (h,) = ax.plot(B[:, 0], B[:, 1], color="#6c584c", lw=1.0, ls="--", zorder=5,
+                               label=f"bedding surface of {n}")
+                handles.append(h)
     s = d["analysis"]["surface"]
     if s["type"] == "grid_search":
         nx, ny = s["intervals"]
@@ -65,10 +85,24 @@ def _draw_model(ax, model):
         (h,) = ax.plot(X.ravel(), Y.ravel(), ".", color="#888888", ms=1.5, zorder=3,
                        label=f"search grid: {(nx + 1) * (ny + 1)} centres × {s['radii']} radii")
         handles.append(h)
-        if "slope_limits" in s:
-            for x in s["slope_limits"]:
-                ax.axvline(x, color="#888888", lw=0.8, ls=":", zorder=3)
-            handles.append(ax.plot([], [], color="#888888", lw=0.8, ls=":", label="slope limits")[0])
+    if s["type"] == "block_search":
+        for o in s["objects"]:
+            P = np.asarray(o["points"], float)
+            if o["type"] == "window":
+                P = np.vstack([P, P[:1]])
+            ax.plot(P[:, 0], P[:, 1], "o-" if o["type"] == "point" else "-", color="#e76f51",
+                    lw=1.2, ms=4, zorder=6)
+        handles.append(ax.plot([], [], color="#e76f51", lw=1.2,
+                               label=f"block-search objects ({len(s['objects'])})")[0])
+    if "slope_limits" in s:
+        lim = s["slope_limits"]
+        for x in (np.ravel(lim)):
+            ax.axvline(x, color="#888888", lw=0.8, ls=":", zorder=3)
+        handles.append(ax.plot([], [], color="#888888", lw=0.8, ls=":", label="slope limits")[0])
+    if "axis" in d["analysis"]:
+        (h,) = ax.plot(*d["analysis"]["axis"], "x", color="black", ms=7, zorder=7,
+                       label="axis (moment point of Bishop and Ordinary)")
+        handles.append(h)
     return handles
 
 
@@ -79,6 +113,8 @@ def _frame(ax, model, extra_pts=()):
     s = d["analysis"]["surface"]
     if s["type"] == "grid_search":
         pts.append(np.array([[s["x"][0], s["y"][0]], [s["x"][1], s["y"][1]]]))
+    if "axis" in d["analysis"]:
+        pts.append(np.atleast_2d(np.asarray(d["analysis"]["axis"], float)))
     P = np.vstack(pts)
     lo, hi = P.min(axis=0), P.max(axis=0)
     pad = 0.04 * max(hi - lo)
@@ -103,6 +139,11 @@ def model_figure(model, path, title: str | None = None):
                        color="#1b4965", lw=1.0, ls="--", zorder=6, label="trial circle")
         ax.plot(*c, "+", color="#1b4965", zorder=6)
         handles.append(h)
+    if s["type"] == "polyline":
+        P = np.asarray(s["points"], float)
+        (h,) = ax.plot(P[:, 0], P[:, 1], "o--", color="#1b4965", lw=1.0, ms=3, zorder=6,
+                       label="trial surface (its end segments are extended to the ground)")
+        handles.append(h)
     _frame(ax, model)
     ax.set_title(title or model.data.get("title") or "brink model")
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1,
@@ -116,7 +157,7 @@ def model_figure(model, path, title: str | None = None):
 def result_figure(model, result: dict, path, title: str | None = None):
     """The result: the model, each method's critical circle, the slices of
     the governing (lowest converged) one, and a table of F."""
-    from .geometry import Circle
+    from .geometry import Circle, PolylineSurface
     from .lem import build_slices
     plt = _plt()
     fig, ax = plt.subplots(figsize=(10, 6.5))
@@ -127,28 +168,37 @@ def result_figure(model, result: dict, path, title: str | None = None):
     seen = {}
     for m, r in res.items():
         cs = r.get("critical_surface")
-        if not r["converged"] or not cs or cs.get("type") != "circle" or "x_left" not in cs:
+        if not r["converged"] or not cs or "x_left" not in cs:
             continue
-        key = (round(cs["center"][0], 9), round(cs["center"][1], 9), round(cs["radius"], 9))
         colour, ls = _METHOD_STYLE[m]
         xs = np.linspace(cs["x_left"], cs["x_right"], 300)
-        ys = cs["center"][1] - np.sqrt(np.maximum(cs["radius"] ** 2 - (xs - cs["center"][0]) ** 2, 0))
+        if cs.get("type") == "circle":
+            key = (round(cs["center"][0], 9), round(cs["center"][1], 9), round(cs["radius"], 9))
+            c = Circle(*cs["center"], cs["radius"])
+            ys = cs["center"][1] - np.sqrt(np.maximum(cs["radius"] ** 2 - (xs - cs["center"][0]) ** 2, 0))
+            what = "circle"
+        else:
+            P = np.asarray(cs["points"], float)
+            key = tuple(np.round(P, 9).ravel())
+            c = PolylineSurface(P)
+            ys = c.y_lower(xs)
+            what = "surface"
         lab = f"{_LABEL[m]}  F = {r['factor_of_safety']:.3f}"
         if key in seen:
-            lab += f" (same circle as {seen[key]})"
+            lab += f" (same {what} as {seen[key]})"
         else:
             seen[key] = _LABEL[m]
         (h,) = ax.plot(xs, ys, color=colour, ls=ls, lw=1.8 if m == gov else 1.2, zorder=7, label=lab)
-        ax.plot(*cs["center"], "+", color=colour, ms=8, zorder=7)
+        if what == "circle":
+            ax.plot(*cs["center"], "+", color=colour, ms=8, zorder=7)
         handles.append(h)
         if m == gov:
-            c = Circle(*cs["center"], cs["radius"])
             sl = build_slices(model.ground, c, n_slices=cs.get("slices", 50),
                               interval=(cs["x_left"], cs["x_right"]))
             if sl is not None:
                 xe = np.unique(np.r_[sl.x_mid - 0.5 * sl.b, sl.x_mid + 0.5 * sl.b])[1:-1]
                 gt = np.interp(xe, *np.asarray(model.data["geometry"]["ground_surface"], float).T)
-                yb = cs["center"][1] - np.sqrt(np.maximum(cs["radius"] ** 2 - (xe - cs["center"][0]) ** 2, 0))
+                yb = c.y_lower(xe)
                 ax.vlines(xe, yb, gt, color=colour, lw=0.4, alpha=0.7, zorder=6)
                 handles.append(ax.plot([], [], color=colour, lw=0.4,
                                        label=f"{sl.n_slices} slices of the governing surface")[0])

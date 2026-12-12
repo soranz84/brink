@@ -28,7 +28,9 @@ except ImportError:  # pragma: no cover - the mcp extra is optional
     Context = None
 
 INSTRUCTIONS = f"""brink {__version__}: two-dimensional limit-equilibrium slope stability
-(Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces).
+(Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces, and
+non-circular ones by block search, path search or particle swarm; weak layers;
+anisotropic strength).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);
 write a model in brink's input format (brink_schema; example: resource
@@ -41,7 +43,8 @@ same model: identical inputs are computed once.
 
 Report a factor of safety only for methods whose result has "converged": true;
 otherwise give the status and message. Pass on every warning (a critical centre on
-the edge of the search grid means: extend the grid and run again). Give the
+the edge of the search grid means: extend the grid and run again; a non-circular
+search is random: for a design check run it again with another seed). Give the
 critical surface, the search settings, brink_version and input.sha256. Never call a
 result verified, safe or compliant. brink is a developing engineering tool under
 verification; it does not replace qualified engineering judgement or independent
@@ -190,6 +193,12 @@ def build_server():
     def example() -> str:
         """ACADS 1(a) (Slide2 Verification Problem #1) in brink's input format."""
         return resources.files("brink").joinpath("examples/acads_1a.yaml").read_text(encoding="utf-8")
+
+    @srv.resource("brink://examples/acads_1a_noncircular", mime_type="application/yaml")
+    def example_noncircular() -> str:
+        """ACADS 1(a) with a non-circular path search (format 0.3)."""
+        return resources.files("brink").joinpath("examples/acads_1a_noncircular.yaml").read_text(
+            encoding="utf-8")
 
     return srv
 

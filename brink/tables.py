@@ -28,6 +28,17 @@ def materials_table(data: dict) -> str:
         rows.append([name, _f(m["unit_weight"], 2), _f(m.get("unit_weight_saturated"), 2),
                      _f(m["cohesion"], 2), _f(m["friction_angle"], 2)])
     out = _table(["Material", "γ (kN/m³)", "γ_sat (kN/m³)", "c' (kPa)", "φ' (°)"], rows)
+    for name, m in data["materials"].items():
+        al = m.get("anisotropic_linear")
+        if al:
+            how = (f"bedding at {al['bedding_angle']:g}°" if "bedding_angle" in al
+                   else f"bedding along a surface of {len(al['bedding_surface'])} points")
+            out += (f"\n\n{name} is Anisotropic Linear: c' and φ' above apply along the bedding "
+                    f"(angle to the base ≤ {al['angle_a']:g}°), c' = {al['cohesion_2']:g} kPa and "
+                    f"φ' = {al['friction_angle_2']:g}° across it (≥ {al['angle_b']:g}°); {how}.")
+    for i, wl in enumerate(data.get("weak_layers") or []):
+        out += (f"\n\nWeak layer {wl.get('name', i + 1)}: material {wl['material']}, "
+                f"{len(wl['polyline'])} points.")
     w = data.get("water") or {}
     if "ru" in w:
         out += f"\n\nPore pressure: r_u = {w['ru']:g}."

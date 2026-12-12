@@ -1,5 +1,5 @@
 """brink's native input: a YAML (or JSON) model validated against
-``brink/schema/model.schema.json`` (format version 0.1).
+``brink/schema/model.schema.json`` (format versions 0.1 to 0.3).
 
 Validation has two stages, and both report every problem found, not only the
 first, as :class:`Issue` records (where, what, how to fix) so that an agent
@@ -22,7 +22,11 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.2"
+FORMAT_VERSION = "0.3"
+
+#: surface types of each kind
+CIRCULAR = ("circle", "grid_search")
+NONCIRCULAR = ("polyline", "block_search", "path_search", "particle_swarm")
 
 
 @dataclass
@@ -77,7 +81,7 @@ _HINTS = {
     "maximum": "use a smaller value",
     "exclusiveMaximum": "use a smaller value",
     "oneOf": "give exactly one of the alternatives (e.g. 'water_table' or 'ru', "
-             "a surface of type 'circle' or 'grid_search')",
+             "'bedding_angle' or 'bedding_surface', one surface type)",
 }
 
 
@@ -103,7 +107,7 @@ def _schema_issues(data) -> list[Issue]:
             if not meant:
                 out.append(Issue(_path(list(e.absolute_path) + ["type"]),
                                  f"unknown type {e.instance['type']!r}",
-                                 "use 'circle' or 'grid_search'"))
+                                 "use one of: " + ", ".join(CIRCULAR + NONCIRCULAR)))
                 continue
         out.append(Issue(_path(e.absolute_path), e.message, _HINTS.get(e.validator, "")))
     return out
@@ -120,6 +124,29 @@ def _fill_defaults(d: dict) -> None:
         s.setdefault("spencer_gle_screen", 0.25)
         s.setdefault("refine", False)
         s.setdefault("refine_evaluations", 200)
+    if s.get("type") in NONCIRCULAR[1:]:
+        s.setdefault("optimize", True)
+        s.setdefault("convex_only", False)
+        s.setdefault("seed", 20261129)
+    if s.get("type") in ("block_search", "path_search"):
+        s.setdefault("surfaces", 5000)
+    if s.get("type") == "block_search":
+        s.setdefault("left_projection_angle", [135.0, 135.0])
+        s.setdefault("right_projection_angle", [45.0, 45.0])
+        s.setdefault("multiple_groups", False)
+        for o in s["objects"]:
+            o.setdefault("group", 1)
+            if o["type"] == "polyline":
+                o.setdefault("left_end", "random")
+                o.setdefault("right_end", "random")
+    if s.get("type") == "particle_swarm":
+        s.setdefault("vertices", 8)
+        s.setdefault("particles", 50)
+        s.setdefault("max_iterations", 500)
+        s.setdefault("initial_surfaces", 1000)
+        s.setdefault("multimodal", False)
+    if d.get("weak_layers"):
+        a.setdefault("weak_layer_handling", "automatic")
     if "water" in d:
         d["water"].setdefault("unit_weight_water", 9.81)
     if "reliability" in d:
@@ -165,7 +192,7 @@ def _semantic_issues(d: dict) -> list[Issue]:
             issues.append(Issue(f"regions/{i}/polygon", "the polygon has zero area",
                                 "give the region's corner points in order around it"))
     for k, m in d["materials"].items():
-        if m["cohesion"] == 0 and m["friction_angle"] == 0:
+        if m["cohesion"] == 0 and m["friction_angle"] == 0 and "anisotropic_linear" not in m:
             issues.append(Issue(f"materials/{k}", "the material has no shear strength "
                                 "(cohesion 0 and friction_angle 0)",
                                 "give a cohesion or a friction angle"))
@@ -179,18 +206,26 @@ def _semantic_issues(d: dict) -> list[Issue]:
                                 f"the ground spans {S[0, 0]:g} to {S[-1, 0]:g} m",
                                 "extend the water table over the whole model width"))
     s = d["analysis"]["surface"]
-    for key in ("x", "y", "slope_limits"):
+    for key in ("x", "y"):
         if key in s and s[key][0] >= s[key][1]:
             issues.append(Issue(f"analysis/surface/{key}",
                                 f"range [{s[key][0]:g}, {s[key][1]:g}] is empty or reversed",
                                 "give [lower, upper] with lower < upper"))
     if "slope_limits" in s:
-        a, b = s["slope_limits"]
-        if a < S[0, 0] - 1e-9 or b > S[-1, 0] + 1e-9:
-            issues.append(Issue("analysis/surface/slope_limits",
-                                f"slope limits [{a:g}, {b:g}] extend beyond the ground surface "
-                                f"(x = {S[0, 0]:g} to {S[-1, 0]:g})",
-                                "keep the slope limits within the ground surface"))
+        sl_ = s["slope_limits"]
+        rngs = [("analysis/surface/slope_limits", sl_)] if not isinstance(sl_[0], list) else \
+            [(f"analysis/surface/slope_limits/{i}", r) for i, r in enumerate(sl_)]
+        for where, (a, b) in rngs:
+            # a range of zero width is a fixed end point (path search)
+            if a > b or (a == b and s["type"] == "grid_search"):
+                issues.append(Issue(where, f"range [{a:g}, {b:g}] is empty or reversed",
+                                    "give [lower, upper] with lower < upper"))
+            elif a < S[0, 0] - 1e-9 or b > S[-1, 0] + 1e-9:
+                issues.append(Issue(where,
+                                    f"slope limits [{a:g}, {b:g}] extend beyond the ground surface "
+                                    f"(x = {S[0, 0]:g} to {S[-1, 0]:g})",
+                                    "keep the slope limits within the ground surface"))
+    issues += _format_03_issues(d, S, base, names)
     rel = d.get("reliability")
     if rel is not None:
         if d["brink"] == "0.1":
@@ -251,6 +286,81 @@ def _semantic_issues(d: dict) -> list[Issue]:
     return issues
 
 
+_NPTS = {"window": (4, 4), "line": (2, 2), "point": (1, 1), "polyline": (2, 10_000)}
+
+
+def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
+    """Checks of the format-0.3 inputs: non-circular surfaces, weak layers,
+    Anisotropic Linear materials and the moment axis."""
+    issues: list[Issue] = []
+    a = d["analysis"]
+    s = a["surface"]
+    nc = s["type"] in NONCIRCULAR
+    used = []
+    if nc:
+        used.append(f"a surface of type '{s['type']}'")
+    if d.get("weak_layers"):
+        used.append("'weak_layers'")
+    if any("anisotropic_linear" in m for m in d["materials"].values()):
+        used.append("'anisotropic_linear'")
+    if "axis" in a:
+        used.append("'analysis.axis'")
+    if used and d["brink"] != "0.3":
+        issues.append(Issue("brink", f"{', '.join(used)} needs input format 0.3",
+                            "set brink: \"0.3\""))
+    if nc:
+        for m in ("bishop", "ordinary"):
+            if m in a["methods"] and "axis" not in a:
+                issues.append(Issue("analysis/methods",
+                                    f"'{m}' on a non-circular surface needs a moment point "
+                                    "(its factor of safety depends on it)",
+                                    "give analysis.axis: [x, y], e.g. above the middle of the slope, "
+                                    f"or remove '{m}' (Spencer, GLE and Janbu corrected need no axis)"))
+        if d.get("reliability") is not None:
+            issues.append(Issue("reliability", "reliability is implemented for circular surfaces only",
+                                "use a surface of type 'circle' or 'grid_search', or remove 'reliability'"))
+    elif d.get("weak_layers"):
+        issues.append(Issue("weak_layers", "weak layers clip non-circular surfaces only; with circles "
+                            "they would have no effect on the slip surface",
+                            "use a non-circular search (block_search, path_search, particle_swarm) "
+                            "or remove 'weak_layers'"))
+    if s["type"] == "polyline":
+        _increasing(np.asarray(s["points"], float), "analysis/surface/points", "slip surface", issues)
+    if s["type"] == "block_search":
+        for i, o in enumerate(s["objects"]):
+            lo, hi = _NPTS[o["type"]]
+            n = len(o["points"])
+            if not lo <= n <= hi:
+                want = f"{lo}" if lo == hi else f"at least {lo}"
+                issues.append(Issue(f"analysis/surface/objects/{i}/points",
+                                    f"a {o['type']} has {want} point(s), not {n}",
+                                    f"give {want} [x, y] point(s)"))
+                continue
+            P = np.asarray(o["points"], float)
+            if np.any(P[:, 1] < base):
+                issues.append(Issue(f"analysis/surface/objects/{i}", "the object reaches below base_y",
+                                    "keep block-search objects inside the soil body"))
+            if o["type"] != "polyline" and ("left_end" in o or "right_end" in o):
+                issues.append(Issue(f"analysis/surface/objects/{i}",
+                                    "left_end and right_end apply to a polyline only",
+                                    "remove them"))
+    for i, wl in enumerate(d.get("weak_layers") or []):
+        if wl["material"] not in names:
+            issues.append(Issue(f"weak_layers/{i}/material", f"material '{wl['material']}' is not defined",
+                                f"use one of: {', '.join(sorted(names))}"))
+        elif "anisotropic_linear" in d["materials"][wl["material"]]:
+            issues.append(Issue(f"weak_layers/{i}/material",
+                                "a weak layer takes a Mohr-Coulomb material; this one is Anisotropic Linear",
+                                "give the layer a material without 'anisotropic_linear'"))
+    for k, m in d["materials"].items():
+        al = m.get("anisotropic_linear")
+        if al and not al["angle_a"] < al["angle_b"]:
+            issues.append(Issue(f"materials/{k}/anisotropic_linear",
+                                f"angle_a ({al['angle_a']:g}) must be smaller than angle_b ({al['angle_b']:g})",
+                                "swap or change the angles"))
+    return issues
+
+
 def build_supports(d: dict, ground) -> list:
     """Soil nails of the input as :class:`brink.reinforcement.Support`
     (passive, force parallel to the nail).  The nail points into the slope:
@@ -294,14 +404,27 @@ def _coverage_issues(d, S, base) -> list[Issue]:
 
 
 def build_ground(d: dict):
-    from .geometry import Ground, Material, Region
+    from .geometry import Ground, Material, Region, WeakLayer
     mats = {}
     for k, m in d["materials"].items():
+        al = m.get("anisotropic_linear")
+        aniso = None
+        if al:
+            direction = (float(al["bedding_angle"]) if "bedding_angle" in al
+                         else tuple((float(x), float(y)) for x, y in al["bedding_surface"]))
+            aniso = (float(al["cohesion_2"]), float(al["friction_angle_2"]),
+                     float(al["angle_a"]), float(al["angle_b"]), direction)
         mats[k] = Material(k, float(m["unit_weight"]), float(m["cohesion"]),
                            float(m["friction_angle"]),
                            gamma_sat=(float(m["unit_weight_saturated"])
-                                      if "unit_weight_saturated" in m else None))
+                                      if "unit_weight_saturated" in m else None),
+                           aniso=aniso)
     regions = [Region(mats[r["material"]], np.asarray(r["polygon"], float)) for r in d["regions"]]
+    wls = [WeakLayer(np.asarray(w["polyline"], float),
+                     Material(w["material"], mats[w["material"]].gamma, mats[w["material"]].c,
+                              mats[w["material"]].phi),
+                     name=w.get("name", w["material"]))
+           for w in d.get("weak_layers") or []]
     w = d.get("water") or {}
     kw = {}
     if "water_table" in w:
@@ -310,6 +433,8 @@ def build_ground(d: dict):
         kw["pwp_ratio"] = float(w["ru"])
     if w:
         kw["gamma_w"] = float(w["unit_weight_water"])
+    if wls:
+        kw["weak_layers"] = wls
     return Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
                   base_y=float(d["geometry"]["base_y"]), **kw)
 

@@ -121,6 +121,15 @@ def read_path_search(model, ground, limits: tuple, n_slices: int) -> PathSearchS
         if ":" in l:
             k, v = l.split(":", 1)
             kv[k.strip()] = v.strip()
+    return path_spec(ground, limits, n_slices, samples=int(float(kv.get("samples", 100))),
+                     optimize=kv.get("optimize", "0") == "1", convex=kv.get("convex", "0") == "1")
+
+
+def path_spec(ground, limits: tuple, n_slices: int, samples: int, optimize: bool,
+              convex: bool = False, seg_len: float | None = None) -> PathSearchSpec:
+    """The path search's specification from the slope limits (x ranges; ()
+    for the whole ground surface).  ``seg_len`` None: 0.3 H, H the height of
+    the ground surface (highest minus lowest point)."""
     xs = ground.surface[:, 0]
     if not limits:
         limits = ((float(xs[0]), float(xs[-1])),)
@@ -134,11 +143,10 @@ def read_path_search(model, ground, limits: tuple, n_slices: int) -> PathSearchS
     else:
         start = min(rngs, key=lambda r: r[0]) if toe_left else max(rngs, key=lambda r: r[1])
     H = float(ground.surface[:, 1].max() - ground.surface[:, 1].min())
-    return PathSearchSpec(samples=int(float(kv.get("samples", 100))),
-                          optimize=kv.get("optimize", "0") == "1",
-                          seg_len=0.3 * H, n_max=n_slices, start_range=start,
-                          end_limits=tuple(rngs), toe_left=toe_left,
-                          convex=kv.get("convex", "0") == "1")
+    return PathSearchSpec(samples=int(samples), optimize=bool(optimize),
+                          seg_len=0.3 * H if seg_len is None else float(seg_len), n_max=n_slices,
+                          start_range=start, end_limits=tuple(rngs), toe_left=toe_left,
+                          convex=bool(convex))
 
 
 def _slope_angle(ground, x: float, toe_left: bool) -> float:

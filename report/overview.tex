@@ -26,9 +26,39 @@ earlier edits restored, no line over 100 characters).  The parsed program
 is identical before and after (Python AST compared without positions) and
 the full test suite (441 tests) passes.
 
+\emph{Input format 0.3 (12 December 2026, issue \#8).}  The non-circular
+searches, weak layers and the Anisotropic Linear strength, until then
+reachable only through the verification batch on Slide's model files, are
+now in brink's own input: a given polyline, block search, path search and
+particle swarm (slope limits, Convex Surfaces Only, seed, local optimisation
+on by default), \texttt{weak\_layers} with automatic case generation or
+snapping, \texttt{anisotropic\_linear} in a material (bedding angle or
+bedding surface) and \texttt{analysis.axis}, the moment point without which
+Bishop and Ordinary are refused on a non-circular surface.  The search
+itself moved from the batch script to \texttt{brink/ncsearch.py}, which the
+batch now calls.  \emph{Check of the move:} the batch's results on five
+non-circular files (\#009 block, \#071 water-table path, \#020 block with
+optimisation, \#108/\#109 weak layer, \#105 MMO particle swarm) and four
+circular ones picked up by the same selection are identical before and after,
+except the recorded run times.  New tests (\texttt{tests/test\_format\_03.py},
+16): validation messages, a given polyline against the engine's functions
+called directly, Spencer independent of the axis and Bishop dependent on it,
+reproducibility of the three searches, a weak layer that the critical
+surface follows and that lowers $F$, an anisotropic material with equal
+strengths giving the isotropic $F$, figures and tables.  \emph{Not verified
+through the new input:} no published benchmark has been run through format
+0.3 yet; the numerics are those verified through the batch.  \emph{Run
+time:} the local optimisation evaluates about $10^4$ surfaces per method;
+on ACADS 1(a) with 30 slices a path search of 100 surfaces optimised for
+Spencer takes about 4 minutes (Spencer 0.980, the circle 0.986); without
+optimisation a search of 150 to 300 surfaces gives 1.11 to 1.13 in seconds
+(13--15\% too high), so the optimisation
+stays on by default.
+
 \emph{Interface.}  brink is driven by an agent through its own input format
-(YAML, JSON Schema, version 0.1: circular surfaces, Mohr--Coulomb regions,
-water table or $r_u$), a command line (\texttt{brink validate | run | plot |
+(YAML, JSON Schema, version 0.3: circular and non-circular surfaces,
+Mohr--Coulomb and Anisotropic Linear regions, weak layers, water table or
+$r_u$, soil nails, reliability), a command line (\texttt{brink validate | run | plot |
 schema}), a library (\texttt{brink.api}) and an MCP server (\texttt{brink
 mcp}); results always carry the solver status, warnings, settings, version
 and input hash, and figures show the model and the result.  An agent skill

@@ -1,12 +1,12 @@
 ---
 name: brink
-description: Run two-dimensional limit-equilibrium slope-stability analyses with brink (factor of safety by Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces; one circle or a grid search). Use when the user asks for a slope stability check, a factor of safety of a slope, embankment or cut, or wants to set up, validate, run or explain a brink model (YAML). Covers writing the input, reading the JSON result, and reporting non-convergence, warnings and unverified features honestly.
+description: Run two-dimensional limit-equilibrium slope-stability analyses with brink (factor of safety by Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces by one circle or a grid search, non-circular ones by a given polyline, block search, path search or particle swarm; weak layers; anisotropic strength). Use when the user asks for a slope stability check, a factor of safety of a slope, embankment or cut or wants to set up, validate, run or explain a brink model (YAML). Covers writing the input, reading the JSON result and reporting non-convergence, warnings and unverified features honestly.
 ---
 
 # brink: slope stability for agents
 
 brink is an open-source limit-equilibrium engine driven from the command line.
-You write a YAML model, `brink validate` checks it, `brink run` analyses it, and
+You write a YAML model, `brink validate` checks it, `brink run` analyses it and
 both answer in JSON. You then explain the result to the user.
 
 brink is a developing engineering tool under verification. It does not replace
@@ -68,7 +68,7 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   x_right). A tiny surface at the toe or a surface reaching the model edge
   may not be the mechanism the user cares about; say so.
 - The grid alone can miss the minimum by several per cent. For design, for
-  any comparison against a target, and in optimisation, set `refine: true`
+  any comparison against a target and in optimisation, set `refine: true`
   (the result shows the grid value and the refined one in
   `search.refine`); if a design is close to its target, check it once more
   with a finer grid before reporting it.
@@ -83,7 +83,7 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   contributes nothing.
 - Exit codes: 0 all converged; 1 invalid input; 2 analysed but some method did
   not converge; 3 internal error (report it as a brink failure, with the
-  error text, and do not present any result).
+  error text and do not present any result).
 
 ## Reporting
 
@@ -108,10 +108,10 @@ their code or standard, not brink's. Do not describe a feature as verified
 unless the user's question is about a case listed as verified in the
 repository's `report/overview.pdf`.
 
-## Input format 0.2 (SI units: m, kPa, kN/m3, degrees; y up)
+## Input format 0.3 (SI units: m, kPa, kN/m3, degrees; y up)
 
 ```yaml
-brink: "0.2"
+brink: "0.3"
 title: Cut slope, section A
 units: SI
 geometry:
@@ -152,7 +152,7 @@ A nail is passive and pulls along its axis with min(tensile_capacity,
 plate_capacity, bond_strength x its length beyond the slip surface) divided by
 the spacing. `inclination` is in degrees below the horizontal, pointing into the
 slope; capacities are per nail (kN, kN per m). Ask the user whether the
-capacities are characteristic or design (factored) values, and say which they
+capacities are characteristic or design (factored) values and say which they
 are in the report.
 
 Rules the validator enforces, so you can get them right the first time:
@@ -192,18 +192,72 @@ governs. If `search_check_consistent` is false, beta is only an upper bound and
 must not be reported as the reliability of the design. `meets_target` is true
 only when beta reaches the target and the check is consistent; never claim a
 target is met otherwise. For a design decision at beta around 3-5, add
-`importance_samples` (e.g. 1000) and report its beta and 95 % interval next to
+`importance_samples` (e.g. 1000) and report its beta and 95% interval next to
 FORM's; both are computed on the governing surface.
 
-## Not available in format 0.2
+## Non-circular slip surfaces, weak layers, anisotropic strength (format 0.3)
 
-Non-circular slip surfaces, external loads, reinforcement other than soil
-nails (anchors, geotextiles, piles), tension cracks, seismic loading, rapid drawdown,
-anisotropic or non-linear strength, finite-element seepage, probabilistic
-analysis. The engine has some of these, but the input format does not expose
-them yet. If the user needs one, say that brink cannot model it yet; do not
-approximate it silently (e.g. replacing a load by extra soil weight) unless
-the user agrees and the approximation is stated in the answer.
+Instead of a circle or a grid, `analysis.surface` can be:
+
+```yaml
+  surface: {type: polyline, points: [[28, 25], [35, 22], [45, 24], [55, 35]]}  # one given surface
+  surface: {type: path_search, surfaces: 5000}                                # random paths from the toe
+  surface: {type: particle_swarm, vertices: 8, particles: 50, max_iterations: 500}
+  surface:
+    type: block_search                       # one vertex from each window, line, point
+    surfaces: 5000
+    objects:
+      - {type: window, points: [[30, 21], [38, 21], [38, 24], [30, 24]]}
+      - {type: line, points: [[40, 22], [48, 22]]}
+      # also {type: point, points: [[x, y]]} and {type: polyline, points: [...]}
+    left_projection_angle: [135, 135]        # degrees CCW from +x, up to the ground
+    right_projection_angle: [45, 45]
+```
+
+Options of every search: `slope_limits` ([a, b] or [[a, b], [c, d]] with
+one range per end), `convex_only`, `optimize` (default true),
+`max_concave_angle`, `seed`. Bishop and Ordinary on a non-circular surface
+need a moment point, `analysis.axis: [x, y]`; Spencer, GLE and Janbu corrected
+do not (prefer them). The searches rank surfaces by Janbu corrected and solve
+Spencer and GLE on the best ones.
+
+```yaml
+weak_layers:                   # seams the slip surface follows when it reaches them
+  - {name: seam, material: clay_seam, polyline: [[0, 6], [50, 8]]}
+analysis:
+  weak_layer_handling: automatic   # or snap
+materials:
+  shale:                       # cohesion/friction_angle: strength ALONG the bedding
+    unit_weight: 24
+    cohesion: 5
+    friction_angle: 18
+    anisotropic_linear: {cohesion_2: 40, friction_angle_2: 35, angle_a: 10, angle_b: 30,
+                         bedding_angle: 12}    # or bedding_surface: [[x, y], ...]
+```
+
+Reporting a non-circular result:
+- The search is random. The warning says so: a non-circular minimum is a low
+  value found, not a proven minimum. For a design check run again with another
+  `seed` (and more `surfaces`) and report the lowest converged value with both
+  runs.
+- Keep `optimize: true` (the default) for any number that will be used. Without
+  it the factor of safety can be 10% or more too high (unconservative). With it
+  a run takes minutes to tens of minutes: use the job tools and wait.
+- Spencer or GLE may have no root on some surfaces (sharp single-vertex wedges);
+  that is reported as `no_root_in_range` / `no_admissible_surface`, not hidden.
+- `critical_surface.points` is the surface; `weak_layers_on` lists the layers
+  it follows. A warning that an end lies on a slope limit means: widen the
+  limits and run again.
+
+## Not available in format 0.3
+
+External loads, reinforcement other than soil nails (anchors, geotextiles,
+piles), tension cracks, seismic loading, rapid drawdown, non-linear strength,
+finite-element seepage, Sarma's method, reliability on non-circular surfaces.
+The engine has some of these, but the input format does not expose them yet.
+If the user needs one, say that brink cannot model it yet; do not approximate
+it silently (e.g. replacing a load by extra soil weight) unless the user agrees
+and the approximation is stated in the answer.
 
 ## Installing
 

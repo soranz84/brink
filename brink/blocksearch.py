@@ -213,7 +213,8 @@ def generate(ground, spec: BlockSearchSpec, limits, rng) -> PolylineSurface | No
     on_R = abs(V[-1][1] - float(ground.y_top(np.array([V[-1][0]]))[0])) <= tol
     pL = None if on_L else _ray_to_ground(ground, V[0], aL)
     pR = None if on_R else _ray_to_ground(ground, V[-1], aR)
-    if (not on_L and (pL is None or not pL[0] < V[0][0])) or             (not on_R and (pR is None or not pR[0] > V[-1][0])):
+    if ((not on_L and (pL is None or not pL[0] < V[0][0]))
+            or (not on_R and (pR is None or not pR[0] > V[-1][0]))):
         return None
     pts = np.vstack(([] if on_L else [pL]) + [V] + ([] if on_R else [pR]))
     if pts.shape[0] < 2:

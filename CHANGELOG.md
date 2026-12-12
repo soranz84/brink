@@ -3,6 +3,33 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
+## Unreleased
+
+### Input format 0.3 (issue #8)
+- Non-circular slip surfaces in brink's own input: a given polyline
+  (`type: polyline`), block search, path search and particle swarm, each with
+  slope limits, Convex Surfaces Only, a seed and local optimisation
+  (`optimize`, default on; random walk, vertex refinement and BOBYQA).
+- `weak_layers` (polylines with their own material) and
+  `analysis.weak_layer_handling` (`automatic` or `snap`).
+- Anisotropic Linear strength: `anisotropic_linear` in a material, with a
+  bedding angle or a bedding surface.
+- `analysis.axis`: moment point of Bishop and Ordinary on non-circular
+  surfaces (without it they are refused with a validation message).
+- Validation messages for the new keys; figures draw polylines, weak layers,
+  block-search objects and the axis; tables name anisotropic materials and
+  weak layers; the job estimate covers non-circular searches.
+- Example `brink/examples/acads_1a_noncircular.yaml` (MCP resource
+  `brink://examples/acads_1a_noncircular`); the agent skill and the MCP
+  instructions describe the new input and how to report a random search.
+- Formats 0.1 and 0.2 are read unchanged.
+
+### Engine
+- The non-circular search moved from the verification batch to
+  `brink/ncsearch.py`; the batch calls it. Five non-circular batch files
+  (block, path, particle swarm, weak layers) give identical results before and
+  after.
+
 ## 0.2.0 — 2026-12-12
 
 brink is a developing engineering tool under verification; it does not

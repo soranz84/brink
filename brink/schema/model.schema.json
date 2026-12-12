@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/soranz84/brink/schema/model-0.2.json",
-  "title": "brink model, format version 0.2",
+  "$id": "https://github.com/soranz84/brink/schema/model-0.3.json",
+  "title": "brink model, format version 0.3",
   "description": "A two-dimensional limit-equilibrium slope-stability model for brink. Units are SI throughout: lengths in m, stresses in kPa, unit weights in kN/m3, angles in degrees. x increases to the right, y upwards.",
   "type": "object",
   "additionalProperties": false,
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails); a 0.1 model is read unchanged.",
-      "enum": ["0.1", "0.2"]
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material) and 'analysis.axis'. Older models are read unchanged.",
+      "enum": ["0.1", "0.2", "0.3"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
     "units": {
@@ -74,6 +74,20 @@
         {"required": ["ru"], "not": {"required": ["water_table"]}}
       ]
     },
+    "weak_layers": {
+      "description": "Weak layers (format 0.3): zero-thickness seams with their own strength, given as polylines. A slip surface that reaches a layer follows it (it is clipped to the layer) and a slice base lying on the layer takes the layer's material. How several layers are combined: analysis.weak_layer_handling. Only the non-circular searches clip surfaces to the layers; a given polyline is not clipped.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["material", "polyline"],
+        "properties": {
+          "name": {"type": "string"},
+          "material": {"type": "string", "description": "A name from 'materials'; a Mohr-Coulomb material without 'anisotropic_linear'. Its unit weight is not used."},
+          "polyline": {"$ref": "#/$defs/polyline", "description": "[x, y] points (m) of the layer, in order along it."}
+        }
+      }
+    },
     "supports": {
       "description": "Reinforcement (format 0.2). Soil nails are passive: each one that crosses a slip surface pulls on the sliding mass along its axis with the force min(tensile_capacity, plate_capacity, bond_strength x length beyond the slip surface) divided by the out-of-plane spacing. Give design (factored) capacities if the analysis is a design check.",
       "type": "array",
@@ -123,8 +137,18 @@
           "description": "Number of vertical slices."
         },
         "surface": {
-          "description": "The slip surface: one given circle, or a search for the critical circle over a grid of centres.",
-          "oneOf": [{"$ref": "#/$defs/circle"}, {"$ref": "#/$defs/grid_search"}]
+          "description": "The slip surface: one given circle, a search for the critical circle over a grid of centres, one given polyline, or a search for the critical non-circular surface (block search, path search, particle swarm).",
+          "oneOf": [{"$ref": "#/$defs/circle"}, {"$ref": "#/$defs/grid_search"},
+                    {"$ref": "#/$defs/polyline_surface"}, {"$ref": "#/$defs/block_search"},
+                    {"$ref": "#/$defs/path_search"}, {"$ref": "#/$defs/particle_swarm"}]
+        },
+        "axis": {
+          "$ref": "#/$defs/point",
+          "description": "Moment point [x, y] (m) for Bishop and the Ordinary method on non-circular surfaces (format 0.3). Their factor of safety depends on it, so they are only computed when it is given. Spencer, GLE and Janbu corrected do not need it."
+        },
+        "weak_layer_handling": {
+          "enum": ["automatic", "snap"], "default": "automatic",
+          "description": "With weak layers: 'automatic' analyses every on/off combination of the layers a trial surface touches and keeps the lowest factor of safety; 'snap' clips every surface to every layer it touches, the highest layer last."
         }
       }
     }
@@ -145,8 +169,27 @@
         "unit_weight": {"type": "number", "exclusiveMinimum": 0, "description": "kN/m3 (above the water table)."},
         "unit_weight_saturated": {"type": "number", "exclusiveMinimum": 0, "description": "kN/m3, below the water table; default: unit_weight."},
         "cohesion": {"type": "number", "minimum": 0, "description": "kPa."},
-        "friction_angle": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Degrees."}
+        "friction_angle": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Degrees."},
+        "anisotropic_linear": {"$ref": "#/$defs/anisotropic_linear"}
       }
+    },
+    "anisotropic_linear": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cohesion_2", "friction_angle_2", "angle_a", "angle_b"],
+      "description": "Anisotropic Linear strength (format 0.3; Mercer 2012). The material's cohesion and friction_angle are the strength along the bedding (c1, phi1); cohesion_2 and friction_angle_2 the strength across it (c2, phi2). With alpha the acute angle between a slice base and the bedding: alpha <= angle_a gives c1, phi1; alpha >= angle_b gives c2, phi2; between them c and tan(phi) vary linearly. Give exactly one of bedding_angle or bedding_surface.",
+      "properties": {
+        "cohesion_2": {"type": "number", "minimum": 0, "description": "kPa."},
+        "friction_angle_2": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Degrees."},
+        "angle_a": {"type": "number", "minimum": 0, "maximum": 90, "description": "Degrees; below it the bedding strength applies."},
+        "angle_b": {"type": "number", "minimum": 0, "maximum": 90, "description": "Degrees, larger than angle_a; above it the strength across the bedding applies."},
+        "bedding_angle": {"type": "number", "minimum": -180, "maximum": 180, "description": "Bedding direction, degrees counter-clockwise from the +x axis, the same everywhere."},
+        "bedding_surface": {"$ref": "#/$defs/polyline", "description": "Bedding direction from a polyline: at each slice base, the direction of the nearest segment (on a tie, the later segment)."}
+      },
+      "oneOf": [
+        {"required": ["bedding_angle"], "not": {"required": ["bedding_surface"]}},
+        {"required": ["bedding_surface"], "not": {"required": ["bedding_angle"]}}
+      ]
     },
     "circle": {
       "type": "object",
@@ -199,6 +242,99 @@
     },
     "range": {
       "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2
+    },
+    "nc_slope_limits": {
+      "description": "Where the ends of a slip surface may lie: one x range [a, b] (m) for both ends, or two ranges [[a, b], [c, d]], one for each end. Default: the whole ground surface.",
+      "oneOf": [
+        {"$ref": "#/$defs/range"},
+        {"type": "array", "items": {"$ref": "#/$defs/range"}, "minItems": 2, "maxItems": 2}
+      ]
+    },
+    "polyline_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "points"],
+      "description": "One given non-circular slip surface (format 0.3). Its end segments are extended until they reach the ground surface.",
+      "properties": {
+        "type": {"const": "polyline"},
+        "points": {"$ref": "#/$defs/polyline", "description": "[x, y] points (m), x strictly increasing."}
+      }
+    },
+    "optimize": {
+      "type": "boolean", "default": true,
+      "description": "After the search, optimise each method's critical surface locally: a random walk of its vertices from the best five surfaces, vertex refinement (midpoints inserted, three rounds) and BOBYQA. Lowers the factor of safety by up to several per cent; takes most of the run time (minutes)."
+    },
+    "max_concave_angle": {
+      "type": "number", "minimum": 0, "maximum": 180,
+      "description": "Largest concave angle (degrees) between adjacent segments of an optimised surface. Default: 0 with convex_only (optimised surfaces stay convex), otherwise no limit."
+    },
+    "seed": {"type": "integer", "minimum": 0, "default": 20261129, "description": "Seed of the random numbers; the same seed gives the same result."},
+    "block_object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "points"],
+      "description": "A block-search object: 'window' (4 corner points; one random vertex inside), 'line' (2 points; one random vertex on it), 'point' (1 point; that vertex), 'polyline' (>= 2 points; the surface follows it between two points chosen by left_end and right_end).",
+      "properties": {
+        "type": {"enum": ["window", "line", "point", "polyline"]},
+        "points": {"type": "array", "items": {"$ref": "#/$defs/point"}, "minItems": 1},
+        "left_end": {"enum": ["random", "end", "end_segment"], "default": "random", "description": "Polyline only: where the surface joins it on the left: anywhere, at its left end point, or on its leftmost segment."},
+        "right_end": {"enum": ["random", "end", "end_segment"], "default": "random", "description": "Polyline only: as left_end, on the right."},
+        "group": {"type": "integer", "default": 1, "description": "Group (with multiple_groups)."}
+      }
+    },
+    "block_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "objects"],
+      "description": "Block search (format 0.3): each trial surface takes one vertex from each window, line and point (two and the part between them from a polyline), joins them from left to right and is projected up to the ground at the left and right projection angles.",
+      "properties": {
+        "type": {"const": "block_search"},
+        "objects": {"type": "array", "items": {"$ref": "#/$defs/block_object"}, "minItems": 1},
+        "surfaces": {"type": "integer", "minimum": 1, "maximum": 200000, "default": 5000, "description": "Number of valid trial surfaces."},
+        "left_projection_angle": {"$ref": "#/$defs/range", "default": [135, 135], "description": "Range [from, to] of the angle (degrees counter-clockwise from +x) at which the surface rises from its leftmost vertex to the ground; a random angle in the range for each surface."},
+        "right_projection_angle": {"$ref": "#/$defs/range", "default": [45, 45], "description": "As left_projection_angle, from the rightmost vertex."},
+        "multiple_groups": {"type": "boolean", "default": false, "description": "Search each group of objects on its own, the surfaces divided equally among the groups."},
+        "convex_only": {"type": "boolean", "default": false, "description": "Discard trial surfaces that are not convex."},
+        "slope_limits": {"$ref": "#/$defs/nc_slope_limits"},
+        "optimize": {"$ref": "#/$defs/optimize"},
+        "max_concave_angle": {"$ref": "#/$defs/max_concave_angle"},
+        "seed": {"$ref": "#/$defs/seed"}
+      }
+    },
+    "path_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "description": "Path search (format 0.3): each trial surface starts at a random point of the ground in the slope limits nearest the toe, goes into the slope at a random angle and continues in segments that turn upward by random angles until it meets the ground again within the slope limits.",
+      "properties": {
+        "type": {"const": "path_search"},
+        "surfaces": {"type": "integer", "minimum": 1, "maximum": 200000, "default": 5000, "description": "Number of valid trial surfaces."},
+        "segment_length": {"type": "number", "exclusiveMinimum": 0, "description": "Segment length (m). Default: 0.3 times the height of the ground surface (highest minus lowest point)."},
+        "convex_only": {"type": "boolean", "default": false, "description": "Discard trial surfaces that are not convex."},
+        "slope_limits": {"$ref": "#/$defs/nc_slope_limits"},
+        "optimize": {"$ref": "#/$defs/optimize"},
+        "max_concave_angle": {"$ref": "#/$defs/max_concave_angle"},
+        "seed": {"$ref": "#/$defs/seed"}
+      }
+    },
+    "particle_swarm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "description": "Particle swarm search (format 0.3; Clerc and Kennedy 2002 constriction form): each particle is a surface with 'vertices' vertices whose ends lie on the ground within the slope limits; the swarm is driven by Janbu corrected.",
+      "properties": {
+        "type": {"const": "particle_swarm"},
+        "vertices": {"type": "integer", "minimum": 3, "maximum": 40, "default": 8},
+        "particles": {"type": "integer", "minimum": 2, "maximum": 1000, "default": 50},
+        "max_iterations": {"type": "integer", "minimum": 1, "maximum": 10000, "default": 500},
+        "initial_surfaces": {"type": "integer", "minimum": 0, "maximum": 100000, "default": 1000, "description": "Random surfaces evaluated first; the best 'particles' of them start the swarm."},
+        "multimodal": {"type": "boolean", "default": false, "description": "Guide each particle by its two nearest neighbours instead of the best surface of the whole swarm."},
+        "convex_only": {"type": "boolean", "default": false, "description": "Only convex surfaces."},
+        "slope_limits": {"$ref": "#/$defs/nc_slope_limits"},
+        "optimize": {"$ref": "#/$defs/optimize"},
+        "max_concave_angle": {"$ref": "#/$defs/max_concave_angle"},
+        "seed": {"$ref": "#/$defs/seed"}
+      }
     },
     "soil_nail": {
       "type": "object",

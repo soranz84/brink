@@ -1,0 +1,26 @@
+# ACADS 1(a) (Giam & Donald 1989; Slide2 Verification Problem #1) with a
+# search for the critical NON-circular slip surface (input format 0.3).
+# The published values of this problem are for circles (Spencer 0.986 in the
+# Slide2 manual, Table 1.2; referee 1.00); no non-circular reference is
+# published, so this example shows the input, it is not a verification case.
+# brink 0.2.0+ on 12 Dec 2026 (path search, 100 surfaces, optimised, Spencer
+# only): Spencer 0.980, slightly below the circle, as a free surface allows.
+brink: "0.3"
+title: ACADS 1(a), non-circular path search
+units: SI
+geometry:
+  ground_surface: [[20, 25], [30, 25], [50, 35], [70, 35]]
+  base_y: 20
+materials:
+  soil: {unit_weight: 20, cohesion: 3, friction_angle: 19.6}
+regions:
+  - material: soil
+    polygon: [[20, 25], [30, 25], [50, 35], [70, 35], [70, 20], [20, 20]]
+analysis:
+  methods: [spencer, gle, janbu_corrected]   # bishop/ordinary would need analysis.axis
+  slices: 30
+  surface:
+    type: path_search
+    surfaces: 100
+    optimize: true             # several minutes per method; false: seconds, but F too high
+    seed: 20261129

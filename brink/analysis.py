@@ -38,6 +38,7 @@ _EXTRA_MESSAGES = {
     "surface_misses_ground": "the circle does not cut the ground surface twice; there is no sliding mass",
     "no_slices": "no slices could be built for this surface (the sliding mass is degenerate)",
     "no_admissible_surface": "no surface of the search gave a converged factor of safety for this method",
+    "needs_axis": "on a non-circular surface this method needs a moment point (analysis.axis)",
 }
 
 
@@ -107,6 +108,194 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
         elif m == "janbu_corrected":
             out[m] = _status(janbu_corrected_solve(sl, circle, loads=loads))
     return out, surf
+
+
+#: input method name -> key of the non-circular search (brink.ncsearch)
+_NC_KEY = {"ordinary": "fellenius", "bishop": "bishop", "janbu_corrected": "janbu",
+           "spencer": "spencer", "gle": "gle"}
+_NC_METHOD = {v: k for k, v in _NC_KEY.items()}
+
+
+def _moment_surface(surf, axis):
+    """The surface with a moment point (geometry.GeneralSurface): the model's
+    axis if given, else a point above the middle of the surface (Spencer, GLE
+    and Janbu corrected do not depend on it; Bishop and Ordinary are only
+    computed with the axis)."""
+    from .geometry import GeneralSurface
+    P = surf.points
+    L = max(float(np.hypot(*(P[-1] - P[0]))), 1.0)
+    if axis is not None:
+        return GeneralSurface(surf, float(axis[0]), float(axis[1]), L, axis_defined=True)
+    return GeneralSurface(surf, float(P[:, 0].mean()), float(P[:, 1].max()) + 0.5 * L, L)
+
+
+def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
+                  interval=None) -> tuple[dict, dict]:
+    """Each method on one non-circular surface (brink.geometry.
+    PolylineSurface), with status.  Returns (per-method results, surface
+    description).  Bishop and Ordinary need ``axis`` (moment point)."""
+    from .lem import janbu_simplified_solve, surface_ground_interval
+    from .reinforcement import apply_supports, resolve
+    iv = interval if interval is not None else surface_ground_interval(ground, surf)
+    desc = {"type": "polyline", "points": [[float(x), float(y)] for x, y in surf.points]}
+    if getattr(surf, "weak_active", None) is not None:
+        desc["weak_layers_on"] = [int(k) for k in surf.weak_active]
+    if iv is None:
+        return {m: _fail("surface_misses_ground") for m in methods}, desc
+    iv, _crack = truncate_at_crack(ground, surf, iv)
+    sl = build_slices(ground, surf, n_slices=n_slices, interval=iv)
+    if sl is None:
+        return {m: _fail("no_slices") for m in methods}, desc
+    desc.update(x_left=float(iv[0]), x_right=float(iv[1]), slices=int(sl.n_slices))
+    loads = []
+    if supports:
+        resolved = resolve(supports, surf, ground)
+        sl, sup_loads = apply_supports(sl, resolved, surf, ground.slide_sign)
+        loads += sup_loads
+        desc["support_forces"] = [{"name": r.name, "point": [round(r.point[0], 4), round(r.point[1], 4)],
+                                   "force_kN_per_m": r.force, "governed_by": r.mode,
+                                   "length_beyond_surface_m": r.bonded_length}
+                                  for r in resolved]
+    loads = (loads + ponded_loads(ground, sl, surf)) or None
+    ms = _moment_surface(surf, axis)
+    js = janbu_simplified_solve(sl, loads=loads, circle=ms)
+    out = {}
+    for m in methods:
+        if m in ("bishop", "ordinary") and axis is None:
+            out[m] = _fail("needs_axis")
+        elif m == "bishop":
+            out[m] = _status(bishop_solve(sl, loads=loads, circle=ms))
+        elif m == "ordinary":
+            out[m] = _status(fellenius_solve(sl, loads=loads, circle=ms))
+        elif m == "spencer":
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, loads=loads, circle=ms))
+        elif m == "gle":
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, loads=loads, circle=ms))
+        elif m == "janbu_corrected":
+            out[m] = _status(janbu_corrected_solve(sl, ms, loads=loads, simplified=js))
+    return out, desc
+
+
+def _nc_limits(s, ground) -> tuple:
+    lim = s.get("slope_limits")
+    if not lim:
+        return ()
+    if isinstance(lim[0], (list, tuple)):
+        return tuple(tuple(sorted(map(float, r))) for r in lim)
+    return (tuple(sorted(map(float, lim))),)
+
+
+def _nc_spec(s, ground, limits, n_slices):
+    """The generator's specification and its generate function."""
+    if s["type"] == "block_search":
+        from .blocksearch import BlockObject, BlockSearchSpec, generate
+        lm = {"random": "poly_random", "end": "poly_left_end", "end_segment": "poly_left"}
+        rm = {"random": "poly_random", "end": "poly_right_end", "end_segment": "poly_right"}
+        objs = [BlockObject(o["type"], np.asarray(o["points"], float),
+                            left_mode=lm[o.get("left_end", "random")],
+                            right_mode=rm[o.get("right_end", "random")], group=int(o["group"]))
+                for o in s["objects"]]
+        spec = BlockSearchSpec(samples=int(s["surfaces"]),
+                               left=tuple(map(float, s["left_projection_angle"])),
+                               right=tuple(map(float, s["right_projection_angle"])),
+                               convex=bool(s["convex_only"]), optimize=bool(s["optimize"]),
+                               objects=objs, multiple_groups=bool(s["multiple_groups"]))
+        return spec, generate
+    if s["type"] == "path_search":
+        from .pathsearch import generate_path, path_spec
+        spec = path_spec(ground, limits, n_slices, samples=int(s["surfaces"]),
+                         optimize=bool(s["optimize"]), convex=bool(s["convex_only"]),
+                         seg_len=s.get("segment_length"))
+        return spec, generate_path
+    from .pso import PsoSpec
+    spec = PsoSpec(n_vertices=int(s["vertices"]), n_particles=int(s["particles"]),
+                   max_iter=int(s["max_iterations"]), n_init=int(s["initial_surfaces"]),
+                   convex=bool(s["convex_only"]), unimodal=not s["multimodal"],
+                   optimize=bool(s["optimize"]))
+    return spec, None
+
+
+def _noncircular(model, a, methods):
+    """A given polyline, or a non-circular search (brink.ncsearch)."""
+    from .geometry import PolylineSurface
+    from .ncsearch import NC_STARTS, SearchSettings, search
+    s = a["surface"]
+    ground, n = model.ground, a["slices"]
+    axis = a.get("axis")
+    sup = list(model.supports or [])
+    warnings = []
+    if s["type"] == "polyline":
+        surf = PolylineSurface(np.asarray(s["points"], float)).with_ends_on_ground(ground)
+        res, desc = solve_surface(ground, surf, n, methods, axis, sup)
+        return res, {m: desc for m in methods}, {"type": "polyline"}, warnings
+    limits = _nc_limits(s, ground)
+    spec, generate = _nc_spec(s, ground, limits, n)
+    cmax = s.get("max_concave_angle", 0.0 if s["convex_only"] else None)
+    want = [m for m in methods]
+    keys = tuple(dict.fromkeys(["janbu"] + [_NC_KEY[m] for m in want]))
+
+    def evaluate(surf, iv, methods=keys):
+        ms = [_NC_METHOD[k] for k in methods if k in keys]
+        if any(k in methods for k in ("spencer", "gle")):
+            # Bishop and Ordinary on the screened surfaces, as Spencer/GLE
+            ms += [m for m in ("bishop", "ordinary") if m in want and m not in ms]
+        r, _ = solve_surface(ground, surf, n, ms, axis, sup, interval=iv)
+        return {_NC_KEY[m]: r[m]["factor_of_safety"] for m in ms}
+
+    hand = a.get("weak_layer_handling", "automatic")
+    st = SearchSettings(seed=int(s["seed"]), max_concave_angle=cmax, weak_layer_handling=hand,
+                        optimise_methods=tuple(_NC_KEY[m] for m in want))
+    out = search(ground, evaluate, spec, generate, limits, st,
+                 swarm=s["type"] == "particle_swarm")
+    info = {"type": s["type"], "seed": int(s["seed"]),
+            "slope_limits": [list(r) for r in limits] or None,
+            "convex_only": bool(s["convex_only"]),
+            "spencer_gle_screen": st.mp_screen,
+            "ranking_method": "janbu_corrected"}
+    if ground.weak_layers:
+        info["weak_layers"] = {"n": len(ground.weak_layers), "handling": hand}
+    if out is None:
+        info["trial_surfaces_analysed"] = 0
+        return ({m: _fail("no_admissible_surface") for m in methods}, {m: None for m in methods},
+                info, warnings)
+    info.update(trial_surfaces_analysed=out["surfaces"], trial_surfaces_attempted=out["attempted"],
+                surfaces_screened_for_spencer_gle=out["mp_surfaces"])
+    if s["type"] != "particle_swarm":
+        info["surfaces"] = int(s["surfaces"])
+    if out["swarm_stats"]:
+        ss = out["swarm_stats"]
+        info["swarm"] = {"vertices": spec.n_vertices, "particles": spec.n_particles,
+                         "max_iterations": spec.max_iter, "initial_surfaces": spec.n_init,
+                         "multimodal": not spec.unimodal, "iterations": ss["iterations"],
+                         "evaluations": ss["evaluations"]}
+    info["optimize"] = ({"local_optimiser": st.local_optimiser, "starts": NC_STARTS[st.local_optimiser],
+                         "vertex_refine_rounds": st.refine_rounds,
+                         "bobyqa_maxfun": st.bobyqa_maxfun, "max_concave_angle": cmax}
+                        if spec.optimize else False)
+    res, surfaces = {}, {}
+    vals, crit = out["vals"], out["crit"]
+    for m in methods:
+        k = _NC_KEY[m]
+        if k not in crit:
+            res[m], surfaces[m] = _fail("no_admissible_surface"), None
+            continue
+        r, desc = solve_surface(ground, crit[k], n, (m,), axis, sup)
+        res[m], surfaces[m] = r[m], desc
+        if r[m]["converged"] and not math.isclose(r[m]["factor_of_safety"], vals[k], rel_tol=1e-9):
+            warnings.append(f"{m}: the re-solved critical surface gives {r[m]['factor_of_safety']:.6g}, "
+                            f"the search recorded {vals[k]:.6g}")
+        P = crit[k].points
+        for lo, hi in limits:
+            for x in (P[0, 0], P[-1, 0]):
+                if lo < hi and (abs(x - lo) < 1e-3 * (hi - lo) or abs(x - hi) < 1e-3 * (hi - lo)) \
+                        and not (abs(x - ground.surface[0, 0]) < 1e-9 or abs(x - ground.surface[-1, 0]) < 1e-9):
+                    warnings.append(f"{m}: an end of the critical surface (x = {x:.4g}) lies on a slope "
+                                    f"limit; the minimum may lie beyond it. Widen the slope limits and "
+                                    f"run again.")
+    warnings.append(f"the non-circular search is random (seed {int(s['seed'])}): it finds a low "
+                    "factor of safety, not a proven minimum. For a design check, run again with "
+                    "another seed (and more surfaces) and report the lowest value.")
+    return res, surfaces, info, warnings
 
 
 def _grid(model, a, methods):
@@ -427,11 +616,17 @@ def run(model) -> dict:
         res, surf = solve_circle(model.ground, c, a["slices"], methods, supports=model.supports)
         surfaces = {m: surf for m in methods}
         search = {"type": "circle"}
-    else:
+    elif s["type"] == "grid_search":
         res, surfaces, search, w = _grid(model, a, methods)
+        warnings += w
+    else:
+        res, surfaces, search, w = _noncircular(model, a, methods)
         warnings += w
     for m in methods:
         res[m]["method"] = METHODS[m][1]
+        if s["type"] not in ("circle", "grid_search") and m in ("bishop", "ordinary") and a.get("axis"):
+            res[m]["method"] += (f"; non-circular surface: moments about the axis "
+                                 f"({a['axis'][0]:g}, {a['axis'][1]:g})")
         res[m]["critical_surface"] = surfaces[m]
     n_ok = sum(r["converged"] for r in res.values())
     status = "ok" if n_ok == len(methods) else ("partial" if n_ok else "failed")

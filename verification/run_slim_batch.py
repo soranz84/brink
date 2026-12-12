@@ -323,6 +323,13 @@ REFINE_ROUNDS = 3
 #: 2026) or "bobyqa" (brink.bobyqa via pathsearch.bobyqa_surface; the
 #: Slide2 help names BOBYQA for its Surface Altering optimisation)
 LOCAL_OPTIMISER = "walk+bobyqa"
+#: Optimize Surfaces "Total Concave Angle" (use_total_concave_angle /
+#: total_concave_angle).  The help does not define it; brink's reading (sum of
+#: the concave angles over all vertices, question 29) is a guess and made
+#: #087-2 Bishop worse (-0.4% -> +2.8%), so it is read and recorded but NOT
+#: applied until Rocscience confirms the definition (owner's decision,
+#: 12 Dec 2026).  The documented Maximum Concave Angle stays applied.
+APPLY_TOTAL_CONCAVE_ANGLE = False
 #: start surfaces per method for the local optimiser.  "bobyqa" alone from
 #: 10 starts was tried on #105 on 10 Dec 2026 and gave higher minima than the
 #: walk (UMO Bishop 0.9923 against 0.9864): from the swarm's 8-vertex
@@ -433,7 +440,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
             vals[m_], crit[m_] = f_, sf
     # Monte-Carlo optimisation of each method's critical surface (Slide2 help,
     # Optimize Surfaces) when the model's search asks for it
-    cmax = ctot = None
+    cmax = ctot = ctot_read = None
     if getattr(bspec, "optimize", False):
         from brink.pathsearch import (bobyqa_surface, max_concave_angle, optimize_concave_limit,
                                            optimize_total_concave_limit, total_concave_angle,
@@ -442,8 +449,10 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
         # since 2 Dec 2026: before, the optimiser made surfaces concave by up
         # to 69 deg in #087-2..#094-2, where the search is Convex Surfaces Only)
         cmax = optimize_concave_limit(model, bool(getattr(bspec, "convex", False)))
-        # Total Concave Angle (10 Dec 2026; read as the sum, question 29)
-        ctot = optimize_total_concave_limit(model, bool(getattr(bspec, "convex", False)))
+        # Total Concave Angle (10 Dec 2026; read as the sum, question 29):
+        # recorded always, applied only with APPLY_TOTAL_CONCAVE_ANGLE
+        ctot_read = optimize_total_concave_limit(model, bool(getattr(bspec, "convex", False)))
+        ctot = ctot_read if APPLY_TOTAL_CONCAVE_ANGLE else None
 
         def as_case(sf, act):
             # an optimised surface keeps the on/off states of its case and is
@@ -556,7 +565,8 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
               "samples": n_target, "optimize_in_model": bspec.optimize,
               "convex_only": bool(getattr(bspec, "convex", False)),
               "optimize_max_concave_deg": cmax,
-              "optimize_total_concave_deg": ctot if getattr(bspec, "optimize", False) else None,
+              "optimize_total_concave_deg": ctot_read if getattr(bspec, "optimize", False) else None,
+              "optimize_total_concave_applied": (ctot is not None) if getattr(bspec, "optimize", False) else None,
               "vertex_refine_rounds": REFINE_ROUNDS if getattr(bspec, "optimize", False) else 0,
               **({"local_optimiser": LOCAL_OPTIMISER, "local_starts": NC_STARTS[LOCAL_OPTIMISER],
                   **({"bobyqa_maxfun": BOBYQA_MAXFUN, "bobyqa_rhobeg": "0.2 x mean segment",

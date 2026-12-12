@@ -94,11 +94,11 @@ and the SHA-256 of the input file. Exit codes: 0 all methods converged,
 1 invalid input, 2 some method did not converge, 3 internal error.
 
 Format 0.2 covers SI units, a ground polyline, Mohr–Coulomb materials in
-polygonal regions, a water table or r_u, soil nails, and circular slip
+polygonal regions, a water table or r_u, soil nails and circular slip
 surfaces (one circle or a grid search, optionally refined locally from
 several starts) with Ordinary, Bishop, Janbu corrected, Spencer and GLE
 (half-sine). An optional `reliability` section runs FORM on the limit state
-F − 1 = 0: the critical surface is searched again at the design point, and if
+F − 1 = 0: the critical surface is searched again at the design point and if
 another surface fails there FORM is repeated on it and the lowest β governs;
 Monte Carlo and importance sampling at the design point (an
 independent check of FORM around beta = 3-5) are optional. Non-circular surfaces, loads, other
@@ -113,7 +113,7 @@ yet. Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 (stdio), so an agent calls brink as tools: `brink_schema`, `brink_validate`,
 `brink_plot_model` (PNG of the input) and `brink_run` (result JSON and a PNG
 of the result). Analyses run as jobs: `brink_run` answers within
-`wait_seconds` or returns a job id for `brink_job_result`, and sends progress
+`wait_seconds` or returns a job id for `brink_job_result` and sends progress
 notifications meanwhile, so a long reliability analysis never exceeds an agent
 client's time limit. The server's instructions and the resource `brink://skill`
 carry the reporting rules; `brink://examples/acads_1a` is an example model.
@@ -129,7 +129,7 @@ Other MCP clients start the command `brink mcp` (or `python -m brink mcp`).
 
 `skills/brink/SKILL.md` teaches an LLM agent to use brink: collect the
 inputs (never invent soil data), write and validate the model, run it, check
-convergence and warnings, and report the result with its status, settings,
+convergence and warnings and report the result with its status, settings,
 input hash and limitations. Install it by copying `skills/brink` to
 `~/.claude/skills/brink` (personal) or `.claude/skills/brink` (project).
 
@@ -163,7 +163,7 @@ every intermediate sum is not guaranteed on every platform.
 | Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |
 | Pseudo-static seismic (k_h) | implemented, verified | VP4: 1.0156/0.9911/0.9867 vs 1.016/0.991/0.989 |
 | Non-circular surfaces (specified polyline) | implemented, validated | Janbu only; see below |
-| Undrained strength increasing with depth (below the layer top, or below a datum) | implemented, verified | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
+| Undrained strength increasing with depth (below the layer top or below a datum) | implemented, verified | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
 | Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0% except #99_3 (−1.4%); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7%) |
 | Force-equilibrium methods Corps of Engineers #1/#2, Lowe–Karafiath | implemented (drawdown models) | #99_1/#99_2 inclinations equal Slide's |
 | Saturated unit weight below the water table | implemented, verified | Slide2 help, Unit Weight; #27 1.3960 vs 1.396 |
@@ -211,7 +211,7 @@ not tuned away.
 
 Two engine defects found by VP3 and fixed (both covered by tests):
 slice edges now align to material boundaries (slice-count sensitivity fell from
-1.5% to 2e-5), and the Morgenstern–Price solver is seeded from Bishop.
+1.5% to 2e-5) and the Morgenstern–Price solver is seeded from Bishop.
 (An earlier version of this README said the Morgenstern–Price solver also
 rejected roots with a tensile base normal.  That check unpacked the wrong
 quantity and never ran; since 27 Nov 2026 it runs and records a tensile N' as a
@@ -224,31 +224,24 @@ drives brink from the same numerical inputs Slide used (vertices,
 triangulated materials, water table, grid box, radius increment).  All results
 live in one folder, `report/`: `overview.pdf` is the campaign summary with the
 problem-by-problem ledger (each row links to its report), `vpNNN.pdf` is one
-standalone report per problem, and `progress-<date>.pdf` are the dated
+standalone report per problem and `progress-<date>.pdf` are the dated
 progress reports.  `report/figs/` and `report/tables/` hold generated inputs.
 
     python verification/run_slim_batch.py --dir <slim dir> --jobs 8 --supported-only --resume
     python verification/make_reports.py
     cd report && for f in *.tex; do latexmk -pdf -interaction=nonstopmode $f; done && latexmk -c
 
-Status (batch of 30 Nov 2026, each method searched for its own critical circle; counts generated by
-`verification/coverage_stats.py`): 250 model files across 102 of the manual's 111 problems (#103–#109 come as `.slmd` files, not read yet; #110–#111 have no model file); 215
-files analysed with an admissible result, 0 analysed with no admissible
-surface, 35 skipped for a missing feature (non-circular search of a kind not
-implemented 17, finite-element seepage pore pressures 16, non-Mohr–Coulomb
-envelopes other than the power curve 3, circle meeting the ground beyond its
-horizontal diameter 2, cohesion datum below the material top 1;
-a file can have several), never approximated.  99 problems have an admissible
-result; 67 pass in the ledger.  Of 218 method-level comparisons against a
-published value, 140 fall within 0.5% and 160 within 1%; 141 meet the
-ledger's acceptance rule |Δ| ≤ max(0.005, 0.5%).
-Every published value is compared with a result on the same surface type.
-Since 30 Nov 2026: rapid drawdown, the force-equilibrium methods, the
-saturated unit weight, an exact support/surface crossing (reinforced
-non-circular searches 25–45× faster) and a corrected GLE interslice function.  See
-`report/progress-2026-11-30e.pdf` for the latest changes and open
-discrepancies, and
-`report/overview.pdf` for the problem-by-problem ledger.
+Status (batch of 12 Dec 2026, brink 0.2.0): 283 model files across 109 of
+the manual's 111 problems (#103–#109 as multi-scenario `.slmd` files; #110
+and #111 have no model file and are checked by hand calculation); 274 files
+analysed, 9 refused for a feature brink does not have (never approximated).
+With the ledger's rules (one primary model file per problem, the same surface
+type as the published value, acceptance |Δ| ≤ max(0.005, 0.5%)) **100
+problems pass** and **225 of 273 method-level comparisons** pass; 6 problems
+are flagged.  The open items are GitHub issues #1–#7; every comparison is in
+`report/overview.pdf` (with the problem-by-problem ledger) and
+`report/vpNNN.pdf`.  Separate tables cover the Sarma (non-vertical and
+vertical slices) and Groundwater verification manuals.
 
 **Per-method search.** In a grid search each method reports its own minimum
 over the grid, as Slide does: Bishop, Fellenius and Janbu corrected on every
@@ -273,17 +266,19 @@ Slide's search method is read from the `circularsearch:` key
 circular Auto Refine search as its online help documents it (equal divisions
 along the slope, circles through division midpoints with tangent angles at
 k/n of the chord-to-vertical range, best 50% of divisions kept per
-iteration), plus an in-model and a failure-direction check.  It is **not
-used by the batch** (`USE_AUTO_REFINE = False`): on 31 models it meets the
-acceptance rule on 6, the synthesised grid on 15
-(`verification/check_autorefine.py`, report `progress-2026-11-28c`).  The
-documentation does not fix how divisions are ranked or how non-adjacent kept
-divisions are joined, and those rules are not inferred from Slide's output.
+iteration), plus an in-model and a failure-direction check.  The documentation does not
+fix how divisions are ranked or how non-adjacent kept divisions are joined.
+Until 30 Nov 2026 the batch did not use it (on 31 models it met the
+acceptance rule on 6, the synthesised grid on 15;
+`verification/check_autorefine.py`, report `progress-2026-11-28c`).  Since
+30 Nov 2026 it is used (`USE_AUTO_REFINE = True`) with ranking rules the
+project owner adopted from small solved Slide runs; they are marked as
+observed, not documented, in the overview report.
 
 **Solver contract.** Every solver returns `nan` when it has no admissible,
-converged answer: no driving mass, no convergence within `max_iter`, F ≤ 0, or
+converged answer: no driving mass, no convergence within `max_iter`, F ≤ 0 or
 collapse onto the trivial root F = 0.  The grid search never selects such a
-value, and the reports print *rejected* rather than a number.
+value and the reports print *rejected* rather than a number.
 
 Each method also has a `*_solve` form (`bishop_solve`, `fellenius_solve`,
 `janbu_simplified_solve`, `janbu_corrected_solve`, `morgenstern_price_solve`)
@@ -292,7 +287,7 @@ returning `Solution(F, status, iterations, warnings)`.  `status` is a
 `non_positive_F`, `trivial_root`, `m_alpha_nonpositive`, `no_root_in_range`,
 `admissibility_unchecked`, `invalid_geometry`, `mp_denominator_below_0.2`);
 `STATUS_MESSAGES` gives the
-plain-language text for the GUI.  `F` is `nan` unless the status is
+plain-language text for agents and reports.  `F` is `nan` unless the status is
 `converged`.  A converged Morgenstern–Price solution with a tensile effective
 base normal on some slices carries a warning rather than being rejected (the
 published VP1 GLE circle has N' = −0.03 kN/m on its crest slice).  It is
@@ -300,7 +295,7 @@ rejected (`mp_denominator_below_0.2`) when, at the root, a slice's
 base-normal denominator D = m_α + λf(cos α tan φ/F − sin α) is below 0.2,
 the Whitman & Bailey (1967) m_α limit extended with the interslice
 inclination: such roots are artefacts of the force march (N' of millions of
-kN/m), and a per-method minimum otherwise seeks them out.  The solver also
+kN/m) and a per-method minimum otherwise seeks them out.  The solver also
 checks moment equilibrium at the returned root.  The batch
 records every method's status and the per-circle status counts of the search,
 and the per-problem reports state why a model has no admissible surface.
@@ -332,7 +327,7 @@ rather than effective interslice forces (`tests/test_mirror_and_ponded.py`).
 **Horizontal forces on right-facing slopes (fixed 27 Nov 2026).**  On a slope
 descending to the right, Bishop, Fellenius, Spencer and GLE applied every
 horizontal force — seismic, water in a crack, horizontal loads, active
-supports — with the wrong sign (moment arm, and the Morgenstern–Price force
+supports — with the wrong sign (moment arm and the Morgenstern–Price force
 balance).  Left-facing slopes, including VP1–VP4, were correct.  Found by a
 mirror test: a slope and its mirror image must give the same F.
 
@@ -361,12 +356,20 @@ Validated by two anchors that need no other software:
 * **A circle described as a polyline.** Sampling the verified ACADS 1(a) circle
   and analysing it as non-circular returns the circular results to 1.4e-8.
 
-Only **Janbu simplified/corrected** is available for a general surface.
-Morgenstern--Price/Spencer in this engine take moments about a circle centre;
-on a non-circular surface that moment equation is not the correct one (it needs
-the base-force moment arms of the general formulation), so no value is reported
-rather than a wrong one.  Bishop and Fellenius likewise have no centre to take
-moments about.
+Since 29 Nov 2026 **Spencer and GLE** solve a general surface with the
+moment equation about any point (base-force moment arms of the general
+formulation) and **Bishop and Ordinary** take moments about an axis point
+(the model's axis, else the chord-midpoint rule observed in Slide's output;
+see the overview report).  Until then only Janbu was available on a general
+surface.
+
+Non-circular searches (used by the verification batch on Slide's model files;
+not yet in brink's own input format): block search (including multiple block
+groups and downward projections), path search, a particle swarm
+(`brink/pso.py`, free vertex spacing), Monte-Carlo surface optimisation with
+vertex refinement and a BOBYQA polish (`brink/bobyqa.py`, brink's own
+implementation of Powell 2009).  Weak layers (`brink/weaklayer.py`) and the
+Anisotropic Linear strength model are supported in these searches.
 
 ## Citing brink
 

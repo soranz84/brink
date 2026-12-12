@@ -3,6 +3,56 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
+## 0.2.0 — 2026-12-12
+
+brink is a developing engineering tool under verification; it does not
+replace qualified engineering judgement or independent review.
+
+The new engine features below are in the library and are exercised by the
+verification batch on Slide's model files; they are **not yet in brink's own
+input format** (schema 0.2 is unchanged; issue #8).
+
+### Engine
+- Sarma's method: non-vertical slices (Sarma 1979, `brink.sarma`) with an
+  angle optimisation over admissible wedge systems; vertical slices
+  (Sarma 1973, `brink.sarma73`).
+- Pile supports: lateral pressure after Ito & Matsui (1975) and equivalent
+  fluid weight (`brink.supportcap`); pile shear per unit width.
+- Weak layers (`brink.weaklayer`): documented clipping rules, snap and
+  automatic case generation.
+- Anisotropic Linear strength (strength varying linearly with the angle to an
+  anisotropy surface).
+- Finite-element pore pressures from rift (steady seepage) and unsaturated
+  strength (phi_b).
+- Tangent support forces; supports crossed by non-circular surfaces handled
+  exactly.
+
+### Search
+- Non-circular: block search with multiple groups and downward projections;
+  a particle swarm (`brink.pso`) with free vertex spacing; vertex refinement
+  of the Monte-Carlo optimiser; a BOBYQA polish (`brink.bobyqa`, brink's own
+  implementation of Powell 2009); every method evaluated on every method's
+  critical surface; a slice edge at every surface vertex.
+- Optimize Surfaces Maximum Concave Angle applied; the undocumented Total
+  Concave Angle is read and recorded but not applied (issue #6).
+
+### Verification
+- Slide's multi-scenario `.slmd` files (#103–#109) are read.
+- Separate tables for the Sarma (9 problems) and Groundwater (via rift)
+  verification manuals; hand calculations #110 and #111.
+- Slope Stability manual (primary model file per problem; acceptance
+  |d| <= max(0.005, 0.5% of the published value)): 100 problems and
+  225 of 273 method comparisons pass (v0.1.0: 95 problems, 214 of 256).
+  Open items are GitHub issues #1–#7 and `report/overview.pdf`.
+
+### Performance
+- One BLAS thread per worker process in the batch and in the MCP job pool:
+  with OpenBLAS's default every worker started a thread per core and a
+  134×134 matrix inverse took 2.6 s instead of about 10 ms.
+
+### Repository
+- Manuscripts are kept out of the repository until publication.
+
 ## 0.1.0 — 2026-12-03
 
 First public release. brink is a developing engineering tool under
@@ -13,7 +63,7 @@ independent review.
 - Two-dimensional limit-equilibrium methods of slices: Ordinary (Fellenius),
   Bishop simplified, Janbu simplified and corrected, Spencer,
   Morgenstern–Price / GLE (half-sine), Corps of Engineers #1 and #2,
-  Lowe–Karafiath; every solver returns a status, and a factor of safety only
+  Lowe–Karafiath; every solver returns a status and a factor of safety only
   when it converged and passed the admissibility checks.
 - Circular (grid, Auto Refine, Slope Search) and non-circular (block, path,
   Monte-Carlo optimisation) slip-surface searches; composite surfaces.
@@ -28,7 +78,7 @@ independent review.
 - Input format 0.2: YAML validated against a JSON Schema
   (`brink/schema/model.schema.json`): SI units, ground polyline,
   Mohr–Coulomb regions, water table or r_u, soil nails, one circle or a
-  circular grid search with optional multi-start local refinement, and a
+  circular grid search with optional multi-start local refinement and a
   reliability section (FORM with a search check at the design point and an
   optional Monte Carlo and importance-sampling checks). Format 0.1 models
   are read unchanged.
@@ -36,7 +86,7 @@ independent review.
   returned by the MCP server with each result).
 - Analyses as jobs in the MCP server: `brink_run` returns the result within
   `wait_seconds` or a job id (`brink_job_status`, `brink_job_result`,
-  `brink_job_cancel`), sends progress notifications while it waits, and
+  `brink_job_cancel`), sends progress notifications while it waits and
   computes identical inputs once.
 - Command line `brink validate | run | plot | schema | mcp`, the library
   `brink.api`, figures of the model and the result, an MCP server and an

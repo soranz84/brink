@@ -4,7 +4,7 @@ Started as a clean-room reimplementation motivated by the Rocscience Slide
 verification manual.  See README.md and report/ for scope and verification.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .geometry import Circle, Ground, Material, Region  # noqa: F401
 from .lem import bishop, fellenius, morgenstern_price, build_slices  # noqa: F401

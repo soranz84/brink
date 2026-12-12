@@ -182,6 +182,7 @@ class SliceSet:
     #: interslice strength check of Morgenstern--Price roots
     #: (:data:`MP_INTERSLICE_STRENGTH`); None when not built by build_slices.
     sides: tuple | None = None
+
     @property
     def drive_sin(self) -> np.ndarray:
         """Factor of the slice weight in the moment equation about the circle
@@ -193,19 +194,24 @@ class SliceSet:
         R = 173-280 ft) follow the published form to 5 digits (1 Dec 2026).
         Non-circular surfaces: ``sin_a``."""
         return self.sin_a if self.arm is None else self.arm
+
     @property
     def c_force(self) -> np.ndarray:
         """Cohesive base resistance per slice, c'l, plus any passive support shear."""
         cf = self.cohesion * self.dl
         return cf if self.shear_extra is None else cf + self.shear_extra
+
     @property
     def dl(self) -> np.ndarray:
         """Base length of each slice: the chord, ``b / cos(alpha)``."""
         return self.b / self.cos_a
+
     @property
     def driving(self) -> np.ndarray:
         """W sin(alpha): the standard driving term."""
         return self.weight * self.sin_a
+
+
 @dataclass
 class PointLoad:
     """Concentrated external load on the sliding mass.
@@ -221,6 +227,8 @@ class PointLoad:
     #: methods that keep the T_N / T_S decomposition (Spencer, GLE); see
     #: reinforcement.apply_supports and :func:`_passive_form`
     role: str = ""
+
+
 @dataclass
 class CrackInfo:
     """Geometry of the vertical tension crack truncating a slip surface."""
@@ -228,13 +236,17 @@ class CrackInfo:
     y_arc: float        # y where the arc meets the crack (bottom of crack)
     y_top: float        # ground surface elevation at the crack
     side: str           # "right" (crest, left-facing slope) or "left"
+
     @property
     def depth(self) -> float:
         return self.y_top - self.y_arc
+
     def water_resultant(self, gamma_w: float = 9.81) -> tuple[float, float]:
         """(|U|, y of application) of the hydrostatic force on a full crack."""
         h = self.depth
         return 0.5 * gamma_w * h * h, self.y_arc + h / 3.0
+
+
 def truncate_at_crack(
     ground,
     circle: Circle,
@@ -456,8 +468,8 @@ def ponded_loads(ground, sl: SliceSet, surface=None) -> list[PointLoad]:
     HB1 = ground.y_water(XR) - (ys[I1] + SL1 * (XR - xs[I1]))
     BW1 = XR - XL
     HWP1 = ground.y_water(XM) - ground.y_top(XM)
-    fast = one & ((HA1 > 1e-12) == (HB1 > 1e-12)) \
-        & ~((BW1 < 1e-6 * sl.b) & (xs[I1 + 1] - xs[I1] < 1e-6 * sl.b)) & PONDED_FAST_PATH
+    fast = (one & ((HA1 > 1e-12) == (HB1 > 1e-12))
+            & ~((BW1 < 1e-6 * sl.b) & (xs[I1 + 1] - xs[I1] < 1e-6 * sl.b)) & PONDED_FAST_PATH)
     for k in range(x.size):
         if one[k] and not wet[k]:
             continue
@@ -490,7 +502,8 @@ def ponded_loads(ground, sl: SliceSet, surface=None) -> list[PointLoad]:
         hb = ground.y_water(cuts[1:]) - (ys[i] + slope * (cuts[1:] - xs[i]))
         cross = (ha > 1e-12) != (hb > 1e-12)
         if np.any(cross):
-            xc_ = cuts[:-1][cross] + (cuts[1:] - cuts[:-1])[cross] * ha[cross] / (ha[cross] - hb[cross])
+            xc_ = (cuts[:-1][cross]
+                   + (cuts[1:] - cuts[:-1])[cross] * ha[cross] / (ha[cross] - hb[cross]))
             cuts = np.unique(np.concatenate([cuts, xc_]))
             # merge a crossing that coincides with a corner (#069: the water
             # table's vertex is its intersection with the ground)
@@ -580,6 +593,8 @@ def crack_loads(ground, crack: CrackInfo) -> list[PointLoad]:
     # water pushes the sliding mass away from the crack face
     fx = -U if crack.side == "right" else U
     return [PointLoad(fx=fx, fy=0.0, x=crack.x, y=y_app)]
+
+
 @dataclass
 class LoadSet:
     """Per-slice vertical loads and net moment of external loads about O."""
@@ -587,6 +602,8 @@ class LoadSet:
     h_per_slice: np.ndarray  # horizontal force per slice, +x (kN/m)
     q_sum: float           # total external horizontal force, +x (kN/m)
     m_drive: float         # external driving moment about O (kN m/m), + when aiding sliding
+
+
 def _drive_arm(sl: SliceSet, y, circle):
     """Driving moment arm of a horizontal force ``fx`` (+x) acting at height ``y``.
 
@@ -720,9 +737,9 @@ def _loads_by_slice(sl: SliceSet, loads, circle, kh: float = 0.0,
             # anchors with 13681 kN vertical parts, 0.17-0.23 m off their
             # slices' mid-x; Slide's moment is the exact one, ours was 1 %
             # short, Bishop -0.2 %).  Composite surfaces keep their own arms.
-            if ld.fy != 0.0 and ld.role in EXACT_ARM_ROLES \
-                    and not getattr(circle, "composite", False) \
-                    and getattr(circle, "general", False) is False:
+            if (ld.fy != 0.0 and ld.role in EXACT_ARM_ROLES
+                    and not getattr(circle, "composite", False)
+                    and getattr(circle, "general", False) is False):
                 m_drive += (-ld.fy) * sl.slide_sign * (float(sl.x_mid[i]) - ld.x)
     return LoadSet(v_add, h_arr, q_sum, m_drive)
 
@@ -758,6 +775,8 @@ def _column_weight(ground: Ground, x: np.ndarray, y_lo: np.ndarray, y_hi: np.nda
     with np.errstate(invalid="ignore", divide="ignore"):
         yc = np.where(w > 1e-12, (dw * yy).sum(axis=1) / w, 0.5 * (y_lo + y_hi))
     return w, yc
+
+
 def polyline_in_model(ground: Ground, surface) -> bool:
     """True when a polyline surface lies inside the model: its ends within
     the model's x-range and no point below the lower edge of the External
@@ -770,10 +789,12 @@ def polyline_in_model(ground: Ground, surface) -> bool:
     if P[0, 0] < ground.x_min - tol or P[-1, 0] > ground.x_max + tol:
         return False
     bot = getattr(ground, "bottom", None)
-    xs = np.unique(np.concatenate([P[:, 0]] + ([bot[:, 0][(bot[:, 0] > P[0, 0]) & (bot[:, 0] < P[-1, 0])]]
-                                              if bot is not None else [])))
+    xs = np.unique(np.concatenate(
+        [P[:, 0]] + ([bot[:, 0][(bot[:, 0] > P[0, 0]) & (bot[:, 0] < P[-1, 0])]]
+                     if bot is not None else [])))
     ys = np.interp(xs, P[:, 0], P[:, 1])
-    lo = np.interp(xs, bot[:, 0], bot[:, 1]) if bot is not None else np.full(xs.shape, ground.base_y)
+    lo = (np.interp(xs, bot[:, 0], bot[:, 1]) if bot is not None
+          else np.full(xs.shape, ground.base_y))
     return bool(np.all(ys >= lo - tol))
 
 
@@ -907,9 +928,9 @@ def _boundary_breaks(ground: Ground, circle: Circle, x0: float, x1: float) -> li
             hi = min(hi, x1)
             if hi - lo <= 1e-9:
                 continue
-            if getattr(circle, "composite", False) and \
-                    abs(ay - float(circle.y_bottom(ax))) < 1e-9 and \
-                    abs(by - float(circle.y_bottom(bx))) < 1e-9:
+            if (getattr(circle, "composite", False)
+                    and abs(ay - float(circle.y_bottom(ax))) < 1e-9
+                    and abs(by - float(circle.y_bottom(bx))) < 1e-9):
                 continue      # part of the lower boundary the surface follows
             if y_band is not None:
                 # an edge wholly above the centre or wholly below the lowest
@@ -1164,6 +1185,8 @@ def build_slices(
         slide_sign=float(ground.slide_sign),
         envelope=envelope,
     )
+
+
 # --------------------------------------------------------------------------
 # Fellenius / Bishop
 # --------------------------------------------------------------------------
@@ -1225,7 +1248,8 @@ def _general_solve(sl: SliceSet, circle, method: str, tol: float, max_iter: int,
     (their full vectors are already in ``loads``); their moment about the
     point, Pm (driving-positive), is taken off the driving side and put on
     the resisting side: F = (sum S r - Pm) / (driving - Pm)."""
-    ld = _loads_by_slice(sl, loads, circle, kh, distributed) if (loads or kh or distributed) else None
+    ld = (_loads_by_slice(sl, loads, circle, kh, distributed)
+          if (loads or kh or distributed) else None)
     w = sl.weight + (ld.v_add if ld else 0.0)
     m_d = ld.m_drive if ld is not None else 0.0
     arm = general_arms(sl, circle.xc, circle.yc)
@@ -1378,7 +1402,8 @@ def _envelope_fast(sl: SliceSet, method: str, tol, max_iter, circle, loads, kh,
     """:func:`_with_envelope` for Bishop / Janbu simplified / Ordinary in one
     compiled call (2 Dec 2026, speed only): plain circle, no external loads,
     no seismic load, no supports.  None when that case does not apply."""
-    if not (ENVELOPE_KERNEL and _kernels.HAVE_NUMBA) or loads or kh or distributed             or passive or sl.passive or sl.shear_extra is not None:
+    if (not (ENVELOPE_KERNEL and _kernels.HAVE_NUMBA) or loads or kh or distributed
+            or passive or sl.passive or sl.shear_extra is not None):
         return None
     if method != "janbu_simplified" and (
             circle is None or type(circle) is not Circle or getattr(circle, "composite", False)
@@ -1399,7 +1424,8 @@ def _envelope_fast(sl: SliceSet, method: str, tol, max_iter, circle, loads, kh,
         M_ALPHA_MIN is not None and method != "fellenius", n_out)
     if code != 0:
         return Solution.fail(_ENV_FAIL[code], int(it))
-    warn = ("tensile base normal on a power-curve slice: strength tau(0) used there",)         if tensile else ()
+    warn = (("tensile base normal on a power-curve slice: strength tau(0) used there",)
+            if tensile else ())
     return Solution(float(F), SolveStatus.CONVERGED, int(it), warnings=warn, normals=n_out)
 
 
@@ -1477,7 +1503,8 @@ def _fellenius_solve(sl: SliceSet, loads=None, circle=None, kh: float = 0.0,
                                                               passive))
     if getattr(circle, "composite", False) or getattr(circle, "axis_defined", False):
         return _general_solve(sl, circle, "fellenius", 0.0, 1, loads, kh, distributed, passive)
-    ld = _loads_by_slice(sl, loads, circle, kh, distributed) if (loads or kh or distributed) else None
+    ld = (_loads_by_slice(sl, loads, circle, kh, distributed)
+          if (loads or kh or distributed) else None)
     w = sl.weight + (ld.v_add if ld else 0.0)
     dl = sl.dl
     # Ordinary method with the pore-water force taken as (W - u b) cos(a) =
@@ -1616,7 +1643,8 @@ def _bishop_solve(
             _bishop_solve(s_, tol, max_iter, loads, circle, kh, distributed, passive), s_))
     if getattr(circle, "composite", False) or getattr(circle, "axis_defined", False):
         return _general_solve(sl, circle, "bishop", tol, max_iter, loads, kh, distributed, passive)
-    ld = _loads_by_slice(sl, loads, circle, kh, distributed) if (loads or kh or distributed) else None
+    ld = (_loads_by_slice(sl, loads, circle, kh, distributed)
+          if (loads or kh or distributed) else None)
     w = sl.weight + (ld.v_add if ld else 0.0)
     driving = float(np.sum(w * sl.drive_sin))
     if ld is not None and circle is not None:
@@ -1735,7 +1763,8 @@ def _janbu_simplified_solve(sl: SliceSet, tol: float = 1e-12, max_iter: int = 50
             return fast
         return _with_envelope(sl, lambda s_: _check_m_alpha(_janbu_simplified_solve(
             s_, tol, max_iter, loads, circle, kh, distributed, passive), s_))
-    ld = _loads_by_slice(sl, loads, circle, kh, distributed) if (loads or kh or distributed) else None
+    ld = (_loads_by_slice(sl, loads, circle, kh, distributed)
+          if (loads or kh or distributed) else None)
     w = sl.weight + (ld.v_add if ld else 0.0)
     q = ld.q_sum if ld is not None else 0.0
     tan_a = sl.sin_a / sl.cos_a
@@ -1771,7 +1800,8 @@ def _janbu_simplified_solve(sl: SliceSet, tol: float = 1e-12, max_iter: int = 50
               for v in (cos2, tan_a, sl.tan_phi, num, num_c, sl.c_force, sl.pore * sl.dl)),
             float(driving), float(f), float(tol), int(max_iter), float(F_TRIVIAL))
         if code == 0:
-            n_fin = (w - sl.pore * sl.b - sl.c_force * sl.sin_a / fk) /                 (sl.cos_a + sl.sin_a * sl.tan_phi / fk)
+            n_fin = ((w - sl.pore * sl.b - sl.c_force * sl.sin_a / fk)
+                     / (sl.cos_a + sl.sin_a * sl.tan_phi / fk))
             if float(np.sum(num / (cos2 * (1.0 + tan_a * sl.tan_phi / fk)))) <= 0.0:
                 return Solution.fail(SolveStatus.NON_POSITIVE, itk)
             return Solution(fk, SolveStatus.CONVERGED, itk, normals=n_fin)
@@ -1794,7 +1824,8 @@ def _janbu_simplified_solve(sl: SliceSet, tol: float = 1e-12, max_iter: int = 50
             if f_new < F_TRIVIAL:
                 return Solution.fail(SolveStatus.TRIVIAL_ROOT, it)
             # vertical equilibrium of the slice without interslice shear
-            n_fin = (w - sl.pore * sl.b - sl.c_force * sl.sin_a / f_new) /                 (sl.cos_a + sl.sin_a * sl.tan_phi / f_new)
+            n_fin = ((w - sl.pore * sl.b - sl.c_force * sl.sin_a / f_new)
+                     / (sl.cos_a + sl.sin_a * sl.tan_phi / f_new))
             if float(np.sum(num / denom)) <= 0.0:
                 return Solution.fail(SolveStatus.NON_POSITIVE, it)
             return Solution(f_new, SolveStatus.CONVERGED, it, normals=n_fin)
@@ -1866,6 +1897,8 @@ def janbu_correction(sl: SliceSet, circle):
     r = d / L
     f0 = 1.0 + b1 * (r - 1.4 * r * r)
     return float(f0), d, L, b1
+
+
 def janbu_corrected(sl: SliceSet, circle, tol: float = 1e-12, loads=None, kh: float = 0.0,
                     distributed=None):
     """Janbu corrected FoS; returns ``(F_corrected, f0, d, L)``."""
@@ -1873,11 +1906,14 @@ def janbu_corrected(sl: SliceSet, circle, tol: float = 1e-12, loads=None, kh: fl
                                distributed=distributed)
     f0, d, L, b1 = janbu_correction(sl, circle)
     return f_simpl * f0, f0, d, L
+
+
 # Morgenstern--Price (Spencer / GLE)
 # --------------------------------------------------------------------------
 def _mp_slice_arrays(sl: SliceSet, loads=None, circle=None, kh: float = 0.0,
                      distributed=None) -> dict:
-    ld = _loads_by_slice(sl, loads, circle, kh, distributed) if (loads or kh or distributed) else None
+    ld = (_loads_by_slice(sl, loads, circle, kh, distributed)
+          if (loads or kh or distributed) else None)
     w = sl.weight + (ld.v_add if ld is not None else 0.0)
     return {
         "l": sl.dl,
@@ -1903,6 +1939,8 @@ def _mp_slice_arrays(sl: SliceSet, loads=None, circle=None, kh: float = 0.0,
         **({"gen": general_arms(sl, circle.xc, circle.yc)}
            if getattr(circle, "general", False) else {}),
     }
+
+
 def _march_flat_py(arrays, F, lam, f_bounds, want_normals: bool = False):
     """Unpacked march loop; hot path, kept attribute-light.
 
@@ -1910,9 +1948,14 @@ def _march_flat_py(arrays, F, lam, f_bounds, want_normals: bool = False):
     list of effective base normal forces ``N'``; ``None`` if a slice base
     degenerates.
     """
-    cos_a = arrays["cos_a"].tolist(); sin_a = arrays["sin_a"].tolist()
-    W = arrays["W"].tolist(); u = arrays["u"].tolist(); c = arrays["c"].tolist()
-    t = arrays["t"].tolist(); l = arrays["l"].tolist(); fb = f_bounds.tolist()
+    cos_a = arrays["cos_a"].tolist()
+    sin_a = arrays["sin_a"].tolist()
+    W = arrays["W"].tolist()
+    u = arrays["u"].tolist()
+    c = arrays["c"].tolist()
+    t = arrays["t"].tolist()
+    l = arrays["l"].tolist()
+    fb = f_bounds.tolist()
     H = arrays["H"].tolist()
     n = len(cos_a)
     N_eff = [0.0] * n
@@ -1921,7 +1964,8 @@ def _march_flat_py(arrays, F, lam, f_bounds, want_normals: bool = False):
     X_prev = 0.0
     invF = 1.0 / F
     for i in range(n):
-        ca = cos_a[i]; sa = sin_a[i]
+        ca = cos_a[i]
+        sa = sin_a[i]
         A = ca + sa * t[i] * invF
         if A <= 1e-9:
             return None
@@ -1951,6 +1995,8 @@ def _march_flat_py(arrays, F, lam, f_bounds, want_normals: bool = False):
     if want_normals:
         return s_sum - w_sin - m_drive / R - arrays.get("w_arm_corr", 0.0), E_prev, N_eff
     return s_sum - w_sin - m_drive / R - arrays.get("w_arm_corr", 0.0), E_prev
+
+
 def _kernel_arrays(arrays) -> tuple:
     """Contiguous float64 copies of the slice arrays, cached in ``arrays``."""
     k = arrays.get("_k")
@@ -2033,9 +2079,14 @@ def _E_vec_py(arrays, F, lams: np.ndarray, f_bounds) -> np.ndarray:
     a vector of lambda values, so each element equals the scalar result
     (tested).  NaN marks a degenerate march (the scalar ``None``).
     """
-    cos_a = arrays["cos_a"].tolist(); sin_a = arrays["sin_a"].tolist()
-    W = arrays["W"].tolist(); u = arrays["u"].tolist(); c = arrays["c"].tolist()
-    t = arrays["t"].tolist(); l = arrays["l"].tolist(); fb = f_bounds.tolist()
+    cos_a = arrays["cos_a"].tolist()
+    sin_a = arrays["sin_a"].tolist()
+    W = arrays["W"].tolist()
+    u = arrays["u"].tolist()
+    c = arrays["c"].tolist()
+    t = arrays["t"].tolist()
+    l = arrays["l"].tolist()
+    fb = f_bounds.tolist()
     H = arrays["H"].tolist()
     lams = np.asarray(lams, dtype=float)
     E_prev = np.zeros(lams.shape)
@@ -2043,7 +2094,8 @@ def _E_vec_py(arrays, F, lams: np.ndarray, f_bounds) -> np.ndarray:
     bad = np.zeros(lams.shape, dtype=bool)
     invF = 1.0 / F
     for i in range(len(cos_a)):
-        ca = cos_a[i]; sa = sin_a[i]
+        ca = cos_a[i]
+        sa = sin_a[i]
         A = ca + sa * t[i] * invF
         if A <= 1e-9:
             return np.full(lams.shape, np.nan)
@@ -2062,6 +2114,8 @@ def _E_vec_py(arrays, F, lams: np.ndarray, f_bounds) -> np.ndarray:
         E_prev = E_prev + S_i * ca - (N_i + u[i] * l[i]) * sa + H[i]
         X_prev = X_i
     return np.where(bad, np.nan, E_prev)
+
+
 def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
     """Root of the horizontal-closure function E(lambda), preferring |lambda| small.
     E(lambda) is monotone decreasing over its admissible range but carries
@@ -2190,6 +2244,8 @@ def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
         if root is not None and res is not None and abs(res) < 1e-6 * scale:
             return root
     return float("nan")
+
+
 def _w_scale(arrays) -> float:
     """max(1, |sum W|), the residual scale of _solve_lambda (cached)."""
     sc = arrays.get("_wscale")
@@ -2231,6 +2287,8 @@ def _moment_at(arrays, F: float, f_slice: np.ndarray, lam_hint: float = 0.0) -> 
     if out is None:
         return float("nan"), lam
     return out[0], lam
+
+
 def morgenstern_price(sl: SliceSet, f_kind: str = "constant", tol: float = 1e-10,
                       max_iter: int = 60, f_seed: float | None = None, loads=None,
                       circle=None, kh: float = 0.0, distributed=None) -> float:

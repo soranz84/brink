@@ -18,6 +18,14 @@ now \textbf{brink} (Python package \texttt{brink}, distribution
 old name; the numerics are unchanged by the rename (full test suite rerun
 after it).
 
+\emph{Releases and open items.}  Version 0.2.0 was released on 12 December
+2026 (Zenodo DOI 10.5281/zenodo.25115416); the open items are GitHub issues
+(\#1--\#12).  On 12 December 2026 \texttt{brink/lem.py} was reformatted
+(issue \#9: blank lines, one statement per line, line breaks lost in
+earlier edits restored, no line over 100 characters).  The parsed program
+is identical before and after (Python AST compared without positions) and
+the full test suite (441 tests) passes.
+
 \emph{Interface.}  brink is driven by an agent through its own input format
 (YAML, JSON Schema, version 0.1: circular surfaces, Mohr--Coulomb regions,
 water table or $r_u$), a command line (\texttt{brink validate | run | plot |

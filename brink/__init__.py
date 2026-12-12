@@ -4,7 +4,7 @@ Started as a clean-room reimplementation motivated by the Rocscience Slide
 verification manual.  See README.md and report/ for scope and verification.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # One BLAS thread (12 Dec 2026), set before numpy is loaded, as the
 # verification batch does.  The local optimisation of non-circular surfaces

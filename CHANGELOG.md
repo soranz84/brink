@@ -3,7 +3,10 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
-## Unreleased
+## 0.3.0 — 2026-12-12
+
+brink is a developing engineering tool under verification; it does not
+replace qualified engineering judgement or independent review.
 
 ### Input format 0.3 (issue #8)
 - Non-circular slip surfaces in brink's own input: a given polyline
@@ -49,6 +52,9 @@ before 1.0 the input format and interfaces may still change.
   `brink/ncsearch.py`; the batch calls it. Five non-circular batch files
   (block, path, particle swarm, weak layers) give identical results before and
   after.
+- One BLAS thread: the optimised non-circular values depended on the number
+  of BLAS threads (in the 7th digit, so from one computer to another). brink
+  now always uses one, as the verification batch did.
 
 ## 0.2.0 — 2026-12-12
 

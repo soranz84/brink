@@ -376,8 +376,9 @@ Anisotropic Linear strength model are supported in these searches.
 Use the metadata in [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this
 repository"). Every release is archived on Zenodo:
 [10.5281/zenodo.24822380](https://doi.org/10.5281/zenodo.24822380) (all
-versions); version 0.1.0 is
-[10.5281/zenodo.24822381](https://doi.org/10.5281/zenodo.24822381).
+versions); version 0.2.0 is
+[10.5281/zenodo.25115416](https://doi.org/10.5281/zenodo.25115416),
+version 0.1.0 [10.5281/zenodo.24822381](https://doi.org/10.5281/zenodo.24822381).
 
 ## Funding
 

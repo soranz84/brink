@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/soranz84/brink/main/docs/logo/brink-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/logo/brink-logo.svg" alt="brink: limit-equilibrium slope stability" width="480">
+  </picture>
+</p>
+
 # brink
 
 [![tests](https://github.com/soranz84/brink/actions/workflows/tests.yml/badge.svg)](https://github.com/soranz84/brink/actions/workflows/tests.yml)

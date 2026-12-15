@@ -1,0 +1,101 @@
+{
+ "source": "Slide2 Slope Stability Verification #85 (Rocscience); re-encoded in SI, not redistributed",
+ "rows": [
+  {
+   "application": "active",
+   "method": "bishop",
+   "circle_ft": [
+    16.980786987129054,
+    34.459018995567824,
+    24.455403096936323
+   ],
+   "brink_native": 1.5315993370077927,
+   "status": "converged",
+   "batch": 1.5315993249099784,
+   "published": 1.531,
+   "anchor_force_kN_per_m": 131.34512657480315,
+   "vs_batch": 7.898811382744952e-09,
+   "vs_published": 0.0003914676732807987
+  },
+  {
+   "application": "active",
+   "method": "spencer",
+   "circle_ft": [
+    15.486732872222703,
+    37.63187130916474,
+    27.597849642058897
+   ],
+   "brink_native": 1.5727458695124255,
+   "status": "converged",
+   "batch": 1.5727458564111931,
+   "published": 1.884,
+   "anchor_force_kN_per_m": 131.34512657480315,
+   "vs_batch": 8.330165002234935e-09,
+   "vs_published": -0.16520919877259788
+  },
+  {
+   "application": "active",
+   "method": "gle",
+   "circle_ft": [
+    15.486732872222703,
+    37.63187130916474,
+    27.597849642058897
+   ],
+   "brink_native": 1.5727458695124255,
+   "status": "converged",
+   "batch": 1.5727458564111931,
+   "published": 1.575,
+   "anchor_force_kN_per_m": 131.34512657480315,
+   "vs_batch": 8.330165002234935e-09,
+   "vs_published": -0.0014311939603647295
+  },
+  {
+   "application": "passive",
+   "method": "bishop",
+   "circle_ft": [
+    16.33213060724826,
+    34.37609582417235,
+    24.373508902020788
+   ],
+   "brink_native": 1.3227961892698845,
+   "status": "converged",
+   "batch": 1.3227961832703368,
+   "published": 1.324,
+   "anchor_force_kN_per_m": 131.34512657480315,
+   "vs_batch": 4.535504194436157e-09,
+   "vs_published": -0.0009092226058274866
+  },
+  {
+   "application": "passive",
+   "method": "spencer",
+   "circle_ft": [
+    15.798020051139094,
+    37.65039017743352,
+    27.507925529413424
+   ],
+   "brink_native": 1.3434732959316367,
+   "status": "converged",
+   "batch": 1.3434732897938475,
+   "published": 1.872,
+   "anchor_force_kN_per_m": 131.34512657480315,
+   "vs_batch": 4.568597944398789e-09,
+   "vs_published": -0.28233264106215994
+  },
+  {
+   "application": "passive",
+   "method": "gle",
+   "circle_ft": [
+    13.58084164247986,
+    37.18041993280806,
+    27.143588583785597
+   ],
+   "brink_native": 1.3583498233999012,
+   "status": "converged",
+   "batch": 1.358349817152854,
+   "published": 1.378,
+   "anchor_force_kN_per_m": 131.34512657480315,
+   "vs_batch": 4.598997183080655e-09,
+   "vs_published": -0.01425992496378714
+  }
+ ]
+}

@@ -5,6 +5,54 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: geotextiles
+- `supports` of type `geotextile`: two points (face end first), tensile
+  strength, anchorage (none, face, embedded, both), optional connection
+  strength, interface friction angle and adhesion, coverage, `application`
+  active or passive (required), force direction. The engine's geosynthetic
+  (Slide2 help; verified through the Slide batch).
+- `verification/geotextiles_native.py`: Slide's #087-1, #092-1 and #094-1
+  converted to this format reproduce the batch exactly on the same circles.
+  #031-1 cannot be written in the format (undrained strength rising with
+  depth); the converter refuses such materials.
+- Problem reports: #103-#109 (multi-scenario `.slmd` files) got no model
+  figure because the report generator checked the scenario's virtual file
+  name for existence; fixed. Figure errors are now printed.
+
+### Input format 0.6: anchors
+- `supports` of type `anchor`: head, inclination, length, spacing, tensile
+  (and plate) capacity, optional bond strength with a bond length from the
+  tip (else end-anchored), `application` active or passive (required),
+  `force_direction` parallel, tangent or bisector. The engine's grouted
+  tieback (verified through the Slide batch).
+- `verification/anchors_native.py`: Slide2 Verification #85 (active and
+  passive) re-encoded in SI reproduces the batch to 1e-8 on the same circles.
+- GeoStudio reader: concentrated, not F-dependent SLOPE/W anchors become
+  active anchors (`Reinforcement with Anchors` 2: +0.02%, anchor forces 300
+  kN/m as SLOPE/W's); distributed or F-dependent forces, shear, nails and
+  geosynthetics refused.
+- Model figure draws nails and anchors; the support-force table names both.
+  Model and result figures are saved with a tight bounding box (the title and
+  legend of a tall model were cut off).
+- Region coverage check: a test point on a region's edge (a vertical wall
+  face at a sampled x) counts as covered (was a false "in no region").
+
+### Input format 0.6: tension cracks
+- `tension_crack`: a `depth` below the ground or a `line` (the bottom of the
+  crack zone); `water` required: `dry`, `full`, `pore_pressure`,
+  `{fraction}`, `{depth}` or `{level}`; optional `unit_weight_water`. The
+  engine's crack (verified through the Slide batch, #002 and #056); new in the
+  engine: a crack filled to a fraction of its depth.
+- The analysis of native models now applies the crack water force and
+  refuses a surface wholly inside the crack zone (`inside_crack_zone`), as the
+  grid search's own evaluation always did; each critical surface reports its
+  `tension_crack` (x, depth, water force). Model and result figures draw it.
+- GeoStudio reader: crack lines (dry, full, partly filled) converted; no
+  crack where the file has no `TensionOption` (five analyses had been refused
+  for a crack they do not have); the angle option refused. 40 of 176 SLOPE/W
+  analyses compared: 38 within 0.2%, one 0.57% (0.05% with SLOPE/W's slice
+  edges), one without a GLE solution.
+
 ### Input format 0.6: point loads and the failure direction
 - `loads` items of `type: point` (`point`, `magnitude` kN/m, `direction`
   counter-clockwise from +x, default 270). A point load acts on a slip surface

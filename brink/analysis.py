@@ -20,9 +20,9 @@ from . import __version__
 from . import lem
 from .geometry import Circle, circle_ground_interval
 from .gridsearch import GridSpec, grid_search, run_within_limits
-from .lem import (STATUS_MESSAGES, SolveStatus, bishop_solve, build_slices,
-                  fellenius_solve, janbu_corrected_solve, morgenstern_price_solve,
-                  ponded_loads, truncate_at_crack)
+from .lem import (STATUS_MESSAGES, SolveStatus, bishop_solve, build_slices, crack_loads,
+                  fellenius_solve, in_crack_zone, janbu_corrected_solve,
+                  morgenstern_price_solve, ponded_loads, truncate_at_crack)
 
 #: input method name -> (name in the grid-search records, description)
 METHODS = {
@@ -39,6 +39,8 @@ DISCLAIMER = ("brink is a developing engineering tool under verification. It doe
 _EXTRA_MESSAGES = {
     "surface_misses_ground": "the circle does not cut the ground surface twice; there is no sliding mass",
     "no_slices": "no slices could be built for this surface (the sliding mass is degenerate)",
+    "inside_crack_zone": "the surface lies wholly inside the tension-crack zone: it would be all "
+                         "crack and has no sliding base",
     "no_admissible_surface": "no surface of the search gave a converged factor of safety for this method",
     "needs_axis": "on a non-circular surface this method needs a moment point (analysis.axis)",
 }
@@ -83,6 +85,21 @@ def _nail_forces(ground, circle, iv, supports):
             if iv[0] - eps <= r.point[0] <= iv[1] + eps and r.point[1] <= circle.yc + eps]
 
 
+def _crack_record(ground, crack, desc: dict) -> list:
+    """The water force in the tension crack that ends a surface (a
+    horizontal point load, lem.crack_loads) and its record in the surface
+    description: where the crack is, how deep, the water force."""
+    if crack is None:
+        return []
+    loads = list(crack_loads(ground, crack))
+    desc["tension_crack"] = {
+        "x": float(crack.x), "y_bottom": float(crack.y_arc), "y_top": float(crack.y_top),
+        "depth_m": float(crack.depth),
+        "water_force_kN_per_m": float(abs(loads[0].fx)) if loads else 0.0,
+        "water_force_y": float(loads[0].y) if loads else None}
+    return loads
+
+
 #: x tolerance (m) of a point load at an end of a slip surface: larger than
 #: the 1e-6 m width of a vertical face in the ground surface
 POINT_LOAD_END_TOL = 1e-5
@@ -124,11 +141,13 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
     if iv is None:
         return {m: _fail("surface_misses_ground") for m in methods}, surf
     iv, crack = truncate_at_crack(ground, circle, iv)
+    if in_crack_zone(ground, circle, iv):
+        return {m: _fail("inside_crack_zone") for m in methods}, surf
     sl = build_slices(ground, circle, n_slices=n_slices, interval=iv)
     if sl is None:
         return {m: _fail("no_slices") for m in methods}, surf
     surf.update(x_left=float(iv[0]), x_right=float(iv[1]), slices=int(sl.n_slices))
-    loads = []
+    loads = _crack_record(ground, crack, surf)
     if supports:
         resolved = _nail_forces(ground, circle, iv, supports)
         sl, sup_loads = apply_supports(sl, resolved, circle, ground.slide_sign)
@@ -195,12 +214,14 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
         desc["weak_layers_on"] = [int(k) for k in surf.weak_active]
     if iv is None:
         return {m: _fail("surface_misses_ground") for m in methods}, desc
-    iv, _crack = truncate_at_crack(ground, surf, iv)
+    iv, crack = truncate_at_crack(ground, surf, iv)
+    if in_crack_zone(ground, surf, iv):
+        return {m: _fail("inside_crack_zone") for m in methods}, desc
     sl = build_slices(ground, surf, n_slices=n_slices, interval=iv)
     if sl is None:
         return {m: _fail("no_slices") for m in methods}, desc
     desc.update(x_left=float(iv[0]), x_right=float(iv[1]), slices=int(sl.n_slices))
-    loads = []
+    loads = _crack_record(ground, crack, desc)
     if supports:
         resolved = resolve(supports, surf, ground)
         sl, sup_loads = apply_supports(sl, resolved, surf, ground.slide_sign)

@@ -214,6 +214,38 @@ def test_normal_surcharge_on_sloping_ground():
     assert F * ux == pytest.approx(0.78456, rel=1e-5)
 
 
+def test_tension_crack_options():
+    """Line: the zone's bottom; PctFilledWithWater: fraction of the depth
+    (1 full); no TensionOption: no crack (also with stored data points);
+    Angle: refused; the crack's water unit weight is kept when the analysis
+    has no pore water, refused when it differs from the analysis' own."""
+    dps = [(8.5, 18.0), (22.5, 18.0)]
+    pts = "<DataPoints><DataPoint>2</DataPoint><DataPoint>1</DataPoint></DataPoints>"
+    r = []
+    tc = gsz._tension_crack(_el(f"<TensionCrack><TensionOption>Line</TensionOption>{pts}"
+                                f"</TensionCrack>"), dps, 9.807, r)
+    assert tc == {"line": [[8.5, 18.0], [22.5, 18.0]], "water": "dry"} and not r
+    tc = gsz._tension_crack(_el(f"<TensionCrack><TensionOption>Line</TensionOption>"
+                                f"<PctFilledWithWater>1</PctFilledWithWater><UnitWaterWeight>10"
+                                f"</UnitWaterWeight>{pts}</TensionCrack>"), dps, 9.807, r,
+                            has_pore_water=False)
+    assert tc["water"] == "full" and tc["unit_weight_water"] == 10.0 and not r
+    tc = gsz._tension_crack(_el(f"<TensionCrack><TensionOption>Line</TensionOption>"
+                                f"<PctFilledWithWater>0.4</PctFilledWithWater>{pts}</TensionCrack>"),
+                            dps, 9.807, r)
+    assert tc["water"] == {"fraction": 0.4}
+    assert gsz._tension_crack(_el(f"<TensionCrack>{pts}</TensionCrack>"), dps, 9.807, r) is None
+    assert gsz._tension_crack(_el("<TensionCrack><UnitWaterWeight>10</UnitWaterWeight>"
+                                  "</TensionCrack>"), dps, 9.807, r) is None
+    assert not r
+    gsz._tension_crack(_el("<TensionCrack><TensionOption>Angle</TensionOption><Angle>120</Angle>"
+                           "</TensionCrack>"), dps, 9.807, r)
+    gsz._tension_crack(_el(f"<TensionCrack><TensionOption>Line</TensionOption>"
+                           f"<PctFilledWithWater>1</PctFilledWithWater><UnitWaterWeight>10"
+                           f"</UnitWaterWeight>{pts}</TensionCrack>"), dps, 9.807, r)
+    assert "option Angle" in r[0] and "unit weight 10" in r[1]
+
+
 def test_partial_factors_are_not_converted(tmp_path):
     p = _write(tmp_path)
     with zipfile.ZipFile(p) as z:

@@ -82,7 +82,8 @@ _HINTS = {
     "maximum": "use a smaller value",
     "exclusiveMaximum": "use a smaller value",
     "oneOf": "give exactly one of the alternatives (e.g. 'water_table' or 'ru', "
-             "'bedding_angle' or 'bedding_surface', one surface type)",
+             "'bedding_angle' or 'bedding_surface', one surface type, the 'depth' or the "
+             "'line' of a tension crack)",
 }
 
 
@@ -106,7 +107,9 @@ def _schema_issues(data) -> list[Issue]:
                                      c.message, _HINTS.get(c.validator, "")))
                 continue
             if not meant:
-                kinds = (("distributed", "point") if list(e.absolute_path)[:1] == ["loads"]
+                top = list(e.absolute_path)[:1]
+                kinds = (("distributed", "point") if top == ["loads"]
+                         else ("soil_nail", "anchor", "geotextile") if top == ["supports"]
                          else CIRCULAR + NONCIRCULAR)
                 out.append(Issue(_path(list(e.absolute_path) + ["type"]),
                                  f"unknown type {e.instance['type']!r}",
@@ -156,6 +159,12 @@ def _fill_defaults(d: dict) -> None:
             d["water"].setdefault("hu", 1)
     for ld in d.get("loads") or []:
         ld.setdefault("direction", 270.0)
+    for s in d.get("supports") or []:
+        if s["type"] in ("anchor", "geotextile"):
+            s.setdefault("force_direction", "parallel")
+        if s["type"] == "geotextile":
+            s.setdefault("adhesion", 0.0)
+            s.setdefault("coverage", 100.0)
     if "reliability" in d:
         r = d["reliability"]
         r.setdefault("method", "spencer")
@@ -267,17 +276,56 @@ def _semantic_issues(d: dict) -> list[Issue]:
     if sup and d["brink"] == "0.1":
         issues.append(Issue("brink", "'supports' needs input format 0.2",
                             "set brink: \"0.2\""))
+    if any(n["type"] in ("anchor", "geotextile") for n in sup) and d["brink"] != "0.6":
+        issues.append(Issue("brink", "anchors and geotextiles need input format 0.6",
+                            f"set brink: \"{FORMAT_VERSION}\""))
     for i, n in enumerate(sup):
+        if n["type"] == "geotextile":
+            (x1, y1), (x2, y2) = n["points"]
+            if np.hypot(x2 - x1, y2 - y1) <= 1e-6:
+                issues.append(Issue(f"supports/{i}/points", "the two ends coincide",
+                                    "give the face end and the embedded end"))
+            for j, (px, py) in enumerate(n["points"]):
+                if not (S[0, 0] - 1e-9 <= px <= S[-1, 0] + 1e-9):
+                    issues.append(Issue(f"supports/{i}/points/{j}", f"x = {px:g} m is outside the "
+                                        f"ground surface (x = {S[0, 0]:g} to {S[-1, 0]:g})",
+                                        "put the geotextile in the soil body"))
+                    continue
+                gy = float(np.interp(px, S[:, 0], S[:, 1]))
+                near = min(_point_segment_distance(px, py, *S[k], *S[k + 1])
+                           for k in range(len(S) - 1))
+                if (py > gy + 1e-9 and near > 0.05) or py <= base:
+                    issues.append(Issue(f"supports/{i}/points/{j}",
+                                        f"({px:g}, {py:g}) is not in the soil body (ground at "
+                                        f"x = {px:g}: y = {gy:g}; base {base:g})",
+                                        "put both ends in the soil, below the ground surface"))
+            if "connection_strength" in n and n["anchorage"] not in ("face", "both"):
+                issues.append(Issue(f"supports/{i}/connection_strength",
+                                    "a connection strength applies to an end anchored at the face",
+                                    "set anchorage to 'face' or 'both' (or remove it)"))
+            continue
+        what = "anchor" if n["type"] == "anchor" else "nail"
+        if n["type"] == "anchor":
+            if ("bond_strength" in n) != ("bond_length" in n):
+                issues.append(Issue(f"supports/{i}", "bond_strength and bond_length go together",
+                                    "give both (grouted anchor) or neither (end-anchored)"))
+            if n.get("bond_length", 0) > n["length"] + 1e-9:
+                issues.append(Issue(f"supports/{i}/bond_length",
+                                    f"bond length {n['bond_length']:g} m exceeds the anchor's "
+                                    f"length {n['length']:g} m", "give a bond length <= length"))
         hx, hy = n["head"]
         if not (S[0, 0] <= hx <= S[-1, 0]):
-            issues.append(Issue(f"supports/{i}/head", f"nail head x = {hx:g} m is outside the ground "
-                                f"surface (x = {S[0, 0]:g} to {S[-1, 0]:g})",
+            issues.append(Issue(f"supports/{i}/head", f"{what} head x = {hx:g} m is outside the "
+                                f"ground surface (x = {S[0, 0]:g} to {S[-1, 0]:g})",
                                 "put the head on the slope face"))
             continue
-        gy = float(np.interp(hx, S[:, 0], S[:, 1]))
-        if abs(hy - gy) > 0.05:
+        # on the ground: within 0.05 m of the surface polyline (a head on a
+        # vertical wall face lies between the face's two y values)
+        dist = min(_point_segment_distance(hx, hy, *S[k], *S[k + 1]) for k in range(len(S) - 1))
+        if dist > 0.05:
+            gy = float(np.interp(hx, S[:, 0], S[:, 1]))
             issues.append(Issue(f"supports/{i}/head",
-                                f"nail head ({hx:g}, {hy:g}) is not on the ground surface "
+                                f"{what} head ({hx:g}, {hy:g}) is not on the ground surface "
                                 f"(ground at x = {hx:g}: y = {gy:g})",
                                 f"set the head's y to {gy:g}, or move it onto the slope face"))
     if not issues:
@@ -285,11 +333,15 @@ def _semantic_issues(d: dict) -> list[Issue]:
     if not issues and sup:
         g = build_ground(d)
         for i, s in enumerate(build_supports(d, g)):
+            if s.kind == "geotextile":
+                continue                   # both ends checked above
             tx, ty = s.tip
-            if not (S[0, 0] <= tx <= S[-1, 0]) or ty <= base or ty >= float(np.interp(tx, S[:, 0], S[:, 1])):
+            if (not (S[0, 0] - 1e-9 <= tx <= S[-1, 0] + 1e-9) or ty <= base
+                    or ty >= float(np.interp(tx, S[:, 0], S[:, 1]))):
+                what = "anchor" if sup[i]["type"] == "anchor" else "nail"
                 issues.append(Issue(f"supports/{i}/length",
-                                    f"the nail's tip ({tx:.3g}, {ty:.3g}) is not inside the soil body",
-                                    "shorten the nail or reduce its inclination"))
+                                    f"the {what}'s tip ({tx:.3g}, {ty:.3g}) is not inside the soil "
+                                    "body", f"shorten the {what} or reduce its inclination"))
     return issues
 
 
@@ -358,6 +410,50 @@ def _seepage_issues(d: dict) -> list[Issue]:
     return issues
 
 
+def _crack_issues(d: dict, S) -> list[Issue]:
+    """Checks of 'tension_crack' (format 0.6) the schema cannot express."""
+    issues: list[Issue] = []
+    tc = d["tension_crack"]
+    w = tc["water"]
+    if "line" in tc:
+        L = np.asarray(tc["line"], float)
+        if np.any(np.diff(L[:, 0]) <= 0):
+            issues.append(Issue("tension_crack/line", "x must be strictly increasing",
+                                "give the points of the crack bottom from left to right"))
+        inside = (L[:, 0] >= S[0, 0] - 1e-9) & (L[:, 0] <= S[-1, 0] + 1e-9)
+        above = L[inside, 1] > np.interp(L[inside, 0], S[:, 0], S[:, 1]) + 1e-9
+        if np.any(above):
+            p = L[inside][above][0]
+            issues.append(Issue("tension_crack/line",
+                                f"({p[0]:g}, {p[1]:g}) is above the ground surface; the line is "
+                                "the bottom of the crack zone",
+                                "put the line below the ground (its depth is the crack depth)"))
+        if not np.any(inside):
+            issues.append(Issue("tension_crack/line", "the line lies outside the ground surface's "
+                                "x range", "give the line where the crack zone is"))
+    base = float(d["geometry"]["base_y"])
+    if "depth" in tc and tc["depth"] >= float(S[:, 1].min()) - base:
+        issues.append(Issue("tension_crack/depth",
+                            f"the crack zone ({tc['depth']:g} m) reaches below base_y somewhere",
+                            "give a smaller depth"))
+    if isinstance(w, dict) and "level" in w:
+        Lw = np.asarray(w["level"], float)
+        if np.any(np.diff(Lw[:, 0]) <= 0):
+            issues.append(Issue("tension_crack/water/level", "x must be strictly increasing",
+                                "give the level line from left to right"))
+    if ("unit_weight_water" in tc and d.get("water")
+            and abs(tc["unit_weight_water"] - d["water"]["unit_weight_water"]) > 1e-12):
+        # one unit weight of water serves the pore pressures and the crack
+        issues.append(Issue("tension_crack/unit_weight_water",
+                            f"{tc['unit_weight_water']:g} differs from water.unit_weight_water "
+                            f"({d['water']['unit_weight_water']:g}); brink uses one value",
+                            "remove it or make the two equal"))
+    if w == "pore_pressure" and not d.get("water"):
+        issues.append(Issue("tension_crack/water", "'pore_pressure' needs pore pressures "
+                            "('water')", "give 'water' or choose another crack water"))
+    return issues
+
+
 def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     """Checks of the format-0.3 inputs: non-circular surfaces, weak layers,
     Anisotropic Linear materials and the moment axis."""
@@ -395,6 +491,9 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
         used6.append("point loads")
     if a.get("failure_direction", "auto") != "auto":
         used6.append("'analysis.failure_direction'")
+    if d.get("tension_crack") is not None:
+        used6.append("'tension_crack'")
+        issues += _crack_issues(d, S)
     if used6 and d["brink"] != "0.6":
         issues.append(Issue("brink", f"{', '.join(used6)} needs input format 0.6",
                             f"set brink: \"{FORMAT_VERSION}\""))
@@ -512,16 +611,46 @@ def _point_segment_distance(px, py, ax, ay, bx, by) -> float:
 
 
 def build_supports(d: dict, ground) -> list:
-    """Soil nails of the input as :class:`brink.reinforcement.Support`
-    (passive, force parallel to the nail).  The nail points into the slope:
-    away from the direction the slope descends (``ground.slide_sign``)."""
+    """Soil nails and anchors of the input as
+    :class:`brink.reinforcement.Support`.  Every element points into the
+    slope: away from the direction the mass moves (``ground.slide_sign``).
+    Nails: passive, force parallel to the nail, the whole length bonded.
+    Anchors (format 0.6): Slide's grouted tieback (bond length from the tip;
+    the engine's ``kind="anchor"``, verified through the Slide batch) or,
+    without bond, end-anchored (min(tensile, plate)); active or passive as
+    given; force parallel, tangent or bisector."""
     from .reinforcement import Support
     out = []
     for i, n in enumerate(d.get("supports") or []):
+        if n["type"] == "geotextile":
+            # Slide's geosynthetic (engine kind "geotextile", verified through
+            # the Slide batch: #031, #087-#094): head = the face end
+            (x1, y1), (x2, y2) = n["points"]
+            out.append(Support(head=(float(x1), float(y1)), tip=(float(x2), float(y2)),
+                               kind="geotextile", tensile=float(n["tensile_strength"]),
+                               plate=float(n.get("connection_strength", float("inf"))),
+                               anchorage=n["anchorage"], adhesion=float(n.get("adhesion", 0.0)),
+                               interface_phi=float(n["interface_friction_angle"]),
+                               coverage=float(n.get("coverage", 100.0)),
+                               active=n["application"] == "active",
+                               orientation=n.get("force_direction", "parallel"),
+                               name=n.get("name", f"geotextile {i + 1}")))
+            continue
         a = np.radians(float(n["inclination"]))
         L = float(n["length"])
         hx, hy = (float(v) for v in n["head"])
         tip = (hx - ground.slide_sign * L * np.cos(a), hy - L * np.sin(a))
+        if n["type"] == "anchor":
+            out.append(Support(head=(hx, hy), tip=(float(tip[0]), float(tip[1])), kind="anchor",
+                               tensile=float(n["tensile_capacity"]),
+                               plate=float(n.get("plate_capacity", float("inf"))),
+                               bond=float(n.get("bond_strength", 0.0)),
+                               bond_length=float(n.get("bond_length", float("inf"))),
+                               spacing=float(n["spacing"]),
+                               active=n["application"] == "active",
+                               orientation=n.get("force_direction", "parallel"),
+                               name=n.get("name", f"anchor {i + 1}")))
+            continue
         out.append(Support(head=(hx, hy), tip=(float(tip[0]), float(tip[1])), kind="nail",
                            tensile=float(n["tensile_capacity"]),
                            plate=float(n.get("plate_capacity", float("inf"))),
@@ -544,6 +673,18 @@ def _coverage_issues(d, S, base) -> list[Issue]:
     inside = np.zeros(len(pts), bool)
     for r in d["regions"]:
         inside |= _points_in_polygon(pts[:, 0], pts[:, 1], np.asarray(r["polygon"], float))
+    if not inside.all():
+        # a test point on a region's edge (e.g. on a vertical wall face at a
+        # sampled x) is covered: the point-in-polygon test may call it outside
+        tol = 1e-7 * max(1.0, float(np.ptp(S[:, 0])))
+        for k in np.flatnonzero(~inside):
+            px, py = pts[k]
+            for r in d["regions"]:
+                P = np.asarray(r["polygon"], float)
+                if any(_point_segment_distance(px, py, *P[j], *P[(j + 1) % len(P)]) <= tol
+                       for j in range(len(P))):
+                    inside[k] = True
+                    break
     if inside.all():
         return []
     p = pts[~inside][0]
@@ -610,6 +751,26 @@ def build_ground(d: dict):
         kw["point_loads"] = build_point_loads(d)
     if d.get("seismic"):
         kw["kh"] = float(d["seismic"]["kh"])
+    tc = d.get("tension_crack")
+    if tc:
+        # (format 0.6) the engine's tension crack (lem.truncate_at_crack,
+        # crack_loads), verified on Slide's #002 and #056 through the batch
+        if "line" in tc:
+            kw["crack_line"] = np.asarray(tc["line"], float)
+        else:
+            kw["crack_depth"] = float(tc["depth"])
+        w_ = tc["water"]
+        kw["crack_water"] = w_ == "full"
+        kw["crack_water_level"] = (
+            None if w_ in ("dry", "full") else ("intersect", None) if w_ == "pore_pressure"
+            else ("fraction", float(w_["fraction"])) if "fraction" in w_
+            else ("depth", float(w_["depth"])) if "depth" in w_
+            else ("line", np.asarray(w_["level"], float)))
+        if "gamma_w" not in kw:
+            kw["gamma_w"] = float((d.get("water") or {}).get("unit_weight_water", 9.81))
+        if "unit_weight_water" in tc:
+            # equal to water.unit_weight_water if both are given (_crack_issues)
+            kw["gamma_w"] = float(tc["unit_weight_water"])
     g = Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
                base_y=float(d["geometry"]["base_y"]), **kw)
     # (format 0.6) a stated failure direction wins over the geometric guess

@@ -351,6 +351,125 @@ def _point_load(lp: ET.Element, dps) -> dict:
             "direction": (180.0 + theta) % 360.0}
 
 
+def _reinforcement(an: GszAnalysis, e: ET.Element, dps, ground, reasons: list[str]) -> list[dict]:
+    """SLOPE/W anchors as brink anchors (format 0.6), where they mean the same.
+
+    A SLOPE/W anchor (``Reinforcement`` without ``Type``) with ``ForceDistribution``
+    Concentrated and not ``FofSDependent`` is a force on the slice its line
+    crosses, along the anchor: brink's active anchor.  Its capacity per metre
+    is min(TensileCapacity / ReinforcementForceReductionFactor, PulloutResistance
+    x pi x BondDiameter x bonded length / PulloutReductionFactor) / Spacing
+    ('Reinforcement with Anchors' 2: 300 x pi x 0.31831 x 3 / 1.5 / 2 = 300 kN/m,
+    as in its slice table), the bonded length measured from the tip
+    (BondLength).  Not converted (refused): the default distribution of the
+    force over the slices, F-dependent forces, shear force, nails and
+    geosynthetics.  The line's end on the ground is the head."""
+    import numpy as np
+    rl = e.find("ReinforcementLines")
+    if rl is None or not len(rl):
+        return []
+    rs = an.xml.find("Reinforcements")
+    defs = {int(r.findtext("ID")): r for r in (rs if rs is not None else [])}
+    G = np.asarray(ground, float)
+    out = []
+    for k, line in enumerate(rl, 1):
+        r = defs.get(int(line.get("Reinforcement", "0")))
+        if r is None:
+            reasons.append(f"reinforcement line {k}: its reinforcement is not defined")
+            continue
+        typ = (r.findtext("Type") or "Anchor").strip()
+        name = r.findtext("Name") or f"anchor {k}"
+        bad = []
+        if typ != "Anchor":
+            bad.append(f"type {typ}")
+        if (r.findtext("ForceDistribution") or "Distributed").strip() != "Concentrated":
+            bad.append("force distributed over the slices")
+        if (r.findtext("FofSDependent") or "").strip() == "true":
+            bad.append("force dependent on the factor of safety")
+        if _num(r.findtext("ShearForce")):
+            bad.append("shear force")
+        if (r.findtext("Anchorage") or "true").strip() == "false":
+            bad.append("no anchorage at the face")
+        if bad:
+            reasons.append(f"reinforcement '{name}': {', '.join(bad)} not available")
+            continue
+        p1 = dps[int(line.get("Point1Id")) - 1]
+        p2 = dps[int(line.get("Point2Id")) - 1]
+
+        def gap(p):           # distance from the ground surface polyline
+            return min(math.hypot(*_closest(p, G[i], G[i + 1])) for i in range(len(G) - 1))
+        head, tip = (p1, p2) if gap(p1) <= gap(p2) else (p2, p1)
+        if gap(head) > 0.05:
+            reasons.append(f"reinforcement '{name}': neither end lies on the ground surface")
+            continue
+        dx, dy = tip[0] - head[0], tip[1] - head[1]
+        L = math.hypot(dx, dy)
+        incl = math.degrees(math.atan2(-dy, abs(dx)))
+        if not 0.0 <= incl <= 80.0:
+            reasons.append(f"reinforcement '{name}': inclination {incl:.1f} deg below the "
+                           f"horizontal is not available")
+            continue
+        rf = _num(r.findtext("ReinforcementForceReductionFactor"), 1.0) or 1.0
+        pf = _num(r.findtext("PulloutReductionFactor"), 1.0) or 1.0
+        bl = _num(r.findtext("BondLength"))
+        bond = _num(r.findtext("PulloutResistance")) * math.pi * _num(r.findtext("BondDiameter")) / pf
+        a = {"type": "anchor", "name": name, "head": list(head), "inclination": incl,
+             "length": L, "spacing": _num(r.findtext("Spacing"), 1.0) or 1.0,
+             "tensile_capacity": _num(r.findtext("TensileCapacity")) / rf,
+             "application": "active", "_tip": list(tip)}
+        if bond > 0 and bl > 0:
+            a.update(bond_strength=bond, bond_length=min(bl, L))
+        out.append(a)
+    return out
+
+
+def _closest(p, a, b):
+    """Vector from p to the closest point of the segment a-b."""
+    ax, ay = a
+    dx, dy = b[0] - ax, b[1] - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else min(1.0, max(0.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L2))
+    return ax + t * dx - p[0], ay + t * dy - p[1]
+
+
+def _tension_crack(tc: ET.Element | None, dps, gw: float, reasons: list[str],
+                   has_pore_water: bool = True) -> dict | None:
+    """A SLOPE/W tension crack as brink's ``tension_crack`` (None: no crack).
+
+    ``TensionOption`` Line: the crack zone's bottom is the line through the
+    data points (as Slide's); without an option there is no crack, even
+    where the element keeps a unit weight of water or data points ('Basic
+    Probabilistic Stability Analysis' 1 keeps a line 2 m below the crest;
+    SLOPE/W's critical mass runs up to the ground through it).
+    ``PctFilledWithWater`` is read as the fraction of the crack's depth
+    under water (1: full; checked by the factor of safety of 'Tension
+    cracks' 4).  ``Angle`` (a crack where a slice base is steeper than the
+    angle) is not in brink."""
+    if tc is None:
+        return None
+    opt = (tc.findtext("TensionOption") or "").strip()
+    if opt in ("", "None"):
+        return None
+    if opt != "Line":
+        reasons.append(f"tension crack option {opt} (crack where the base is steeper than an "
+                       f"angle) is not available")
+        return None
+    line = sorted((dps[int(i.text) - 1] for i in tc.find("DataPoints")), key=lambda p: p[0])
+    if any(b[0] - a[0] <= 1e-9 for a, b in zip(line[:-1], line[1:])):
+        reasons.append("a tension crack line that is not single-valued in x is not available")
+        return None
+    pct = _num(tc.findtext("PctFilledWithWater"))
+    gwc = _num(tc.findtext("UnitWaterWeight"), gw)
+    water = "dry" if pct <= 0 else ("full" if pct >= 1 else {"fraction": pct})
+    out = {"line": [list(p) for p in line], "water": water}
+    if pct > 0:
+        if has_pore_water and abs(gwc - gw) > 1e-9:
+            reasons.append(f"tension crack water unit weight {gwc:g} differs from the "
+                           f"analysis' {gw:g}")
+        out["unit_weight_water"] = gwc
+    return out
+
+
 def _surcharge_loads(su: ET.Element, dps, ground, reasons: list[str]) -> list[dict]:
     """A SLOPE/W surcharge as distributed loads.  The surcharge is a line
     above the ground and ``Pressure`` a unit weight (kN/m3): the load on a
@@ -529,10 +648,9 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
     kv = _num(seis.get("Vertical")) if seis is not None else 0.0
     if kv:
         reasons.append(f"vertical seismic coefficient {kv:g} is not available")
-    for tag, what in (("TensionCrack", "tension crack"), ("ReinforcementLines", "reinforcement")):
-        el = e.find(tag)
-        if el is not None and (len(el) or el.attrib):
-            reasons.append(f"{what}: not yet converted")
+    supports = _reinforcement(an, e, _datapoints(e), _upper_envelope(polys), reasons)
+    crack = _tension_crack(e.find("TensionCrack"), _datapoints(e), gw, reasons,
+                           has_pore_water=water is not None)
     if (e.findtext("Control/DesignFactorID") or "").strip():
         # partial factors (e.g. Eurocode 7): SLOPE/W factors the soil weight
         # and loads slice by slice as favourable or unfavourable and divides
@@ -589,6 +707,21 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
     model["analysis"]["failure_direction"] = "right_to_left" if moves_left else "left_to_right"
     if kh:
         model["seismic"] = {"kh": kh}
+    if supports:
+        # brink points an anchor into the slope, against the failure
+        # direction (model.build_supports); SLOPE/W's own tip must be there
+        sgn = 1.0 if model["analysis"]["failure_direction"] == "left_to_right" else -1.0
+        for s in supports:
+            tip = s.pop("_tip")
+            a_ = math.radians(s["inclination"])
+            tx = s["head"][0] - sgn * s["length"] * math.cos(a_)
+            ty = s["head"][1] - s["length"] * math.sin(a_)
+            if math.hypot(tx - tip[0], ty - tip[1]) > 1e-6 * max(1.0, s["length"]):
+                raise UnsupportedGsz([f"reinforcement '{s['name']}' points out of the slope "
+                                      f"(against the failure direction)"])
+        model["supports"] = supports
+    if crack:
+        model["tension_crack"] = crack
     if c.circular:
         # SLOPE/W ends the sliding mass at the exit point it was given even
         # where the circle runs on below the ground and comes up again
@@ -597,11 +730,16 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
         # toe ground and comes up at x = 38.9 m; SLOPE/W's mass ends at
         # 30.5).  brink analyses the whole circle, so the comparison then
         # takes SLOPE/W's slice bases as a polyline, with the circle's
-        # centre as the moment axis.
+        # centre as the moment axis.  A circle ended by the tension crack
+        # stays a circle when brink ends it at the same point.
         from .geometry import Circle
-        from .lem import surface_ground_interval
+        from .lem import surface_ground_interval, truncate_at_crack
         from .model import load
-        iv = surface_ground_interval(load(model).ground, Circle(*c.center, c.radius))
+        g_ = load(model).ground
+        circ = Circle(*c.center, c.radius)
+        iv = surface_ground_interval(g_, circ)
+        if iv is not None:
+            iv, _ = truncate_at_crack(g_, circ, iv)
         x0, x1 = c.base[0][0], c.base[-1][0]
         if iv is None or abs(iv[0] - x0) > 1e-6 or abs(iv[1] - x1) > 1e-6:
             c.truncated = True

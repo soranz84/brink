@@ -15,7 +15,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 0.0
    },
-   "elapsed_s": 0.17,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.0061713323861643,
    "rel_diff_same_slices": -0.0006737272458414711,
    "status": "converged",
@@ -47,7 +47,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 0.0
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.06,
    "brink_fos_same_slices": 1.0058250695605115,
    "rel_diff_same_slices": -0.0006169119646167731,
    "status": "converged",
@@ -78,7 +78,7 @@
    "reasons": [
     "material 'Upper Layer': strength model AnisotropicStrength is not available",
     "material 'middle Layer': strength model AnisotropicFn is not available",
-    "tension crack: not yet converted"
+    "tension crack option Angle (crack where the base is steeper than an angle) is not available"
    ]
   },
   {
@@ -88,10 +88,32 @@
    "geostudio_fos": 1.222196333371969,
    "geostudio_lambda": 0.4640410579724826,
    "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 4.263256414560601e-14,
+    "max_pore_pressure_kpa": 43.95513095831205,
+    "max_ground_diff_m": 1.4210854715202004e-14
+   },
+   "elapsed_s": 0.07,
+   "brink_fos_same_slices": 1.2227704047434507,
+   "rel_diff_same_slices": 0.00046970470766982686,
+   "status": "converged",
+   "brink_method": "gle",
+   "brink_fos": 1.2220608173716272,
+   "slices": 30,
+   "warnings": [
+    "tensile effective base normal on 1 of 30 slices (most tensile: slice 30, N' = -2.656 kN/m)"
+   ],
+   "brink_lambda": -0.46429442712366054,
+   "rel_diff": -0.00011087907616924575,
+   "geostudio_interslice_function": {
+    "min": 0.10282099713735982,
+    "max": 0.999852647705027,
+    "max_diff_constant": 0.8971790028626402,
+    "max_diff_half_sine": 7.216449660063518e-16
+   },
+   "input_ok": true
   },
   {
    "file": "Basic Probabilistic Stability Analysis.gsz",
@@ -102,8 +124,7 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "initial stresses or pore pressures from the parent analysis (SLOPE/W) are not available",
-    "tension crack: not yet converted"
+    "initial stresses or pore pressures from the parent analysis (SLOPE/W) are not available"
    ]
   },
   {
@@ -113,10 +134,32 @@
    "geostudio_fos": 1.207824274735031,
    "geostudio_lambda": 0.5148538231776415,
    "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 7.815970093361102e-14,
+    "max_pore_pressure_kpa": 45.34996906510031,
+    "max_ground_diff_m": 1.4210854715202004e-14
+   },
+   "elapsed_s": 0.03,
+   "brink_fos_same_slices": 1.208006376377892,
+   "rel_diff_same_slices": 0.00015076832505389604,
+   "status": "converged",
+   "brink_method": "gle",
+   "brink_fos": 1.2082780272992506,
+   "slices": 30,
+   "warnings": [
+    "tensile effective base normal on 1 of 30 slices (most tensile: slice 30, N' = -0.4488 kN/m)"
+   ],
+   "brink_lambda": -0.5129584529507294,
+   "rel_diff": 0.00037567763267487564,
+   "geostudio_interslice_function": {
+    "min": 0.09505604330418153,
+    "max": 0.9999157377758171,
+    "max_diff_constant": 0.9049439566958185,
+    "max_diff_half_sine": 7.771561172376096e-16
+   },
+   "input_ok": true
   },
   {
    "file": "Basic Probabilistic Stability Analysis.gsz",
@@ -127,8 +170,7 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "initial stresses or pore pressures from the parent analysis (SLOPE/W) are not available",
-    "tension crack: not yet converted"
+    "initial stresses or pore pressures from the parent analysis (SLOPE/W) are not available"
    ]
   },
   {
@@ -140,8 +182,7 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "material 'Clay core': suction strength (phi_b 15 deg) is not available",
-    "tension crack: not yet converted"
+    "material 'Clay core': suction strength (phi_b 15 deg) is not available"
    ]
   },
   {
@@ -155,8 +196,7 @@
    "reasons": [
     "no solved critical slip surface stored in the file",
     "initial stresses or pore pressures from the parent analysis (SLOPE/W) are not available",
-    "material 'Clay core': suction strength (phi_b 15 deg) is not available",
-    "tension crack: not yet converted"
+    "material 'Clay core': suction strength (phi_b 15 deg) is not available"
    ]
   },
   {
@@ -170,8 +210,7 @@
    "reasons": [
     "no solved critical slip surface stored in the file",
     "initial stresses or pore pressures from the parent analysis (SLOPE/W) are not available",
-    "material 'Clay core': suction strength (phi_b 15 deg) is not available",
-    "tension crack: not yet converted"
+    "material 'Clay core': suction strength (phi_b 15 deg) is not available"
    ]
   },
   {
@@ -212,7 +251,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.09,
+   "elapsed_s": 0.04,
    "brink_fos_same_slices": 1.5179208984553851,
    "rel_diff_same_slices": -0.00012621453717753806,
    "status": "converged",
@@ -278,7 +317,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.02,
+   "elapsed_s": 0.03,
    "brink_fos_same_slices": 1.1635418818788685,
    "rel_diff_same_slices": -0.0009676932965202445,
    "status": "converged",
@@ -307,8 +346,7 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "material 'Clay core': pore-air pressure is not available",
-    "tension crack: not yet converted"
+    "material 'Clay core': pore-air pressure is not available"
    ]
   },
   {
@@ -320,8 +358,7 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "material 'Core with suction strength': suction strength (phi_b 15 deg) is not available",
-    "tension crack: not yet converted"
+    "material 'Core with suction strength': suction strength (phi_b 15 deg) is not available"
    ]
   },
   {
@@ -335,8 +372,7 @@
    "reasons": [
     "material 'Suction strength and pore-air': pore-air pressure is not available",
     "material 'Suction strength and pore-air' does not use the piezometric line; brink applies one water table to every material",
-    "material 'Suction strength and pore-air': suction strength (phi_b 15 deg) is not available",
-    "tension crack: not yet converted"
+    "material 'Suction strength and pore-air': suction strength (phi_b 15 deg) is not available"
    ]
   },
   {
@@ -444,7 +480,10 @@
    "status": "unsupported",
    "reasons": [
     "material 'Weathered limestone': strength model ShearNormalFn is not available",
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available"
    ]
   },
   {
@@ -457,7 +496,10 @@
    "status": "unsupported",
    "reasons": [
     "material 'Weathered limestone': strength model ShearNormalFn is not available",
-    "reinforcement: not yet converted",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
     "partial (design) factors are not available"
    ]
   },
@@ -471,7 +513,10 @@
    "status": "unsupported",
    "reasons": [
     "material 'Weathered limestone': strength model ShearNormalFn is not available",
-    "reinforcement: not yet converted",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
     "partial (design) factors are not available"
    ]
   },
@@ -485,7 +530,10 @@
    "status": "unsupported",
    "reasons": [
     "material 'Weathered limestone': strength model ShearNormalFn is not available",
-    "reinforcement: not yet converted",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
     "partial (design) factors are not available"
    ]
   },
@@ -499,7 +547,10 @@
    "status": "unsupported",
    "reasons": [
     "material 'Weathered limestone': strength model ShearNormalFn is not available",
-    "reinforcement: not yet converted",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices, shear force not available",
     "partial (design) factors are not available"
    ]
   },
@@ -820,7 +871,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 3.552713678800501e-15
    },
-   "elapsed_s": 0.09,
+   "elapsed_s": 0.04,
    "brink_fos_same_slices": 1.3419181509076135,
    "rel_diff_same_slices": 9.150989442785473e-05,
    "status": "converged",
@@ -866,7 +917,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 0.0
    },
-   "elapsed_s": 0.06,
+   "elapsed_s": 0.08,
    "brink_fos_same_slices": 1.00712711947254,
    "rel_diff_same_slices": 5.5155665967365763e-05,
    "status": "converged",
@@ -928,8 +979,7 @@
    "status": "unsupported",
    "reasons": [
     "material 'Concrete': strength model HighStrength is not available",
-    "material 'Impenetrable ': strength model Bedrock is not available",
-    "tension crack: not yet converted"
+    "material 'Impenetrable ': strength model Bedrock is not available"
    ]
   },
   {
@@ -941,8 +991,7 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "material 'Concrete': strength model HighStrength is not available",
-    "tension crack: not yet converted"
+    "material 'Concrete': strength model HighStrength is not available"
    ]
   },
   {
@@ -954,8 +1003,7 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "material 'Concrete': strength model HighStrength is not available",
-    "tension crack: not yet converted"
+    "material 'Concrete': strength model HighStrength is not available"
    ]
   },
   {
@@ -1004,7 +1052,7 @@
     "max_pore_pressure_kpa": 31.80080118608791,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.03,
+   "elapsed_s": 0.02,
    "brink_fos_same_slices": 1.5290600625865545,
    "rel_diff_same_slices": 0.00030934934051529694,
    "status": "converged",
@@ -1036,7 +1084,7 @@
     "max_pore_pressure_kpa": 20.15559488867266,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.03,
+   "elapsed_s": 0.02,
    "brink_fos_same_slices": 1.541932741392554,
    "rel_diff_same_slices": 0.0005219198800745506,
    "status": "converged",
@@ -1068,7 +1116,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.04,
+   "elapsed_s": 0.03,
    "brink_fos_same_slices": 1.0738553331600122,
    "rel_diff_same_slices": -0.00015403161320415304,
    "status": "converged",
@@ -1134,7 +1182,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.05,
+   "elapsed_s": 0.04,
    "brink_fos_same_slices": 2.6127132557434054,
    "rel_diff_same_slices": 1.3128645035997977e-05,
    "status": "converged",
@@ -1169,7 +1217,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 5.684341886080801e-13
    },
-   "elapsed_s": 0.06,
+   "elapsed_s": 0.04,
    "brink_fos_same_slices": null,
    "status": "no_root_in_range",
    "brink_method": "gle",
@@ -1194,7 +1242,44 @@
    "status": "unsupported",
    "reasons": [
     "no solved critical slip surface stored in the file",
-    "reinforcement: not yet converted"
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available"
    ]
   },
   {
@@ -1207,7 +1292,44 @@
    "status": "unsupported",
    "reasons": [
     "vertical seismic coefficient 0.03 is not available",
-    "reinforcement: not yet converted"
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available"
    ]
   },
   {
@@ -1220,7 +1342,44 @@
    "status": "unsupported",
    "reasons": [
     "vertical seismic coefficient 0.03 is not available",
-    "reinforcement: not yet converted"
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available"
    ]
   },
   {
@@ -1233,7 +1392,44 @@
    "status": "unsupported",
    "reasons": [
     "vertical seismic coefficient 0.03 is not available",
-    "reinforcement: not yet converted"
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available"
    ]
   },
   {
@@ -1246,7 +1442,44 @@
    "status": "unsupported",
    "reasons": [
     "vertical seismic coefficient 0.03 is not available",
-    "reinforcement: not yet converted"
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available",
+    "reinforcement 'Maccaferri Paralink 300': type AddIn, force distributed over the slices not available"
    ]
   },
   {
@@ -1283,7 +1516,7 @@
    "status": "unsupported",
    "reasons": [
     "material 'Hoek Brown': strength model HoekBrown is not available",
-    "tension crack: not yet converted"
+    "tension crack option Angle (crack where the base is steeper than an angle) is not available"
    ]
   },
   {
@@ -1296,7 +1529,7 @@
    "status": "unsupported",
    "reasons": [
     "material 'Hoek Brown (Original)': strength model HoekBrown is not available",
-    "tension crack: not yet converted"
+    "tension crack option Angle (crack where the base is steeper than an angle) is not available"
    ]
   },
   {
@@ -1313,7 +1546,7 @@
     "max_pore_pressure_kpa": 42.54202386484832,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.04,
+   "elapsed_s": 0.03,
    "brink_fos_same_slices": 1.3516676317734042,
    "rel_diff_same_slices": 0.00045165163249838436,
    "status": "converged",
@@ -1347,7 +1580,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.03,
+   "elapsed_s": 0.05,
    "brink_fos_same_slices": 1.2689353544998445,
    "rel_diff_same_slices": 0.000714856866311564,
    "status": "converged",
@@ -1381,7 +1614,7 @@
     "max_pore_pressure_kpa": 75.78727763403349,
     "max_ground_diff_m": 1.0658141036401503e-14
    },
-   "elapsed_s": 0.03,
+   "elapsed_s": 0.04,
    "brink_fos_same_slices": 1.1379135711251749,
    "rel_diff_same_slices": 0.0010430226774513773,
    "status": "converged",
@@ -1425,8 +1658,7 @@
    "status": "unsupported",
    "reasons": [
     "pore pressures from the parent analysis (SEEP/W) are not available",
-    "pore-water pressure option Parent is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Parent is not available"
    ]
   },
   {
@@ -1439,8 +1671,7 @@
    "status": "unsupported",
    "reasons": [
     "pore pressures from the parent analysis (SEEP/W) are not available",
-    "pore-water pressure option Parent is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Parent is not available"
    ]
   },
   {
@@ -1453,8 +1684,7 @@
    "status": "unsupported",
    "reasons": [
     "pore pressures from the parent analysis (SEEP/W) are not available",
-    "pore-water pressure option Parent is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Parent is not available"
    ]
   },
   {
@@ -1467,8 +1697,7 @@
    "status": "unsupported",
    "reasons": [
     "pore pressures from the parent analysis (SEEP/W) are not available",
-    "pore-water pressure option Parent is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Parent is not available"
    ]
   },
   {
@@ -1568,7 +1797,7 @@
     "max_pore_pressure_kpa": 29.18557194524654,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.04,
+   "elapsed_s": 0.03,
    "brink_fos_same_slices": 1.315237982484323,
    "rel_diff_same_slices": 0.0004743277663337153,
    "status": "converged",
@@ -1636,8 +1865,7 @@
    "status": "unsupported",
    "reasons": [
     "pore pressures from the parent analysis (SEEP/W) are not available",
-    "pore-water pressure option Parent is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Parent is not available"
    ]
   },
   {
@@ -1650,8 +1878,7 @@
    "status": "unsupported",
    "reasons": [
     "pore pressures from the parent analysis (SEEP/W) are not available",
-    "pore-water pressure option Parent is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Parent is not available"
    ]
   },
   {
@@ -1664,8 +1891,7 @@
    "status": "unsupported",
    "reasons": [
     "more than one piezometric line is not available",
-    "material 'Aquifer - Sand' does not use the piezometric line; brink applies one water table to every material",
-    "tension crack: not yet converted"
+    "material 'Aquifer - Sand' does not use the piezometric line; brink applies one water table to every material"
    ]
   },
   {
@@ -1675,10 +1901,32 @@
    "geostudio_fos": 1.69687360622228,
    "geostudio_lambda": 0.3334970051247553,
    "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 5.115907697472721e-13,
+    "max_pore_pressure_kpa": 352.3960461721983,
+    "max_ground_diff_m": 1.4210854715202004e-14
+   },
+   "elapsed_s": 0.04,
+   "brink_fos_same_slices": 1.6978784581804345,
+   "rel_diff_same_slices": 0.0005921784359599336,
+   "status": "converged",
+   "brink_method": "gle",
+   "brink_fos": 1.6991301534957541,
+   "slices": 30,
+   "warnings": [
+    "tensile effective base normal on 1 of 30 slices (most tensile: slice 1, N' = -159.9 kN/m)"
+   ],
+   "brink_lambda": -0.33680511528114215,
+   "rel_diff": 0.0013298263731602589,
+   "geostudio_interslice_function": {
+    "min": 0.08901910880657206,
+    "max": 0.9993833339513455,
+    "max_diff_constant": 0.910980891193428,
+    "max_diff_half_sine": 4.996003610813204e-16
+   },
+   "input_ok": true
   },
   {
    "file": "Pore-Water Pressures Defined Using a Spatial Function.gsz",
@@ -1793,10 +2041,32 @@
    "geostudio_fos": 1.20272507216679,
    "geostudio_lambda": 0.8055196675047734,
    "surface": "polyline",
-   "status": "unsupported",
-   "reasons": [
-    "reinforcement: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 0.0,
+    "max_pore_pressure_kpa": 0.0,
+    "max_ground_diff_m": 0.0
+   },
+   "elapsed_s": 0.07,
+   "brink_fos_same_slices": 1.2029601601269642,
+   "rel_diff_same_slices": 0.00019546275837645233,
+   "status": "converged",
+   "brink_method": "spencer",
+   "brink_fos": 1.2029601601259816,
+   "slices": 30,
+   "warnings": [
+    "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -0.943). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
+   ],
+   "brink_lambda": -0.9432586792492721,
+   "rel_diff": 0.00019546275755955023,
+   "geostudio_interslice_function": {
+    "min": 0.9999999999999996,
+    "max": 1.0000000000000007,
+    "max_diff_constant": 6.661338147750939e-16,
+    "max_diff_half_sine": 0.8954715367323484
+   },
+   "input_ok": true
   },
   {
    "file": "Reinforcement with Anchors.gsz",
@@ -1807,7 +2077,8 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (2)': force distributed over the slices not available"
    ]
   },
   {
@@ -1819,7 +2090,8 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (3)': force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (3)': force distributed over the slices, force dependent on the factor of safety not available"
    ]
   },
   {
@@ -1831,7 +2103,8 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (4)': force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement (4)': force distributed over the slices, shear force not available"
    ]
   },
   {
@@ -1843,7 +2116,10 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': type Geosynthetic, force distributed over the slices not available"
    ]
   },
   {
@@ -1855,7 +2131,10 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (2)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (2)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (2)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (2)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available"
    ]
   },
   {
@@ -1867,7 +2146,10 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (3)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (3)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (3)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (3)': type Geosynthetic, force distributed over the slices not available"
    ]
   },
   {
@@ -1892,7 +2174,8 @@
    "status": "unsupported",
    "reasons": [
     "material 'Competent till': strength model Bedrock is not available",
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': type Pile, force distributed over the slices, shear force not available",
+    "reinforcement 'New Reinforcement': type Pile, force distributed over the slices, shear force not available"
    ]
   },
   {
@@ -1904,7 +2187,10 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': type Nail, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': type Nail, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': type Nail, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': type Nail, force distributed over the slices not available"
    ]
   },
   {
@@ -1916,7 +2202,10 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (2)': type Nail, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (2)': type Nail, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (2)': type Nail, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (2)': type Nail, force distributed over the slices, force dependent on the factor of safety not available"
    ]
   },
   {
@@ -1928,7 +2217,10 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (3)': type Nail, force distributed over the slices, no anchorage at the face not available",
+    "reinforcement 'New Reinforcement (3)': type Nail, force distributed over the slices, no anchorage at the face not available",
+    "reinforcement 'New Reinforcement (3)': type Nail, force distributed over the slices, no anchorage at the face not available",
+    "reinforcement 'New Reinforcement (3)': type Nail, force distributed over the slices, no anchorage at the face not available"
    ]
   },
   {
@@ -1941,7 +2233,7 @@
    "status": "unsupported",
    "reasons": [
     "no solved critical slip surface stored in the file",
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': type UserDefined not available"
    ]
   },
   {
@@ -1954,7 +2246,7 @@
    "status": "unsupported",
    "reasons": [
     "no solved critical slip surface stored in the file",
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (2)': type UserDefined, force dependent on the factor of safety not available"
    ]
   },
   {
@@ -1967,7 +2259,7 @@
    "status": "unsupported",
    "reasons": [
     "no solved critical slip surface stored in the file",
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (3)': type UserDefined, force distributed over the slices not available"
    ]
   },
   {
@@ -1980,7 +2272,7 @@
    "status": "unsupported",
    "reasons": [
     "no solved critical slip surface stored in the file",
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (4)': type UserDefined not available"
    ]
   },
   {
@@ -2245,10 +2537,30 @@
    "geostudio_fos": 1.04328005995176,
    "geostudio_lambda": 0.1301712552416599,
    "surface": "polyline",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 3.5083047578154947e-14,
+    "max_pore_pressure_kpa": 68.73520782056251,
+    "max_ground_diff_m": 8.881784197001252e-15
+   },
+   "elapsed_s": 0.07,
+   "brink_fos_same_slices": 1.0438497365687458,
+   "rel_diff_same_slices": 0.0005460438082294239,
+   "status": "converged",
+   "brink_method": "gle",
+   "brink_fos": 1.0492066577652606,
+   "slices": 30,
+   "warnings": [],
+   "brink_lambda": -0.13022059755001836,
+   "rel_diff": 0.00568073525125623,
+   "geostudio_interslice_function": {
+    "min": 0.07918907586015814,
+    "max": 0.9999162990283903,
+    "max_diff_constant": 0.9208109241398419,
+    "max_diff_half_sine": 9.992007221626409e-16
+   },
+   "input_ok": true
   },
   {
    "file": "Slip Surface Optimization.gsz",
@@ -2296,7 +2608,7 @@
     "max_pore_pressure_kpa": 39.42183419364473,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.05,
+   "elapsed_s": 0.07,
    "brink_fos_same_slices": 1.3275510975873652,
    "rel_diff_same_slices": -5.941615664661892e-05,
    "status": "converged",
@@ -2330,7 +2642,7 @@
     "max_pore_pressure_kpa": 69.6000687134503,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.06,
+   "elapsed_s": 0.08,
    "brink_fos_same_slices": 1.525122067705728,
    "rel_diff_same_slices": 0.0006759625623680154,
    "status": "converged",
@@ -2402,7 +2714,16 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available"
    ]
   },
   {
@@ -2414,7 +2735,16 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available",
+    "reinforcement 'New Reinforcement': force distributed over the slices not available"
    ]
   },
   {
@@ -2426,7 +2756,16 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (2)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (3)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (4)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (5)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (6)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (7)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (8)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (9)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (10)': type Geosynthetic, force distributed over the slices not available",
+    "reinforcement 'New Reinforcement (10)': type Geosynthetic, force distributed over the slices not available"
    ]
   },
   {
@@ -2438,7 +2777,16 @@
    "surface": "polyline",
    "status": "unsupported",
    "reasons": [
-    "reinforcement: not yet converted"
+    "reinforcement 'New Reinforcement (11)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (12)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (13)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (14)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (15)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (16)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (17)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (18)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (19)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available",
+    "reinforcement 'New Reinforcement (19)': type Geosynthetic, force distributed over the slices, force dependent on the factor of safety not available"
    ]
   },
   {
@@ -2448,10 +2796,34 @@
    "geostudio_fos": 1.65831989142653,
    "geostudio_lambda": 0.03640100706056129,
    "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 4.263256414560601e-14,
+    "max_pore_pressure_kpa": 147.6424709695268,
+    "max_ground_diff_m": 7.105427357601002e-15
+   },
+   "elapsed_s": 0.02,
+   "brink_fos_same_slices": 1.659357978115991,
+   "rel_diff_same_slices": 0.0006259869973386234,
+   "status": "converged",
+   "brink_method": "spencer",
+   "brink_fos": 1.659783752542022,
+   "slices": 30,
+   "warnings": [
+    "tensile effective base normal on 1 of 30 slices (most tensile: slice 1, N' = -1.111 kN/m)",
+    "interslice shear exceeds the boundary strength mobilised at F on 1 of 29 slice boundaries (smallest ratio of strength to shear 0.95; lambda = -0.0368). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+    "a curve has no solution near its neighbours at 6 of 51 lambda values in that range. The solution may be fortuitous: inspect the F-lambda plot and compare with the other methods on this surface"
+   ],
+   "brink_lambda": -0.036841794002360206,
+   "rel_diff": 0.0008827374760804751,
+   "geostudio_interslice_function": {
+    "min": 0.9999999999999997,
+    "max": 1.0000000000000002,
+    "max_diff_constant": 3.3306690738754696e-16,
+    "max_diff_half_sine": 0.9115731933392807
+   },
+   "input_ok": true
   },
   {
    "file": "Submerged Slope with Excess Pore Water Pressure.gsz",
@@ -2460,10 +2832,30 @@
    "geostudio_fos": 1.657427439271847,
    "geostudio_lambda": 0.2408681286490801,
    "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 0.0,
+    "max_pore_pressure_kpa": 0.0,
+    "max_ground_diff_m": 7.105427357601002e-15
+   },
+   "elapsed_s": 0.04,
+   "brink_fos_same_slices": 1.6581772527861038,
+   "rel_diff_same_slices": 0.00045239598216517685,
+   "status": "converged",
+   "brink_method": "spencer",
+   "brink_fos": 1.6579137671073751,
+   "slices": 30,
+   "warnings": [],
+   "brink_lambda": -0.24225975280722575,
+   "rel_diff": 0.0002934233040945422,
+   "geostudio_interslice_function": {
+    "min": 0.9999999999999993,
+    "max": 1.0,
+    "max_diff_constant": 6.661338147750939e-16,
+    "max_diff_half_sine": 0.8848271548194496
+   },
+   "input_ok": true
   },
   {
    "file": "Submerged Slope with Excess Pore Water Pressure.gsz",
@@ -2475,8 +2867,7 @@
    "status": "unsupported",
    "reasons": [
     "excess pore pressure from B-bar is not available",
-    "pore-water pressure option PiezoSurfaceBbar is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option PiezoSurfaceBbar is not available"
    ]
   },
   {
@@ -2489,8 +2880,7 @@
    "status": "unsupported",
    "reasons": [
     "excess pore pressure from B-bar is not available",
-    "pore-water pressure option Bbar is not available",
-    "tension crack: not yet converted"
+    "pore-water pressure option Bbar is not available"
    ]
   },
   {
@@ -2669,11 +3059,31 @@
    "method": "Morgenstern-Price",
    "geostudio_fos": 1.220891680628232,
    "geostudio_lambda": 0.9562621128124482,
-   "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "surface": "circle ended at the exit point (as polyline)",
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 0.0,
+    "max_pore_pressure_kpa": 0.0,
+    "max_ground_diff_m": 3.552713678800501e-15
+   },
+   "elapsed_s": 0.08,
+   "brink_fos_same_slices": 1.220725297061105,
+   "rel_diff_same_slices": -0.0001362803676745461,
+   "status": "converged",
+   "brink_method": "gle",
+   "brink_fos": 1.220725297061349,
+   "slices": 30,
+   "warnings": [],
+   "brink_lambda": -0.9582702376811881,
+   "rel_diff": -0.000136280367474928,
+   "geostudio_interslice_function": {
+    "min": 0.10153278587019406,
+    "max": 0.9999591835905757,
+    "max_diff_constant": 0.8984672141298059,
+    "max_diff_half_sine": 1.0824674490095276e-15
+   },
+   "input_ok": true
   },
   {
    "file": "Tension cracks.gsz",
@@ -2684,7 +3094,7 @@
    "surface": "circle",
    "status": "unsupported",
    "reasons": [
-    "tension crack: not yet converted"
+    "tension crack option Angle (crack where the base is steeper than an angle) is not available"
    ]
   },
   {
@@ -2693,11 +3103,31 @@
    "method": "Morgenstern-Price",
    "geostudio_fos": 1.18051905658768,
    "geostudio_lambda": 1.146149995091917,
-   "surface": "circle",
-   "status": "unsupported",
-   "reasons": [
-    "tension crack: not yet converted"
-   ]
+   "surface": "circle ended at the exit point (as polyline)",
+   "input_check": {
+    "max_surcharge_force_diff_kn_per_m": 0.0,
+    "max_suction_strength_kpa": 0.0,
+    "max_pore_pressure_diff_kpa": 0.0,
+    "max_pore_pressure_kpa": 0.0,
+    "max_ground_diff_m": 5.329070518200751e-15
+   },
+   "elapsed_s": 0.06,
+   "brink_fos_same_slices": 1.180420117101825,
+   "rel_diff_same_slices": -8.381015562852756e-05,
+   "status": "converged",
+   "brink_method": "gle",
+   "brink_fos": 1.1804201171017623,
+   "slices": 30,
+   "warnings": [],
+   "brink_lambda": -1.1415712430199232,
+   "rel_diff": -8.381015568159622e-05,
+   "geostudio_interslice_function": {
+    "min": 0.096755424336314,
+    "max": 0.9995708523399607,
+    "max_diff_constant": 0.903244575663686,
+    "max_diff_half_sine": 1.942890293094024e-15
+   },
+   "input_ok": true
   },
   {
    "file": "Unit Weight Definition.gsz",
@@ -2754,7 +3184,7 @@
     "max_pore_pressure_kpa": 45.53063780820668,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.01,
+   "elapsed_s": 0.02,
    "brink_fos_same_slices": 1.1706798054455656,
    "rel_diff_same_slices": 0.0003802797076652986,
    "status": "converged",

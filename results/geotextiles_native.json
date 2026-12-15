@@ -1,0 +1,137 @@
+{
+ "source": "Slide2 Slope Stability Verification #31, #87 (Rocscience); converted, not redistributed",
+ "rows": [
+  {
+   "file": "slope stability #087-1 (circular).slim",
+   "method": "bishop",
+   "brink_native": 1.0403866491633376,
+   "status": "converged",
+   "batch": 1.0403866491633376,
+   "published": 1.04,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": 0.0003717780416707672
+  },
+  {
+   "file": "slope stability #087-1 (circular).slim",
+   "method": "spencer",
+   "brink_native": 1.047402127048561,
+   "status": "converged",
+   "batch": 1.047402127048561,
+   "published": 1.097,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": -0.0452122816330347
+  },
+  {
+   "file": "slope stability #087-1 (circular).slim",
+   "method": "gle",
+   "brink_native": 1.047146646317242,
+   "status": "converged",
+   "batch": 1.047146646317242,
+   "published": 1.168,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": -0.10347033705715569
+  },
+  {
+   "file": "slope stability #087-1 (circular).slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.0951707946335927,
+   "status": "converged",
+   "batch": 1.0951707946335927,
+   "published": null,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #092-1 (circular).slim",
+   "method": "bishop",
+   "brink_native": 1.0386346317574926,
+   "status": "converged",
+   "batch": 1.0386346317574926,
+   "published": 1.037,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": 0.0015763083485946794
+  },
+  {
+   "file": "slope stability #092-1 (circular).slim",
+   "method": "spencer",
+   "brink_native": 1.1325504274794238,
+   "status": "converged",
+   "batch": 1.1325504274794238,
+   "published": 1.111,
+   "layers_crossing": 15,
+   "vs_batch": 0.0,
+   "vs_published": 0.019397324463927834
+  },
+  {
+   "file": "slope stability #092-1 (circular).slim",
+   "method": "gle",
+   "brink_native": 1.0819646458236054,
+   "status": "converged",
+   "batch": 1.0819646458236054,
+   "published": 1.111,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": -0.02613443220197531
+  },
+  {
+   "file": "slope stability #092-1 (circular).slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.0957448284668145,
+   "status": "converged",
+   "batch": 1.0957448284668145,
+   "published": null,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #094-1 (circular).slim",
+   "method": "bishop",
+   "brink_native": 1.0402152315131903,
+   "status": "converged",
+   "batch": 1.0402152315131903,
+   "published": 1.04,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": 0.00020695337806753145
+  },
+  {
+   "file": "slope stability #094-1 (circular).slim",
+   "method": "spencer",
+   "brink_native": 1.0482786602423422,
+   "status": "converged",
+   "batch": 1.0482786602423422,
+   "published": 1.129,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": -0.07149808658782797
+  },
+  {
+   "file": "slope stability #094-1 (circular).slim",
+   "method": "gle",
+   "brink_native": 1.0479001165047177,
+   "status": "converged",
+   "batch": 1.0479001165047177,
+   "published": 1.194,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": -0.12236171147008568
+  },
+  {
+   "file": "slope stability #094-1 (circular).slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.1031458746241098,
+   "status": "converged",
+   "batch": 1.1031458746241098,
+   "published": null,
+   "layers_crossing": 14,
+   "vs_batch": 0.0,
+   "vs_published": null
+  }
+ ]
+}

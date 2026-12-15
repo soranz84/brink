@@ -310,6 +310,57 @@ from (e.g. a design code's formula); report it with the result
 (`settings.seismic_kh`). A vertical coefficient is not available: say so if
 the user needs one.
 
+## Anchors (format 0.6)
+
+```yaml
+supports:
+  - {type: anchor, name: row 1, head: [20, 12], inclination: 20, length: 8, spacing: 2,
+     tensile_capacity: 1000, bond_strength: 200, bond_length: 3,   # kN, kN/m, m from the tip
+     application: active}       # or passive (required); force_direction: parallel (default) | tangent | bisector
+```
+
+The head lies on the ground surface (or a wall face); the anchor points into
+the slope. Without `bond_strength`/`bond_length` it is end-anchored
+(min(tensile, plate)). `application` is required and matters: `active`
+applies the force to the mass (prestressed anchors), `passive` adds it to the
+shear resistance, divided by F. Ask the user which; give design (factored)
+capacities if they ask for a design check. Results list the force of every
+anchor and nail crossing the critical surface and which capacity governed
+(`support_forces`); report them.
+
+## Geotextiles (format 0.6)
+
+```yaml
+supports:
+  - {type: geotextile, name: layer 1, points: [[8.7, 14.7], [15, 14.7]],   # face end first
+     tensile_strength: 10, anchorage: face, connection_strength: 40,       # kN/m; none | face | embedded | both
+     interface_friction_angle: 28, adhesion: 0, coverage: 100,             # deg, kPa, %
+     application: passive}                                                  # or active (required)
+```
+
+The force is the smallest of the tensile strength, the pull-out resistance
+beyond the slip surface (none if that end is anchored) and the stripping
+resistance inside the mass (plus the connection strength at an anchored face
+end), from the interface shear a + sigma_v' tan(delta) on both faces. Ask
+the user for the anchorage, the interface properties and active or passive;
+never assume them. Results report each layer's force and what governed it.
+
+## Tension cracks (format 0.6)
+
+```yaml
+tension_crack:
+  depth: 2.5                 # m below the ground; or line: [[x, y], ...] = bottom of the crack zone
+  water: dry                 # dry | full | pore_pressure | {fraction: 0.5} | {depth: 1.0} | {level: [[x, y], ...]}
+  # unit_weight_water: 10    # optional; default water.unit_weight_water, else 9.81
+```
+
+A slip surface that reaches the bottom of the crack zone on its upper side
+ends there in a vertical crack up to the ground; water in the crack pushes
+with gamma_w h^2 / 2 at h/3 above its bottom. `water` is required: ask the
+user (a crack full of water can lower F a lot). A surface lying wholly inside the zone gets the status
+`inside_crack_zone`. Each critical surface reports `tension_crack` (x,
+depth, water force); pass it on.
+
 ## Finite-element seepage (format 0.5)
 
 Pore pressures from a steady seepage calculation instead of a drawn water
@@ -362,8 +413,8 @@ water:
 
 ## Not available in format 0.6
 
-Reinforcement other than soil nails (anchors, geotextiles, piles), tension
-cracks, partial factors, vertical seismic coefficients, rapid drawdown, non-linear strength,
+Piles, partial factors, tension cracks defined by a base angle, undrained
+strength rising with depth, vertical seismic coefficients, rapid drawdown, non-linear strength,
 transient seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate

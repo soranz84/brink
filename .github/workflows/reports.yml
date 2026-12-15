@@ -1,0 +1,73 @@
+name: reports
+
+# Compiles the verification reports (report/*.tex) to PDF.  The PDFs are not
+# kept in git (report/*.pdf is ignored): every run offers them as a download
+# (artifact "verification-reports"), and a published release gets them as
+# assets.  The progress reports (progress-*.tex) are dated records and are
+# not rebuilt.
+
+on:
+  push:
+    branches: [main]
+    paths: ["report/**", ".github/workflows/reports.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write          # to attach the PDFs to a release
+
+jobs:
+  latex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+            lmodern latexmk
+
+      - name: Compile the overview and the per-problem reports
+        working-directory: report
+        run: |
+          shopt -s nullglob
+          failed=()
+          n=0
+          for f in overview.tex vp[0-9]*.tex sarma_*.tex groundwater_*.tex; do
+            n=$((n + 1))
+            if ! latexmk -pdf -interaction=nonstopmode -halt-on-error "$f" > "${f%.tex}.build.log" 2>&1; then
+              failed+=("$f")
+              echo "::error file=report/$f::LaTeX failed"
+              tail -n 40 "${f%.tex}.build.log"
+            fi
+          done
+          echo "compiled $n reports, ${#failed[@]} failed"
+          # undefined references in the overview are errors too
+          if grep -q "There were undefined references" overview.log; then
+            echo "::error file=report/overview.tex::undefined references"
+            failed+=("overview.tex (references)")
+          fi
+          [ ${#failed[@]} -eq 0 ]
+
+      - name: Package
+        run: |
+          mkdir dist
+          cp report/overview.pdf dist/brink-verification-overview.pdf
+          cd report
+          zip -q ../dist/brink-verification-reports.zip overview.pdf vp[0-9]*.pdf \
+            $(ls sarma_*.pdf groundwater_*.pdf 2>/dev/null)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-reports
+          path: dist/
+          retention-days: 90
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

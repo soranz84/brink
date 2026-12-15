@@ -576,6 +576,10 @@ def crack_water_height(ground, crack: CrackInfo) -> float:
     kind, val = lvl
     if kind == "depth":
         h = float(val)
+    elif kind == "fraction":
+        # a fraction of the crack's depth (brink format 0.6; SLOPE/W's
+        # PctFilledWithWater), 15 Dec 2026
+        h = float(val) * crack.depth
     elif kind == "line":
         line = np.asarray(val, dtype=float)
         h = float(np.interp(crack.x, line[:, 0], line[:, 1])) - crack.y_arc

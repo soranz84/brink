@@ -701,7 +701,12 @@ def make_problem_figure(pid, entry, models_dir, figs_dir, subtitle):
         print(f"  ! figures module unavailable: {exc}")
         return None
     src = Path(models_dir) / entry["file"]
-    if not src.exists():
+    # a scenario of a .slmd file has a virtual name ("... [model - scenario].slmd",
+    # brink.slim); read_slim opens it from the real file (until 15 Dec 2026 the
+    # existence check below skipped #103-#109, which therefore had no figure)
+    real = re.sub(r" \[[^\[\]]+\]\.slmd$", ".slmd", str(src))
+    if not Path(real).exists():
+        print(f"  ! no figure for #{pid}: model file not found ({src.name})")
         return None
     try:
         model = read_slim(str(src))
@@ -717,7 +722,8 @@ def make_problem_figure(pid, entry, models_dir, figs_dir, subtitle):
         make_figure(model, ground, entry, out,
                     "Problem #%d: %s" % (pid, subtitle))
         return out
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! no figure for #{pid}: {type(exc).__name__}: {exc}")
         return None
 
 

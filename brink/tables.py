@@ -59,6 +59,14 @@ def materials_table(data: dict) -> str:
         q1, q2 = ld["intensity"]
         out += (f"\n\nLoad {ld.get('name', i + 1)}: {q1:g} to {q2:g} kPa from ({x1:g}, {y1:g}) "
                 f"to ({x2:g}, {y2:g}), acting at {ld.get('direction', 270):g}°.")
+    tc = data.get("tension_crack")
+    if tc:
+        where = (f"zone {tc['depth']:g} m below the ground" if "depth" in tc
+                 else f"zone bottom along {len(tc['line'])} points")
+        w_ = tc["water"]
+        wtxt = w_ if isinstance(w_, str) else ", ".join(
+            f"{k} {v:g}" if not isinstance(v, list) else f"{k} line" for k, v in w_.items())
+        out += f"\n\nTension crack: {where}; water: {wtxt}."
     if data.get("seismic"):
         out += (f"\n\nSeismic (pseudo-static): k_h = {data['seismic']['kh']:g}, a horizontal "
                 "force k_h·W on each slice in the direction of sliding.")
@@ -87,11 +95,12 @@ def nails_table(result: dict, method: str | None = None) -> str | None:
     if sf is None:
         return None
     if not sf:
-        return f"No nail crosses the critical surface of {_LABEL.get(m, m)}."
+        return f"No reinforcement crosses the critical surface of {_LABEL.get(m, m)}."
     rows = [[s["name"], f"({s['point'][0]:.2f}, {s['point'][1]:.2f})", _f(s["force_kN_per_m"], 1),
              s["governed_by"], _f(s["length_beyond_surface_m"], 2)] for s in sf]
-    return (f"Nail forces on the critical surface of {_LABEL.get(m, m)}:\n\n"
-            + _table(["Nail", "Crossing (m)", "Force (kN/m)", "Governed by", "Length beyond surface (m)"], rows))
+    return (f"Support forces on the critical surface of {_LABEL.get(m, m)}:\n\n"
+            + _table(["Element", "Crossing (m)", "Force (kN/m)", "Governed by",
+                      "Length beyond surface (m)"], rows))
 
 
 def reliability_table(result: dict) -> str | None:

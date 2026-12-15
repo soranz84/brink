@@ -197,6 +197,47 @@ def _draw_model(ax, model):
                              f"$\\phi$ {mat['friction_angle']:g}°")
         handles.append(h)
     handles += _draw_loads(ax, d, S)
+    if model.supports:
+        kinds = set()
+        for s, raw in zip(model.supports, d.get("supports") or []):
+            (hx, hy), (tx, ty) = s.head, s.tip
+            if s.kind == "geotextile":
+                ax.plot([hx, tx], [hy, ty], color="#2d6a4f", lw=1.6, zorder=6)
+                if s.anchorage in ("face", "both"):
+                    ax.plot([hx], [hy], "|", color="#2d6a4f", ms=8, mew=2, zorder=6)
+                if s.anchorage in ("embedded", "both"):
+                    ax.plot([tx], [ty], "|", color="#2d6a4f", ms=8, mew=2, zorder=6)
+                kinds.add((s.kind, raw.get("application", "passive")))
+                continue
+            ax.plot([hx, tx], [hy, ty], color="#3d405b", lw=1.0, zorder=6)
+            if s.kind == "anchor" and np.isfinite(s.bond_length):
+                f = 1.0 - s.bond_length / s.length       # bonded part, from the tip
+                ax.plot([hx + f * (tx - hx), tx], [hy + f * (ty - hy), ty], color="#3d405b",
+                        lw=3.0, solid_capstyle="butt", zorder=6)
+            ax.plot([hx], [hy], "s", color="#3d405b", ms=3.5, zorder=6)
+            kinds.add((s.kind, raw.get("application", "passive")))
+        for kind, app in sorted(kinds):
+            if kind == "geotextile":
+                handles.append(ax.plot([], [], color="#2d6a4f", lw=1.6,
+                                       label=f"geotextiles ({app}; bar: anchored end)")[0])
+                continue
+            lab = ("soil nails (passive)" if kind == "nail" else
+                   f"anchors ({app}; thick: bonded length)")
+            handles.append(ax.plot([], [], color="#3d405b", lw=1.0 if kind == "nail" else 3.0,
+                                   label=lab)[0])
+    tc = d.get("tension_crack")
+    if tc:
+        if "line" in tc:
+            C = np.asarray(tc["line"], float)
+        else:
+            C = np.column_stack([S[:, 0], S[:, 1] - float(tc["depth"])])
+        w_ = tc["water"]
+        wtxt = (w_ if isinstance(w_, str) else
+                ", ".join(f"{k} {v:g}" if not isinstance(v, list) else f"{k} line"
+                          for k, v in w_.items()))
+        (h,) = ax.plot(C[:, 0], C[:, 1], color="#6d597a", lw=1.2, ls=(0, (5, 2)), zorder=5,
+                       label=f"tension crack zone, bottom (water: {wtxt})")
+        handles.append(h)
     for n in names:
         al = d["materials"][n].get("anisotropic_linear")
         if al:
@@ -282,7 +323,9 @@ def model_figure(model, path, title: str | None = None):
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1,
               fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    # tight bounding box: with a tall model (equal axis scales) the title and
+    # the legend below the axes would otherwise be cut off
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return str(path)
 
@@ -322,6 +365,15 @@ def result_figure(model, result: dict, path, title: str | None = None):
         else:
             seen[key] = _LABEL[m]
         (h,) = ax.plot(xs, ys, color=colour, ls=ls, lw=1.8 if m == gov else 1.2, zorder=7, label=lab)
+        tcr = cs.get("tension_crack")
+        if tcr:
+            # the vertical crack face that ends the surface
+            ax.plot([tcr["x"], tcr["x"]], [tcr["y_bottom"], tcr["y_top"]], color=colour, ls=ls,
+                    lw=1.8 if m == gov else 1.2, zorder=7)
+            if m == gov:
+                handles.append(ax.plot([], [], " ", label=(
+                    f"tension crack {tcr['depth_m']:.2f} m deep at x = {tcr['x']:.2f} m; water "
+                    f"force {tcr['water_force_kN_per_m']:.1f} kN/m"))[0])
         if what == "circle":
             ax.plot(*cs["center"], "+", color=colour, ms=8, zorder=7)
         handles.append(h)
@@ -348,7 +400,7 @@ def result_figure(model, result: dict, path, title: str | None = None):
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2,
               fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     return str(path)
 

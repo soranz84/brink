@@ -255,7 +255,8 @@ class Ground:
     #: ("depth", d): water d deep above the crack bottom; ("line", polyline):
     #: water up to a given level line (a piezometric line); ("intersect",
     #: None): water up to the level the model's water surface reaches at the
-    #: crack bottom (pore pressure there / gamma_w).  Each is clipped to the
+    #: crack bottom (pore pressure there / gamma_w); ("fraction", f): water
+    #: up to f times the crack's depth.  Each is clipped to the
     #: crack.  None: dry.  (2 Dec 2026; Slide model keys depth / piezo /
     #: intersect, read by slimmodel.)
     crack_water_level: tuple | None = None

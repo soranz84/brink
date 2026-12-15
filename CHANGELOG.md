@@ -5,6 +5,24 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### GeoStudio reader (interoperability)
+- `brink.gsz` reads a GeoStudio project (`.gsz`) and turns a SLOPE/W analysis
+  into a brink model (format 0.4) analysed on SLOPE/W's critical slip
+  surface: geometry; Mohr-Coulomb and undrained materials; a piezometric
+  line or r_u (followed through SLOPE/W parent analyses); kh; the method
+  (Ordinary, Bishop, Spencer; Morgenstern-Price as GLE). Anything brink
+  cannot express is refused with every reason listed, never dropped.
+  `gsz.input_check` compares the converted model with SLOPE/W's own slice
+  table (ground level and pore pressure per slice).
+- `verification/run_geostudio.py` compares brink with the GeoStudio 2023.1
+  example files (not redistributed): 24 of 176 SLOPE/W analyses convert; 23
+  agree within 0.2% (21 within 0.09%). The remaining 0.01-0.1% on circles is
+  SLOPE/W's moment arm of the base shear (the perpendicular distance to the
+  chord, shown on the hand-calculation file; brink and Slide use R).
+- Found: on a single planar surface brink's Spencer and GLE report
+  `no_root_in_range` (force equilibrium does not depend on λ there; SLOPE/W
+  2.6127, brink's Janbu corrected 2.6127). Open.
+
 ### Input format 0.4
 - `seismic: {kh: ...}`: pseudo-static horizontal seismic coefficient, a force
   kh·W at each slice's centroid in the direction of sliding, in every method

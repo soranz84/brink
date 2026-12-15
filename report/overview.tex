@@ -478,7 +478,8 @@ batch, so it is current; its causes were reviewed one by one.
 \item A default concave-angle limit for optimised surfaces and the
   admissibility of steep Spencer/GLE roots (GitHub issue \#5).
 \item Verification against solved GeoStudio models supplied by the project
-  owner.
+  owner (brought forward on 15 December 2026; first results in
+  Section~\ref{sec:geostudio}).
 \end{enumerate}
 
 \section{Capabilities added for this campaign}
@@ -1117,6 +1118,78 @@ tiebacks and nails (\texttt{shear\_cap\_flag}, \texttt{comp\_cap\_flag}),
 (\texttt{apply\_support\_to\_interslice}) and the design-standard factors;
 brink does not implement them, and no comparison depends on them.
 
+\section{GeoStudio verification (separate table)}\label{sec:geostudio}
+
+\emph{15 December 2026; roadmap step 6, brought forward by the project
+owner.}  The project owner supplied the 52 solved SLOPE/W example files of
+GeoStudio 2023.1 (Seequent; 176 SLOPE/W analyses).  A reader
+(\texttt{brink/gsz.py}, interoperability only) turns a SLOPE/W analysis into a
+model in brink's own input format and refuses, with every reason listed, an
+analysis that uses anything the format cannot express (Table~\ref{tab:geostudio-skip}).
+brink then analyses SLOPE/W's \emph{critical slip surface} with the same
+method, so the comparison tests the factor of safety and not the search.
+Before each comparison the converted model is checked against SLOPE/W's own
+slice table on that surface: the ground level above every slice and the pore
+pressure at the middle of every slice base agree to round-off
+($10^{-13}$\,kPa and m) in all 24 compared analyses; no slice has suction
+strength.
+
+\paragraph{Result.}  23 of the 24 analyses agree within 0.2\% (largest
+0.17\%, undrained strength), 21 of them within 0.09\%
+(Table~\ref{tab:geostudio}): Ordinary, Bishop, Spencer and
+Morgenstern--Price; circles, block surfaces and optimised surfaces;
+piezometric lines, $r_u$ and undrained strength.  $|\lambda|$ agrees within
+0.01 except on the two purely frictional surfaces (0.63 against 0.50 and 0.51
+against 0.50), where both equilibrium curves are nearly flat in $\lambda$ and
+$F$ still agrees within 0.1\%.
+
+\paragraph{What the files show about SLOPE/W.}
+\begin{itemize}[leftmargin=1.2em]
+\item \emph{Interslice function.}  From SLOPE/W's stored interslice forces,
+  $f = X/(\lambda E)$ is the half-sine $\sin(\pi (x-x_l)/(x_r-x_l))$ to
+  $2\times10^{-15}$ in all 8 Morgenstern--Price analyses and exactly 1 in all
+  Spencer analyses: SLOPE/W's default Morgenstern--Price is brink's GLE.
+\item \emph{Moment arm of the base shear.}  On the hand-calculation file
+  (\emph{Verification -- Hand Calculations}, one circle) SLOPE/W's stored
+  resisting moment is reproduced to all digits (19536.0148 Ordinary,
+  20850.2275 Bishop) when each slice's base shear acts at the perpendicular
+  distance from the centre to the base chord.  Its driving moment
+  (16694.0985) is reproduced with the weight on the slice centreline.  brink
+  takes the shear arm as $R$, as Slide does (verified on Slide's \#065 and
+  \#069 to five digits).  The two differ by $O((b/R)^2)$; this explains the
+  $+0.04\%$ on that file even with SLOPE/W's own slice edges and most likely
+  the other differences of the same size (not yet shown for Spencer and GLE).
+\item \emph{A circle ended at its exit point.}  In \emph{Tension cracks},
+  analysis~1, the critical circle passes through the toe point, runs up to
+  0.6\,m below the toe ground and comes up again 8.4\,m further on; SLOPE/W's
+  sliding mass ends at the toe point.  brink analyses the whole circle
+  (1.814 against 1.253).  The comparison takes SLOPE/W's slice bases as a
+  polyline whenever its mass ends elsewhere than the circle meets the
+  ground; on them brink gives 1.2533 against 1.2535.
+\item \emph{Slice order.}  For a mass sliding to the left, SLOPE/W lists the
+  slices from right to left.
+\end{itemize}
+
+\paragraph{Found in brink: a planar surface.}  On a single plane
+(\emph{Limit Equilibrium Formulation}, analysis~2) every slice base has the
+same inclination, so horizontal force equilibrium does not depend on
+$\lambda$: SLOPE/W's force curve is flat at 2.6127; brink's Janbu corrected
+gives 2.6127 too.  brink's Spencer and GLE solve $\lambda$ for each trial $F$
+and report \texttt{no\_root\_in\_range}: with the force equation independent
+of $\lambda$ no such $\lambda$ exists.  No factor of safety is reported, so
+nothing wrong is shown, but a planar surface is a common case: the solver
+needs a branch for it (open; after the speed-up batch, which must not see a
+changed solver).
+
+\input{tables/geostudio.tex}
+\input{tables/geostudio_skips.tex}
+
+Most of the 152 analyses not compared need features the input format lacks
+(roadmap step~4: surcharges, tension cracks, reinforcement, point loads),
+SEEP/W pore pressures (step~3) or strength models brink does not have
+(strength rising with overburden or depth, Hoek--Brown, shear--normal
+functions, suction strength).  15 analyses store no solved slip surface.
+
 \section{Solved Slide files used as references}
 
 Where the documentation is silent, the project owner solved models in Slide2
@@ -1251,5 +1324,10 @@ redistributed with brink.  They were read at run time from a user-supplied
 directory; only the numerical inputs they contain were used, and every analysis
 was performed by brink's own code.  The manual's published factors of
 safety are cited, not copied.
+
+The GeoStudio \texttt{.gsz} example files (Seequent, GeoStudio 2023.1) are
+likewise not redistributed; they were read at run time from a directory the
+project owner supplied; only SLOPE/W's computed results are cited, by file
+and analysis name (Section~\ref{sec:geostudio}).
 
 \end{document}

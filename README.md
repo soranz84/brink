@@ -65,7 +65,7 @@ python -m pytest tests/ -q
 python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
 ```
 
-### Command line (input format 0.4)
+### Command line (input format 0.5)
 
 brink's native input is a YAML file validated against a JSON Schema
 (`brink/schema/model.schema.json`; print it with `brink schema`). Every
@@ -116,7 +116,14 @@ on non-circular surfaces, distributed surface loads (`loads`) and the Hu of
 the water table (`water.hu`, a number or `auto`). Format 0.4 adds
 pseudo-static seismic loading (`seismic: {kh: ...}`, horizontal) and names
 the Hu option `parallel_seepage` (cos² of the water table's inclination;
-`auto` is still read). Point loads, other reinforcement, tension cracks,
+`auto` is still read). Format 0.5 adds pore pressures from a steady
+finite-element seepage analysis (`water.seepage`, with a `hydraulic`
+conductivity per material; boundary conditions named by where they act:
+fixed total head, seepage face, infiltration). It needs
+[rift](https://github.com/soranz84/rift) (`pip install
+git+https://github.com/soranz84/rift`), which solves it on a terrain-following
+mesh; every result states how much the pore pressure changes on a mesh of
+half the element size. Point loads, other reinforcement, tension cracks,
 vertical seismic coefficients and the other features of the engine are not
 in the format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
@@ -125,7 +132,8 @@ Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 block search, weak band, Auto Hu, two loads),
 `verification/models/vp004.yaml` (Problem #4: three materials, kh = 0.15),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
-(soil nails and reliability).
+(soil nails and reliability), `brink/examples/seepage_slope.yaml` (steady
+seepage, format 0.5; an illustrative model, not a benchmark).
 
 ### MCP server
 
@@ -179,6 +187,7 @@ every intermediate sum is not guaranteed on every platform.
 | External point / distributed surface loads | implemented | `loads.py`; covered only through #47/#48 |
 | Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3%, #27 +0.3% |
 | Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #13 pass; #12 open (see progress-2026-11-29e) |
+| Finite-element seepage, steady (rift), from Slide's decks or brink's own input (format 0.5) | implemented; solver verified on Slide's meshes, own-format meshes checked | Groundwater manual: 14 of 18 comparable files on Slide's meshes; #002/#007 in format 0.5, mean head difference 6e-4 / 2.4e-3 of the range |
 | Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2% |
 | Non-circular surfaces: Spencer/GLE (any moment point), block search, path search, Monte-Carlo optimisation | implemented, verified on Slide's solved models | #7, #9, #18, #19, #46, #63 pass; Bishop only with a model axis |
 | Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |

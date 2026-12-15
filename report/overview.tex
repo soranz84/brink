@@ -38,6 +38,11 @@ used only where all slice bases are parallel); it also gives Spencer and GLE
 on the planar surfaces of the Slide problems \#048 and \#053, which had
 none.
 
+\emph{Input format 0.5: seepage (15 December 2026).}  Pore pressures from a
+steady finite-element seepage analysis in brink's own input
+(\texttt{water.seepage}, solved by rift on a terrain-following mesh with a
+mesh check in every result; Section~\ref{sec:groundwater}).
+
 \emph{Input format 0.3 (12 December 2026, issue \#8).}  The non-circular
 searches, weak layers and the Anisotropic Linear strength, until then
 reachable only through the verification batch on Slide's model files, are
@@ -266,8 +271,10 @@ Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, 7 Dec;
 Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady state) &
   14 of 18 comparable files pass (2 match Slide to $10^{-4}$, 12 within 1\%);
   3 differ by 1--2\%, 1 not converged; 7 not comparable (undocumented
-  ``Simple'' function), 11 transient not run.  Not yet linked to brink.
-  Section~\ref{sec:groundwater}. \\
+  ``Simple'' function), 11 transient not run.  Used by brink for Slide's
+  seepage files and, since 15 December, for its own input format 0.5
+  (\#002 and \#007 re-encoded: mean head difference $6\times10^{-4}$ and
+  $2.4\times10^{-3}$ of the range).  Section~\ref{sec:groundwater}. \\
 GeoStudio SLOPE/W examples (52 files, 176 analyses; 15 Dec) & brink
   (\texttt{brink.gsz} reader, \texttt{brink.lem}) &
   24 analyses convertible; all 24 agree with SLOPE/W within 0.2\% on
@@ -505,8 +512,8 @@ batch, so it is current; its causes were reviewed one by one.
 \item Speed (done 15 December 2026, above: the pole idea did not work; the
   branch bisection stops early instead, 27\% less wall time, identical
   results).
-\item Finite-element seepage in brink's own input format (so far only through
-  Slide files).
+\item Finite-element seepage in brink's own input format (done 15 December
+  2026, format 0.5; Section~\ref{sec:groundwater}).
 \item The input format brought up to the engine: point and line loads,
   tension cracks, anchors and geotextiles first; then piles, vertical
   seismic loading, rapid drawdown, non-linear strength, Sarma and
@@ -821,10 +828,71 @@ unsaturated models come from where the conductivity is evaluated in an element
 (Slide's rule is not documented; rift uses the pressure head at each Gauss
 point; question 41).  rift's iteration does not converge on \#009\_2.  Seven
 files use Slide's ``Simple'' conductivity function, whose curve is not
-documented (question 40), and the 11 transient files are not run.  The link to
-brink (pore pressures from a seepage solution for the 16 slope-stability files
-that use them) is not yet built.
+documented (question 40), and the 11 transient files are not run.  brink takes
+the pore pressures of the slope-stability files that use a seepage solution
+from rift's solution of their decks (\texttt{brink.fepore.from\_slim}).
 \input{tables/groundwater.tex}
+
+\subsection*{Seepage in brink's own input format (15 December 2026)}
+
+\emph{Roadmap step 3.}  Format 0.5 adds \texttt{water.seepage}: each
+material gets a hydraulic conductivity (\texttt{hydraulic}: constant, van
+Genuchten, Gardner or a table); boundary conditions are named by where
+they act (the left or right side, a stretch of the ground or of the base,
+optionally limited by $x$ or $y$): a fixed total head, a seepage face or an
+infiltration; every other boundary is no-flow.  rift solves the steady
+problem (\texttt{rift.terrain\_seepage}, new): the mesh is the
+terrain-following quadrilateral mesh of rift's strength-reduction analysis,
+from \texttt{base\_y} to the ground in columns; each element takes the
+material at its centre (decided by the project owner, 15 December 2026).  A
+material boundary inside the model is therefore a staircase; brink solves the
+problem a second time on a mesh of half the element size and reports the
+largest change of pore pressure as a warning with every result.  Pore
+pressure $u=\gamma_w(h-y)$ where positive, 0 above (no suction strength); a
+water table derived from the solution (the level of zero pressure in each
+mesh column or the ponded level) sets the saturated unit weight and the
+ponded water.  The model figure (\texttt{brink plot}) shows the boundary
+conditions where they act, the derived water table and pore-pressure
+contours (Figure~\ref{fig:seepage-example}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/seepage_slope_model.png}
+\caption{\texttt{brink plot brink/examples/seepage\_slope.yaml}: an
+illustrative fill slope (not a benchmark) with a reservoir head of 18\,m on
+the left side and a seepage face on the slope and the ground in front of it;
+water table and pore pressures (kPa) from the seepage solution on the
+example's mesh of 60 by 20 elements.}
+\label{fig:seepage-example}
+\end{figure}
+
+\emph{Checks.}  (1) With equal heads on both sides there is no flow: the
+pore pressures, the water table and all factors of safety equal those of a
+horizontal water table to round-off ($10^{-9}$; \texttt{tests/test\_seepage\_native.py},
+with the validation messages).  (2) rift's new mesh builder reproduces a
+linear head field to $10^{-10}$ and the mass balance of an infiltration to
+$10^{-8}$ (rift's \texttt{tests/test\_terrain\_seepage.py}).  (3) Problems
+\#002 and \#007 of the Groundwater Verification Manual re-encoded in this
+format and solved on three meshes, the total head compared with Slide's at
+Slide's nodes (\texttt{verification/seepage\_native.py}):
+
+\input{tables/seepage_native.tex}
+
+\#002 is an 8\,m by 4\,m section whose flow passes around an impervious
+half-cylinder of radius 1\,m in the base; brink's base is flat, so the
+half-cylinder is a region of conductivity $10^{-9}$ times the soil's.  The
+mean difference falls with the mesh to $6\times10^{-4}$ of the head range.
+The largest differences (1.3\% and 0.9\%) are at the two top corners: Slide
+fixes the side heads up to its node below the corner (at 3.71 and 3.75\,m),
+brink's finer mesh up to just below 4\,m; 0.1\% of the nodes differ by more
+than 1\%.  \#007 (unsaturated tables, a low-conductivity lens, a seepage face
+and infiltration) converges with the mesh: mean $2.4\times10^{-3}$; the
+largest difference, 4.3\%, is where the upper edge of the lens meets the
+slope face (1.0, 0.7); 1.2\% of the nodes differ by more than 1\%.
+Unlike rift on Slide's own mesh, this comparison includes the difference
+of the meshes: it shows the input format and the mesh builder, not the
+solver, which the table above verifies.  Not yet checked: a slope-stability
+result with seepage against a published value.
 
 \section{Hand calculations of the manual (\#110, \#111)}\label{sec:hand}
 

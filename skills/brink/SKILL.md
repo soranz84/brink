@@ -116,10 +116,10 @@ their code or standard, not brink's. Do not describe a feature as verified
 unless the user's question is about a case listed as verified in the
 repository's `report/overview.pdf`.
 
-## Input format 0.4 (SI units: m, kPa, kN/m3, degrees; y up)
+## Input format 0.5 (SI units: m, kPa, kN/m3, degrees; y up)
 
 ```yaml
-brink: "0.4"
+brink: "0.5"
 title: Cut slope, section A
 units: SI
 geometry:
@@ -133,7 +133,7 @@ regions:                       # polygons; the first region containing a point w
     polygon: [[0, 10], [10, 10], [30, 20], [50, 20], [50, 12], [0, 6]]
   - material: clay
     polygon: [[0, 6], [50, 12], [50, 0], [0, 0]]
-water:                         # optional; exactly one of water_table or ru
+water:                         # optional; exactly one of water_table, ru or seepage
   water_table: [[0, 8], [50, 14]]
 analysis:
   methods: [bishop, spencer, gle]   # also: ordinary, janbu_corrected
@@ -293,11 +293,59 @@ from (e.g. a design code's formula); report it with the result
 (`settings.seismic_kh`). A vertical coefficient is not available: say so if
 the user needs one.
 
-## Not available in format 0.4
+## Finite-element seepage (format 0.5)
+
+Pore pressures from a steady seepage calculation instead of a drawn water
+table: give every material its hydraulic conductivity and say where water
+enters and leaves. Needs the rift package (`pip install
+git+https://github.com/soranz84/rift`); without it brink refuses the model and
+says so.
+
+```yaml
+brink: "0.5"
+materials:
+  fill: {unit_weight: 19, unit_weight_saturated: 20, cohesion: 5, friction_angle: 30,
+         hydraulic: {ks: 1.0e-6}}                  # m/s, saturated
+  found: {unit_weight: 20, cohesion: 10, friction_angle: 28,
+          hydraulic: {ks: 1.0e-7, model: van_genuchten, alpha: 0.5, n: 1.6}}
+water:
+  seepage:
+    boundaries:
+      - {where: left, total_head: 18}                       # reservoir level against the left side
+      - {where: ground, x: [0, 15], total_head: 18}         # the submerged part of the ground
+      - {where: ground, x: [20, 60], seepage_face: true}    # water may leave here
+      # - {where: ground, x: [30, 60], infiltration: 1.0e-8}  # rain, m/s, into the ground
+      # - {where: right, y: [0, 4], total_head: 4}          # part of a side: y range
+    mesh: {columns: 80, rows: 20}                            # default
+```
+
+- `where` is `left`, `right` (the sides), `ground` or `base`; narrow it with
+  `x` (ground, base) or `y` (sides). Exactly one of `total_head`,
+  `seepage_face` or `infiltration` per entry. Every boundary not named is
+  no-flow. At least one fixed head or seepage face is needed.
+- Conductivity models: `constant` (default), `van_genuchten` (`alpha` 1/m,
+  `n` > 1, optional `m`), `gardner` (`a`, `n`), `table` (`table: [[pressure
+  head <= 0, k], ...]`). Only the ratios of conductivities matter for the pore
+  pressures, but infiltration must be in the same units as `ks`.
+- Ask the user for the conductivities and the boundary heads; never invent
+  them. A reservoir level is a `total_head` on the side and on the submerged
+  ground; a downstream face that may seep is a `seepage_face`.
+- The mesh follows the ground in columns from `base_y`; each element takes
+  the material at its centre, so a material boundary inside the model is a
+  staircase. brink solves the same problem again on a mesh of half the
+  element size and states in a warning how much the pore pressure changes:
+  pass that warning on and refine `mesh` if the change matters. Suction is
+  not used for strength (u = 0 above the water). A water table derived
+  from the solution sets the saturated unit weight and ponded water.
+- Verified so far against two problems of the Slide2 Groundwater
+  Verification Manual (#002 and #007) re-encoded in this format, not against
+  a slope-stability benchmark with seepage: say so when reporting.
+
+## Not available in format 0.5
 
 Point (line) loads, reinforcement other than soil nails (anchors, geotextiles,
 piles), tension cracks, vertical seismic coefficients, rapid drawdown, non-linear strength,
-finite-element seepage, Sarma's method, reliability on non-circular surfaces.
+transient seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate
 it silently (e.g. replacing a load by extra soil weight) unless the user agrees

@@ -76,8 +76,8 @@ def build_server():
 
     @srv.tool(annotations=ro)
     def brink_schema() -> dict:
-        """The JSON Schema of brink's input format (version 0.2): every key,
-        its unit, allowed values and default."""
+        """The JSON Schema of brink's input format (versions 0.1 to 0.5):
+        every key, its unit, allowed values and default."""
         return api.schema()
 
     @srv.tool(annotations=ro)
@@ -199,6 +199,13 @@ def build_server():
     def example_noncircular() -> str:
         """ACADS 1(a) with a non-circular path search (format 0.3)."""
         return resources.files("brink").joinpath("examples/acads_1a_noncircular.yaml").read_text(
+            encoding="utf-8")
+
+    @srv.resource("brink://examples/seepage_slope", mime_type="application/yaml")
+    def example_seepage() -> str:
+        """A slope with pore pressures from steady finite-element seepage
+        (format 0.5; illustrative, needs rift)."""
+        return resources.files("brink").joinpath("examples/seepage_slope.yaml").read_text(
             encoding="utf-8")
 
     return srv

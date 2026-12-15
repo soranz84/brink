@@ -69,6 +69,99 @@ class FEPoreField:
         return np.where(np.isfinite(s) & (s > 0.0), s, 0.0)
 
 
+def _conductivity(name: str, h: dict):
+    from rift.seepage import Conductivity
+    model = h.get("model", "constant")
+    kw = dict(ks=float(h["ks"]), kratio=float(h.get("kratio", 1.0)),
+              angle=float(h.get("angle", 0.0)), model=model)
+    if model == "van_genuchten":
+        kw.update(a=float(h["alpha"]), n=float(h["n"]),
+                  m=float(h["m"]) if "m" in h else None)
+    elif model == "gardner":
+        kw.update(a=float(h["a"]), n=float(h["n"]))
+    elif model == "table":
+        # linear in k between the points, as rift's verified run of Slide's
+        # tables (rift.slide_io.solve_deck, interp="linear")
+        kw.update(table=[(float(p), float(k)) for p, k in h["table"]], table_interp="linear")
+    return Conductivity(**kw)
+
+
+def _solve_terrain(d: dict, ground, columns: int, rows: int):
+    from rift.terrain_seepage import solve_terrain
+    names = list(d["materials"])
+    conds = [_conductivity(k, d["materials"][k]["hydraulic"]) for k in names]
+    reg_mat = np.array([names.index(r.material.name) for r in ground.regions])
+
+    def material_at(x, y):
+        idx = ground.material_at(np.asarray(x, float), np.asarray(y, float))
+        return np.where(idx >= 0, reg_mat[np.clip(idx, 0, None)], -1)
+
+    sp = d["water"]["seepage"]
+    res, tm, mesh = solve_terrain(d["geometry"]["ground_surface"], float(d["geometry"]["base_y"]),
+                                  material_at, conds, sp["boundaries"], nx=columns, ny=rows)
+    if not res.converged:
+        raise SeepageUnavailable(f"the seepage solution did not converge: {res.message}")
+    return res, tm, mesh
+
+
+def _water_table(tm, head) -> np.ndarray:
+    """A water table from the solution, per mesh column: the ponded level
+    where the head at the ground exceeds the ground, otherwise the highest
+    level where the pressure head changes sign (linear between nodes), or
+    base_y where the column is unsaturated throughout.  Used only for the
+    saturated unit weight and for ponded water; pore pressures come from
+    the solution itself."""
+    nx, ny = tm.nx, tm.ny
+    out = []
+    for i in range(nx + 1):
+        col = [j * (nx + 1) + i for j in range(ny + 1)]
+        y = tm.nodes[col, 1]
+        psi = head[col] - y
+        if psi[-1] >= 0.0:
+            out.append((tm.nodes[col[-1], 0], float(head[col[-1]])))
+            continue
+        lvl = float(y[0])
+        for j in range(ny - 1, -1, -1):
+            if psi[j] >= 0.0:
+                t = psi[j] / (psi[j] - psi[j + 1])
+                lvl = float(y[j] + t * (y[j + 1] - y[j]))
+                break
+        out.append((tm.nodes[col[0], 0], lvl))
+    return np.array(out)
+
+
+def from_model(d: dict, ground) -> tuple["FEPoreField", np.ndarray]:
+    """Pore pressures of a native model with ``water.seepage`` (format 0.5):
+    a steady seepage solution by rift on a terrain-following mesh
+    (``rift.terrain_seepage``), and a water table derived from it
+    (:func:`_water_table`).  The same problem is solved on a mesh of half
+    the element size; ``info['refinement']`` gives the largest change of the
+    pore pressure at the coarse mesh's element centres (kPa).  Raises
+    :class:`SeepageUnavailable` without rift or without convergence."""
+    try:
+        import rift.terrain_seepage  # noqa: F401
+    except ImportError as e:
+        raise SeepageUnavailable("water.seepage needs the rift package: pip install "
+                                 "git+https://github.com/soranz84/rift") from e
+    gw = float(d["water"].get("unit_weight_water", 9.81))
+    mesh_d = d["water"]["seepage"].get("mesh") or {}
+    nx, ny = int(mesh_d.get("columns", 80)), int(mesh_d.get("rows", 20))
+    res, tm, mesh = _solve_terrain(d, ground, nx, ny)
+    tris = np.array([t for c in tm.elements for t in ([c[0], c[1], c[2]], [c[0], c[2], c[3]])])
+    field = FEPoreField(tm.nodes.copy(), tris, res.head.copy(), gw,
+                        info={"mesh": [nx, ny], "iterations": res.iterations,
+                              "message": res.message})
+    res2, tm2, _ = _solve_terrain(d, ground, 2 * nx, 2 * ny)
+    tris2 = np.array([t for c in tm2.elements for t in ([c[0], c[1], c[2]], [c[0], c[2], c[3]])])
+    fine = FEPoreField(tm2.nodes.copy(), tris2, res2.head.copy(), gw)
+    cx, cy = tm.centroids[:, 0], tm.centroids[:, 1]
+    du = np.abs(fine.pore_pressure(cx, cy) - field.pore_pressure(cx, cy))
+    field.info["refinement"] = {"mesh": [2 * nx, 2 * ny], "max_pore_pressure_change_kpa":
+                                float(du.max()), "max_pore_pressure_kpa":
+                                float(field.pore_pressure(cx, cy).max())}
+    return field, _water_table(tm, res.head)
+
+
 def _triangles(mesh) -> np.ndarray:
     tris = []
     for conn, et in zip(mesh.connect, mesh.etype):

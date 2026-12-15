@@ -1,5 +1,5 @@
 """brink's native input: a YAML (or JSON) model validated against
-``brink/schema/model.schema.json`` (format versions 0.1 to 0.4).
+``brink/schema/model.schema.json`` (format versions 0.1 to 0.5).
 
 Validation has two stages, and both report every problem found, not only the
 first, as :class:`Issue` records (where, what, how to fix) so that an agent
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.4"
+FORMAT_VERSION = "0.5"
 
 #: surface types of each kind
 CIRCULAR = ("circle", "grid_search")
@@ -294,6 +294,67 @@ def _semantic_issues(d: dict) -> list[Issue]:
 _NPTS = {"window": (4, 4), "line": (2, 2), "point": (1, 1), "polyline": (2, 10_000)}
 
 
+def _seepage_issues(d: dict) -> list[Issue]:
+    """Checks of 'water.seepage' and the materials' 'hydraulic' (format 0.5)."""
+    issues: list[Issue] = []
+    sp = (d.get("water") or {}).get("seepage")
+    hyd = [k for k, m in d["materials"].items() if "hydraulic" in m]
+    if sp is None:
+        if hyd:
+            issues.append(Issue(f"materials/{hyd[0]}/hydraulic",
+                                "'hydraulic' is used only with water.seepage",
+                                "remove it or give water.seepage"))
+        return issues
+    if d["brink"] != "0.5":
+        issues.append(Issue("brink", "water.seepage needs input format 0.5", "set brink: \"0.5\""))
+    for r_ in d["regions"]:
+        m = d["materials"].get(r_["material"], {})
+        if r_["material"] in d["materials"] and "hydraulic" not in m:
+            issues.append(Issue(f"materials/{r_['material']}",
+                                "the material of a region has no 'hydraulic' conductivity, "
+                                "which water.seepage needs",
+                                "give hydraulic: {ks: <m/s>} (and the unsaturated model if any)"))
+    for k in hyd:
+        h = d["materials"][k]["hydraulic"]
+        need = {"van_genuchten": ("alpha", "n"), "gardner": ("a", "n"),
+                "table": ("table",)}.get(h.get("model"), ())
+        miss = [p for p in need if p not in h]
+        if miss:
+            issues.append(Issue(f"materials/{k}/hydraulic",
+                                f"model '{h['model']}' needs {', '.join(miss)}",
+                                f"give {', '.join(miss)}"))
+        if "table" in h and h.get("model") == "table" and any(
+                p > 0 or k <= 0 for p, k in h["table"]):
+            issues.append(Issue(f"materials/{k}/hydraulic/table",
+                                "table points need pressure head <= 0 and k > 0",
+                                "give [[psi <= 0, k > 0], ...]"))
+        if h.get("model") == "van_genuchten" and "n" in h and h["n"] <= 1:
+            issues.append(Issue(f"materials/{k}/hydraulic/n", "van Genuchten n must exceed 1",
+                                "give n > 1 (typically 1.1 to 3)"))
+    bs = sp["boundaries"]
+    for i, b in enumerate(bs):
+        p = f"water/seepage/boundaries/{i}"
+        if "x" in b and b["where"] in ("left", "right"):
+            issues.append(Issue(p + "/x", "'x' selects nodes on the ground or the base",
+                                "use 'y' to select part of a side"))
+        if "y" in b and b["where"] in ("ground", "base"):
+            issues.append(Issue(p + "/y", "'y' selects nodes on the left or right side",
+                                "use 'x' to select part of the ground or the base"))
+        for key in ("x", "y"):
+            if key in b and b[key][0] > b[key][1]:
+                issues.append(Issue(f"{p}/{key}", "range not in increasing order",
+                                    "give [from, to] with from <= to"))
+        if "infiltration" in b and b["where"] != "ground":
+            issues.append(Issue(p, "infiltration acts on the ground surface only",
+                                "set where: ground"))
+    if not any("total_head" in b or b.get("seepage_face") for b in bs):
+        issues.append(Issue("water/seepage/boundaries",
+                            "no fixed total head and no seepage face: the heads are not "
+                            "determined",
+                            "give at least one boundary with total_head or seepage_face"))
+    return issues
+
+
 def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     """Checks of the format-0.3 inputs: non-circular surfaces, weak layers,
     Anisotropic Linear materials and the moment axis."""
@@ -315,7 +376,7 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     w = d.get("water") or {}
     if "hu" in w and w["hu"] != 1:
         used.append("'water.hu'")
-    if used and d["brink"] not in ("0.3", "0.4"):
+    if used and d["brink"] not in ("0.3", "0.4", "0.5"):
         issues.append(Issue("brink", f"{', '.join(used)} needs input format 0.3 or later",
                             f"set brink: \"{FORMAT_VERSION}\""))
     used4 = []
@@ -323,9 +384,10 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
         used4.append("'seismic'")
     if w.get("hu") == "parallel_seepage":
         used4.append("water.hu: parallel_seepage")
-    if used4 and d["brink"] != "0.4":
-        issues.append(Issue("brink", f"{', '.join(used4)} needs input format 0.4",
-                            "set brink: \"0.4\""))
+    if used4 and d["brink"] not in ("0.4", "0.5"):
+        issues.append(Issue("brink", f"{', '.join(used4)} needs input format 0.4 or later",
+                            f"set brink: \"{FORMAT_VERSION}\""))
+    issues += _seepage_issues(d)
     if nc:
         for m in ("bishop", "ordinary"):
             if m in a["methods"] and "axis" not in a:
@@ -493,6 +555,18 @@ def build_ground(d: dict):
         kw["pwp_ratio"] = float(w["ru"])
     if w:
         kw["gamma_w"] = float(w["unit_weight_water"])
+    if "seepage" in w:
+        # (format 0.5) pore pressures from a seepage solution on the regions
+        # built above; the water table derived from it sets the saturated
+        # unit weight and ponded water (brink.fepore.from_model)
+        from .fepore import from_model
+        dry = Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
+                     base_y=float(d["geometry"]["base_y"]))
+        field, wt = from_model(d, dry)
+        for r in regions:
+            r.water_surface = "grid"
+        kw["pore_grid"] = field
+        kw["phreatic"] = wt
     if wls:
         kw["weak_layers"] = wls
     if d.get("loads"):
@@ -543,8 +617,30 @@ def load(source) -> Model:
     issues = _semantic_issues(data)
     if issues:
         raise ModelError(issues)
-    ground = build_ground(data)
+    from .fepore import SeepageUnavailable
+    try:
+        ground = build_ground(data)
+    except SeepageUnavailable as e:
+        raise ModelError([Issue("water/seepage", str(e),
+                                "install rift, or check the boundary conditions and "
+                                "conductivities (a fixed head or a seepage face is needed)")])
+    except ValueError as e:
+        if "seepage" not in (data.get("water") or {}):
+            raise
+        raise ModelError([Issue("water/seepage", f"the seepage model cannot be built: {e}",
+                                "check that the regions cover the model and the boundaries "
+                                "name existing parts")])
     warns = []
+    if "seepage" in (data.get("water") or {}):
+        ref = ground.pore_grid.info.get("refinement", {})
+        warns.append(
+            f"pore pressures from a finite-element seepage solution (rift; mesh "
+            f"{ground.pore_grid.info['mesh'][0]} x {ground.pore_grid.info['mesh'][1]}, "
+            f"elements take the material at their centre). Mesh check: on a mesh of half "
+            f"the element size the pore pressure changes by up to "
+            f"{ref.get('max_pore_pressure_change_kpa', float('nan')):.3g} kPa (largest pore "
+            f"pressure {ref.get('max_pore_pressure_kpa', float('nan')):.3g} kPa); refine "
+            f"water.seepage.mesh if that matters")
     if (data.get("water") or {}).get("hu") == "auto" and data["brink"] == "0.4":
         warns.append("water.hu: 'auto' is the format-0.3 name of 'parallel_seepage' "
                      "(Hu = cos^2 of the water table's inclination); read as such")

@@ -30,6 +30,74 @@ def _plt():
     return plt
 
 
+def _boundary_part(S, base_y, b):
+    """[x, y] points of the part of the model boundary a seepage boundary
+    condition ``b`` names (format 0.5)."""
+    x0, x1 = float(S[0, 0]), float(S[-1, 0])
+    if b["where"] in ("left", "right"):
+        x = x0 if b["where"] == "left" else x1
+        top = float(S[0, 1] if b["where"] == "left" else S[-1, 1])
+        lo, hi = b.get("y", (base_y, top))
+        return np.array([[x, max(lo, base_y)], [x, min(hi, top)]])
+    lo, hi = b.get("x", (x0, x1))
+    xs = np.linspace(max(lo, x0), min(hi, x1), 200)
+    if b["where"] == "base":
+        return np.column_stack([xs, np.full(xs.shape, base_y)])
+    xs = np.unique(np.concatenate([xs, S[(S[:, 0] > xs[0]) & (S[:, 0] < xs[-1]), 0]]))
+    return np.column_stack([xs, np.interp(xs, S[:, 0], S[:, 1])])
+
+
+def _draw_seepage(ax, model, S):
+    """Seepage model (format 0.5): the boundary conditions where they act,
+    the water table derived from the solution and pore-pressure contours,
+    and each material's conductivity in the legend."""
+    from matplotlib.patches import Patch
+    d = model.data
+    base_y = float(d["geometry"]["base_y"])
+    handles = []
+    style = {"total_head": dict(color="#08519c", lw=4.0, alpha=0.8),
+             "seepage_face": dict(color="#41b6c4", lw=4.0, ls=(0, (2, 1.2))),
+             "infiltration": dict(color="#31a354", lw=4.0, ls=(0, (4, 1.5)))}
+    seen = set()
+    for b in d["water"]["seepage"]["boundaries"]:
+        P = _boundary_part(S, base_y, b)
+        kind = next(k for k in style if k in b)
+        ax.plot(P[:, 0], P[:, 1], zorder=6, solid_capstyle="butt", **style[kind])
+        if kind == "total_head":
+            m = P[len(P) // 2]
+            ax.annotate(f"h = {b['total_head']:g} m", m, xytext=(4, 4), textcoords="offset points",
+                        fontsize=7, color=style[kind]["color"], zorder=8)
+        if kind not in seen:
+            seen.add(kind)
+            lab = {"total_head": "fixed total head", "seepage_face": "seepage face",
+                   "infiltration": "infiltration"}[kind]
+            handles.append(ax.plot([], [], **style[kind], label=lab)[0])
+    g = model.ground
+    if g.pore_grid is not None:
+        f = g.pore_grid
+        tri = f._tri
+        u = f.pore_pressure(f.xy[:, 0], f.xy[:, 1])
+        if np.max(u) > 0:
+            levels = np.linspace(0, np.max(u), 9)[1:-1]
+            cs = ax.tricontour(tri, u, levels=levels, colors="#1d70b8", linewidths=0.6,
+                               alpha=0.7, zorder=3)
+            ax.clabel(cs, fmt="%.0f", fontsize=6)
+            handles.append(ax.plot([], [], color="#1d70b8", lw=0.6, alpha=0.7,
+                                   label="pore pressure from the seepage solution (kPa)")[0])
+        if g.phreatic is not None:
+            W = np.asarray(g.phreatic, float)
+            (h,) = ax.plot(W[:, 0], W[:, 1], color="#1d70b8", lw=1.3, ls="--", zorder=5,
+                           label="water table from the seepage solution")
+            handles.append(h)
+    for n, m in d["materials"].items():
+        hy = m.get("hydraulic")
+        if hy:
+            extra = "" if hy.get("model", "constant") == "constant" else f", {hy['model']}"
+            handles.append(Patch(facecolor="none", edgecolor="none",
+                                 label=f"{n}: $k_s$ {hy['ks']:.3g} m/s{extra}"))
+    return handles
+
+
 def _draw_model(ax, model):
     from matplotlib.patches import Patch, Polygon
     d = model.data
@@ -58,6 +126,8 @@ def _draw_model(ax, model):
                         lw=0)
     if "ru" in w:
         handles.append(Patch(facecolor="none", edgecolor="none", label=f"pore pressure: $r_u$ = {w['ru']:g}"))
+    if "seepage" in w:
+        handles += _draw_seepage(ax, model, S)
     for i, wl in enumerate(d.get("weak_layers") or []):
         W = np.asarray(wl["polyline"], float)
         mat = d["materials"][wl["material"]]

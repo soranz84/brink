@@ -5,6 +5,27 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.5: finite-element seepage
+- `water.seepage`: pore pressures from a steady saturated-unsaturated
+  seepage analysis, solved by rift (`rift.terrain_seepage`, on rift's
+  terrain-following quadrilateral mesh; each element takes the material at
+  its centre). Each material gets `hydraulic` (ks, kratio, angle; constant,
+  van Genuchten, Gardner or a table). Boundaries are named by where they act
+  (`left`, `right`, `ground`, `base`, narrowed by `x` or `y`): `total_head`,
+  `seepage_face` or `infiltration`; all others are no-flow. u = gamma_w (h -
+  y) where positive (no suction strength). A water table derived from the
+  solution sets the saturated unit weight and ponded water.
+- Every result with seepage carries a mesh check: the problem is solved again
+  on a mesh of half the element size and the largest change of pore pressure
+  is reported as a warning.
+- Without rift, or without convergence, the model is refused with a message.
+- Checks: no flow (equal side heads) gives exactly the factors of safety of a
+  horizontal water table; Groundwater manual #002 and #007 re-encoded in this
+  format agree with Slide's heads (mean difference 6e-4 and 2.4e-3 of the
+  head range on the finest mesh; `verification/seepage_native.py`).
+- Example: `brink/examples/seepage_slope.yaml`; the agent skill describes the
+  input and what to ask the user.
+
 ### GeoStudio reader (interoperability)
 - `brink.gsz` reads a GeoStudio project (`.gsz`) and turns a SLOPE/W analysis
   into a brink model (format 0.4) analysed on SLOPE/W's critical slip

@@ -1,0 +1,83 @@
+{
+ "source": "Slide2 Groundwater Verification Manual #002, #007 (Rocscience); re-encoded, not redistributed",
+ "rows": [
+  {
+   "problem": "#002",
+   "mesh": [
+    40,
+    20
+   ],
+   "converged": true,
+   "iterations": 2,
+   "nodes_compared": 947,
+   "nodes_outside": 0,
+   "max_rel_head_diff": 0.015292236083868094,
+   "mean_rel_head_diff": 0.0013844648828957586
+  },
+  {
+   "problem": "#002",
+   "mesh": [
+    80,
+    40
+   ],
+   "converged": true,
+   "iterations": 2,
+   "nodes_compared": 947,
+   "nodes_outside": 0,
+   "max_rel_head_diff": 0.008340040683727845,
+   "mean_rel_head_diff": 0.0007721943211130706
+  },
+  {
+   "problem": "#002",
+   "mesh": [
+    160,
+    80
+   ],
+   "converged": true,
+   "iterations": 2,
+   "nodes_compared": 947,
+   "nodes_outside": 0,
+   "max_rel_head_diff": 0.013147401944046844,
+   "mean_rel_head_diff": 0.0006040236523565339
+  },
+  {
+   "problem": "#007",
+   "mesh": [
+    48,
+    20
+   ],
+   "converged": true,
+   "iterations": 5,
+   "nodes_compared": 319,
+   "nodes_outside": 8,
+   "max_rel_head_diff": 0.09279289651530348,
+   "mean_rel_head_diff": 0.009185720138406565
+  },
+  {
+   "problem": "#007",
+   "mesh": [
+    96,
+    40
+   ],
+   "converged": true,
+   "iterations": 7,
+   "nodes_compared": 319,
+   "nodes_outside": 8,
+   "max_rel_head_diff": 0.06450120408684562,
+   "mean_rel_head_diff": 0.004283468235101949
+  },
+  {
+   "problem": "#007",
+   "mesh": [
+    192,
+    80
+   ],
+   "converged": true,
+   "iterations": 9,
+   "nodes_compared": 320,
+   "nodes_outside": 7,
+   "max_rel_head_diff": 0.042895653510403246,
+   "mean_rel_head_diff": 0.0024052419264095288
+  }
+ ]
+}

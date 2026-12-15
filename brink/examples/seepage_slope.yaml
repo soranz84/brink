@@ -1,0 +1,31 @@
+# Pore pressures from a steady finite-element seepage analysis (format 0.5).
+# An illustrative model of the brink project (not a benchmark): a fill slope
+# on a less permeable foundation, a reservoir level of 18 m against the left
+# side, water free to seep out of the slope face and the ground in front of
+# it.  Needs rift (pip install git+https://github.com/soranz84/rift).
+brink: "0.5"
+title: Fill slope with steady seepage
+units: SI
+geometry:
+  ground_surface: [[0, 20], [20, 20], [40, 10], [60, 10]]
+  base_y: 0
+materials:
+  fill: {unit_weight: 19, unit_weight_saturated: 20, cohesion: 5, friction_angle: 30,
+         hydraulic: {ks: 1.0e-6}}
+  foundation: {unit_weight: 20, cohesion: 10, friction_angle: 28,
+               hydraulic: {ks: 1.0e-7}}
+regions:
+  - material: fill
+    polygon: [[0, 20], [20, 20], [40, 10], [60, 10], [60, 6], [0, 6]]
+  - material: foundation
+    polygon: [[0, 6], [60, 6], [60, 0], [0, 0]]
+water:
+  seepage:
+    boundaries:
+      - {where: left, total_head: 18}
+      - {where: ground, x: [20, 60], seepage_face: true}
+    mesh: {columns: 60, rows: 20}
+analysis:
+  methods: [bishop, spencer, gle]
+  slices: 40
+  surface: {type: circle, center: [38, 32], radius: 24}

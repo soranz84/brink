@@ -8,8 +8,8 @@
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read). Older models are read unchanged.",
-      "enum": ["0.1", "0.2", "0.3", "0.4"]
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material). Older models are read unchanged.",
+      "enum": ["0.1", "0.2", "0.3", "0.4", "0.5"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
     "units": {
@@ -52,7 +52,7 @@
       }
     },
     "water": {
-      "description": "Pore water pressure. Omit for a dry model. Exactly one of 'water_table' or 'ru'.",
+      "description": "Pore water pressure. Omit for a dry model. Exactly one of 'water_table', 'ru' or 'seepage'.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -76,11 +76,13 @@
         "unit_weight_water": {
           "type": "number", "exclusiveMinimum": 0, "default": 9.81,
           "description": "kN/m3."
-        }
+        },
+        "seepage": {"$ref": "#/$defs/seepage"}
       },
       "oneOf": [
-        {"required": ["water_table"], "not": {"required": ["ru"]}},
-        {"required": ["ru"], "not": {"required": ["water_table"]}}
+        {"required": ["water_table"], "not": {"anyOf": [{"required": ["ru"]}, {"required": ["seepage"]}]}},
+        {"required": ["ru"], "not": {"anyOf": [{"required": ["water_table"]}, {"required": ["seepage"]}]}},
+        {"required": ["seepage"], "not": {"anyOf": [{"required": ["water_table"]}, {"required": ["ru"]}]}}
       ]
     },
     "seismic": {
@@ -194,8 +196,67 @@
         "unit_weight_saturated": {"type": "number", "exclusiveMinimum": 0, "description": "kN/m3, below the water table; default: unit_weight."},
         "cohesion": {"type": "number", "minimum": 0, "description": "kPa."},
         "friction_angle": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Degrees."},
-        "anisotropic_linear": {"$ref": "#/$defs/anisotropic_linear"}
+        "anisotropic_linear": {"$ref": "#/$defs/anisotropic_linear"},
+        "hydraulic": {"$ref": "#/$defs/hydraulic"}
       }
+    },
+    "hydraulic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ks"],
+      "description": "Hydraulic conductivity for 'water.seepage' (format 0.5). Every material of a region needs it when the model uses seepage.",
+      "properties": {
+        "ks": {"type": "number", "exclusiveMinimum": 0, "description": "Saturated conductivity in the primary direction, m/s."},
+        "kratio": {"type": "number", "exclusiveMinimum": 0, "default": 1, "description": "Conductivity across the primary direction divided by ks."},
+        "angle": {"type": "number", "minimum": -180, "maximum": 180, "default": 0, "description": "Primary direction, degrees counter-clockwise from +x."},
+        "model": {"enum": ["constant", "van_genuchten", "gardner", "table"], "default": "constant",
+                  "description": "Unsaturated conductivity: 'constant' (ks at every pressure), 'van_genuchten' (Mualem-van Genuchten with alpha, n and optionally m = 1 - 1/n), 'gardner' (ks / (1 + a s^n), s the suction head in m) or 'table' (k at given pressure heads, linear between them, constant beyond the ends)."},
+        "table": {"type": "array", "minItems": 1,
+                  "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                  "description": "For model 'table': [[pressure head (m, <= 0), k (m/s, > 0)], ...]."},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten alpha, 1/m."},
+        "n": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten n (> 1) or Gardner n."},
+        "m": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten m; default 1 - 1/n."},
+        "a": {"type": "number", "exclusiveMinimum": 0, "description": "Gardner a."}
+      }
+    },
+    "seepage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["boundaries"],
+      "description": "Steady saturated-unsaturated finite-element seepage (format 0.5; needs the rift package). The mesh follows the ground surface in columns from base_y (4-node quadrilaterals); each element takes the material at its centre, so material boundaries are approximated by a staircase whose effect the result reports by a check on a mesh of half the size. Pore pressure u = unit_weight_water * (h - y) where positive, 0 above (no suction). Boundaries not named are no-flow.",
+      "properties": {
+        "boundaries": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "#/$defs/seepage_boundary"}
+        },
+        "mesh": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "columns": {"type": "integer", "minimum": 4, "maximum": 2000, "default": 80},
+            "rows": {"type": "integer", "minimum": 2, "maximum": 500, "default": 20}
+          }
+        }
+      }
+    },
+    "seepage_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["where"],
+      "description": "A boundary condition on part of the model's boundary. Exactly one of total_head, seepage_face or infiltration.",
+      "properties": {
+        "where": {"enum": ["left", "right", "ground", "base"], "description": "The left or right side, the ground surface or the base of the model."},
+        "x": {"$ref": "#/$defs/range", "description": "Only the nodes with x in this range (m); for 'ground' and 'base'."},
+        "y": {"$ref": "#/$defs/range", "description": "Only the nodes with y in this range (m); for 'left' and 'right'."},
+        "total_head": {"type": "number", "description": "Fixed total head (m), e.g. the level of a reservoir against this boundary."},
+        "seepage_face": {"const": true, "description": "Water may leave here where the pore pressure would otherwise exceed 0 (no flow while unsaturated)."},
+        "infiltration": {"type": "number", "description": "Inflow per metre of ground surface (m/s, i.e. m3/s per m2), positive into the ground; 'ground' only."}
+      },
+      "oneOf": [
+        {"required": ["total_head"], "not": {"anyOf": [{"required": ["seepage_face"]}, {"required": ["infiltration"]}]}},
+        {"required": ["seepage_face"], "not": {"anyOf": [{"required": ["total_head"]}, {"required": ["infiltration"]}]}},
+        {"required": ["infiltration"], "not": {"anyOf": [{"required": ["total_head"]}, {"required": ["seepage_face"]}]}}
+      ]
     },
     "anisotropic_linear": {
       "type": "object",

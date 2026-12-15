@@ -160,9 +160,27 @@ case 2a/2b Spencer 1.4051 to 0.8545 and 1.1623 to 0.9062 ($\lambda$ 1.61
 and 5.33; published 1.382 and 1.632; \#072's primary comparison is
 circular and unchanged), \#078 case 3b Spencer 0.4125 to 0.5568, \#085
 active Spencer 1.3045 to 1.1796 and GLE 1.1051 to 1.1867.  The batch took
-12.4 hours of CPU on circles (8.5 before) and 45.5 on non-circular
-surfaces (29.9 before); the next step (the poles of $E(\lambda)$ computed
-directly instead of scanned for) is meant to recover this cost.
+8.3 hours of wall time with 7 processes.  (The CPU hours by surface type given here
+until 15 December, 12.4 on circles and 45.5 on non-circular surfaces, came
+from the batch's per-file times, which include the time a file waits for a
+free process; they are not CPU times and are withdrawn.)
+
+\emph{Speed (15 December 2026, roadmap step 2).}  The plan was to compute
+the poles of $E(\lambda)$ directly and to seek the root only in the
+pole-free interval around 0.  It does not work: between two poles
+$E(\lambda)$ is not monotone and often crosses zero twice before the first
+pole (the root, then once more near the pole), so the interval does not
+isolate the root; the trial implementation was no faster (0.99$\times$)
+and was withdrawn.  Counting the moment evaluations of each solver stage
+showed where the time goes instead: 44--83\% (\#043 circles, \#085 active,
+\#015) went into bisecting apparent branch switches of $\lambda(F)$ to
+$10^{-9}$, most of them no switch at all but a steep $\lambda(F)$.  The
+bisection now stops as soon as $\lambda$ agrees across the interval
+(within \texttt{MP\_BRANCH\_JUMP\_FINAL}), which leaves its outcome
+unchanged.  \emph{Check:} the full batch was rerun and every number of all
+283 per-file results is identical to the previous batch (run times
+excepted); its wall time fell from 8.3 to 6.1 hours (7 processes; other
+work ran on the machine meanwhile, so the gain is if anything larger).
 \emph{Tried and withdrawn:} a limit $|\lambda|\le1$ (inclination of the
 interslice force at most $45^\circ$; SLOPE/W's default range is
 $\pm1.25$, XSLOPE's bracket $\pm1.5$) would reject \#072 but turned six
@@ -467,8 +485,9 @@ batch, so it is current; its causes were reviewed one by one.
 \begin{enumerate}[leftmargin=1.6em]
 \item The Spencer/GLE solver fix and the equilibrium-curve check (done
   15 December 2026, above).
-\item Speed: the poles of $E(\lambda)$ computed directly, the root sought
-  only inside the pole-free interval around 0.
+\item Speed (done 15 December 2026, above: the pole idea did not work; the
+  branch bisection stops early instead, 27\% less wall time, identical
+  results).
 \item Finite-element seepage in brink's own input format (so far only through
   Slide files).
 \item The input format brought up to the engine: point and line loads,

@@ -61,6 +61,13 @@ before 1.0 the input format and interfaces may still change.
   2a/2b give non-circular Spencer minima of 0.855 and 0.906 with λ 1.61 and
   5.33 (published 1.382 and 1.632; the verdict uses the circular files). The
   admissibility of such steep roots is open (issue #5).
+- Speed: the bisection of an apparent branch switch of λ(F) stops as soon
+  as λ agrees across the interval (`MP_BRANCH_JUMP_FINAL`) instead of going
+  on to 1e-9; it took 44-83% of the moment evaluations on #043, #085 and
+  #015 and its outcome is unchanged. Full batch: every number of the 283
+  per-file results identical, wall time 8.3 h -> 6.1 h (7 processes). The
+  planned alternative, the poles of E(λ) computed directly, was withdrawn:
+  E(λ) can cross zero twice before the first pole.
 
 ### Verification
 - Slide2 Verification Problem #4 (kh = 0.15) in brink's own input

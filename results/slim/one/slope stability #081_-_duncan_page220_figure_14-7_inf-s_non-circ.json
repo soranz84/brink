@@ -591,5 +591,5 @@
   "bobyqa_rhobeg": "0.2 x mean segment",
   "bobyqa_rhoend": 0.001
  },
- "seconds": 6602.062486171722
+ "seconds": 465.03088307380676
 }

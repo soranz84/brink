@@ -39,7 +39,7 @@
   "attempted": 2601,
   "valid": 2362,
   "slivers": 10,
-  "seconds": 50.58377552032471,
+  "seconds": 66.61288189888,
   "slope_limits": [
    [
     0.0,
@@ -154,5 +154,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 162.87771725654602
+ "seconds": 131.06349682807922
 }

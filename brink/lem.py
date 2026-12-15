@@ -2764,6 +2764,15 @@ def morgenstern_price_solve(
                     a_, ra, la = m_, rm, lm
                 if b_ - a_ <= 1e-9 * max(1.0, b_):
                     break
+                if abs(lb - la) <= MP_BRANCH_JUMP_FINAL:
+                    # (15 Dec 2026, speed) lambda already agrees across the
+                    # interval: no jump, only a steep lambda(F).  Further
+                    # halving keeps that (the difference does not grow where
+                    # lambda is monotone on the interval), and only the
+                    # outcome below is used, so stop here.  Until now every
+                    # such case was bisected to 1e-9: 44-83% of all moment
+                    # evaluations on #043-circ, #085 active, #015.
+                    break
             if abs(lb - la) > MP_BRANCH_JUMP_FINAL:
                 if prev_r * ra <= 0.0 and a_ > prev_F:
                     brackets.append((prev_F, a_))

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #062-wet-circ.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #062-wet-circ",
  "units": "metric",
  "direction": "right to left",
@@ -34,7 +39,7 @@
   "attempted": 2601,
   "valid": 2362,
   "slivers": 10,
-  "seconds": 49.32207775115967,
+  "seconds": 50.58377552032471,
   "slope_limits": [
    [
     0.0,
@@ -59,7 +64,7 @@
   "values": {
    "bishop": 0.9868203418666253,
    "fellenius": 0.9738668847187739,
-   "spencer": 1.0009694067488333,
+   "spencer": 1.0009694067488328,
    "gle": 1.0000082649077244,
    "janbu": 0.9583612345637007,
    "status": {
@@ -112,7 +117,7 @@
      86.35923602104415
     ],
     "radius": 88.84438249501045,
-    "F": 1.0009694067488333
+    "F": 1.0009694067488328
    },
    "gle": {
     "center": [
@@ -126,8 +131,8 @@
   "values_on_bishop_circle": {
    "bishop": 0.9868203418666253,
    "fellenius": 0.9860695327958151,
-   "spencer": 1.0023148834471838,
-   "gle": 1.0012078945930205,
+   "spencer": 1.0023148834471836,
+   "gle": 1.00120789459302,
    "janbu": 0.9661920205429276,
    "status": {
     "bishop": "converged",
@@ -149,5 +154,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 96.08950138092041
+ "seconds": 162.87771725654602
 }

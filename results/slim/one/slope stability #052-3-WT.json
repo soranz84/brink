@@ -1,6 +1,11 @@
 {
  "file": "slope stability #052-3-WT.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #052-3-WT",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 6161,
   "valid": 3475,
   "slivers": 0,
-  "seconds": 52.72294354438782,
+  "seconds": 66.15126490592957,
   "slope_limits": [
    [
     -20.0,
@@ -129,5 +134,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 87.65053033828735
+ "seconds": 125.64357852935791
 }

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #078_-_duncan_page216_figure_14-3_case3a_noncircular.slim",
  "status": "skipped",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #078_-_duncan_page216_figure_14-3_case3a_noncircular",
  "units": "imperial",
  "direction": "right to left",

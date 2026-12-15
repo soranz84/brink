@@ -1,6 +1,11 @@
 {
  "file": "slope stability #081_-_duncan_page220_figure_14-7_inf-s_non-circ.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #081_-_duncan_page220_figure_14-7_inf-s_non-circ",
  "units": "imperial",
  "direction": "right to left",
@@ -151,7 +156,7 @@
   "values": {
    "janbu": 1.1547027209975185,
    "spencer": 1.161601142252985,
-   "gle": 1.1632826796490747,
+   "gle": 1.1632847516906166,
    "bishop": 1.1547021884290594
   },
   "critical_by_method": {
@@ -352,20 +357,20 @@
    "gle": {
     "surface": [
      [
-      55.18707684133544,
-      25.09353842066772
+      55.1849106145425,
+      25.09245530727125
      ],
      [
       56.349435752395756,
-      25.580084563967556
+      25.57996324526447
      ],
      [
       57.24493325416056,
-      25.971042506424
+      25.971010679897976
      ],
      [
       58.115175025981834,
-      26.332951853041045
+      26.333641267779914
      ],
      [
       59.00788241420244,
@@ -373,7 +378,7 @@
      ],
      [
       59.65611401585515,
-      26.94343533395828
+      26.943427292945888
      ],
      [
       60.232097734128395,
@@ -404,7 +409,7 @@
       28.99868878456264
      ],
      [
-      64.7520847854205,
+      64.75221418595453,
       29.345716494670366
      ],
      [
@@ -420,7 +425,7 @@
       30.321553114114998
      ],
      [
-      67.24220387573796,
+      67.242321859931,
       30.66757405711569
      ],
      [
@@ -484,7 +489,7 @@
       34.0
      ]
     ],
-    "F": 1.1632826796490747
+    "F": 1.1632847516906166
    },
    "bishop": {
     "surface": [
@@ -569,9 +574,16 @@
   "mp_surfaces": 2268,
   "samples": 5000,
   "optimize_in_model": true,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
   "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": false,
   "vertex_refine_rounds": 3,
   "local_optimiser": "walk+bobyqa",
   "local_starts": 5,
@@ -579,5 +591,5 @@
   "bobyqa_rhobeg": "0.2 x mean segment",
   "bobyqa_rhoend": 0.001
  },
- "seconds": 666.4686985015869
+ "seconds": 6602.062486171722
 }

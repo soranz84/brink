@@ -1,6 +1,11 @@
 {
  "file": "slope stability #037-2 (Reinf. Zone).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #037-2 (Reinf. Zone)",
  "units": "metric",
  "direction": "right to left",
@@ -35,7 +40,7 @@
   "attempted": 1447,
   "valid": 1255,
   "slivers": 0,
-  "seconds": 37.51076912879944,
+  "seconds": 30.878275156021118,
   "slope_limits": [
    [
     0.0,
@@ -61,7 +66,7 @@
   "values": {
    "bishop": 1.5043451555145748,
    "fellenius": 1.2426982656918801,
-   "spencer": 1.50138478640459,
+   "spencer": 1.5013847864045906,
    "gle": 1.5147235841522722,
    "janbu": 1.3096791626049076,
    "janbu_simpl": 1.247292465911304,
@@ -116,7 +121,7 @@
      18.30666666698873
     ],
     "radius": 13.81328185361765,
-    "F": 1.50138478640459
+    "F": 1.5013847864045906
    },
    "gle": {
     "center": [
@@ -130,8 +135,8 @@
   "values_on_bishop_circle": {
    "bishop": 1.5043451555145748,
    "fellenius": 1.265126441865841,
-   "spencer": 1.502382804115067,
-   "gle": 1.5149072653439577,
+   "spencer": 1.5023828041150669,
+   "gle": 1.5149072653439581,
    "janbu": 1.3229411275591236,
    "janbu_simpl": 1.2622300275484537,
    "status": {
@@ -147,5 +152,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 76.41144442558289
+ "seconds": 132.75419878959656
 }

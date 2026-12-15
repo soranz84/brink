@@ -1,6 +1,11 @@
 {
  "file": "slope stability #107 [Vancouver Gabion - Mesh].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #107 [Vancouver Gabion - Mesh]",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 4271,
   "valid": 2247,
   "slivers": 0,
-  "seconds": 94.85465860366821,
+  "seconds": 73.77669620513916,
   "slope_limits": [
    [
     0.0,
@@ -57,7 +62,7 @@
   "values": {
    "bishop": 1.3717318612223572,
    "fellenius": 1.0957142939319988,
-   "spencer": 1.3997327535149982,
+   "spencer": 1.3997327535149977,
    "gle": 1.3886086338179098,
    "janbu": 1.2159288911524428,
    "janbu_simpl": 1.1527205705243495,
@@ -125,7 +130,7 @@
      103.80999652400786
     ],
     "radius": 11.478343518950252,
-    "F": 1.3997327535149982
+    "F": 1.3997327535149977
    }
   },
   "values_on_bishop_circle": {
@@ -153,5 +158,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 113.86338448524475
+ "seconds": 113.56856632232666
 }

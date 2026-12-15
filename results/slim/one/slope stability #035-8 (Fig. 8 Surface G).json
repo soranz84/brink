@@ -1,6 +1,11 @@
 {
  "file": "slope stability #035-8 (Fig. 8 Surface G).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #035-8 (Fig. 8 Surface G)",
  "units": "metric",
  "direction": "left to right",
@@ -22,8 +27,8 @@
    "values": {
     "bishop": 6.07426598530783,
     "fellenius": 6.029487819275739,
-    "spencer": 6.0734337928598565,
-    "gle": 6.0732693715784976,
+    "spencer": 6.073433792859856,
+    "gle": 6.0732693715785,
     "janbu": 6.196585838484606,
     "lowe_karafiath": 6.0861667911571,
     "status": {
@@ -50,8 +55,8 @@
   "values": {
    "bishop": 6.07426598530783,
    "fellenius": 6.029487819275739,
-   "spencer": 6.0734337928598565,
-   "gle": 6.0732693715784976,
+   "spencer": 6.073433792859856,
+   "gle": 6.0732693715785,
    "janbu": 6.196585838484606,
    "lowe_karafiath": 6.0861667911571,
    "status": {
@@ -68,5 +73,5 @@
   },
   "interval": null
  },
- "seconds": 0.1282663345336914
+ "seconds": 0.24712419509887695
 }

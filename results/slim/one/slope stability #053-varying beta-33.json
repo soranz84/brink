@@ -1,6 +1,11 @@
 {
  "file": "slope stability #053-varying beta-33.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #053-varying beta-33",
  "units": "metric",
  "direction": "right to left",
@@ -76,5 +81,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 0.09362983703613281
+ "seconds": 0.08155465126037598
 }

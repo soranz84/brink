@@ -1,6 +1,11 @@
 {
  "file": "slope stability #106 [Group 1 - Master Scenario].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #106 [Group 1 - Master Scenario]",
  "units": "metric",
  "direction": "right to left",
@@ -44,8 +49,8 @@
   "values": {
    "bishop": 1.1420297095051477,
    "fellenius": 1.083899967669115,
-   "spencer": 1.139178862891127,
-   "gle": 1.1388503822669123,
+   "spencer": 1.1391788628911277,
+   "gle": 1.1388503822669134,
    "janbu": 1.1334044690651788,
    "status": {
     "bishop": "converged",
@@ -97,7 +102,7 @@
      30.091282629819425
     ],
     "radius": 20.09189728412937,
-    "F": 1.139178862891127
+    "F": 1.1391788628911277
    },
    "gle": {
     "center": [
@@ -105,14 +110,14 @@
      30.091282629819425
     ],
     "radius": 20.09189728412937,
-    "F": 1.1388503822669123
+    "F": 1.1388503822669134
    }
   },
   "values_on_bishop_circle": {
    "bishop": 1.1420297095051477,
    "fellenius": 1.0979871693379148,
-   "spencer": 1.139178862891127,
-   "gle": 1.1388503822669123,
+   "spencer": 1.1391788628911277,
+   "gle": 1.1388503822669134,
    "janbu": 1.1428745573951813,
    "status": {
     "bishop": "converged",
@@ -134,5 +139,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 1033.0721945762634
+ "seconds": 1198.7122995853424
 }

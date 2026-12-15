@@ -1,6 +1,11 @@
 {
  "file": "slope stability #055-slope1.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #055-slope1",
  "units": "imperial",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 4851,
   "valid": 4202,
   "slivers": 0,
-  "seconds": 61.28102087974548,
+  "seconds": 49.381757974624634,
   "slope_limits": [
    [
     -75.0,
@@ -164,5 +169,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 78.24658632278442
+ "seconds": 90.65154767036438
 }

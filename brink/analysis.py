@@ -17,6 +17,7 @@ import time
 import numpy as np
 
 from . import __version__
+from . import lem
 from .geometry import Circle, circle_ground_interval
 from .gridsearch import GridSpec, grid_search, run_within_limits
 from .lem import (STATUS_MESSAGES, SolveStatus, bishop_solve, build_slices,
@@ -43,12 +44,27 @@ _EXTRA_MESSAGES = {
 }
 
 
-def _status(sol) -> dict:
+def _status(sol, crossover: bool = False) -> dict:
+    """A solver result as reported.  ``crossover``: for a converged Spencer /
+    GLE solution, add its equilibrium curves F(lambda) and warn when their
+    crossing is ambiguous (brink.convergence; only for reported results, not
+    inside searches: about 0.1 s each)."""
     ok = sol.status is SolveStatus.CONVERGED and math.isfinite(sol.F)
-    return {"factor_of_safety": float(sol.F) if ok else None,
-            "converged": ok, "status": sol.status.value,
-            "message": STATUS_MESSAGES[sol.status], "iterations": int(sol.iterations),
-            "warnings": list(sol.warnings)}
+    out = {"factor_of_safety": float(sol.F) if ok else None,
+           "converged": ok, "status": sol.status.value,
+           "message": STATUS_MESSAGES[sol.status], "iterations": int(sol.iterations),
+           "warnings": list(sol.warnings)}
+    if crossover and ok:
+        from .convergence import crossover_check
+        chk = crossover_check(sol)
+        if chk is None:
+            out["equilibrium_curves"] = None
+        else:
+            out["equilibrium_curves"] = chk.as_dict()
+            msg = chk.message()
+            if msg:
+                out["warnings"].append(msg)
+    return out
 
 
 def _fail(code: str) -> dict:
@@ -68,10 +84,11 @@ def _nail_forces(ground, circle, iv, supports):
 
 
 def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
-                 supports=(), interval=None) -> tuple[dict, dict]:
+                 supports=(), interval=None, crossover: bool = False) -> tuple[dict, dict]:
     """Each method on one circle, with status.  Returns (per-method results,
     surface description).  ``supports``: brink.reinforcement.Support list
-    (passive soil nails)."""
+    (passive soil nails).  ``crossover``: equilibrium-curve check of the
+    Spencer/GLE solutions (:func:`_status`)."""
     from .reinforcement import apply_supports
     iv = interval if interval is not None else circle_ground_interval(ground, circle)
     if iv is not None and limits and interval is None:
@@ -106,9 +123,11 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
         elif m == "ordinary":
             out[m] = _status(fellenius_solve(sl, circle=circle, **kw))
         elif m == "spencer":
-            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=seed, circle=circle, **kw))
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=seed, circle=circle, **kw),
+                             crossover)
         elif m == "gle":
-            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=seed, circle=circle, **kw))
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=seed, circle=circle, **kw),
+                             crossover)
         elif m == "janbu_corrected":
             out[m] = _status(janbu_corrected_solve(sl, circle, **kw))
     return out, surf
@@ -134,10 +153,12 @@ def _moment_surface(surf, axis):
 
 
 def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
-                  interval=None) -> tuple[dict, dict]:
+                  interval=None, crossover: bool = False) -> tuple[dict, dict]:
     """Each method on one non-circular surface (brink.geometry.
     PolylineSurface), with status.  Returns (per-method results, surface
-    description).  Bishop and Ordinary need ``axis`` (moment point)."""
+    description).  Bishop and Ordinary need ``axis`` (moment point).
+    ``crossover``: equilibrium-curve check of the Spencer/GLE solutions
+    (:func:`_status`)."""
     from .lem import janbu_simplified_solve, surface_ground_interval
     from .reinforcement import apply_supports, resolve
     iv = interval if interval is not None else surface_ground_interval(ground, surf)
@@ -173,9 +194,11 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
         elif m == "ordinary":
             out[m] = _status(fellenius_solve(sl, circle=ms, **kw))
         elif m == "spencer":
-            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, circle=ms, **kw))
+            out[m] = _status(morgenstern_price_solve(sl, "constant", f_seed=js.F, circle=ms, **kw),
+                             crossover)
         elif m == "gle":
-            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, circle=ms, **kw))
+            out[m] = _status(morgenstern_price_solve(sl, "half_sine", f_seed=js.F, circle=ms, **kw),
+                             crossover)
         elif m == "janbu_corrected":
             out[m] = _status(janbu_corrected_solve(sl, ms, simplified=js, **kw))
     return out, desc
@@ -250,7 +273,7 @@ def _noncircular(model, a, methods, processes=1):
     warnings = []
     if s["type"] == "polyline":
         surf = PolylineSurface(np.asarray(s["points"], float)).with_ends_on_ground(ground)
-        res, desc = solve_surface(ground, surf, n, methods, axis, sup)
+        res, desc = solve_surface(ground, surf, n, methods, axis, sup, crossover=True)
         return res, {m: desc for m in methods}, {"type": "polyline"}, warnings
     limits = _nc_limits(s, ground)
     spec, generate = _nc_spec(s, ground, limits, n)
@@ -282,7 +305,10 @@ def _noncircular(model, a, methods, processes=1):
         return ({m: _fail("no_admissible_surface") for m in methods}, {m: None for m in methods},
                 info, warnings)
     info.update(trial_surfaces_analysed=out["surfaces"], trial_surfaces_attempted=out["attempted"],
-                surfaces_screened_for_spencer_gle=out["mp_surfaces"])
+                surfaces_screened_for_spencer_gle=out["mp_surfaces"],
+                # Spencer/GLE minima that depended on the solver's F scan were
+                # rejected (brink.ncsearch.scan_robust, 13 Dec 2026)
+                scan_check=out["scan_check"], scan_rejected=out["scan_rejected"])
     if s["type"] != "particle_swarm":
         info["surfaces"] = int(s["surfaces"])
     if out["swarm_stats"]:
@@ -303,7 +329,7 @@ def _noncircular(model, a, methods, processes=1):
         if k not in crit:
             res[m], surfaces[m] = _fail("no_admissible_surface"), None
             continue
-        r, desc = solve_surface(ground, crit[k], n, (m,), axis, sup)
+        r, desc = solve_surface(ground, crit[k], n, (m,), axis, sup, crossover=True)
         res[m], surfaces[m] = r[m], desc
         if r[m]["converged"] and not math.isclose(r[m]["factor_of_safety"], vals[k], rel_tol=1e-9):
             warnings.append(f"{m}: the re-solved critical surface gives {r[m]['factor_of_safety']:.6g}, "
@@ -316,6 +342,12 @@ def _noncircular(model, a, methods, processes=1):
                     warnings.append(f"{m}: an end of the critical surface (x = {x:.4g}) lies on a slope "
                                     f"limit; the minimum may lie beyond it. Widen the slope limits and "
                                     f"run again.")
+    n_rej = sum(out["scan_rejected"].values())
+    if n_rej:
+        warnings.append(f"{n_rej} candidate Spencer/GLE minima were rejected because their factor of "
+                        "safety depended on the solver's scan of trial factors (no root, or a "
+                        "different one, with a shifted or finer scan). The reported minima passed "
+                        "this check.")
     warnings.append(f"the non-circular search is random (seed {int(s['seed'])}): it finds a low "
                     "factor of safety, not a proven minimum. For a design check, run again with "
                     "another seed (and more surfaces) and report the lowest value.")
@@ -373,7 +405,7 @@ def _grid(model, a, methods):
             continue
         rec = best[0]
         c = Circle(float(rec.center[0]), float(rec.center[1]), float(rec.radius))
-        r, surf = solve_circle(ground, c, a["slices"], (m,), limits, sup)
+        r, surf = solve_circle(ground, c, a["slices"], (m,), limits, sup, crossover=True)
         results[m], surfaces[m] = r[m], surf
         if r[m]["converged"] and not math.isclose(r[m]["factor_of_safety"], best[1], rel_tol=1e-9):
             warnings.append(f"{m}: the re-solved critical circle gives {r[m]['factor_of_safety']:.6g}, "
@@ -590,7 +622,8 @@ def _refine_all(ground, res, grid_best, methods, results, surfaces, n_slices, li
         iv = _admissible_circle(ground, c, limits, min_area)
         if iv is None:
             continue
-        r, surf = solve_circle(ground, c, n_slices, list(grid_best), (), sup, interval=iv)
+        r, surf = solve_circle(ground, c, n_slices, list(grid_best), (), sup, interval=iv,
+                               crossover=True)
         for m in grid_best:
             if r[m]["converged"] and (not results[m]["converged"]
                                       or r[m]["factor_of_safety"] < results[m]["factor_of_safety"]):
@@ -647,7 +680,8 @@ def run(model, processes: int | None = 1) -> dict:
     warnings = list(model.warnings)
     if s["type"] == "circle":
         c = Circle(float(s["center"][0]), float(s["center"][1]), float(s["radius"]))
-        res, surf = solve_circle(model.ground, c, a["slices"], methods, supports=model.supports)
+        res, surf = solve_circle(model.ground, c, a["slices"], methods, supports=model.supports,
+                                 crossover=True)
         surfaces = {m: surf for m in methods}
         search = {"type": "circle"}
     elif s["type"] == "grid_search":
@@ -686,7 +720,10 @@ def run(model, processes: int | None = 1) -> dict:
         "settings": {"methods": methods, "slices": a["slices"], "surface": s,
                      "unit_weight_water": (model.data.get("water") or {}).get("unit_weight_water", 9.81),
                      "seismic_kh": float(model.ground.kh),
-                     "solver": {"bishop_tolerance": 1e-12, "morgenstern_price_tolerance": 1e-10}},
+                     "solver": {"bishop_tolerance": 1e-12, "morgenstern_price_tolerance": 1e-10,
+                                # admissibility of Spencer/GLE roots (brink.lem)
+                                "spencer_gle_lambda_max": lem.MP_LAMBDA_MAX,
+                                "spencer_gle_min_denominator": lem.MP_D_MIN}},
         "warnings": warnings,
         "verification": "see report/overview.pdf in the brink repository for which cases and "
                         "methods are verified, and against what",

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #048.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #048",
  "units": "metric",
  "direction": "left to right",
@@ -204,7 +209,7 @@
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "admissibility_unchecked",
+     "spencer": "not_converged",
      "gle": "no_root_in_range",
      "janbu_simpl": "converged",
      "janbu": "converged"
@@ -252,5 +257,5 @@
    "support_force": 91.3
   }
  },
- "seconds": 1.3181335926055908
+ "seconds": 0.43882107734680176
 }

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #072_-_duncan_page101_figure_6-39_case2b_noncircular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #072_-_duncan_page101_figure_6-39_case2b_noncircular",
  "units": "imperial",
  "direction": "left to right",
@@ -16,26 +21,26 @@
  "best": {
   "surface": [
    [
-    470.4627720655162,
+    437.8258303184673,
     317.0
    ],
    [
-    699.6637569107205,
+    646.0973305090256,
     197.0
    ],
    [
-    709.5404131849585,
+    752.0979402687647,
     197.0
    ],
    [
-    735.2466347072905,
-    230.2511217642365
+    771.578068692662,
+    227.0
    ]
   ],
   "values": {
    "janbu": 1.488053495620441,
-   "spencer": 1.1622894161101143,
-   "gle": 1.625149684940012,
+   "spencer": 0.9061968889267913,
+   "gle": 1.6251496849400104,
    "bishop": 1.4897720787833557
   },
   "critical_by_method": {
@@ -63,23 +68,23 @@
    "spencer": {
     "surface": [
      [
-      470.4627720655162,
+      437.8258303184673,
       317.0
      ],
      [
-      699.6637569107205,
+      646.0973305090256,
       197.0
      ],
      [
-      709.5404131849585,
+      752.0979402687647,
       197.0
      ],
      [
-      735.2466347072905,
-      230.2511217642365
+      771.578068692662,
+      227.0
      ]
     ],
-    "F": 1.1622894161101143
+    "F": 0.9061968889267913
    },
    "gle": {
     "surface": [
@@ -100,7 +105,7 @@
       227.0
      ]
     ],
-    "F": 1.625149684940012
+    "F": 1.6251496849400104
    },
    "bishop": {
     "surface": [
@@ -133,9 +138,17 @@
   "mp_surfaces": 1480,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 117.15352463722229
+ "seconds": 251.99864387512207
 }

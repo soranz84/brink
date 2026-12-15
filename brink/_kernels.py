@@ -1048,6 +1048,20 @@ def e_one_p(pre, ca, sa, W, t, H, fb, invF, lam):
 #: lambda values of one scan marched together by e_block_p (12 Dec 2026)
 SCAN_BLOCK = 8
 
+#: Continue a lambda scan beyond a bracket that turns out to be a pole.
+#: OFF (13 Dec 2026, tried and withdrawn the same day): a pole of E(lambda)
+#: is where a slice's denominator D = A (1 + lambda f P) passes through zero,
+#: so every root beyond a pole, seen from lambda = 0, has D < 0 on that slice
+#: and is rejected by the denominator check (MP_D_MIN) anyway.  Continuing
+#: found such roots, preferred them when they lay nearer 0 than the
+#: admissible root on the other side, and so lost admissible solutions
+#: (#043-circ: no Spencer/GLE on any of 3706 circles).  With the scan starting
+#: at 0 (lem.MP_LAMBDA_FROM_ZERO) and stopping at the first pole on each side,
+#: lambda(F) is the unique root in the pole-free interval around 0, where E is
+#: monotone.  Kept as a switch for the record.  A compile-time constant of the
+#: kernels: changing it recompiles them.
+LAMBDA_SCAN_CONTINUE = False
+
 
 @njit(cache=True, nogil=True)
 def e_block_p(pre, ca, sa, W, t, H, fb, invF, lams, ok_out, e_out, Xw):
@@ -1237,6 +1251,8 @@ def solve_lambda_p(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, scale):
     state = np.zeros(4, dtype=np.int64)     # 0 absent, 1 active, 2 found, 3 done (no bracket), 4 tried
     A = np.empty(4)
     B = np.empty(4)
+    FL = np.empty(4)                        # far end of a found bracket and E there
+    FV = np.empty(4)
     nb = SCAN_BLOCK
     buf_l = np.empty((4, nb))
     buf_v = np.empty((4, nb))
@@ -1289,6 +1305,12 @@ def solve_lambda_p(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, scale):
             code, root, res = lambda_root_p(pre, ca, sa, W, t, H, fb, invF, A[cand], B[cand], eps4)
             if code == 1 and abs(res) < 1e-6 * scale:
                 return root
+            if LAMBDA_SCAN_CONTINUE:
+                # a pole, not a root: the scan goes on beyond it
+                state[cand] = 1
+                prev_l[cand] = FL[cand]
+                prev_v[cand] = FV[cand]
+                lam_c[cand] = FL[cand] + dirs[cand] * 0.05
             continue
         if best_s < 0:
             return np.nan
@@ -1314,6 +1336,8 @@ def solve_lambda_p(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, scale):
                 else:
                     A[k] = lam
                     B[k] = prev_l[k]
+                FL[k] = lam
+                FV[k] = val
                 state[k] = 2
                 continue
             prev_l[k] = lam
@@ -1338,6 +1362,9 @@ def solve_lambda_p_scalar(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, sca
     found, their order and the roots are therefore the same; only scan steps
     that could not change the answer are skipped (a scan away from the root
     used to run to |lambda| = lam_max, ~120 marches).
+
+    With :data:`LAMBDA_SCAN_CONTINUE` (off; see there) a scan whose bracket
+    fails (a pole) continues beyond it instead of stopping.
     """
     # scan state: origin, direction, current lambda, last valid (lam, E)
     lam_c = np.empty(4)
@@ -1347,6 +1374,8 @@ def solve_lambda_p_scalar(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, sca
     state = np.zeros(4, dtype=np.int64)     # 0 absent, 1 active, 2 found, 3 done (no bracket), 4 tried
     A = np.empty(4)
     B = np.empty(4)
+    FL = np.empty(4)                        # far end of a found bracket and E there
+    FV = np.empty(4)
     for p in range(2):
         if p == 1 and lam_hint == 0.0:
             break
@@ -1394,6 +1423,12 @@ def solve_lambda_p_scalar(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, sca
             code, root, res = lambda_root_p(pre, ca, sa, W, t, H, fb, invF, A[cand], B[cand], eps4)
             if code == 1 and abs(res) < 1e-6 * scale:
                 return root
+            if LAMBDA_SCAN_CONTINUE:
+                # a pole, not a root: the scan goes on beyond it
+                state[cand] = 1
+                prev_l[cand] = FL[cand]
+                prev_v[cand] = FV[cand]
+                lam_c[cand] = FL[cand] + dirs[cand] * 0.05
             continue
         if best_s < 0:
             return np.nan
@@ -1411,6 +1446,8 @@ def solve_lambda_p_scalar(pre, ca, sa, W, t, H, fb, invF, lam_hint, lam_max, sca
                 else:
                     A[k] = lam
                     B[k] = prev_l[k]
+                FL[k] = lam
+                FV[k] = val
                 state[k] = 2
                 continue
             prev_l[k] = lam

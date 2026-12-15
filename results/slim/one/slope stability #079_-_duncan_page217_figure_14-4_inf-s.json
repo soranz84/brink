@@ -1,6 +1,11 @@
 {
  "file": "slope stability #079_-_duncan_page217_figure_14-4_inf-s.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #079_-_duncan_page217_figure_14-4_inf-s",
  "units": "imperial",
  "direction": "right to left",
@@ -21,7 +26,7 @@
   "attempted": 5000,
   "valid": 1594,
   "slivers": 0,
-  "seconds": 35.971834897994995,
+  "seconds": 24.383888721466064,
   "slope_limits": [
    [
     0.0,
@@ -206,5 +211,5 @@
    }
   }
  },
- "seconds": 58.21775436401367
+ "seconds": 56.71009039878845
 }

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #038-2 (h=62m).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #038-2 (h=62m)",
  "units": "metric",
  "direction": "right to left",
@@ -237,5 +242,5 @@
    }
   }
  },
- "seconds": 216.63325142860413
+ "seconds": 151.2428765296936
 }

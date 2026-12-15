@@ -1,6 +1,11 @@
 {
  "file": "slope stability #042-noncircular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #042-noncircular",
  "units": "metric",
  "direction": "left to right",
@@ -63,8 +68,8 @@
    "values": {
     "bishop": 1.833117916469639,
     "fellenius": 1.8312466008213255,
-    "spencer": 1.8767899724470352,
-    "gle": 1.8654636424103046,
+    "spencer": 1.8767899724470363,
+    "gle": 1.8654636424103026,
     "janbu": 1.8075102173277386,
     "status": {
      "bishop": "converged",
@@ -137,8 +142,8 @@
   "values": {
    "bishop": 1.833117916469639,
    "fellenius": 1.8312466008213255,
-   "spencer": 1.8767899724470352,
-   "gle": 1.8654636424103046,
+   "spencer": 1.8767899724470363,
+   "gle": 1.8654636424103026,
    "janbu": 1.8075102173277386,
    "status": {
     "bishop": "converged",
@@ -160,5 +165,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 0.08495521545410156
+ "seconds": 0.45228052139282227
 }

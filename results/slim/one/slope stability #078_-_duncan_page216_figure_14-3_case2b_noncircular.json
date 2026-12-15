@@ -1,6 +1,11 @@
 {
  "file": "slope stability #078_-_duncan_page216_figure_14-3_case2b_noncircular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #078_-_duncan_page216_figure_14-3_case2b_noncircular",
  "units": "imperial",
  "direction": "right to left",
@@ -16,26 +21,26 @@
  "best": {
   "surface": [
    [
-    79.97782169200838,
+    79.55296291219992,
     46.50000000000001
    ],
    [
-    126.47682169200837,
+    126.05196291219991,
     0.001
    ],
    [
-    139.85159859653695,
+    137.3665437956085,
     0.001
    ],
    [
-    236.35059859653694,
+    233.8655437956085,
     96.5
    ]
   ],
   "values": {
    "janbu": 0.995751991551631,
-   "spencer": 0.6534153365652631,
-   "gle": 0.605931159360714,
+   "spencer": 0.6637163043337762,
+   "gle": 0.6059311593608989,
    "bishop": 0.8910854136510681
   },
   "critical_by_method": {
@@ -63,23 +68,23 @@
    "spencer": {
     "surface": [
      [
-      79.97782169200838,
+      79.55296291219992,
       46.50000000000001
      ],
      [
-      126.47682169200837,
+      126.05196291219991,
       0.001
      ],
      [
-      139.85159859653695,
+      137.3665437956085,
       0.001
      ],
      [
-      236.35059859653694,
+      233.8655437956085,
       96.5
      ]
     ],
-    "F": 0.6534153365652631
+    "F": 0.6637163043337762
    },
    "gle": {
     "surface": [
@@ -100,7 +105,7 @@
       96.5
      ]
     ],
-    "F": 0.605931159360714
+    "F": 0.6059311593608989
    },
    "bishop": {
     "surface": [
@@ -133,10 +138,17 @@
   "mp_surfaces": 3244,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 2,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
   "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 116.72145128250122
+ "seconds": 238.8451690673828
 }

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #088-2 (non-circular).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #088-2 (non-circular)",
  "units": "metric",
  "direction": "right to left",
@@ -545,6 +550,12 @@
   "mp_surfaces": 520,
   "samples": 5000,
   "optimize_in_model": true,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": true,
   "optimize_max_concave_deg": 2.0,
   "optimize_total_concave_deg": 2.0,
@@ -556,5 +567,5 @@
   "bobyqa_rhobeg": "0.2 x mean segment",
   "bobyqa_rhoend": 0.001
  },
- "seconds": 3978.4747846126556
+ "seconds": 27108.2327272892
 }

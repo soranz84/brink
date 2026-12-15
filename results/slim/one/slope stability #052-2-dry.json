@@ -1,6 +1,11 @@
 {
  "file": "slope stability #052-2-dry.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #052-2-dry",
  "units": "metric",
  "direction": "right to left",
@@ -35,7 +40,7 @@
   "values": {
    "janbu": 2.085471091701544,
    "spencer": 2.161799249819528,
-   "gle": 2.1671010346937236,
+   "gle": 2.167101034693766,
    "bishop": 2.069792497617433
   },
   "critical_by_method": {
@@ -100,7 +105,7 @@
       15.0
      ]
     ],
-    "F": 2.1671010346937236
+    "F": 2.167101034693766
    },
    "bishop": {
     "surface": [
@@ -133,9 +138,17 @@
   "mp_surfaces": 4788,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 456.23833084106445
+ "seconds": 970.7508826255798
 }

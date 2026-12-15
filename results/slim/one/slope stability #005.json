@@ -1,6 +1,11 @@
 {
  "file": "slope stability #005.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #005",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 4851,
   "valid": 4126,
   "slivers": 17,
-  "seconds": 45.746801137924194,
+  "seconds": 38.86393404006958,
   "slope_limits": [
    [
     0.0,
@@ -153,5 +158,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 169.82799410820007
+ "seconds": 231.9242877960205
 }

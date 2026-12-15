@@ -1,6 +1,11 @@
 {
  "file": "slope stability #104 [Critical Acceleration Verif - Master Scenario].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #104 [Critical Acceleration Verif - Master Scenario]",
  "units": "metric",
  "direction": "right to left",
@@ -80,8 +85,8 @@
    "values": {
     "bishop": 0.9932691112464962,
     "fellenius": 0.9320826828492063,
-    "spencer": 0.999126944989268,
-    "gle": 0.9919037691561988,
+    "spencer": 0.9991269449892677,
+    "gle": 0.9919037691561986,
     "janbu": 0.989312975018197,
     "status": {
      "bishop": "converged",
@@ -167,8 +172,8 @@
   "values": {
    "bishop": 0.9932691112464962,
    "fellenius": 0.9320826828492063,
-   "spencer": 0.999126944989268,
-   "gle": 0.9919037691561988,
+   "spencer": 0.9991269449892677,
+   "gle": 0.9919037691561986,
    "janbu": 0.989312975018197,
    "status": {
     "bishop": "converged",
@@ -187,5 +192,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 0.40547752380371094
+ "seconds": 0.35030460357666016
 }

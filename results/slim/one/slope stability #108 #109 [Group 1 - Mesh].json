@@ -1,6 +1,11 @@
 {
  "file": "slope stability #108 #109 [Group 1 - Mesh].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #108 #109 [Group 1 - Mesh]",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 4851,
   "valid": 2871,
   "slivers": 0,
-  "seconds": 66.30688261985779,
+  "seconds": 60.72574782371521,
   "slope_limits": [
    [
     0.0,
@@ -57,7 +62,7 @@
    "bishop": 1.8337710900154924,
    "fellenius": 1.5531933665605986,
    "spencer": 1.83873918751773,
-   "gle": 1.836605495353774,
+   "gle": 1.8366054953537736,
    "janbu": 1.7441527048128664,
    "janbu_simpl": 1.604478020143909,
    "status": {
@@ -127,14 +132,14 @@
      10.36399838318083
     ],
     "radius": 6.050569229830411,
-    "F": 1.836605495353774
+    "F": 1.8366054953537736
    }
   },
   "values_on_bishop_circle": {
    "bishop": 1.8337710900154924,
    "fellenius": 1.5833630002788546,
    "spencer": 1.83873918751773,
-   "gle": 1.836605495353774,
+   "gle": 1.8366054953537736,
    "janbu": 1.7578580164145008,
    "janbu_simpl": 1.6220523693311928,
    "status": {
@@ -158,5 +163,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 77.97870469093323
+ "seconds": 81.14160919189453
 }

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #039-sand-reinforcement-circular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #039-sand-reinforcement-circular",
  "units": "metric",
  "direction": "left to right",
@@ -23,7 +28,7 @@
     "bishop": 1.371205367990697,
     "fellenius": 1.2574862149161539,
     "spencer": 1.3503846840244065,
-    "gle": 1.3575652617756746,
+    "gle": 1.357565261775674,
     "janbu": 1.309273818124772,
     "status": {
      "bishop": "converged",
@@ -52,7 +57,7 @@
    "bishop": 1.371205367990697,
    "fellenius": 1.2574862149161539,
    "spencer": 1.3503846840244065,
-   "gle": 1.3575652617756746,
+   "gle": 1.357565261775674,
    "janbu": 1.309273818124772,
    "status": {
     "bishop": "converged",
@@ -70,5 +75,5 @@
   },
   "interval": null
  },
- "seconds": 0.1156315803527832
+ "seconds": 0.12743258476257324
 }

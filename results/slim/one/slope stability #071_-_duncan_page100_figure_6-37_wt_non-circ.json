@@ -1,6 +1,11 @@
 {
  "file": "slope stability #071_-_duncan_page100_figure_6-37_wt_non-circ.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #071_-_duncan_page100_figure_6-37_wt_non-circ",
  "units": "imperial",
  "direction": "right to left",
@@ -62,7 +67,7 @@
   ],
   "values": {
    "janbu": 1.0968734286392137,
-   "spencer": 1.1614465311333324,
+   "spencer": 1.1614465311333328,
    "gle": 1.1530555906616562,
    "bishop": 1.0783189251140652
   },
@@ -167,7 +172,7 @@
       80.0
      ]
     ],
-    "F": 1.1614465311333324
+    "F": 1.1614465311333328
    },
    "gle": {
     "surface": [
@@ -281,11 +286,17 @@
   "mp_surfaces": 499,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
   "optimize_total_concave_deg": null,
   "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 46.75771975517273
+ "seconds": 152.93784022331238
 }

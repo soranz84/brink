@@ -1,6 +1,11 @@
 {
  "file": "slope stability #047.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #047",
  "units": "metric",
  "direction": "right to left",
@@ -65,9 +70,17 @@
   "mp_surfaces": 4039,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 316.623459815979
+ "seconds": 216.86974573135376
 }

@@ -1,0 +1,168 @@
+"""Equilibrium curves F(lambda) of a Morgenstern--Price (Spencer, GLE)
+solution and a check that their crossing is unambiguous.
+
+For a fixed interslice scaling lambda, moment equilibrium alone gives a
+factor of safety Fm(lambda) and horizontal force equilibrium alone gives
+Ff(lambda); the Morgenstern--Price solution is where the two curves cross
+(Fredlund & Krahn 1977; GeoStudio, "Stability Modeling with GeoStudio",
+2025, sec. 2.5, which asks that the cross-over be unambiguous, sec. 3.11).
+brink solves the same equations the other way round (lambda for each trial F,
+:func:`brink.lem.morgenstern_price_solve`), so the curves are an independent
+view of the same solution.
+
+The check (13 Dec 2026, decided by the project owner): on lambda values
+``lam0 + k * step`` within ``half_width`` of the solution's lambda, both
+curves are followed by continuation from the solution, and the number of
+sign changes of Fm - Ff is counted.  A clean solution crosses once (#090-2
+GLE: once, at lambda 0.74); a fortuitous one touches or crosses several
+times (#085 active, Spencer 1.182 on an optimised zigzag surface: Fm and Ff
+within 0.002 of each other from lambda -1.2 to -0.7, crossing twice).  Gaps,
+where a curve has no root near its last value, are reported too.  Nothing is
+rejected: the result carries a warning and the curves, for a plot.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy.optimize import brentq
+
+#: half width of the lambda window around the solution, and its step
+HALF_WIDTH = 0.5
+STEP = 0.02
+#: relative steps of the outward search for a root bracket around the last
+#: root of a curve (up to a factor 2 either way)
+_EXPAND = (0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
+
+
+@dataclass
+class CrossoverCheck:
+    """Result of :func:`crossover_check`."""
+    F: float
+    lam: float
+    lams: list = field(default_factory=list)
+    Fm: list = field(default_factory=list)      # None where not found
+    Ff: list = field(default_factory=list)
+    crossings: int = 0
+    gaps: int = 0
+
+    @property
+    def ambiguous(self) -> bool:
+        return self.crossings != 1 or self.gaps > 0
+
+    def message(self) -> str | None:
+        """A warning for the result, or None when the crossing is clean."""
+        if not self.ambiguous:
+            return None
+        lo, hi = self.lams[0], self.lams[-1]
+        parts = []
+        if self.crossings != 1:
+            parts.append(f"the moment and force equilibrium curves F(lambda) cross "
+                         f"{self.crossings} times for lambda in [{lo:.2f}, {hi:.2f}] "
+                         f"(a clear solution crosses once)")
+        if self.gaps:
+            parts.append(f"a curve has no solution near its neighbours at {self.gaps} of "
+                         f"{len(self.lams)} lambda values in that range")
+        return ("; ".join(parts) + ". The solution may be fortuitous: inspect the "
+                "F-lambda plot and compare with the other methods on this surface")
+
+    def as_dict(self) -> dict:
+        return {"F": self.F, "lambda": self.lam, "crossings": self.crossings,
+                "gaps": self.gaps, "ambiguous": self.ambiguous,
+                "lambdas": self.lams, "F_moment": self.Fm, "F_force": self.Ff}
+
+
+def _root_near(fun, F_prev: float) -> float | None:
+    """The root of ``fun`` in F nearest ``F_prev``, from brackets widened
+    outward on both sides; None when there is none within a factor 2."""
+    f0 = fun(F_prev)
+    if f0 is not None and np.isfinite(f0) and f0 == 0.0:
+        return F_prev
+    lo_F, lo_v = F_prev, f0
+    hi_F, hi_v = F_prev, f0
+    for e in _EXPAND:
+        for side in (-1, 1):
+            F_new = F_prev * (1.0 + side * e) if side > 0 else F_prev / (1.0 + e)
+            v = fun(F_new)
+            if v is None or not np.isfinite(v):
+                continue
+            ref_F, ref_v = (lo_F, lo_v) if side < 0 else (hi_F, hi_v)
+            if ref_v is not None and np.isfinite(ref_v) and ref_v * v <= 0.0:
+                a, b = sorted((ref_F, F_new))
+                try:
+                    r = brentq(lambda F: _finite(fun(F)), a, b, xtol=1e-12, maxiter=100)
+                except (ValueError, RuntimeError):
+                    r = None
+                if r is not None:
+                    rv = fun(r)
+                    scale = max(1.0, abs(ref_v), abs(v))
+                    if rv is not None and abs(rv) < 1e-6 * scale:     # a root, not a pole
+                        return float(r)
+            if side < 0:
+                lo_F, lo_v = F_new, v
+            else:
+                hi_F, hi_v = F_new, v
+    return None
+
+
+def _finite(v):
+    if v is None or not np.isfinite(v):
+        raise ValueError("non-finite residual")
+    return v
+
+
+def crossover_check(solution, half_width: float = HALF_WIDTH,
+                    step: float = STEP) -> CrossoverCheck | None:
+    """The equilibrium curves around a converged Spencer/GLE ``solution``
+    (:class:`brink.lem.Solution` carrying ``mp_state``) and their crossings;
+    None when the solution does not carry the state (a failed solve, power-
+    curve strength, passive supports on a non-circular surface)."""
+    from . import lem
+    st = getattr(solution, "mp_state", None)
+    if st is None or not solution.ok:
+        return None
+    arrays, f_slice, lam0 = st
+    F0 = float(solution.F)
+    n = int(round(half_width / step))
+    lams = [lam0 + k * step for k in range(-n, n + 1)]
+
+    def fm_at(lam):
+        def fm(F):
+            o = lem._march_flat(arrays, float(F), float(lam), f_slice)
+            return None if o is None else o[0]
+        return fm
+
+    def ff_at(lam):
+        return lambda F: lem._E_of(arrays, float(F), float(lam), f_slice)
+
+    Fm = [None] * len(lams)
+    Ff = [None] * len(lams)
+    Fm[n] = Ff[n] = F0
+    for curve, maker in ((Fm, fm_at), (Ff, ff_at)):
+        for rng in (range(n + 1, len(lams)), range(n - 1, -1, -1)):
+            prev = F0
+            for i in rng:
+                r = _root_near(maker(lams[i]), prev)
+                curve[i] = r
+                if r is not None:
+                    prev = r
+    crossings, gaps = count_crossings(Fm, Ff, n)
+    return CrossoverCheck(F=F0, lam=float(lam0), lams=[float(x) for x in lams],
+                          Fm=Fm, Ff=Ff, crossings=crossings, gaps=gaps)
+
+
+def count_crossings(Fm, Ff, i_solution: int) -> tuple[int, int]:
+    """(crossings, gaps) of two sampled curves: sign changes of Fm - Ff over
+    the samples where both exist, the solution's own sample excluded (the
+    difference is zero there, so the solution counts as a crossing when its
+    neighbours differ in sign).  Curves that meet at the solution without
+    crossing (a touching point) count as two crossings: the solution is then
+    as ambiguous as two nearby ones.  Gaps: samples, other than the
+    solution's, where a curve is missing."""
+    d = [None if (a is None or b is None) else a - b for a, b in zip(Fm, Ff)]
+    gaps = sum(1 for i, v in enumerate(d) if v is None and i != i_solution)
+    seq = [v for i, v in enumerate(d) if v is not None and i != i_solution]
+    crossings = sum(1 for a, b in zip(seq, seq[1:]) if a * b < 0.0)
+    if crossings == 0 and seq:
+        crossings = 2
+    return crossings, gaps

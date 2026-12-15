@@ -1,6 +1,11 @@
 {
  "file": "slope stability #077_-_duncan_page131_figure_7-24_non-circ.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #077_-_duncan_page131_figure_7-24_non-circ",
  "units": "imperial",
  "direction": "left to right",
@@ -128,8 +133,8 @@
   ],
   "values": {
    "janbu": 1.272209622883673,
-   "spencer": 1.409548563330356,
-   "gle": 1.42601620955725,
+   "spencer": 1.4095485633301557,
+   "gle": 1.4260162095573046,
    "bishop": 1.3071592621047554
   },
   "critical_by_method": {
@@ -341,7 +346,7 @@
       127.03915094592519
      ]
     ],
-    "F": 1.409548563330356
+    "F": 1.4095485633301557
    },
    "gle": {
     "surface": [
@@ -446,7 +451,7 @@
       127.03915094592519
      ]
     ],
-    "F": 1.42601620955725
+    "F": 1.4260162095573046
    },
    "bishop": {
     "surface": [
@@ -563,9 +568,16 @@
   "mp_surfaces": 1471,
   "samples": 5000,
   "optimize_in_model": true,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
   "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": false,
   "vertex_refine_rounds": 3,
   "local_optimiser": "walk+bobyqa",
   "local_starts": 5,
@@ -573,5 +585,5 @@
   "bobyqa_rhobeg": "0.2 x mean segment",
   "bobyqa_rhoend": 0.001
  },
- "seconds": 350.1991593837738
+ "seconds": 847.9347221851349
 }

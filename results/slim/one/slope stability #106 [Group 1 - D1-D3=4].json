@@ -1,6 +1,11 @@
 {
  "file": "slope stability #106 [Group 1 - D1-D3=4].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #106 [Group 1 - D1-D3=4]",
  "units": "metric",
  "direction": "right to left",
@@ -206,5 +211,5 @@
    }
   }
  },
- "seconds": 2002.5911462306976
+ "seconds": 1465.0123302936554
 }

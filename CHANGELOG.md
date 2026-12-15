@@ -12,6 +12,38 @@ before 1.0 the input format and interfaces may still change.
 - `water.hu: parallel_seepage` is the new name of format 0.3's `auto`
   (still read; with a warning in format 0.4).
 
+### Spencer and GLE solver
+- λ at a trial factor of safety no longer depends on the λ of the previous
+  trial value: the λ scan always starts at 0 and stops at the first pole on
+  each side (a root beyond a pole has a negative slice denominator
+  1 + λ f P and is not admissible). Before, E(λ) = 0 having several
+  roots, the solver's residual at one F depended on the trial values visited
+  before it; the non-circular optimiser found surfaces on which that
+  happened to give a low root (#085 active support: Spencer minima of
+  1.10001, 1.20000 and 1.25000 with seven seeds, values sitting just above
+  trial points).
+- Where λ switches branch between two trial values of F, the switch is
+  located by bisection and each side is searched for a root on its own (the
+  same treatment as the edge of a region without solutions).
+- The non-circular search rejects a new Spencer/GLE minimum whose value
+  changes when the trial values of F are shifted (by ¼, ½ and ¾ of a step)
+  or refined (four times as fine); the record counts the rejections.
+- Every reported Spencer/GLE solution carries its equilibrium curves
+  F(λ) for moment and for force equilibrium (`equilibrium_curves` in the
+  result) and a warning when they cross more than once or touch near the
+  solution (GeoStudio's criterion of an unambiguous cross-over). Nothing is
+  rejected by this check. `brink run --lambda-figure` draws the curves.
+- An optional limit on |λ| (`brink.lem.MP_LAMBDA_MAX`, status
+  `lambda_outside_range`), off by default. A limit of 1.0 was tried and
+  withdrawn: critical circles with reinforcement that match the published
+  values have |λ| from 1.3 to 5.9 (#043, #087, #089, #090, #093, #094); the
+  batch with the limit turned six verdicts from pass to flag. A minimum
+  interslice strength ratio of 0.5 was withdrawn for the same reason (33
+  good non-circular solutions fall below it). Known consequence: #072 cases
+  2a/2b give non-circular Spencer minima of 0.855 and 0.906 with λ 1.61 and
+  5.33 (published 1.382 and 1.632; the verdict uses the circular files). The
+  admissibility of such steep roots is open (issue #5).
+
 ### Verification
 - Slide2 Verification Problem #4 (kh = 0.15) in brink's own input
   (`verification/models/vp004.yaml`): the batch's values and critical circles

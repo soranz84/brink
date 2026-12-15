@@ -1,6 +1,11 @@
 {
  "file": "slope stability #033.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #033",
  "units": "metric",
  "direction": "left to right",
@@ -22,8 +27,8 @@
    "values": {
     "bishop": 1.3052043715297603,
     "fellenius": 1.018767522454316,
-    "spencer": 1.3223498113604655,
-    "gle": 1.2673669471556168,
+    "spencer": 1.3223498113604608,
+    "gle": 1.2673669471556532,
     "janbu": 1.261116265119093,
     "corps1": NaN,
     "corps2": 1.4402018597933925,
@@ -51,8 +56,8 @@
    "values": {
     "bishop": 1.30627220727159,
     "fellenius": 1.041073829743308,
-    "spencer": 1.3199889978955646,
-    "gle": 1.2710285058680852,
+    "spencer": 1.3199889978955628,
+    "gle": 1.271028505868111,
     "janbu": 1.268443424584353,
     "corps1": 1.4182685144961995,
     "corps2": 1.3383394101218713,
@@ -81,8 +86,8 @@
   "values": {
    "bishop": 1.3052043715297603,
    "fellenius": 1.018767522454316,
-   "spencer": 1.3223498113604655,
-   "gle": 1.2673669471556168,
+   "spencer": 1.3223498113604608,
+   "gle": 1.2673669471556532,
    "janbu": 1.261116265119093,
    "corps1": NaN,
    "corps2": 1.4402018597933925,
@@ -101,5 +106,5 @@
   },
   "interval": null
  },
- "seconds": 0.24917268753051758
+ "seconds": 0.46182751655578613
 }

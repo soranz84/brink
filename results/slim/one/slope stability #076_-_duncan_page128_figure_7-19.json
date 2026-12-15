@@ -1,6 +1,11 @@
 {
  "file": "slope stability #076_-_duncan_page128_figure_7-19.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #076_-_duncan_page128_figure_7-19",
  "units": "imperial",
  "direction": "left to right",
@@ -52,8 +57,8 @@
   "values": {
    "bishop": 1.0794205677155753,
    "fellenius": 1.1010156504836657,
-   "spencer": 1.0875909199855984,
-   "gle": 1.0867143501151746,
+   "spencer": 1.087590919985598,
+   "gle": 1.0867143501151735,
    "janbu": 1.08153490804492,
    "status": {
     "bishop": "converged",
@@ -102,7 +107,7 @@
      82.33570386455673
     ],
     "radius": 82.32021646370067,
-    "F": 1.0875909199855984
+    "F": 1.087590919985598
    },
    "gle": {
     "center": [
@@ -110,14 +115,14 @@
      82.33570386455673
     ],
     "radius": 82.32021646370067,
-    "F": 1.0867143501151746
+    "F": 1.0867143501151735
    }
   },
   "values_on_bishop_circle": {
    "bishop": 1.0794205677155753,
    "fellenius": 1.102013430015141,
-   "spencer": 1.0875909199855984,
-   "gle": 1.0867143501151746,
+   "spencer": 1.087590919985598,
+   "gle": 1.0867143501151735,
    "janbu": 1.08153490804492,
    "status": {
     "bishop": "converged",
@@ -136,5 +141,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 46.373942852020264
+ "seconds": 78.23002052307129
 }

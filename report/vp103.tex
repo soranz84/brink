@@ -43,25 +43,24 @@ Each stated circle was evaluated directly, with no search.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & -- & 1.3052 & -- & -- \\
-Ordinary/Fellenius & -- & 1.3052 & -- & -- \\
-Spencer & -- & 1.3052 & -- & -- \\
-GLE (Morgenstern--Price) & -- & 1.3052 & -- & -- \\
-Janbu corrected & -- & 1.3642 & -- & -- \\
+Bishop simplified & -- & 1.1033 & -- & -- \\
+Ordinary/Fellenius & -- & -- & -- & -- \\
+Spencer & -- & 1.2137 & -- & -- \\
+GLE (Morgenstern--Price) & -- & 1.2206 & -- & -- \\
+Janbu corrected & -- & 1.1954 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
 \noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
-Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 50 slices:
-\begin{center}\small\begin{tabular}{lrrr}\toprule
-Method & $x_c$ & $y_c$ & $R$ \\ \midrule
-Bishop simplified & 52.538 & 49.081 & 48.673 \\
-Ordinary/Fellenius & 52.538 & 49.081 & 48.673 \\
-Spencer & 52.538 & 49.081 & 48.673 \\
-GLE (Morgenstern--Price) & 52.538 & 49.081 & 48.673 \\
-Janbu corrected & 51.898 & 49.254 & 49.224 \\
+Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
+\begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
+Method & Vertices \\ \midrule
+Bishop simplified & (7.04, 36.00), (9.76, 33.34), (12.89, 30.30), (16.28, 27.00), (19.75, 23.63), (21.25, 22.17), (22.66, 20.80), (24.50, 19.00), (25.33, 18.19), (29.95, 13.67), (32.55, 11.13), (36.72, 7.07), (39.31, 4.86), (42.13, 2.94), (44.43, 1.73), (46.84, 0.84), (49.53, 0.19), (51.31, 0.00), (56.54, 0.00), (59.54, 0.33), (62.52, 1.23), (64.00, 1.88), (65.78, 2.84), (67.48, 3.95), (69.26, 5.31), (71.49, 7.30), (75.24, 11.02), (78.60, 14.36), (82.27, 18.00) \\
+Spencer & (0.53, 36.00), (3.48, 32.81), (6.65, 29.56), (9.61, 26.71), (12.86, 23.80), (16.09, 21.05), (20.17, 17.76), (23.38, 15.10), (26.74, 12.45), (30.10, 9.89), (33.33, 7.53), (36.81, 5.09), (38.70, 3.93), (40.57, 2.94), (42.13, 2.22), (44.39, 1.37), (46.73, 0.70), (49.12, 0.25), (51.64, 0.00), (57.69, 0.00), (61.38, 0.55), (63.90, 1.25), (66.08, 2.08), (68.49, 3.24), (71.47, 5.08), (75.35, 7.94), (79.38, 11.10), (83.48, 14.50), (87.46, 18.00) \\
+GLE (Morgenstern--Price) & (0.00, 36.00), (3.33, 32.63), (6.77, 29.21), (10.09, 26.01), (13.89, 22.55), (14.99, 21.59), (20.18, 17.33), (21.80, 16.01), (23.39, 14.75), (27.36, 11.72), (32.18, 8.30), (35.13, 6.32), (40.06, 3.45), (43.11, 2.15), (44.61, 1.62), (46.37, 1.11), (49.18, 0.48), (51.66, 0.14), (55.11, 0.00), (58.16, 0.00), (60.74, 0.25), (62.87, 0.67), (66.00, 1.64), (68.42, 2.74), (69.55, 3.36), (73.12, 5.88), (77.09, 9.16), (82.73, 14.35), (86.37, 18.00) \\
+Janbu corrected & (7.04, 36.00), (9.76, 33.34), (12.89, 30.30), (16.28, 27.00), (19.75, 23.63), (21.25, 22.17), (22.66, 20.80), (24.50, 19.00), (25.33, 18.19), (29.95, 13.67), (32.55, 11.13), (36.72, 7.07), (39.31, 4.86), (42.13, 2.94), (44.43, 1.73), (46.84, 0.84), (49.53, 0.19), (51.31, 0.00), (56.54, 0.00), (59.54, 0.33), (62.52, 1.23), (64.00, 1.88), (65.78, 2.84), (67.48, 3.95), (69.26, 5.31), (71.49, 7.30), (75.24, 11.02), (78.60, 14.36), (82.27, 18.00) \\
 \bottomrule\end{tabular}\end{center}
-\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 50 slices (most tensile: slice 1, $N'$ = -354.9 kN/m).  Gle converged with a warning: tensile effective base normal on 1 of 50 slices (most tensile: slice 1, $N'$ = -439.3 kN/m).
+
 
 \section{What was verified, and what was not}
 \begin{itemize}[leftmargin=1.5em]
@@ -73,13 +72,13 @@ Janbu corrected & 51.898 & 49.254 & 49.224 \\
 
 \section{Other model files supplied for this problem}
 \begin{center}\begin{tabular}{p{0.5\textwidth}lp{0.25\textwidth}}\toprule File & Status & Note \\ \midrule
-\texttt{slope stability \#103 [MMO -\allowbreak{} 1.5].slmd} & ok & Bishop 1.3513 (analysed) \\
-\texttt{slope stability \#103 [MMO -\allowbreak{} 1.6].slmd} & ok & Bishop 1.3513 (analysed) \\
-\texttt{slope stability \#103 [MMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.3052 (analysed) \\
-\texttt{slope stability \#103 [UMO -\allowbreak{} 1.4].slmd} & ok & Bishop 1.3052 (analysed) \\
-\texttt{slope stability \#103 [UMO -\allowbreak{} 1.5].slmd} & ok & Bishop 1.3513 (analysed) \\
-\texttt{slope stability \#103 [UMO -\allowbreak{} 1.6].slmd} & ok & Bishop 1.3513 (analysed) \\
-\texttt{slope stability \#103 [UMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.3052 (analysed) \\
+\texttt{slope stability \#103 [UMO -\allowbreak{} 1.6].slmd} & ok & Bishop 1.2309 (analysed) \\
+\texttt{slope stability \#103 [UMO -\allowbreak{} 1.5].slmd} & ok & Bishop 1.1671 (analysed) \\
+\texttt{slope stability \#103 [MMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.1033 (analysed) \\
+\texttt{slope stability \#103 [UMO -\allowbreak{} Master Scenario].slmd} & ok & Bishop 1.1033 (analysed) \\
+\texttt{slope stability \#103 [MMO -\allowbreak{} 1.6].slmd} & ok & Bishop 1.2309 (analysed) \\
+\texttt{slope stability \#103 [MMO -\allowbreak{} 1.5].slmd} & ok & Bishop 1.1673 (analysed) \\
+\texttt{slope stability \#103 [UMO -\allowbreak{} 1.4].slmd} & ok & Bishop 1.1033 (analysed) \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}

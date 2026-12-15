@@ -1,6 +1,11 @@
 {
  "file": "slope stability #106 [Group 1 - D1-D3=2].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #106 [Group 1 - D1-D3=2]",
  "units": "metric",
  "direction": "right to left",
@@ -45,7 +50,7 @@
    "bishop": 1.5412531186544347,
    "fellenius": 1.4683845296056826,
    "spencer": 1.537802039660203,
-   "gle": 1.5370369823024765,
+   "gle": 1.537036982302477,
    "janbu": 1.540753538602486,
    "status": {
     "bishop": "converged",
@@ -105,14 +110,14 @@
      23.646153857540547
     ],
     "radius": 8.743168750661937,
-    "F": 1.5370369823024765
+    "F": 1.537036982302477
    }
   },
   "values_on_bishop_circle": {
    "bishop": 1.5412531186544347,
    "fellenius": 1.4759688648013147,
-   "spencer": 1.5378059792587278,
-   "gle": 1.5370419055160194,
+   "spencer": 1.5378059792587275,
+   "gle": 1.5370419055160192,
    "janbu": 1.5416932663797447,
    "status": {
     "bishop": "converged",
@@ -134,5 +139,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 682.7979032993317
+ "seconds": 913.1775121688843
 }

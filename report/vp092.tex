@@ -21,7 +21,7 @@ This report verifies brink against \emph{Slide} Verification Problem \#92.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#092-\allowbreak{}1 (circular).slim} and analysed independently.
 Bishop's factor of safety is 1.0386 against the published 1.037 --- \pass.
 Spencer gives 1.1326 against 1.111.
-GLE gives 1.0848 against 1.111.
+GLE gives 1.0820 against 1.111.
 \end{abstract}
 
 \section{The problem as published}
@@ -58,7 +58,7 @@ Method & Published & brink & $\Delta$ & Verdict \\ \midrule
 Bishop simplified & 1.037 & 1.0386 & +0.0016 & \pass \\
 Ordinary/Fellenius & -- & 1.0582 & -- & -- \\
 Spencer & 1.111 & 1.1326 & +0.0216 & \flag \\
-GLE (Morgenstern--Price) & 1.111 & 1.0848 & -0.0262 & \flag \\
+GLE (Morgenstern--Price) & 1.111 & 1.0820 & -0.0290 & \flag \\
 Janbu corrected & -- & 1.0957 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
@@ -70,7 +70,7 @@ Method & $x_c$ & $y_c$ & $R$ \\ \midrule
 Bishop simplified & -4.588 & 20.576 & 17.950 \\
 Ordinary/Fellenius & -8.056 & 23.276 & 22.232 \\
 Spencer & -3.616 & 24.286 & 20.631 \\
-GLE (Morgenstern--Price) & -53.347 & 64.927 & 83.589 \\
+GLE (Morgenstern--Price) & -50.140 & 66.132 & 82.223 \\
 Janbu corrected & -50.140 & 66.132 & 82.223 \\
 \bottomrule\end{tabular}\end{center}
 

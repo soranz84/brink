@@ -1,6 +1,11 @@
 {
  "file": "slope stability #028-Example1_Layer3.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #028-Example1_Layer3",
  "units": "metric",
  "direction": "left to right",
@@ -38,7 +43,7 @@
   "attempted": 2652,
   "valid": 2652,
   "slivers": 0,
-  "seconds": 47.94708728790283,
+  "seconds": 36.59040021896362,
   "slope_limits": [
    [
     -56.5247250969332,
@@ -153,5 +158,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 93.54307436943054
+ "seconds": 127.78545808792114
 }

@@ -1,6 +1,11 @@
 {
  "file": "slope stability #072_-_duncan_page101_figure_6-39_case2a_noncircular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #072_-_duncan_page101_figure_6-39_case2a_noncircular",
  "units": "imperial",
  "direction": "left to right",
@@ -27,26 +32,26 @@
  "best": {
   "surface": [
    [
-    589.0270152200086,
-    278.9909949266638
+    495.3302180257436,
+    310.22326065808545
    ],
    [
-    679.8999033042784,
+    673.7555871799432,
     197.2
    ],
    [
-    740.2512496251766,
+    730.7868068533286,
     197.2
    ],
    [
-    840.0049781619757,
+    747.3102663567452,
     227.0
    ]
   ],
   "values": {
    "janbu": 1.2287902587778705,
-   "spencer": 1.4051276163128754,
-   "gle": 1.4142649591088172,
+   "spencer": 0.8545406463575699,
+   "gle": 1.4142649591088174,
    "bishop": 1.2284895945794811
   },
   "critical_by_method": {
@@ -74,23 +79,23 @@
    "spencer": {
     "surface": [
      [
-      589.0270152200086,
-      278.9909949266638
+      495.3302180257436,
+      310.22326065808545
      ],
      [
-      679.8999033042784,
+      673.7555871799432,
       197.2
      ],
      [
-      740.2512496251766,
+      730.7868068533286,
       197.2
      ],
      [
-      840.0049781619757,
+      747.3102663567452,
       227.0
      ]
     ],
-    "F": 1.4051276163128754
+    "F": 0.8545406463575699
    },
    "gle": {
     "surface": [
@@ -111,7 +116,7 @@
       227.0
      ]
     ],
-    "F": 1.4142649591088172
+    "F": 1.4142649591088174
    },
    "bishop": {
     "surface": [
@@ -144,9 +149,17 @@
   "mp_surfaces": 1021,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 96.8709282875061
+ "seconds": 224.08310532569885
 }

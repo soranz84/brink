@@ -1,6 +1,11 @@
 {
  "file": "slope stability #079_-_duncan_page217_figure_14-4_inf-s_non-circ.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #079_-_duncan_page217_figure_14-4_inf-s_non-circ",
  "units": "imperial",
  "direction": "right to left",
@@ -585,9 +590,16 @@
   "mp_surfaces": 3018,
   "samples": 5000,
   "optimize_in_model": true,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
   "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": false,
   "vertex_refine_rounds": 3,
   "local_optimiser": "walk+bobyqa",
   "local_starts": 5,
@@ -595,5 +607,5 @@
   "bobyqa_rhobeg": "0.2 x mean segment",
   "bobyqa_rhoend": 0.001
  },
- "seconds": 475.09310579299927
+ "seconds": 692.3073375225067
 }

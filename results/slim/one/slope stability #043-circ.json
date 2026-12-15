@@ -1,6 +1,11 @@
 {
  "file": "slope stability #043-circ.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #043-circ",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 16236,
   "valid": 14728,
   "slivers": 1399,
-  "seconds": 94.41621232032776,
+  "seconds": 154.7887749671936,
   "slope_limits": [
    [
     0.0,
@@ -129,7 +134,7 @@
     "bishop": "converged",
     "fellenius": "converged",
     "spencer": "no_root_in_range",
-    "gle": "not_converged",
+    "gle": "no_root_in_range",
     "janbu_simpl": "converged",
     "janbu": "converged"
    },
@@ -138,5 +143,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 205.06309509277344
+ "seconds": 258.70701360702515
 }

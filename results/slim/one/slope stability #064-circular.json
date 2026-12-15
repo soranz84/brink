@@ -1,6 +1,11 @@
 {
  "file": "slope stability #064-circular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #064-circular",
  "units": "imperial",
  "direction": "left to right",
@@ -64,5 +69,5 @@
   },
   "interval": null
  },
- "seconds": 0.07828164100646973
+ "seconds": 0.13070225715637207
 }

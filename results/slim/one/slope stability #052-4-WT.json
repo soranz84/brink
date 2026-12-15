@@ -1,6 +1,11 @@
 {
  "file": "slope stability #052-4-WT.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #052-4-WT",
  "units": "metric",
  "direction": "right to left",
@@ -82,8 +87,8 @@
   ],
   "values": {
    "janbu": 1.1291762836733406,
-   "spencer": 1.1663742002362003,
-   "gle": 1.1624045205230502,
+   "spencer": 1.1663742002361928,
+   "gle": 1.1624045205230498,
    "bishop": 1.0749838193143213
   },
   "critical_by_method": {
@@ -219,7 +224,7 @@
       15.0
      ]
     ],
-    "F": 1.1663742002362003
+    "F": 1.1663742002361928
    },
    "gle": {
     "surface": [
@@ -288,7 +293,7 @@
       15.0
      ]
     ],
-    "F": 1.1624045205230502
+    "F": 1.1624045205230498
    },
    "bishop": {
     "surface": [
@@ -365,9 +370,17 @@
   "mp_surfaces": 288,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 145.06173849105835
+ "seconds": 240.660258769989
 }

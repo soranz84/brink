@@ -1,6 +1,11 @@
 {
  "file": "slope stability #046-stage1.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #046-stage1",
  "units": "metric",
  "direction": "left to right",
@@ -35,7 +40,7 @@
   "values": {
    "janbu": 2.5419397448068297,
    "spencer": 2.5292866842954864,
-   "gle": 2.530567352065499,
+   "gle": 2.5305673520654994,
    "bishop": 2.54772661642005
   },
   "critical_by_method": {
@@ -100,7 +105,7 @@
       91.60315562187674
      ]
     ],
-    "F": 2.530567352065499
+    "F": 2.5305673520654994
    },
    "bishop": {
     "surface": [
@@ -133,9 +138,17 @@
   "mp_surfaces": 1860,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": false,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 102.72587060928345
+ "seconds": 385.0396022796631
 }

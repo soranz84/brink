@@ -27,7 +27,7 @@ driving term ``sum(W * sin(alpha))`` is positive for the failing mass.
 Units: kN, m, kPa.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 import math
 
@@ -64,6 +64,7 @@ class SolveStatus(str, Enum):
     MP_DENOMINATOR = "mp_denominator_below_0.2"
     M_ALPHA_BELOW = "m_alpha_below_0.2"
     MP_INTERSLICE_SHEAR = "interslice_shear_exceeds_strength"
+    MP_LAMBDA_RANGE = "lambda_outside_range"
 
 
 #: Plain-language explanation of each status, for reports and the GUI.
@@ -107,6 +108,11 @@ STATUS_MESSAGES = {
         "same factor of safety ((c h + E' tan phi) / F); the soil cannot transmit "
         "it, so the root is not an admissible equilibrium (Morgenstern & Price "
         "1965; Duncan & Wright)"),
+    SolveStatus.MP_LAMBDA_RANGE: (
+        "the only root found has an interslice scaling |lambda| above the "
+        "admitted range (brink.lem.MP_LAMBDA_MAX, set by the user; no limit "
+        "by default): the interslice forces would be inclined more steeply "
+        "than the limit admits"),
 }
 
 
@@ -128,6 +134,10 @@ class Solution:
     #: Effective base normal force of each slice at the solution (kN/m), where
     #: the method defines one; used by the non-linear strength iteration.
     normals: np.ndarray | None = None
+    #: Morgenstern--Price only: (slice arrays, interslice function at the
+    #: slices' right boundaries, lambda) at the solution, for diagnostics
+    #: that rebuild the equilibrium curves (brink.convergence; 13 Dec 2026)
+    mp_state: tuple | None = field(default=None, repr=False, compare=False)
 
     @property
     def ok(self) -> bool:
@@ -1383,7 +1393,9 @@ def _with_envelope(sl: SliceSet, solve) -> Solution:
             if np.any(s_new[nl] < 0.0):
                 warn = warn + ("tensile base normal on a power-curve slice: "
                                "strength tau(0) used there",)
-            return replace(sol, warnings=warn)
+            # (the secant strengths hold at this F only: no mp_state, so the
+            # equilibrium-curve diagnostic is not offered)
+            return replace(sol, warnings=warn, mp_state=None)
         sigma = s_new if k < 20 else 0.5 * (sigma + s_new)
     return Solution.fail(SolveStatus.NOT_CONVERGED, ENVELOPE_MAX_ITER)
 
@@ -2116,15 +2128,38 @@ def _E_vec_py(arrays, F, lams: np.ndarray, f_bounds) -> np.ndarray:
     return np.where(bad, np.nan, E_prev)
 
 
+#: lambda at a given F always from a scan starting at 0, whatever lambda the
+#: previous trial F gave (13 Dec 2026, #085; decided by the project owner).
+#: With the warm start, E(lambda) = 0 having several roots, lambda (and so
+#: the moment residual) at one F depended on the trial values visited before
+#: it: on #085 (active support, non-circular) at F = 1.104 a scan from 0 found
+#: no root (it stopped at a pole) while one from +0.5 found lambda = +1.347;
+#: whether the F scan saw the sign change into the Spencer/GLE root above it
+#: then depended on the order of the trial values, and the surface optimiser
+#: found surfaces on which it did (Spencer minima 1.10001, 1.20000, 1.25000
+#: with seven seeds).  The scan stops at the first pole on each side of 0
+#: (_kernels.LAMBDA_SCAN_CONTINUE off), so lambda(F) is a function of F
+#: alone: the root in the pole-free interval around 0, the only interval
+#: where every slice's denominator keeps the sign it has at lambda = 0 (the
+#: lambda = +1.347 found from +0.5 at F = 1.104 lies beyond a pole, has a
+#: negative denominator and is not admissible; its residual made the F scan
+#: depend on the order of the trial values).
+MP_LAMBDA_FROM_ZERO = True
+
+
 def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
     """Root of the horizontal-closure function E(lambda), preferring |lambda| small.
     E(lambda) is monotone decreasing over its admissible range but carries
     poles where a slice base normal degenerates; a sign change across a pole
-    is *not* a root.  We scan outward from ``lam_hint`` (falling back to 0)
-    in both directions, collect every bracketed sign change, bisect the
-    brackets in order of increasing |lambda| (poles first fail the small-
-    residual test), and return the first root whose residual is negligible.
+    is *not* a root.  We scan outward from ``lam_hint`` (falling back to 0;
+    always 0 with :data:`MP_LAMBDA_FROM_ZERO`) in both directions, collect
+    the first bracketed sign change of each direction (every one with
+    ``_kernels.LAMBDA_SCAN_CONTINUE``, off), bisect the brackets in order of
+    increasing |lambda| (poles fail the small-residual test), and return the
+    first root whose residual is negligible.
     """
+    if MP_LAMBDA_FROM_ZERO:
+        lam_hint = 0.0
     if _kernels.HAVE_NUMBA:
         # the whole solve in one compiled call (30 Nov 2026; same operations,
         # tests/test_kernels.py); the Python below is the reference
@@ -2173,8 +2208,11 @@ def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
                         if prev_val * val <= 0.0:
                             a, b = (prev_lam, lam) if prev_lam < lam else (lam, prev_lam)
                             brackets.append((a, b))
-                            found = True
-                            break  # nearest bracket in this direction is enough
+                            if not _kernels.LAMBDA_SCAN_CONTINUE:
+                                found = True
+                                break  # nearest bracket in this direction is enough
+                            # (13 Dec 2026) every bracket of the direction: one
+                            # that is a pole must not hide a root beyond it
                         prev_lam, prev_val = lam, val
                 if found:
                     break
@@ -2256,6 +2294,8 @@ def _w_scale(arrays) -> float:
 
 
 def _moment_at(arrays, F: float, f_slice: np.ndarray, lam_hint: float = 0.0) -> tuple[float, float]:
+    if MP_LAMBDA_FROM_ZERO:
+        lam_hint = 0.0
     if _kernels.HAVE_NUMBA and "gen" in arrays:
         k = _kernel_arrays(arrays)
         gk = arrays.get("_gk")
@@ -2320,14 +2360,57 @@ MP_D_MIN = 0.2
 #: roots there need 2.5-8 times the interslice shear of the other solutions
 #: and violate it on 21-62 % of the boundaries; every other solution on the
 #: same models satisfies it with a margin of 1.47 or more.
-#: NOT applied by default: the published ACADS 1(a) / VP #1 GLE solution
-#: (0.986, matching the manual) violates it by about 6 % on 11 boundaries in
-#: the compressed middle of the mass (lambda = -0.525 with the half-sine
-#: function: X/E about 0.53 against about 0.50 available).  The spurious roots
-#: violate it more (smallest margin 0.00-0.70 against 0.93), but a threshold
-#: between them would be tuned on a handful of cases.  Kept as an option and
-#: as a diagnostic (tests/test_interslice_strength.py).
+#: OFF.  With MP_INTERSLICE_MIN_RATIO a root would be rejected when the
+#: smallest ratio of mobilised boundary strength to interslice shear falls
+#: below that value.  Tried on 14 Dec 2026 with 0.5 and withdrawn the same
+#: day: 33 of the 120 critical non-circular Spencer/GLE solutions of the
+#: verification batch have a ratio below 0.5, most 0.00, among them results
+#: that match the published values (#086 high Spencer 1.573 / 1.594, #092-2
+#: GLE 1.131 / 1.132, #089-2, the reinforced walls #087-2 to #094-2;
+#: cohesionless boundaries with tensile E, or reinforcement).  The ratio does
+#: not separate spurious from published solutions.  The strict form (ratio 1) would reject the
+#: published ACADS 1(a) / VP #1 GLE solution (0.986, as published), which
+#: violates it by about 6 % on 11 boundaries in the compressed middle of the
+#: mass (lambda = -0.525 with the half-sine function: X/E about 0.53 against
+#: about 0.50 available).  Why it is needed: with lambda independent of the
+#: scan order (MP_LAMBDA_FROM_ZERO) the non-circular optimiser reached
+#: Spencer roots that the old solver had failed to converge on, e.g. #072
+#: case 2a/2b: 0.855 / 0.906 (published 1.382 / 1.632, the old code 1.405 /
+#: 1.162) with lambda 1.61 / 5.33, ratio 0.00 on 9 of 9 boundaries and a
+#: tensile base force of -3e4 kN/m; but see above.  The diagnostic below
+#: still reports every ratio under 1.
 MP_INTERSLICE_STRENGTH = False
+MP_INTERSLICE_MIN_RATIO = 1.0
+
+#: Largest admitted |lambda| of a Morgenstern--Price (Spencer, GLE) root.
+#: Default None (no limit), decided 15 Dec 2026 after a full batch with 1.0.
+#: A root with |lambda| above it is rejected (status MP_LAMBDA_RANGE); the
+#: solver's other roots stay eligible.  The interslice functions are
+#: normalised to a peak of 1, so |lambda| is the tangent of the steepest
+#: interslice inclination: 1.0 admits inclinations up to 45 deg.
+#: Why no limit: critical solutions that match the published values have
+#: |lambda| well above 1, mostly circles with reinforcement: #090-1 Spencer /
+#: GLE -1.81 / -3.09 (1.0003 / 1.0010 vs 1.002 / 1.004), #089-2 -1.28 /
+#: -1.58, #093-2 Spencer -1.26, #085 circle GLE -1.40, #043-circ -5.88 /
+#: -5.76, #087-1 and #094-1 -1.6 to -3.2.  The batch with 1.0 turned six
+#: verdicts from pass to flag and lost #043-circ; 1.25 would also reject
+#: #090-1, #089-2 and #093-2.  The admissibility of steep roots (#072 below)
+#: stays open (issue #5).  Other programs: SLOPE/W searches lambda
+#: in -1.25 to +1.25 by default ("Stability Modeling with SLOPE/W", Oct 2022,
+#: p. 39: "SLOPE/W by default uses lambda values that varying from -1.25 to
+#: +1.25"; GEO Report 208, Hong Kong 2006: near +-1.25 "the inter-slice
+#: forces are steeply inclined to the horizontal"); Slide2 has an optional
+#: min/max lambda (off in all 250 Rocscience verification models); XSLOPE
+#: brackets Morgenstern--Price in [-1.5, 1.5].  1.0 is stricter than all of
+#: them; it is a chosen limit, not a property of the method.
+#: Background: with lambda independent of the scan order (MP_LAMBDA_FROM_ZERO) the
+#: optimiser reached #072 case 2a/2b Spencer roots with lambda 1.61 / 5.33,
+#: 0.855 / 0.906 against the published 1.382 / 1.632.  Among the 82
+#: non-circular critical solutions with a published value, every one within a
+#: few per cent of it has |lambda| <= 0.75; the five with |lambda| > 1 are
+#: 10-45% below it (#015, #072 2a/2b and #074 Spencer, #085 GLE).  That check
+#: covered only non-circular minima, hence the limit failed on circles.
+MP_LAMBDA_MAX: float | None = None
 #: Gauss-Legendre points per boundary for the strength integrals
 _SIDE_GAUSS = np.polynomial.legendre.leggauss(8)
 
@@ -2413,16 +2496,77 @@ def interslice_margin(sl: "SliceSet", arrays, F, lam, f_slice):
 
 
 def _interslice_admissible(sl: "SliceSet", arrays, F, lam, f_slice) -> bool:
-    """True if no interior boundary carries more interslice shear than its
-    strength mobilised at F (see :data:`MP_INTERSLICE_STRENGTH`); True when
-    the boundary data are unavailable (the check is then not applied)."""
+    """True unless the smallest ratio of mobilised boundary strength to
+    interslice shear is below :data:`MP_INTERSLICE_MIN_RATIO` (see
+    :data:`MP_INTERSLICE_STRENGTH`); True when the boundary data are
+    unavailable (the check is then not applied)."""
     d = interslice_margin(sl, arrays, F, lam, f_slice)
-    return d is None or d[0] >= 1.0
+    return d is None or d[0] >= MP_INTERSLICE_MIN_RATIO
 
 
 #: search the edge of the finite region of the moment residual for a
 #: bracket (1 Dec 2026, #087-1); see morgenstern_price_solve
 MP_EDGE_BRACKET = True
+
+#: search a switch of the lambda branch between two scan points for brackets
+#: on each side of it (13 Dec 2026, #085; see morgenstern_price_solve).
+#: Triggered when lambda differs by more than MP_BRANCH_JUMP_SCAN between
+#: neighbouring scan points; a switch is taken as real when lambda still
+#: differs by more than MP_BRANCH_JUMP_FINAL across the bisected interval
+#: (relative width 1e-9), far more than a continuous branch moves there.
+#: The trigger only decides where the extra evaluations are spent: a steep
+#: but continuous branch is bisected for nothing and then treated as before.
+MP_BRANCH_BRACKET = True
+MP_BRANCH_JUMP_SCAN = 0.1
+MP_BRANCH_JUMP_FINAL = 1e-3
+
+#: Variant of the F scan of morgenstern_price_solve (13 Dec 2026, #085):
+#: "normal"; ("shift", s) (every scan point moved up by the fraction s of a
+#: step); ("fine", k) (k times as many steps over the same range).  Set only through
+#: :func:`mp_scan_variant`, which the non-circular search uses to test whether
+#: a new minimum depends on the scan (brink.ncsearch.scan_robust).
+#: Why: two roots of the moment residual inside one scan step give no sign
+#: change, so the root with the smallest |lambda| can be invisible; an
+#: optimiser then parks the surface where that root sits just above a scan
+#: point (#085 active, non-circular: Spencer minima 1.10001, 1.20000,
+#: 1.25000 with seven seeds; with the scan shifted these surfaces have no
+#: root at all).
+_MP_SCAN = "normal"
+
+
+class mp_scan_variant:
+    """Context manager: solve Spencer/GLE with another F scan (see
+    :data:`_MP_SCAN`).  Not thread-safe (a module setting)."""
+
+    def __init__(self, variant):
+        ok = variant == "normal" or (
+            isinstance(variant, tuple) and len(variant) == 2
+            and ((variant[0] == "shift" and 0.0 < variant[1] < 1.0)
+                 or (variant[0] == "fine" and int(variant[1]) == variant[1] and variant[1] >= 2)))
+        if not ok:
+            raise ValueError(f"unknown scan variant {variant!r}")
+        self.variant = variant
+
+    def __enter__(self):
+        global _MP_SCAN
+        self._old, _MP_SCAN = _MP_SCAN, self.variant
+        return self
+
+    def __exit__(self, *exc):
+        global _MP_SCAN
+        _MP_SCAN = self._old
+        return False
+
+
+def _mp_scan_grid(lo: float, hi: float, n: int) -> np.ndarray:
+    """The F scan points of morgenstern_price_solve in the current variant."""
+    if _MP_SCAN == "normal":
+        return np.linspace(lo, hi, n)
+    kind, x = _MP_SCAN
+    if kind == "shift":
+        h = x * (hi - lo) / (n - 1)
+        return np.linspace(lo + h, hi + h, n)
+    return np.linspace(lo, hi, int(x) * (n - 1) + 1)
 
 
 #: Spencer and GLE with passive supports on a non-circular surface (observed
@@ -2565,9 +2709,11 @@ def morgenstern_price_solve(
     f_slice = f_bounds[1:]
     lam_hint = 0.0
     history: list[tuple[float, float, float]] = []   # (F, lambda, residual)
+    last_lam = [float("nan")]
     def residual(F: float) -> float:
         nonlocal lam_hint
         r, lam = _moment_at(arrays, float(F), f_slice, lam_hint)
+        last_lam[0] = float(lam)
         if np.isfinite(lam):
             lam_hint = lam
             history.append((float(F), float(lam), float(r)))
@@ -2581,17 +2727,52 @@ def morgenstern_price_solve(
     # state, which an iteration started at lambda = 0 reaches.  Until then the
     # first sign change scanning upward from 0.85 x seed was taken.
     if f_seed is not None and np.isfinite(f_seed) and f_seed > 0.05:
-        grid = np.linspace(0.5 * f_seed, 2.0 * f_seed, 31)
+        grid = _mp_scan_grid(0.5 * f_seed, 2.0 * f_seed, 31)
     else:
-        grid = np.linspace(0.3, 4.0, 75)
+        grid = _mp_scan_grid(0.3, 4.0, 75)
     brackets = []
     prev_F = prev_r = None
+    prev_lam = float("nan")
     last_nan = None
     for F in grid:
         r = residual(float(F))
+        lam_F = last_lam[0]
         if not np.isfinite(r):
             prev_F = prev_r = None
             last_nan = float(F)
+            continue
+        if (MP_BRANCH_BRACKET and prev_r is not None
+                and abs(lam_F - prev_lam) > MP_BRANCH_JUMP_SCAN):
+            # lambda jumps between two scan points: E(lambda) = 0 changed
+            # branch (13 Dec 2026, #085).  The residual is continuous on each
+            # side of the switch but not across it, so a root lying between
+            # the switch and a scan point gives no sign change between the
+            # two points (#085 active GLE: branch switch at F = 1.1495, root
+            # 1.1875; found only when a scan point fell in that window).
+            # Bisect to the switch and test each side on its own.
+            a_, ra, la = prev_F, prev_r, prev_lam
+            b_, rb, lb = float(F), r, lam_F
+            for _ in range(40):
+                m_ = 0.5 * (a_ + b_)
+                rm = residual(m_)
+                lm = last_lam[0]
+                if not np.isfinite(rm):
+                    break          # a non-finite gap: no root information
+                if abs(lm - lb) < abs(lm - la):
+                    b_, rb, lb = m_, rm, lm
+                else:
+                    a_, ra, la = m_, rm, lm
+                if b_ - a_ <= 1e-9 * max(1.0, b_):
+                    break
+            if abs(lb - la) > MP_BRANCH_JUMP_FINAL:
+                if prev_r * ra <= 0.0 and a_ > prev_F:
+                    brackets.append((prev_F, a_))
+                if rb * r <= 0.0 and b_ < float(F):
+                    brackets.append((b_, float(F)))
+            elif prev_r * r <= 0.0:
+                # no jump after all: lambda only varies steeply
+                brackets.append((prev_F, float(F)))
+            prev_F, prev_r, prev_lam = float(F), r, lam_F
             continue
         if MP_EDGE_BRACKET and prev_r is None and last_nan is not None:
             # The residual is finite only from somewhere between the last
@@ -2614,7 +2795,7 @@ def morgenstern_price_solve(
                 brackets.append((b_, float(F)))
         elif prev_r is not None and prev_r * r <= 0.0:
             brackets.append((prev_F, float(F)))
-        prev_F, prev_r = float(F), r
+        prev_F, prev_r, prev_lam = float(F), r, lam_F
     if not brackets:
         return Solution.fail(SolveStatus.NO_ROOT_IN_RANGE)
     def _root_in(lo, hi):
@@ -2671,6 +2852,9 @@ def morgenstern_price_solve(
         lam = _solve_lambda(arrays, root, f_slice, lam_hint=lam_hint)
         if not np.isfinite(lam):
             return Solution.fail(SolveStatus.ADMISSIBILITY_UNCHECKED, it), float('nan')
+        if MP_LAMBDA_MAX is not None and abs(lam) > MP_LAMBDA_MAX:
+            # (14 Dec 2026) outside the admitted interslice scaling
+            return Solution.fail(SolveStatus.MP_LAMBDA_RANGE, it), float(lam)
         march = _march_flat(arrays, root, lam, f_slice, want_normals=True)
         if march is None:
             return Solution.fail(SolveStatus.ADMISSIBILITY_UNCHECKED, it), float('nan')
@@ -2727,7 +2911,8 @@ def morgenstern_price_solve(
                     f"accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio "
                     f"well below 1) indicate a root that may not be physically "
                     f"admissible -- compare with the other methods on this surface",)
-        return Solution(root, SolveStatus.CONVERGED, it, warnings, normals=np.asarray(N_eff)), lam
+        return Solution(root, SolveStatus.CONVERGED, it, warnings, normals=np.asarray(N_eff),
+                        mp_state=(arrays, f_slice, float(lam))), lam
     results = [_root_in(lo_, hi_) for lo_, hi_ in brackets]
     good = [(sol_, lam_) for sol_, lam_ in results if sol_.ok]
     if not good:

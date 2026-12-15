@@ -1,6 +1,11 @@
 {
  "file": "slope stability #061-m-c.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #061-m-c",
  "units": "metric",
  "direction": "right to left",
@@ -34,7 +39,7 @@
   "attempted": 656,
   "valid": 655,
   "slivers": 1,
-  "seconds": 5.454105854034424,
+  "seconds": 4.956677675247192,
   "slope_limits": [
    [
     0.0,
@@ -136,8 +141,8 @@
   "values_on_bishop_circle": {
    "bishop": 1.3707665640852633,
    "fellenius": 1.3154951585997106,
-   "spencer": 1.3660223908146523,
-   "gle": 1.3654185999542572,
+   "spencer": 1.366022390814653,
+   "gle": 1.3654185999542574,
    "janbu": 1.3702918055823072,
    "janbu_simpl": 1.3035424152204191,
    "status": {
@@ -161,5 +166,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 27.426540851593018
+ "seconds": 34.0764274597168
 }

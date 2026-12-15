@@ -1,6 +1,11 @@
 {
  "file": "slope stability #095.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #095",
  "units": "imperial",
  "direction": "right to left",
@@ -29,7 +34,7 @@
    "values": {
     "bishop": 1.2432135973106069,
     "fellenius": null,
-    "spencer": 1.2495911788021692,
+    "spencer": 1.2495911788021687,
     "gle": 1.2441944085689818,
     "janbu": null,
     "corps1": 1.3466814211205156,
@@ -46,7 +51,7 @@
      },
      "spencer": {
       "F1": 2.2284950448429273,
-      "F2": 1.2495911788021692
+      "F2": 1.2495911788021687
      },
      "gle": {
       "F1": 2.2279160778789864,
@@ -71,7 +76,7 @@
   "values": {
    "bishop": 1.2432135973106069,
    "fellenius": null,
-   "spencer": 1.2495911788021692,
+   "spencer": 1.2495911788021687,
    "gle": 1.2441944085689818,
    "janbu": null,
    "corps1": 1.3466814211205156,
@@ -88,7 +93,7 @@
     },
     "spencer": {
      "F1": 2.2284950448429273,
-     "F2": 1.2495911788021692
+     "F2": 1.2495911788021687
     },
     "gle": {
      "F1": 2.2279160778789864,
@@ -103,5 +108,5 @@
   },
   "interval": null
  },
- "seconds": 0.38947606086730957
+ "seconds": 0.4135172367095947
 }

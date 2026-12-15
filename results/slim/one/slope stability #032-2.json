@@ -1,6 +1,11 @@
 {
  "file": "slope stability #032-2.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #032-2",
  "units": "metric",
  "direction": "left to right",
@@ -86,5 +91,5 @@
   },
   "interval": null
  },
- "seconds": 0.09274148941040039
+ "seconds": 0.11072349548339844
 }

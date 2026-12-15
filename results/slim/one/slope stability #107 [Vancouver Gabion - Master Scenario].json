@@ -1,6 +1,11 @@
 {
  "file": "slope stability #107 [Vancouver Gabion - Master Scenario].slmd",
  "status": "skipped",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #107 [Vancouver Gabion - Master Scenario]",
  "units": "metric",
  "direction": "right to left",

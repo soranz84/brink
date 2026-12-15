@@ -1,6 +1,11 @@
 {
  "file": "slope stability #027-4.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #027-4",
  "units": "imperial",
  "direction": "right to left",
@@ -82,7 +87,7 @@
     },
     "fellenius": 1.494938627649199,
     "spencer": 1.5103317965945435,
-    "gle": 1.510352727269258,
+    "gle": 1.5103527272692574,
     "janbu": 1.519797128648092,
     "corps1": 1.5319954106564668,
     "corps2": 1.5381942696936124,
@@ -164,7 +169,7 @@
    },
    "fellenius": 1.494938627649199,
    "spencer": 1.5103317965945435,
-   "gle": 1.510352727269258,
+   "gle": 1.5103527272692574,
    "janbu": 1.519797128648092,
    "corps1": 1.5319954106564668,
    "corps2": 1.5381942696936124,
@@ -176,5 +181,5 @@
   },
   "interval": null
  },
- "seconds": 0.4097292423248291
+ "seconds": 0.5300815105438232
 }

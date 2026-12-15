@@ -1,6 +1,11 @@
 {
  "file": "slope stability #029.slim",
  "status": "skipped",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #029",
  "units": "imperial",
  "direction": "right to left",

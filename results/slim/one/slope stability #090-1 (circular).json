@@ -1,6 +1,11 @@
 {
  "file": "slope stability #090-1 (circular).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #090-1 (circular)",
  "units": "metric",
  "direction": "right to left",
@@ -98,14 +103,6 @@
     "radius": 85.47964251269903,
     "F": 1.0502170646607238
    },
-   "gle": {
-    "center": [
-     -15.288580719354844,
-     27.47522488253176
-    ],
-    "radius": 30.238406589504976,
-    "F": 1.0010384565647366
-   },
    "spencer": {
     "center": [
      -10.007270473738767,
@@ -113,19 +110,27 @@
     ],
     "radius": 23.335470395572695,
     "F": 1.000292548154533
+   },
+   "gle": {
+    "center": [
+     -15.288580719354844,
+     27.47522488253176
+    ],
+    "radius": 30.238406589504976,
+    "F": 1.0010384565647366
    }
   },
   "values_on_bishop_circle": {
    "bishop": 1.004705231006648,
    "fellenius": 1.0107522363161099,
-   "spencer": 1.0033423693323336,
+   "spencer": 1.0033423693323333,
    "gle": NaN,
    "janbu": 1.0796403489442306,
    "status": {
     "bishop": "converged",
     "fellenius": "converged",
     "spencer": "converged",
-    "gle": "admissibility_unchecked",
+    "gle": "no_root_in_range",
     "janbu": "converged"
    },
    "warnings": {
@@ -141,5 +146,5 @@
    "support_force": 126.0
   }
  },
- "seconds": 630.5720918178558
+ "seconds": 204.02120304107666
 }

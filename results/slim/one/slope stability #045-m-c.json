@@ -1,6 +1,11 @@
 {
  "file": "slope stability #045-m-c.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #045-m-c",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 18227,
   "valid": 16462,
   "slivers": 1696,
-  "seconds": 114.58714079856873,
+  "seconds": 129.0590751171112,
   "slope_limits": [
    [
     0.0,
@@ -51,8 +56,8 @@
   "values": {
    "bishop": 2.7922136139698304,
    "fellenius": 2.6858350605073875,
-   "spencer": 2.7936723124715206,
-   "gle": 2.7972565759433965,
+   "spencer": 2.793672312471527,
+   "gle": 2.797256575943397,
    "janbu": 2.8086976379837014,
    "janbu_simpl": 2.661648705003853,
    "status": {
@@ -111,7 +116,7 @@
      54.8061983539487
     ],
     "radius": 55.30245180306878,
-    "F": 2.7936723124715206
+    "F": 2.793672312471527
    },
    "gle": {
     "center": [
@@ -119,14 +124,14 @@
      55.74799415298929
     ],
     "radius": 56.209109120109204,
-    "F": 2.7972565759433965
+    "F": 2.797256575943397
    }
   },
   "values_on_bishop_circle": {
    "bishop": 2.7922136139698304,
    "fellenius": 2.7014702654550606,
-   "spencer": 2.7936723124715206,
-   "gle": 2.797336159338801,
+   "spencer": 2.793672312471527,
+   "gle": 2.7973361593387995,
    "janbu": 2.8122803015891145,
    "janbu_simpl": 2.6820286228525965,
    "status": {
@@ -147,5 +152,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 283.7824912071228
+ "seconds": 678.8527436256409
 }

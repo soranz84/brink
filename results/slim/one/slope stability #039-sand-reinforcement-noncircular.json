@@ -1,6 +1,11 @@
 {
  "file": "slope stability #039-sand-reinforcement-noncircular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #039-sand-reinforcement-noncircular",
  "units": "metric",
  "direction": "left to right",
@@ -55,8 +60,8 @@
    "values": {
     "bishop": 1.2647773764540209,
     "fellenius": 1.1297384873721263,
-    "spencer": 1.349372520976604,
-    "gle": 1.3579046617472286,
+    "spencer": 1.3493725209766316,
+    "gle": 1.3579046617474233,
     "janbu": 1.3128883958425506,
     "status": {
      "bishop": "converged",
@@ -116,8 +121,8 @@
   "values": {
    "bishop": 1.2647773764540209,
    "fellenius": 1.1297384873721263,
-   "spencer": 1.349372520976604,
-   "gle": 1.3579046617472286,
+   "spencer": 1.3493725209766316,
+   "gle": 1.3579046617474233,
    "janbu": 1.3128883958425506,
    "status": {
     "bishop": "converged",
@@ -134,5 +139,5 @@
    "support_force": 56.0
   }
  },
- "seconds": 0.1305255889892578
+ "seconds": 0.11855959892272949
 }

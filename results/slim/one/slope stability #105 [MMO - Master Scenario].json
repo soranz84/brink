@@ -1,6 +1,11 @@
 {
  "file": "slope stability #105 [MMO - Master Scenario].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #105 [MMO - Master Scenario]",
  "units": "metric",
  "direction": "left to right",
@@ -134,8 +139,8 @@
   ],
   "values": {
    "janbu": 0.9986758529709298,
-   "spencer": 1.084417081809186,
-   "gle": 1.0160824026719193,
+   "spencer": 1.0844170818091696,
+   "gle": 1.016082402671917,
    "bishop": 0.9716257000830366
   },
   "critical_by_method": {
@@ -379,7 +384,7 @@
       112.1411110961376
      ]
     ],
-    "F": 1.084417081809186
+    "F": 1.0844170818091696
    },
    "gle": {
     "surface": [
@@ -500,7 +505,7 @@
       112.07676651966874
      ]
     ],
-    "F": 1.0160824026719193
+    "F": 1.016082402671917
    },
    "bishop": {
     "surface": [
@@ -633,6 +638,12 @@
   "mp_surfaces": 49,
   "samples": 0,
   "optimize_in_model": true,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": true,
   "optimize_max_concave_deg": 2.0,
   "optimize_total_concave_deg": 2.0,
@@ -654,5 +665,5 @@
    "best_after_swarm": 1.1366571123146947
   }
  },
- "seconds": 350.4942400455475
+ "seconds": 1064.2642850875854
 }

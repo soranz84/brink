@@ -1,6 +1,11 @@
 {
  "file": "slope stability #107 [Vancouver Gabion - Cohesion].slmd",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #107 [Vancouver Gabion - Cohesion]",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 4271,
   "valid": 2785,
   "slivers": 0,
-  "seconds": 71.71056389808655,
+  "seconds": 97.36553525924683,
   "slope_limits": [
    [
     0.0,
@@ -55,7 +60,7 @@
   "values": {
    "bishop": 1.1456646782809035,
    "fellenius": 1.0236831536533835,
-   "spencer": 1.1604659557441552,
+   "spencer": 1.160465955744155,
    "gle": 1.1505856306699485,
    "janbu": 1.0169408139497889,
    "janbu_simpl": 0.967780539100479,
@@ -119,7 +124,7 @@
      102.4685694422902
     ],
     "radius": 7.744221365422242,
-    "F": 1.1604659557441552
+    "F": 1.160465955744155
    },
    "gle": {
     "center": [
@@ -133,7 +138,7 @@
   "values_on_bishop_circle": {
    "bishop": 1.1456646782809035,
    "fellenius": 1.0236831536533835,
-   "spencer": 1.1604659557441552,
+   "spencer": 1.160465955744155,
    "gle": 1.1505856306699485,
    "janbu": 1.0169408139497889,
    "janbu_simpl": 0.967780539100479,
@@ -159,5 +164,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 99.34429359436035
+ "seconds": 169.51185297966003
 }

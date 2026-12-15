@@ -218,3 +218,45 @@ def result_figure(model, result: dict, path, title: str | None = None):
     fig.savefig(path, dpi=150)
     plt.close(fig)
     return str(path)
+
+
+def equilibrium_figure(result: dict, path, title: str | None = None):
+    """Factor of safety against lambda for each Spencer / GLE result: the
+    moment-equilibrium curve Fm, the force-equilibrium curve Ff and the
+    solution where they cross (brink.convergence).  A clear solution is a
+    single crossing at an angle; curves that touch or cross repeatedly mark
+    a fortuitous one.  Returns the path, or None when no result carries the
+    curves."""
+    res = result["results"]
+    have = [m for m in ("spencer", "gle")
+            if m in res and res[m].get("converged") and res[m].get("equilibrium_curves")]
+    if not have:
+        return None
+    plt = _plt()
+    fig, axes = plt.subplots(1, len(have), figsize=(5.5 * len(have), 4.5), squeeze=False)
+    for ax, m in zip(axes[0], have):
+        ec = res[m]["equilibrium_curves"]
+        lam = np.asarray(ec["lambdas"], float)
+        fm = np.array([np.nan if v is None else v for v in ec["F_moment"]], float)
+        ff = np.array([np.nan if v is None else v for v in ec["F_force"]], float)
+        ax.plot(lam, fm, "-", color="#1b4965", lw=1.4, marker=".", ms=3,
+                label="moment equilibrium $F_m(\\lambda)$")
+        ax.plot(lam, ff, "--", color="#c1121f", lw=1.4, marker=".", ms=3,
+                label="force equilibrium $F_f(\\lambda)$")
+        ax.plot([ec["lambda"]], [ec["F"]], "o", color="black", ms=6,
+                label=f"solution F = {ec['F']:.4f}, $\\lambda$ = {ec['lambda']:.3f}")
+        verdict = ("crossing ambiguous: " if ec["ambiguous"] else "single crossing: ") + \
+            f"{ec['crossings']} crossing(s), {ec['gaps']} gap(s)"
+        ax.set_title(f"{_LABEL[m]}\n{verdict}", fontsize=10,
+                     color="#c1121f" if ec["ambiguous"] else "black")
+        ax.set_xlabel("$\\lambda$ (scaling of the interslice function, -)")
+        ax.set_ylabel("factor of safety F (-)")
+        ax.grid(True, lw=0.3, color="#dddddd")
+        ax.legend(fontsize=8, loc="best")
+    t = title or result.get("title") or "brink result"
+    fig.suptitle(f"{t}: equilibrium curves; brink {result['brink_version']}; "
+                 f"input sha256 {result['input']['sha256'][:12]}", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return str(path)

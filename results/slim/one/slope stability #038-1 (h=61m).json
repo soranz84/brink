@@ -1,6 +1,11 @@
 {
  "file": "slope stability #038-1 (h=61m).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #038-1 (h=61m)",
  "units": "metric",
  "direction": "right to left",
@@ -93,7 +98,7 @@
     ]
    },
    "fellenius": 1.597985396497542,
-   "spencer": 1.6268919500362045,
+   "spencer": 1.6268919500217576,
    "gle": 1.6148007691120012,
    "janbu": 1.7068321672160423,
    "lowe_karafiath": 1.6490177325308424,
@@ -154,7 +159,7 @@
      59.54816739548096
     ],
     "radius": 19.59484092376108,
-    "F": 1.6268919500362045
+    "F": 1.6268919500217576
    },
    "gle": {
     "center": [
@@ -222,5 +227,5 @@
    }
   }
  },
- "seconds": 200.2941346168518
+ "seconds": 158.47848844528198
 }

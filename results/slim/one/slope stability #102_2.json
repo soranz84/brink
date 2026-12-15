@@ -1,6 +1,11 @@
 {
  "file": "slope stability #102_2.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #102_2",
  "units": "metric",
  "direction": "left to right",
@@ -53,7 +58,7 @@
   "values": {
    "bishop": 1.6892623814034273,
    "fellenius": 1.5884759692276214,
-   "spencer": 1.6990941618371074,
+   "spencer": 1.6990941618371067,
    "gle": 1.6986261650434262,
    "janbu": 1.6560750329999452,
    "janbu_simpl": 1.5372604117223563,
@@ -113,7 +118,7 @@
      49.782380412477124
     ],
     "radius": 45.49969403742822,
-    "F": 1.6990941618371074
+    "F": 1.6990941618371067
    },
    "gle": {
     "center": [
@@ -127,8 +132,8 @@
   "values_on_bishop_circle": {
    "bishop": 1.6892623814034273,
    "fellenius": 1.6088175499414004,
-   "spencer": 1.6991356184607034,
-   "gle": 1.6986881146900958,
+   "spencer": 1.6991356184607025,
+   "gle": 1.6986881146900952,
    "janbu": 1.6670624204340998,
    "janbu_simpl": 1.5583048229287528,
    "status": {
@@ -149,5 +154,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 161.5739722251892
+ "seconds": 224.43211340904236
 }

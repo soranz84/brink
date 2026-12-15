@@ -1,6 +1,11 @@
 {
  "file": "slope stability #028-Example5_Layer1.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #028-Example5_Layer1",
  "units": "metric",
  "direction": "right to left",
@@ -38,7 +43,7 @@
   "attempted": 651,
   "valid": 651,
   "slivers": 0,
-  "seconds": 5.8933587074279785,
+  "seconds": 4.370581865310669,
   "slope_limits": [
    [
     0.0,
@@ -64,7 +69,7 @@
    "bishop": 1.1597121291713905,
    "fellenius": 1.1122808906044008,
    "spencer": 1.1584316920828421,
-   "gle": 1.1583106658936135,
+   "gle": 1.1583106658936138,
    "janbu": 1.1560442405589832,
    "status": {
     "bishop": "converged",
@@ -116,14 +121,14 @@
      42.42859175993607
     ],
     "radius": 27.42859175993607,
-    "F": 1.1583106658936135
+    "F": 1.1583106658936138
    }
   },
   "values_on_bishop_circle": {
    "bishop": 1.1597121291713905,
    "fellenius": 1.1174604313521477,
    "spencer": 1.1584316920828421,
-   "gle": 1.1583106658936135,
+   "gle": 1.1583106658936138,
    "janbu": 1.1600696076545987,
    "status": {
     "bishop": "converged",
@@ -137,5 +142,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 18.496330738067627
+ "seconds": 41.16889548301697
 }

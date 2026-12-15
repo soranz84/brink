@@ -1,6 +1,11 @@
 {
  "file": "slope stability #054-with pile.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #054-with pile",
  "units": "metric",
  "direction": "right to left",
@@ -26,7 +31,7 @@
   "attempted": 6901,
   "valid": 5740,
   "slivers": 0,
-  "seconds": 93.38232469558716,
+  "seconds": 98.13332867622375,
   "slope_limits": [
    [
     -1.51905177741542,
@@ -151,5 +156,5 @@
    "support_force": 10.7
   }
  },
- "seconds": 287.1485598087311
+ "seconds": 473.2858872413635
 }

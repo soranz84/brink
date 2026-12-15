@@ -1,6 +1,11 @@
 {
  "file": "slope stability #069-circular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #069-circular",
  "units": "imperial",
  "direction": "left to right",
@@ -22,8 +27,8 @@
    "values": {
     "bishop": 2.0105502203372145,
     "fellenius": 1.8379154961237127,
-    "spencer": 2.0253798631271898,
-    "gle": 2.0256445480484624,
+    "spencer": 2.0253798631271893,
+    "gle": 2.025644548048463,
     "janbu": 1.829773170906086,
     "status": {
      "bishop": "converged",
@@ -56,8 +61,8 @@
   "values": {
    "bishop": 2.0105502203372145,
    "fellenius": 1.8379154961237127,
-   "spencer": 2.0253798631271898,
-   "gle": 2.0256445480484624,
+   "spencer": 2.0253798631271893,
+   "gle": 2.025644548048463,
    "janbu": 1.829773170906086,
    "status": {
     "bishop": "converged",
@@ -80,5 +85,5 @@
   },
   "interval": null
  },
- "seconds": 0.06841158866882324
+ "seconds": 0.11141657829284668
 }

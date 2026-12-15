@@ -401,6 +401,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
         grid={"search": search_name, "surfaces": res["surfaces"], "attempted": res["attempted"],
               "mp_screen": MP_SCREEN, "mp_surfaces": res["mp_surfaces"],
               "samples": res["samples"], "optimize_in_model": bspec.optimize,
+              "scan_check": res["scan_check"], "scan_rejected": res["scan_rejected"],
               "convex_only": bool(getattr(bspec, "convex", False)),
               "optimize_max_concave_deg": cmax,
               "optimize_total_concave_deg": ctot_read if getattr(bspec, "optimize", False) else None,
@@ -654,7 +655,12 @@ def analyse(path: str, quick_slices: int | None = None) -> dict:
     from brink.slimmodel import UnsupportedModel, build_ground
 
     t0 = time.time()
-    out: dict = {"file": os.path.basename(path), "status": None}
+    from brink import lem as _lem
+    # admissibility settings of Spencer/GLE roots, recorded with every result
+    # (14 Dec 2026: the |lambda| limit)
+    out: dict = {"file": os.path.basename(path), "status": None,
+                 "mp_admissibility": {"lambda_max": _lem.MP_LAMBDA_MAX, "min_denominator": _lem.MP_D_MIN,
+                                      "lambda_from_zero": _lem.MP_LAMBDA_FROM_ZERO}}
     try:
         model = read_slim(path)
     except OSError as exc:

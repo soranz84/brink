@@ -1,6 +1,11 @@
 {
  "file": "slope stability #052-1-WT.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #052-1-WT",
  "units": "metric",
  "direction": "right to left",
@@ -22,7 +27,7 @@
    "values": {
     "bishop": 1.5257534564991724,
     "fellenius": 1.5144501169673086,
-    "spencer": 1.532938512466143,
+    "spencer": 1.5329385124661425,
     "gle": 1.532913520680335,
     "janbu": 1.5243797651114193,
     "status": {
@@ -48,7 +53,7 @@
   "values": {
    "bishop": 1.5257534564991724,
    "fellenius": 1.5144501169673086,
-   "spencer": 1.532938512466143,
+   "spencer": 1.5329385124661425,
    "gle": 1.532913520680335,
    "janbu": 1.5243797651114193,
    "status": {
@@ -64,5 +69,5 @@
   },
   "interval": null
  },
- "seconds": 0.17971467971801758
+ "seconds": 0.27664685249328613
 }

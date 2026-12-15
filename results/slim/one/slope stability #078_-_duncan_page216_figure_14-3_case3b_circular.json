@@ -1,6 +1,11 @@
 {
  "file": "slope stability #078_-_duncan_page216_figure_14-3_case3b_circular.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #078_-_duncan_page216_figure_14-3_case3b_circular",
  "units": "imperial",
  "direction": "right to left",
@@ -38,7 +43,7 @@
   "attempted": 63,
   "valid": 63,
   "slivers": 0,
-  "seconds": 1.750945806503296,
+  "seconds": 1.3087937831878662,
   "slope_limits": [
    [
     -10.0,
@@ -167,5 +172,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 3.3620197772979736
+ "seconds": 3.332853078842163
 }

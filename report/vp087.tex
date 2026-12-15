@@ -21,7 +21,7 @@ This report verifies brink against \emph{Slide} Verification Problem \#87.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#087-\allowbreak{}1 (circular).slim} and analysed independently.
 Bishop's factor of safety is 1.0404 against the published 1.040 --- \pass.
 Spencer gives 1.0474 against 1.097.
-GLE gives 1.0483 against 1.168.
+GLE gives 1.0471 against 1.168.
 \end{abstract}
 
 \section{The problem as published}
@@ -58,7 +58,7 @@ Method & Published & brink & $\Delta$ & Verdict \\ \midrule
 Bishop simplified & 1.040 & 1.0404 & +0.0004 & \pass \\
 Ordinary/Fellenius & -- & 1.0634 & -- & -- \\
 Spencer & 1.097 & 1.0474 & -0.0496 & \flag \\
-GLE (Morgenstern--Price) & 1.168 & 1.0483 & -0.1197 & \flag \\
+GLE (Morgenstern--Price) & 1.168 & 1.0471 & -0.1209 & \flag \\
 Janbu corrected & -- & 1.0952 & -- & -- \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
@@ -70,7 +70,7 @@ Method & $x_c$ & $y_c$ & $R$ \\ \midrule
 Bishop simplified & -5.713 & 20.432 & 18.547 \\
 Ordinary/Fellenius & -8.967 & 23.086 & 22.687 \\
 Spencer & -8.967 & 23.086 & 22.687 \\
-GLE (Morgenstern--Price) & -8.056 & 23.276 & 22.232 \\
+GLE (Morgenstern--Price) & -8.967 & 23.086 & 22.687 \\
 Janbu corrected & -50.140 & 66.132 & 82.223 \\
 \bottomrule\end{tabular}\end{center}
 \noindent\textit{Solver status.}  Spencer converged with a warning: interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.92). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface.

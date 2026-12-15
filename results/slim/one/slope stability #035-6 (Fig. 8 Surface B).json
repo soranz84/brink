@@ -1,6 +1,11 @@
 {
  "file": "slope stability #035-6 (Fig. 8 Surface B).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #035-6 (Fig. 8 Surface B)",
  "units": "metric",
  "direction": "left to right",
@@ -68,5 +73,5 @@
   },
   "interval": null
  },
- "seconds": 0.12142038345336914
+ "seconds": 0.1750345230102539
 }

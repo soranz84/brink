@@ -10,7 +10,7 @@
 \maketitle
 \sloppy
 
-\section{What this is}
+\section{What this is}\label{sec:what}
 
 \emph{Name.}  The engine was called SlideVibes until 3 December 2026 and is
 now \textbf{brink} (Python package \texttt{brink}, distribution
@@ -132,6 +132,47 @@ another.  brink now uses one BLAS thread (set on import as the batch
 always did; enforced during the optimisation), so its values no
 longer depend on the computer's thread count and are computed as the
 batch computes them.
+
+\emph{Spencer and GLE solver (13--15 December 2026).}  $E(\lambda)=0$ has
+several roots at a trial $F$; the root the solver took depended on the
+$\lambda$ of the previous trial value.  The non-circular optimiser exploited
+this: on \#085 (active support) seven seeds gave Spencer minima of 1.10001,
+1.20000 and 1.25000, each just above a trial value of $F$.  Now the
+$\lambda$ scan always starts at 0 and stops at the first pole on each side
+(a root beyond a pole has a negative slice denominator $1+\lambda f P$ and
+is not admissible); where $\lambda$ switches branch between two trial
+values of $F$, the switch is located by bisection and each side is searched
+on its own.  The non-circular search also rejects a new minimum whose value
+changes when the trial values of $F$ are shifted (by $\frac14$, $\frac12$
+and $\frac34$ of a step) or refined four times.  Every reported Spencer/GLE
+solution carries its equilibrium curves $F_m(\lambda)$ and $F_f(\lambda)$
+and a warning when they cross more than once or touch near the solution
+(\texttt{brink run --lambda-figure} draws them); nothing is rejected by this
+check.  \emph{Batch of 15 December 2026}
+(\texttt{batch\_2026-12-15a\_lambda-from-zero.json}): 100 problems and 225
+of 273 comparisons, as before; one verdict among all files changes
+(\#092-2 non-circular GLE 1.1401 to 1.1314, published 1.132: flag to pass).
+Circles: Bishop, Janbu and Ordinary unchanged, Spencer unchanged, three GLE
+values lower by at most 0.0026.  Non-circular: 49 of 91 Spencer and 34 of
+91 GLE values moved (median $8\times10^{-5}$ and $2\times10^{-4}$).  The
+largest moves: \#072
+case 2a/2b Spencer 1.4051 to 0.8545 and 1.1623 to 0.9062 ($\lambda$ 1.61
+and 5.33; published 1.382 and 1.632; \#072's primary comparison is
+circular and unchanged), \#078 case 3b Spencer 0.4125 to 0.5568, \#085
+active Spencer 1.3045 to 1.1796 and GLE 1.1051 to 1.1867.  The batch took
+12.4 hours of CPU on circles (8.5 before) and 45.5 on non-circular
+surfaces (29.9 before); the next step (the poles of $E(\lambda)$ computed
+directly instead of scanned for) is meant to recover this cost.
+\emph{Tried and withdrawn:} a limit $|\lambda|\le1$ (inclination of the
+interslice force at most $45^\circ$; SLOPE/W's default range is
+$\pm1.25$, XSLOPE's bracket $\pm1.5$) would reject \#072 but turned six
+verdicts from pass to flag and lost \#043-circ: circular solutions that
+match the published values have $|\lambda|$ from 1.3 to 5.9 (\#090-1
+Spencer/GLE $-1.81$/$-3.09$ at 1.0003/1.0010 against 1.002/1.004; \#043,
+\#087, \#089, \#093, \#094).  A minimum interslice strength ratio of 0.5
+would reject 33 good non-circular solutions.  Both stay available as
+options, off by default; the admissibility of steep roots is open
+(GitHub issue \#5).
 
 \emph{Interface.}  brink is driven by an agent through its own input format
 (YAML, JSON Schema, version 0.4: circular and non-circular surfaces,
@@ -422,6 +463,24 @@ batch, so it is current; its causes were reviewed one by one.
   Section~\ref{sec:weak}.)
 \end{itemize}
 
+\paragraph{Roadmap (agreed 13 December 2026).}  In this order:
+\begin{enumerate}[leftmargin=1.6em]
+\item The Spencer/GLE solver fix and the equilibrium-curve check (done
+  15 December 2026, above).
+\item Speed: the poles of $E(\lambda)$ computed directly, the root sought
+  only inside the pole-free interval around 0.
+\item Finite-element seepage in brink's own input format (so far only through
+  Slide files).
+\item The input format brought up to the engine: point and line loads,
+  tension cracks, anchors and geotextiles first; then piles, vertical
+  seismic loading, rapid drawdown, non-linear strength, Sarma and
+  reliability on non-circular surfaces.
+\item A default concave-angle limit for optimised surfaces and the
+  admissibility of steep Spencer/GLE roots (GitHub issue \#5).
+\item Verification against solved GeoStudio models supplied by the project
+  owner.
+\end{enumerate}
+
 \section{Capabilities added for this campaign}
 
 Two capabilities were implemented during the campaign and are covered by the
@@ -646,6 +705,10 @@ totals are unchanged (100 problems, 225 of 273); \#087-2 Bishop returns to
 \#094-2 Bishop rises from 0.9887 to 0.9975 (manual 0.99; search noise, as
 removing a constraint changes the random path of the optimiser).  \#105
 UMO is unchanged to 0.0005 (Bishop 0.9645, Spencer 1.0790, GLE 1.0129).
+The batch of 15 December 2026 ($\lambda$ independent of the order of the
+trial values, Section~\ref{sec:what}) gives the same 100 problems and 225
+of 273; \#092-2 non-circular GLE now passes (outside the primary
+comparison).
 Spencer and GLE on the non-circular
 reinforced walls found surfaces at about half of Bishop until 2 December
 2026: they were concave surfaces made by our optimiser, which the models'
@@ -655,7 +718,9 @@ faces included; Slide's \#090-2 and \#093-2 critical surfaces all start on
 the face), Bishop on the walls \#087-2 to \#094-2 is within 1\% of the
 manual (before: 5--13\% high).  On models without a convexity setting the
 optimiser can still reach strongly concave surfaces with spurious
-Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; open).  An
+Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; since
+15 December 2026 also \#072 case 2a/2b Spencer, 0.855 and 0.906 against
+1.382 and 1.632 with $\lambda$ 1.61 and 5.33; open, GitHub issue \#5).  An
 interslice strength check of the root (Morgenstern \& Price 1965) rejects
 some of them but also the published VP1 GLE solution, so it is kept off
 (\texttt{progress-2026-12-03d.pdf}); instead its margin is reported with

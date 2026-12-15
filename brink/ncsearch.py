@@ -39,6 +39,46 @@ NC_STARTS = {"walk": 5, "bobyqa": 10, "walk+bobyqa": 5}
 #: other methods are optimised, and in which order)
 NC_OPT_STREAM = {"janbu": 1, "spencer": 2, "gle": 3, "bishop": 4, "fellenius": 5}
 
+#: methods whose new minima are tested for dependence on the solver's F scan
+#: (13 Dec 2026; see :func:`scan_robust`)
+SCAN_CHECK_METHODS = ("spencer", "gle")
+#: largest relative difference between the values with the normal, shifted
+#: and finer scans for a minimum to be kept
+SCAN_CHECK_RTOL = 1e-6
+#: the scan variants of the check (brink.lem.mp_scan_variant): shifted by a
+#: quarter, a half and three quarters of a step, and four times as fine.
+#: With only the half-step shift and a twice-finer scan (whose points are the
+#: normal and the shifted ones together), #085 active GLE still reached a
+#: minimum, 1.1750, that has no root with the scan shifted by 0.71 of a step.
+SCAN_CHECK_VARIANTS = (("shift", 0.25), ("shift", 0.5), ("shift", 0.75), ("fine", 4))
+
+
+def scan_robust(evaluate, sf, iv, m_: str, f_: float) -> bool:
+    """True if method ``m_``'s factor of safety ``f_`` on surface ``sf`` does
+    not depend on the F scan of :func:`brink.lem.morgenstern_price_solve`:
+    the same value (within :data:`SCAN_CHECK_RTOL`) with every scan of
+    :data:`SCAN_CHECK_VARIANTS`.
+
+    Why (13 Dec 2026, decided by the project owner): when two roots of the
+    moment residual lie inside one scan step, the root with the smallest
+    |lambda| gives no sign change and is not seen.  The local optimiser then
+    finds surfaces on which the reported root sits just above a scan point and
+    vanishes or jumps with any other scan; such a minimum is an artefact of
+    the scan.  Of the 120 critical Spencer/GLE surfaces of the verification
+    batch, 10 were so (#015, #076, #078 case 2b/3b, #083 profile II, #085
+    active and passive, #086, #087-2), all below the published value
+    (#085 active GLE 1.105 against 2.051).  A surface that fails is rejected
+    as a minimum, as an inadmissible one is."""
+    from .lem import mp_scan_variant
+    if m_ not in SCAN_CHECK_METHODS:
+        return True
+    for variant in SCAN_CHECK_VARIANTS:
+        with mp_scan_variant(variant):
+            g = (evaluate(sf, iv, methods=(m_,)) or {}).get(m_)
+        if g is None or not np.isfinite(g) or abs(g - f_) > SCAN_CHECK_RTOL * abs(f_):
+            return False
+    return True
+
 
 @dataclass
 class SearchSettings:
@@ -70,6 +110,9 @@ class SearchSettings:
     #: depend on this number.  Needs a picklable ``evaluate`` and ground;
     #: 1: in this process.
     workers: int = 1
+    #: reject a new Spencer/GLE minimum whose value depends on the solver's F
+    #: scan (13 Dec 2026, :func:`scan_robust`)
+    scan_check: bool = True
     extra: dict = field(default_factory=dict)
 
 
@@ -150,14 +193,25 @@ def search(ground, evaluate, spec, generate, limits: tuple, settings: SearchSett
     vals = {"janbu": jmin}
     crit = {"janbu": best["janbu"][0]}
     cand = [r for r in recs if r[2]["janbu"] <= jmin * (1.0 + st.mp_screen)]
+    # new Spencer/GLE minima that depend on the solver's F scan are rejected
+    # (scan_robust); counted by stage for the record
+    rejected = {"screen": 0, "optimise": 0, "final": 0}
+
+    def robust(sf, iv_, m_, f_, stage):
+        if not st.scan_check or scan_robust(evaluate, sf, iv_, m_, f_):
+            return True
+        rejected[stage] += 1
+        return False
     for surf, iv, _ in cand:
         v = evaluate(surf, iv, methods=("spencer", "gle")) or {}
         for m_ in ("spencer", "gle", "bishop", "fellenius"):
             f_ = v.get(m_)
-            if f_ is not None and np.isfinite(f_) and f_ > 0 and (m_ not in vals or f_ < vals[m_]):
+            if (f_ is not None and np.isfinite(f_) and f_ > 0 and (m_ not in vals or f_ < vals[m_])
+                    and robust(surf, iv, m_, f_, "screen")):
                 vals[m_], crit[m_] = f_, surf
     for m_, (sf, f_) in swarm_best.items():
-        if m_ not in vals or f_ < vals[m_]:
+        if (m_ not in vals or f_ < vals[m_]) and robust(
+                sf, surface_ground_interval(ground, sf), m_, f_, "screen"):
             vals[m_], crit[m_] = f_, sf
     # local optimisation of each method's critical surface (Slide2 help,
     # Optimize Surfaces) when the search asks for it
@@ -181,8 +235,9 @@ def search(ground, evaluate, spec, generate, limits: tuple, settings: SearchSett
         else:
             with _one_blas_thread():
                 outs = [_optimise_method(*j, ground, evaluate, lims, st) for j in jobs]
-        for (m_, *_), (f_, s_) in zip(jobs, outs):
+        for (m_, *_), (f_, s_, n_rej) in zip(jobs, outs):
             vals[m_], crit[m_] = f_, s_
+            rejected["optimise"] += n_rej
     # every method on every method's critical surface (9 Dec 2026): a method
     # keeps the lowest of them.  The screen and the per-method optimisation
     # could leave a method on a worse surface than another method found
@@ -194,10 +249,12 @@ def search(ground, evaluate, spec, generate, limits: tuple, settings: SearchSett
         v_ = evaluate(c, iv_) or {}
         for m_ in list(vals):
             f_ = v_.get(m_)
-            if f_ is not None and np.isfinite(f_) and f_ > 0 and f_ < vals[m_]:
+            if (f_ is not None and np.isfinite(f_) and f_ > 0 and f_ < vals[m_]
+                    and robust(c, iv_, m_, f_, "final")):
                 vals[m_], crit[m_] = f_, c
     return {"vals": vals, "crit": crit, "surfaces": len(recs), "attempted": tries,
-            "mp_surfaces": len(cand), "samples": n_target, "swarm_stats": swarm_stats}
+            "mp_surfaces": len(cand), "samples": n_target, "swarm_stats": swarm_stats,
+            "scan_check": st.scan_check, "scan_rejected": rejected}
 
 
 def _one_blas_thread():
@@ -229,13 +286,25 @@ def _as_case(ground, sf, act):
     return s_
 
 
-def _fs_for(ground, evaluate, lims, st, m_, act=None):
+def _fs_for(ground, evaluate, lims, st, m_, act=None, rej=None, best=None):
     """The objective of the optimisation: method ``m_``'s factor of safety
-    of an admissible surface, None otherwise."""
+    of an admissible surface, None otherwise.
+
+    With ``st.scan_check``, a value below every value accepted so far
+    (``best[0]``, shared by the stages of one method's optimisation) is
+    accepted only if it does not depend on the solver's F scan
+    (:func:`scan_robust`); otherwise the surface counts as inadmissible and
+    ``rej[0]`` is incremented.  Values above the best so far cannot become
+    the optimiser's result, so they are not tested (13 Dec 2026)."""
     from .gridsearch import within_slope_limits
     from .lem import surface_ground_interval
     from .pathsearch import max_concave_angle, total_concave_angle
     cmax, ctot = st.max_concave_angle, st.total_concave_angle
+    check = st.scan_check and m_ in SCAN_CHECK_METHODS
+    if best is None:
+        best = [np.inf]
+    if rej is None:
+        rej = [0]
 
     def fs(sf):
         sf = _as_case(ground, sf, act)
@@ -256,18 +325,33 @@ def _fs_for(ground, evaluate, lims, st, m_, act=None):
             return None
         v_ = evaluate(sf, iv_, methods=(m_,)) or {}
         f_ = v_.get(m_)
-        return f_ if f_ is not None and np.isfinite(f_) and f_ > 0 else None
+        if f_ is None or not np.isfinite(f_) or f_ <= 0:
+            return None
+        if check and f_ < best[0]:
+            if not scan_robust(evaluate, sf, iv_, m_, f_):
+                rej[0] += 1
+                return None
+            best[0] = f_
+        return f_
     return fs
 
 
 def _optimise_method(m_, f0, crit0, starts, ground, evaluate, lims, st):
     """Local optimisation of one method's critical surface (Slide2 help,
     Optimize Surfaces): from each start surface, then vertex refinement,
-    then (walk+bobyqa) BOBYQA.  Returns (F, surface); depends only on its
-    arguments, so the methods can run in separate processes."""
+    then (walk+bobyqa) BOBYQA.  Returns (F, surface, number of surfaces
+    rejected by the scan check); depends only on its arguments, so the
+    methods can run in separate processes."""
     from .pathsearch import bobyqa_surface, optimize_surface, refine_bobyqa, refine_surface
     opt = st.local_optimiser
     val, cr = f0, crit0
+    # shared by every objective below: the best value accepted so far (the
+    # start value passed the scan check when it was found) and the count of
+    # surfaces the scan check rejected
+    best, rej = [f0], [0]
+
+    def objective(act):
+        return _fs_for(ground, evaluate, lims, st, m_, act, rej=rej, best=best)
     # each method draws from its own random stream (3 Dec 2026): with
     # one shared stream a change in one method's optimisation changed
     # the numbers, and so the optimised minimum, of the methods after it
@@ -275,7 +359,7 @@ def _optimise_method(m_, f0, crit0, starts, ground, evaluate, lims, st):
     for s0 in starts:
         P = s0.points
         act = getattr(s0, "weak_active", None)
-        fs = _fs_for(ground, evaluate, lims, st, m_, act)
+        fs = objective(act)
         if opt == "bobyqa":
             seg = float(np.mean(np.hypot(*np.diff(P, axis=0).T)))
             s2, f2, _r = bobyqa_surface(s0, fs, ground, 0.2 * seg, 1e-3, maxfun=st.bobyqa_maxfun)
@@ -288,7 +372,7 @@ def _optimise_method(m_, f0, crit0, starts, ground, evaluate, lims, st):
     # brink.pathsearch.refine_surface / refine_bobyqa): midpoints
     # inserted and the optimisation continued, up to refine_rounds
     act = getattr(cr, "weak_active", None)
-    fs = _fs_for(ground, evaluate, lims, st, m_, act)
+    fs = objective(act)
     if opt == "bobyqa":
         s2, f2 = refine_bobyqa(cr, val, fs, ground, refine=st.refine_rounds, maxfun=st.bobyqa_maxfun)
     else:
@@ -299,11 +383,11 @@ def _optimise_method(m_, f0, crit0, starts, ground, evaluate, lims, st):
     if opt == "walk+bobyqa":
         act = getattr(cr, "weak_active", None)
         seg = float(np.mean(np.hypot(*np.diff(cr.points, axis=0).T)))
-        s2, f2, _r = bobyqa_surface(cr, _fs_for(ground, evaluate, lims, st, m_, act), ground,
+        s2, f2, _r = bobyqa_surface(cr, objective(act), ground,
                                     0.2 * seg, 1e-3, maxfun=st.bobyqa_maxfun, f0=val)
         if f2 is not None and f2 < val:
             val, cr = f2, _as_case(ground, s2, act)
-    return val, cr
+    return val, cr, rej[0]
 
 
 def _within_limits(surf, lims) -> bool:

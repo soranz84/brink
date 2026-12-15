@@ -1,6 +1,11 @@
 {
  "file": "slope stability #037-1 (Back Analysis Reinf. Force).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #037-1 (Back Analysis Reinf. Force)",
  "units": "metric",
  "direction": "right to left",
@@ -35,7 +40,7 @@
   "attempted": 1374,
   "valid": 1117,
   "slivers": 0,
-  "seconds": 34.571651220321655,
+  "seconds": 35.9276168346405,
   "slope_limits": [
    [
     0.0,
@@ -163,5 +168,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 57.5255913734436
+ "seconds": 63.142589807510376
 }

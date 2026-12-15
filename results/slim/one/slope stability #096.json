@@ -1,6 +1,11 @@
 {
  "file": "slope stability #096.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #096",
  "units": "imperial",
  "direction": "right to left",
@@ -30,7 +35,7 @@
     "bishop": 1.4433928008789187,
     "fellenius": null,
     "spencer": 1.4470835898849814,
-    "gle": 1.4449265982086485,
+    "gle": 1.4449265982086494,
     "janbu": null,
     "status": {
      "bishop": "converged",
@@ -53,7 +58,7 @@
      "gle": {
       "F1": 2.216240514596954,
       "F2": 1.5258077480068915,
-      "F3": 1.4449265982086485,
+      "F3": 1.4449265982086494,
       "stage3_drained_slices": 3
      }
     },
@@ -72,7 +77,7 @@
    "bishop": 1.4433928008789187,
    "fellenius": null,
    "spencer": 1.4470835898849814,
-   "gle": 1.4449265982086485,
+   "gle": 1.4449265982086494,
    "janbu": null,
    "status": {
     "bishop": "converged",
@@ -95,7 +100,7 @@
     "gle": {
      "F1": 2.216240514596954,
      "F2": 1.5258077480068915,
-     "F3": 1.4449265982086485,
+     "F3": 1.4449265982086494,
      "stage3_drained_slices": 3
     }
    },
@@ -103,5 +108,5 @@
   },
   "interval": null
  },
- "seconds": 0.14479303359985352
+ "seconds": 0.24413108825683594
 }

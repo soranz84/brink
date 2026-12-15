@@ -77,6 +77,14 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   accepted solutions; well below 1 (e.g. under 0.5) means the solution may
   not be physically admissible: compare with Bishop on the same surface and
   say so.
+- Every Spencer/GLE result carries `equilibrium_curves`: the factor of safety
+  from moment equilibrium and from force equilibrium as functions of lambda,
+  and how often they cross near the solution. A clear solution crosses once.
+  The warning *the moment and force equilibrium curves F(lambda) cross N
+  times* (or *a curve has no solution near its neighbours*) means the
+  solution may be fortuitous: do not present that method's value as reliable,
+  show the user the curves (`brink run --lambda-figure curves.png`) and
+  compare with the other methods.
 - With nails, read `critical_surface.support_forces`: which nails cross the
   surface, their force (kN per m run) and what limits it (`tensile`,
   `plate`, `pullout`). A nail that does not reach beyond the critical surface
@@ -245,6 +253,12 @@ Reporting a non-circular result:
   a run takes minutes to tens of minutes: use the job tools and wait.
 - Spencer or GLE may have no root on some surfaces (sharp single-vertex wedges);
   that is reported as `no_root_in_range` / `no_admissible_surface`, not hidden.
+- The optimiser can reach zigzag surfaces on which Spencer/GLE have a
+  solution that Bishop and Janbu do not share. Such results usually carry the
+  equilibrium-curve warning above; look at the surface in the figure and say
+  so when it is not a plausible mechanism. `search.scan_rejected` counts
+  candidate minima the search discarded because their value depended on the
+  solver's trial values.
 - `critical_surface.points` is the surface; `weak_layers_on` lists the layers
   it follows. A warning that an end lies on a slope limit means: widen the
   limits and run again.

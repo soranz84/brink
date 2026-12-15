@@ -1,6 +1,11 @@
 {
  "file": "slope stability #092-2 (non-circular).slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #092-2 (non-circular)",
  "units": "metric",
  "direction": "right to left",
@@ -43,7 +48,7 @@
   "values": {
    "janbu": 1.1226534638181613,
    "spencer": 1.125619784157737,
-   "gle": 1.1401143892135763,
+   "gle": 1.131436589863378,
    "bishop": 1.0388398420963842
   },
   "critical_by_method": {
@@ -108,35 +113,31 @@
    "gle": {
     "surface": [
      [
-      6.000000000215379,
-      6.02692236550043
+      6.000000000004498,
+      6.00056225596482
      ],
      [
-      8.519064508144645,
-      6.998680568394075
+      8.397508340250491,
+      7.242316562762627
      ],
      [
-      10.570696596908798,
-      8.753902996564715
+      10.49391982684178,
+      8.943803817751068
      ],
      [
-      12.620907417688619,
-      10.510785346170781
+      12.464917698778036,
+      10.789113382247699
      ],
      [
-      14.578973149179605,
-      12.369811594280439
+      13.881281273106278,
+      13.087790007029037
      ],
      [
-      15.415183921994227,
-      14.937057500583293
-     ],
-     [
-      15.41628258740829,
+      14.91630399843967,
       15.0
      ]
     ],
-    "F": 1.1401143892135763
+    "F": 1.131436589863378
    },
    "bishop": {
     "surface": [
@@ -177,9 +178,17 @@
   "mp_surfaces": 356,
   "samples": 5000,
   "optimize_in_model": false,
+  "scan_check": true,
+  "scan_rejected": {
+   "screen": 0,
+   "optimise": 0,
+   "final": 0
+  },
   "convex_only": true,
   "optimize_max_concave_deg": null,
+  "optimize_total_concave_deg": null,
+  "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 346.0912582874298
+ "seconds": 890.340009689331
 }

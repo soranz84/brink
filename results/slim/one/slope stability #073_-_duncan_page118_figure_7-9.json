@@ -1,6 +1,11 @@
 {
  "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
  "status": "ok",
+ "mp_admissibility": {
+  "lambda_max": null,
+  "min_denominator": 0.2,
+  "lambda_from_zero": true
+ },
  "name": "slope stability #073_-_duncan_page118_figure_7-9",
  "units": "imperial",
  "direction": "left to right",
@@ -140,5 +145,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 138.58777928352356
+ "seconds": 294.29475235939026
 }

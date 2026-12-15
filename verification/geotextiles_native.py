@@ -72,6 +72,24 @@ def native_from_slim(path: str) -> dict:
         regions.append({"material": mt.name, "polygon": r.polygon.tolist()})
     sups = []
     for k, s in enumerate(m.supports()):
+        if s.kind == "pile":
+            # (piles_native.py) top first; the force direction code must be
+            # Slide's 0 (along the slip surface), the only one in the engine
+            assert s.pile_direction == 0 and s.pile_mode in ("shear", "efw", "ito_matsui")
+            top, bot = (s.head, s.tip) if s.head[1] >= s.tip[1] else (s.tip, s.head)
+            p = {"type": "pile", "name": f"pile {k + 1}", "points": [list(top), list(bot)],
+                 "spacing": s.spacing, "failure_mode": s.pile_mode,
+                 "application": "active" if s.active else "passive"}
+            if s.pile_mode == "shear":
+                p["shear_capacity"] = s.shear
+            else:
+                p["force_location"] = s.force_location
+                if s.pile_mode == "efw":
+                    p.update(equivalent_fluid_unit_weight=s.efw, top_pressure=s.top_pressure)
+                else:
+                    p["diameter"] = s.pile_diameter
+            sups.append(p)
+            continue
         assert s.kind == "geotextile" and s.anchorage in ("none", "face", "embedded", "both")
         d = {"type": "geotextile", "name": f"layer {k + 1}",
              "points": [list(s.head), list(s.tip)], "tensile_strength": s.tensile,
@@ -93,17 +111,32 @@ def native_from_slim(path: str) -> dict:
     return out
 
 
-def main(d: Path) -> None:
+def _find(fname: str, dirs) -> str:
+    """Path of a model file (a .slmd scenario: its virtual name in the
+    directory of the real .slmd file, which brink.slim reads)."""
+    import re
+    real = re.sub(r" \[[^\[\]]+\]\.slmd$", ".slmd", fname)
+    for d in dirs:
+        hits = glob.glob(str(Path(d) / "**" / real.replace("[", "?").replace("]", "?")), recursive=True)
+        if hits:
+            return str(Path(hits[0]).parent / fname)
+    raise FileNotFoundError(fname)
+
+
+def compare(files, dirs, out_json: Path, table: Path, caption: str, label: str,
+            count_label: str) -> list[dict]:
+    """Each file converted to brink's format, on the batch's critical circle
+    of every method, against the batch and the published value; writes the
+    JSON record and a LaTeX table."""
     batch = {r["file"]: r for r in json.loads((ROOT / "results" / "slim" / "batch.json").read_text())}
     pub = {k: v for k, v in json.loads((ROOT / "results" / "published_by_file.json").read_text()).items()
            if not k.startswith("_")}
     rows = []
-    for fname in FILES:
-        path = glob.glob(str(d / "**" / fname.replace("[", "?").replace("]", "?")), recursive=True)[0]
-        base = native_from_slim(path)
+    for fname in files:
+        base = native_from_slim(_find(fname, dirs))
         best = batch[fname]["best"]
         # a grid search records each method's critical circle; a specified
-        # circle (#031-1) has one circle for every method
+        # circle has one circle for every method
         crit = best.get("critical_by_method") or {
             k: {"center": best["center"], "radius": best["radius"], "F": best["values"][k]}
             for k in METHODS if best["values"].get(k) == best["values"].get(k)}
@@ -116,39 +149,48 @@ def main(d: Path) -> None:
             mdl["analysis"]["methods"] = [m]
             mdl["analysis"]["surface"] = {"type": "circle", "center": c["center"], "radius": c["radius"]}
             r = analysis.run(model.load(mdl))["results"][m]
+            sf = (r.get("critical_surface") or {}).get("support_forces") or []
             row = {"file": fname, "method": m, "brink_native": r["factor_of_safety"],
                    "status": r["status"], "batch": c["F"], "published": p.get(key),
-                   "layers_crossing": len((r.get("critical_surface") or {}).get("support_forces") or [])}
+                   "elements_crossing": len(sf),
+                   "forces_kN_per_m": [s["force_kN_per_m"] for s in sf]}
             ok = row["brink_native"] is not None
             row["vs_batch"] = row["brink_native"] / row["batch"] - 1 if ok else None
             row["vs_published"] = (row["brink_native"] / row["published"] - 1
                                    if ok and row["published"] else None)
             rows.append(row)
-            print(f"{fname[16:40]:24s} {m:16s} native {row['brink_native'] or float('nan'):.6f} batch "
-                  f"{row['batch']:.6f} ({(100 * row['vs_batch'] if row['vs_batch'] is not None else float('nan')):+.1e}%) published "
-                  f"{row['published']} ({100 * (row['vs_published'] or float('nan')):+.2f}%) "
-                  f"layers {row['layers_crossing']}")
-    OUT.write_text(json.dumps({"source": "Slide2 Slope Stability Verification #31, #87 (Rocscience); "
-                                         "converted, not redistributed", "rows": rows}, indent=1),
-                   encoding="utf-8")
+            vb = 100 * row["vs_batch"] if row["vs_batch"] is not None else float("nan")
+            vp = 100 * row["vs_published"] if row["vs_published"] is not None else float("nan")
+            print(f"{fname[16:46]:30s} {m:16s} native {row['brink_native'] or float('nan'):.6f} "
+                  f"batch {row['batch']:.6f} ({vb:+.1e}%) published {row['published']} ({vp:+.2f}%) "
+                  f"crossing {len(sf)} {row['forces_kN_per_m']}")
+    out_json.write_text(json.dumps({"source": "Slide2 Slope Stability Verification (Rocscience); "
+                                              "converted, not redistributed", "rows": rows},
+                                   indent=1), encoding="utf-8")
     name = {"bishop": "Bishop", "spencer": "Spencer", "gle": "GLE", "janbu_corrected": "Janbu corr."}
     lines = []
     for r in rows:
         pubs = (f"{r['published']:.3f} & {100 * r['vs_published']:+.2f}\\%"
                 if r["vs_published"] is not None else "-- & --")
-        lines.append(f"{r['file'][16:].replace('#', chr(92) + '#').replace('.slim', '')} & "
-                     f"{name[r['method']]} & {r['layers_crossing']} & {r['brink_native']:.4f} & "
-                     f"{r['batch']:.4f} & {100 * r['vs_batch']:+.1e}\\% & {pubs} \\\\")
-    tex = ("\\begin{table}[ht]\\centering\\small\n"
-           "\\caption{Geotextiles in brink's own input format: Slide2 Verification \\#31 case 1 "
-           "and \\#87 case 1 converted from Slide's model files "
-           "(\\texttt{verification/geotextiles\\_native.py}), on the verification batch's critical "
-           "circle of each method; layers: geotextiles crossing that circle.  $\\Delta$: "
-           "brink/reference $-$ 1.}\\label{tab:geotextiles-native}\n"
+        mod = r["file"][16:].replace("#", "\\#").replace(".slim", "").replace(".slmd", "")
+        lines.append(f"{mod} & {name[r['method']]} & {r['elements_crossing']} & "
+                     f"{r['brink_native']:.4f} & {r['batch']:.4f} & {100 * r['vs_batch']:+.1e}\\% & "
+                     f"{pubs} \\\\")
+    tex = ("\\begin{table}[ht]\\centering\\small\n\\caption{" + caption + "}\\label{" + label + "}\n"
            "\\begin{tabular}{@{}llrrrrrr@{}}\\toprule\n"
-           "Model & Method & Layers & $F$ format 0.6 & $F$ batch & $\\Delta$ & $F$ published & "
+           f"Model & Method & {count_label} & $F$ format 0.6 & $F$ batch & $\\Delta$ & $F$ published & "
            "$\\Delta$ \\\\\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\\end{tabular}\\end{table}\n")
-    (ROOT / "report" / "tables" / "geotextiles_native.tex").write_text(tex, encoding="utf-8")
+    table.write_text(tex, encoding="utf-8")
+    return rows
+
+
+def main(d: Path) -> None:
+    compare(FILES, [d], OUT, ROOT / "report" / "tables" / "geotextiles_native.tex",
+            "Geotextiles in brink's own input format: Slide2 Verification \\#87-1, \\#92-1 and "
+            "\\#94-1 converted from Slide's model files "
+            "(\\texttt{verification/geotextiles\\_native.py}), on the verification batch's critical "
+            "circle of each method; layers: geotextiles crossing that circle.  $\\Delta$: "
+            "brink/reference $-$ 1.", "tab:geotextiles-native", "Layers")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,277 @@
+{
+ "source": "Slide2 Slope Stability Verification (Rocscience); converted, not redistributed",
+ "rows": [
+  {
+   "file": "slope stability #054-with pile.slim",
+   "method": "bishop",
+   "brink_native": 1.1931775918112024,
+   "status": "converged",
+   "batch": 1.1931775918112024,
+   "published": 1.193,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    10.7
+   ],
+   "vs_batch": 0.0,
+   "vs_published": 0.00014886153495585752
+  },
+  {
+   "file": "slope stability #054-with pile.slim",
+   "method": "spencer",
+   "brink_native": 1.1953403114539463,
+   "status": "converged",
+   "batch": 1.1953403114539463,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    10.7
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #054-with pile.slim",
+   "method": "gle",
+   "brink_native": 1.194875669515948,
+   "status": "converged",
+   "batch": 1.194875669515948,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    10.7
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #054-with pile.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.2008346824611644,
+   "status": "converged",
+   "batch": 1.2008346824611644,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    10.7
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=2].slmd",
+   "method": "bishop",
+   "brink_native": 1.5412531186544347,
+   "status": "converged",
+   "batch": 1.5412531186544347,
+   "published": 1.54,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": 0.0008137134119705625
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=2].slmd",
+   "method": "spencer",
+   "brink_native": 1.537802039660203,
+   "status": "converged",
+   "batch": 1.537802039660203,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=2].slmd",
+   "method": "gle",
+   "brink_native": 1.537036982302477,
+   "status": "converged",
+   "batch": 1.537036982302477,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=2].slmd",
+   "method": "janbu_corrected",
+   "brink_native": 1.540753538602486,
+   "status": "converged",
+   "batch": 1.540753538602486,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=3].slmd",
+   "method": "bishop",
+   "brink_native": 1.4319749781521796,
+   "status": "converged",
+   "batch": 1.4319749781510585,
+   "published": 1.43,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    127.11668443229405
+   ],
+   "vs_batch": 7.829292769656604e-13,
+   "vs_published": 0.001381103602922762
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=3].slmd",
+   "method": "spencer",
+   "brink_native": 1.4430291314990187,
+   "status": "converged",
+   "batch": 1.4430291314979187,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    124.22784391096832
+   ],
+   "vs_batch": 7.622791287076325e-13,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=3].slmd",
+   "method": "gle",
+   "brink_native": 1.4429528061155,
+   "status": "converged",
+   "batch": 1.4429528061144052,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    124.22784391096832
+   ],
+   "vs_batch": 7.58726415028832e-13,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=3].slmd",
+   "method": "janbu_corrected",
+   "brink_native": 1.4527432510125475,
+   "status": "converged",
+   "batch": 1.4527432510180864,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    126.7673274176377
+   ],
+   "vs_batch": -3.8127279111677126e-12,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=4].slmd",
+   "method": "bishop",
+   "brink_native": 1.3218154238610509,
+   "status": "converged",
+   "batch": 1.321815423861642,
+   "published": 1.33,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    76.66749375267916
+   ],
+   "vs_batch": -4.4719783431901305e-13,
+   "vs_published": -0.006153816645826482
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=4].slmd",
+   "method": "spencer",
+   "brink_native": 1.3333532006810256,
+   "status": "converged",
+   "batch": 1.3333532006816537,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    76.66749375267916
+   ],
+   "vs_batch": -4.710676293484539e-13,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=4].slmd",
+   "method": "gle",
+   "brink_native": 1.3332175962069588,
+   "status": "converged",
+   "batch": 1.3332175962075907,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    76.66749375267916
+   ],
+   "vs_batch": -4.739542092124793e-13,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=4].slmd",
+   "method": "janbu_corrected",
+   "brink_native": 1.3288121619119664,
+   "status": "converged",
+   "batch": 1.3288121619119664,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    96.4289953076532
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=6].slmd",
+   "method": "bishop",
+   "brink_native": 1.2440192956235905,
+   "status": "converged",
+   "batch": 1.2440192956235905,
+   "published": 1.25,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    49.337182819364884
+   ],
+   "vs_batch": 0.0,
+   "vs_published": -0.004784563501127659
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=6].slmd",
+   "method": "spencer",
+   "brink_native": 1.2504410587144088,
+   "status": "converged",
+   "batch": 1.2504410587144088,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    49.00939623891705
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=6].slmd",
+   "method": "gle",
+   "brink_native": 1.2502152131942519,
+   "status": "converged",
+   "batch": 1.2502152131942519,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    49.00939623891705
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #106 [Group 1 - D1-D3=6].slmd",
+   "method": "janbu_corrected",
+   "brink_native": 1.2457580638388068,
+   "status": "converged",
+   "batch": 1.2457580638388068,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    49.337182819364884
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  }
+ ]
+}

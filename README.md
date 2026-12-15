@@ -128,9 +128,10 @@ half the element size. Format 0.6 adds point loads (`loads` of type
 of the guess from the steepest ground segment) and tension cracks
 (`tension_crack`: a depth or the line of the zone's bottom; dry, full or
 partly filled), anchors (`supports` of type `anchor`: grouted or
-end-anchored, active or passive) and geotextiles (`supports` of type
-`geotextile`). Piles, vertical seismic coefficients, partial factors and the
-other features of the engine are not in the format yet.
+end-anchored, active or passive), geotextiles (`supports` of type
+`geotextile`) and piles (`supports` of type `pile`: shear, equivalent fluid
+weight or Ito & Matsui). Vertical seismic coefficients, partial factors and
+the other features of the engine are not in the format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/acads_1a_noncircular.yaml` (a path search),
 `verification/models/vp009.yaml` (Slide2 Verification Problem #9 re-encoded:
@@ -187,7 +188,7 @@ every intermediate sum is not guaranteed on every platform.
 | GLE / Morgenstern–Price (half-sine λ) | implemented, verified | |
 | Janbu simplified + corrected (f₀) | implemented, verified | d = arc-to-chord perpendicular, L = chord length |
 | Tension crack (depth or polyline, dry or water-filled) | implemented, verified; in the input format since 0.6 | VP2 / #2, #56; GeoStudio SLOPE/W crack line dry and full −0.01% |
-| Reinforcement (tieback, nail, geosynthetic, pile) | implemented; active/passive verified against the block closed form; nails (0.2), anchors and geotextiles (0.6) in the input format | #54 pile **not verified**: passive 1.1776 vs 1.193 (pile force direction undocumented, see the progress report) |
+| Reinforcement (tieback, nail, geosynthetic, pile) | implemented; active/passive verified against the block closed form; nails (0.2), anchors, geotextiles and piles (0.6) in the input format | #54 pile 1.1932 vs 1.193 (force along the slip surface, as Slide's solved #049 shows); #106 Ito & Matsui within 0.62% |
 | Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3%); #48 0.8869 vs Slide 0.922 (−3.8%) but vs the original reference (Sheahan 2003) 0.887 |
 | External point / distributed surface loads | implemented; in the input format since 0.3 (distributed) and 0.6 (point) | `loads.py`; Slide #47/#48; GeoStudio SLOPE/W surcharges, point loads, active/passive wedge within 0.1% |
 | Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3%, #27 +0.3% |

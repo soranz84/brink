@@ -31,7 +31,7 @@ INSTRUCTIONS = f"""brink {__version__}: two-dimensional limit-equilibrium slope 
 (Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces, and
 non-circular ones by block search, path search or particle swarm; weak layers;
 anisotropic strength; distributed and point loads; tension cracks; soil nails,
-anchors and geotextiles; pseudo-static seismic kh;
+anchors, geotextiles and piles; pseudo-static seismic kh;
 pore pressures from finite-element seepage).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);

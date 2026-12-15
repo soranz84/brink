@@ -60,7 +60,10 @@ re-encoded reproduces the batch to $10^{-8}$ (Table~\ref{tab:anchors-native})
 and SLOPE/W's anchored wall agrees within 0.02\%.  Then geotextiles
 (\texttt{supports} of type \texttt{geotextile}): Slide's \#087-1, \#092-1
 and \#094-1 in this format reproduce the batch exactly
-(Table~\ref{tab:geotextiles-native}).  The problem reports \#103--\#109 had
+(Table~\ref{tab:geotextiles-native}).  On 16 December piles (type
+\texttt{pile}: shear, equivalent fluid weight or Ito \& Matsui): Slide's
+\#54 and \#106 in this format reproduce the batch
+(Table~\ref{tab:piles-native}).  The problem reports \#103--\#109 had
 no model figure (their \texttt{.slmd} scenarios were skipped by the report
 generator); they have one now.
 
@@ -540,7 +543,8 @@ batch, so it is current; its causes were reviewed one by one.
 \item The input format brought up to the engine: point and line loads
   (done 15 December 2026, format 0.6, with the failure direction;
   Section~\ref{sec:geostudio}), tension cracks, anchors and geotextiles
-  (done the same day; Section~\ref{sec:anchors}); next piles, vertical
+  (done the same day; Section~\ref{sec:anchors}), piles (16 December); next
+  vertical
   seismic loading, rapid drawdown, non-linear strength, Sarma and
   reliability on non-circular surfaces.
 \item A default concave-angle limit for optimised surfaces and the
@@ -1278,7 +1282,7 @@ tiebacks and nails (\texttt{shear\_cap\_flag}, \texttt{comp\_cap\_flag}),
 (\texttt{apply\_support\_to\_interslice}) and the design-standard factors;
 brink does not implement them, and no comparison depends on them.
 
-\section{Anchors and geotextiles in brink's own input (format 0.6)}\label{sec:anchors}
+\section{Anchors, geotextiles and piles in brink's own input (format 0.6)}\label{sec:anchors}
 
 \emph{15 December 2026, roadmap step 4.}  Until now brink's input had soil
 nails only; the engine's other reinforcement was reachable through Slide's
@@ -1324,6 +1328,23 @@ written in this format: two of its clays have an undrained strength rising
 with depth.
 
 \input{tables/geotextiles_native.tex}
+
+A \texttt{pile} (16 December 2026) is the engine's micro-pile row: its force
+acts along the slip surface at the crossing, against sliding (the direction
+of Slide's solved \#049).  It is the shear capacity divided by the spacing
+(\texttt{shear}), the equivalent-fluid-weight pressure $cH+\mathrm{efw}\,H^2/2$
+divided by the spacing (\texttt{efw}) or the Ito \& Matsui lateral pressure
+integrated from the pile top to the slip surface (\texttt{ito\_matsui};
+Section~\ref{sec:piles}), at the crossing or at the centroid of the pressure
+diagram.  Status: shear verified (\#049, \#054), Ito \& Matsui checked
+against Slide's solved \#106 (Bishop within 0.4\%, pile force up to 2.0\%
+higher on Slide's circles; Section~\ref{sec:piles}), EFW checked against the help's
+equations only (no verification file uses it).  Slide's \#54 and the four
+\#106 scenarios in this format reproduce the batch on the same circles
+(within $10^{-9}$; the tests also check \#54 written by hand and the EFW
+and Ito \& Matsui forces against hand calculations):
+
+\input{tables/piles_native.tex}
 
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 

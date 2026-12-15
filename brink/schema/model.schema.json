@@ -8,7 +8,7 @@
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point'), 'analysis.failure_direction', 'tension_crack', anchors and geotextiles ('supports' of type 'anchor' and 'geotextile'). Older models are read unchanged.",
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point'), 'analysis.failure_direction', 'tension_crack', anchors, geotextiles and piles ('supports' of type 'anchor', 'geotextile' and 'pile'). Older models are read unchanged.",
       "enum": ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
@@ -139,10 +139,10 @@
       }
     },
     "supports": {
-      "description": "Reinforcement: soil nails (format 0.2), anchors and geotextiles (format 0.6). Soil nails are passive: each one that crosses a slip surface pulls on the sliding mass along its axis with the force min(tensile_capacity, plate_capacity, bond_strength x length beyond the slip surface) divided by the out-of-plane spacing. An anchor is the same with its bonded length measured from the tip (only the bonded part beyond the slip surface anchors it); without bond_strength it is end-anchored (min(tensile_capacity, plate_capacity) when its tip lies beyond the surface). Give design (factored) capacities if the analysis is a design check.",
+      "description": "Reinforcement: soil nails (format 0.2), anchors, geotextiles and piles (format 0.6). Soil nails are passive: each one that crosses a slip surface pulls on the sliding mass along its axis with the force min(tensile_capacity, plate_capacity, bond_strength x length beyond the slip surface) divided by the out-of-plane spacing. An anchor is the same with its bonded length measured from the tip (only the bonded part beyond the slip surface anchors it); without bond_strength it is end-anchored (min(tensile_capacity, plate_capacity) when its tip lies beyond the surface). Give design (factored) capacities if the analysis is a design check.",
       "type": "array",
       "items": {"oneOf": [{"$ref": "#/$defs/soil_nail"}, {"$ref": "#/$defs/anchor"},
-                          {"$ref": "#/$defs/geotextile"}]}
+                          {"$ref": "#/$defs/geotextile"}, {"$ref": "#/$defs/pile"}]}
     },
     "reliability": {
       "description": "Reliability analysis (format 0.2): FORM (Hasofer-Lind, HLRF iteration) on the limit state F - 1 = 0, F of 'method' on the critical circle found at the mean values (the representative-surface simplification; at the design point the critical surface is searched again as a check). The model's nominal values are the means. Optional crude Monte Carlo check on the same surface.",
@@ -505,6 +505,26 @@
         "bond_length": {"type": "number", "exclusiveMinimum": 0, "description": "Bonded (grouted) length, m, measured from the tip; at most 'length'. Required with bond_strength."},
         "application": {"enum": ["active", "passive"], "description": "How the force enters equilibrium: 'active' as an external force on the sliding mass (reduces the driving force; e.g. a prestressed anchor), 'passive' as added shear resistance, divided by F like the soil's strength (its normal part still raises the base normal force). The two give different factors of safety; ask."},
         "force_direction": {"enum": ["parallel", "tangent", "bisector"], "default": "parallel", "description": "Direction of the force on the sliding mass: along the anchor, tangent to the slip surface at the crossing or the bisector of the two."}
+      }
+    },
+    "pile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "points", "spacing", "failure_mode", "application"],
+      "description": "A row of piles (micro-piles) crossing the slip surface. Its force on the sliding mass acts along the slip surface at the crossing, against sliding (the direction Slide uses; Slide's verification #49). Failure modes: 'shear' (shear_capacity / spacing), 'efw' (equivalent fluid weight: P = top_pressure H + equivalent_fluid_unit_weight H^2 / 2 per pile, H from the pile top to the slip surface, divided by the spacing) or 'ito_matsui' (lateral pressure of the soil flowing between the piles, Ito & Matsui 1975, from the soil's c and phi and the vertical effective stress, integrated from the pile top to the slip surface, divided by the spacing).",
+      "properties": {
+        "type": {"const": "pile"},
+        "name": {"type": "string"},
+        "points": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/point"},
+                   "description": "Top and bottom of the pile [[x, y], [x, y]] (m)."},
+        "spacing": {"type": "number", "exclusiveMinimum": 0, "description": "Out-of-plane spacing of the piles, m (D1 of Ito & Matsui)."},
+        "failure_mode": {"enum": ["shear", "efw", "ito_matsui"]},
+        "shear_capacity": {"type": "number", "exclusiveMinimum": 0, "description": "Shear capacity of one pile, kN ('shear')."},
+        "top_pressure": {"type": "number", "minimum": 0, "description": "Pressure at the pile top, kPa ('efw'; default 0)."},
+        "equivalent_fluid_unit_weight": {"type": "number", "exclusiveMinimum": 0, "description": "Increase of the pressure with depth, kN/m3 ('efw')."},
+        "diameter": {"type": "number", "exclusiveMinimum": 0, "description": "Pile diameter, m ('ito_matsui'; smaller than the spacing)."},
+        "force_location": {"enum": ["intersection", "centroid"], "description": "Where the force of 'efw' and 'ito_matsui' acts: at the slip-surface crossing or at the centroid of the pressure diagram. Required for these modes."},
+        "application": {"enum": ["active", "passive"], "description": "'active' (external force) or 'passive' (added shear resistance, divided by F). Ask."}
       }
     },
     "geotextile": {

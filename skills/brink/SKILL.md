@@ -345,6 +345,22 @@ end), from the interface shear a + sigma_v' tan(delta) on both faces. Ask
 the user for the anchorage, the interface properties and active or passive;
 never assume them. Results report each layer's force and what governed it.
 
+## Piles (format 0.6)
+
+```yaml
+supports:
+  - {type: pile, name: row A, points: [[9, 4], [9, -2]], spacing: 1.0,   # top first, m
+     failure_mode: shear, shear_capacity: 10.7,                           # kN per pile
+     application: passive}                                                 # or active (required)
+  # failure_mode: efw        -> equivalent_fluid_unit_weight (kN/m3), top_pressure (kPa), force_location
+  # failure_mode: ito_matsui -> diameter (m, < spacing), force_location (intersection | centroid)
+```
+
+The force acts along the slip surface at the crossing, against sliding.
+Shear is verified against Slide; Ito & Matsui agrees with Slide within about
+2% in force (0.4% in F) on one problem; EFW is checked against its formula
+only: say so when reporting a result that depends on a pile.
+
 ## Tension cracks (format 0.6)
 
 ```yaml
@@ -413,7 +429,7 @@ water:
 
 ## Not available in format 0.6
 
-Piles, partial factors, tension cracks defined by a base angle, undrained
+Partial factors, tension cracks defined by a base angle, undrained
 strength rising with depth, vertical seismic coefficients, rapid drawdown, non-linear strength,
 transient seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.

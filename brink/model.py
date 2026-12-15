@@ -109,7 +109,7 @@ def _schema_issues(data) -> list[Issue]:
             if not meant:
                 top = list(e.absolute_path)[:1]
                 kinds = (("distributed", "point") if top == ["loads"]
-                         else ("soil_nail", "anchor", "geotextile") if top == ["supports"]
+                         else ("soil_nail", "anchor", "geotextile", "pile") if top == ["supports"]
                          else CIRCULAR + NONCIRCULAR)
                 out.append(Issue(_path(list(e.absolute_path) + ["type"]),
                                  f"unknown type {e.instance['type']!r}",
@@ -276,10 +276,13 @@ def _semantic_issues(d: dict) -> list[Issue]:
     if sup and d["brink"] == "0.1":
         issues.append(Issue("brink", "'supports' needs input format 0.2",
                             "set brink: \"0.2\""))
-    if any(n["type"] in ("anchor", "geotextile") for n in sup) and d["brink"] != "0.6":
-        issues.append(Issue("brink", "anchors and geotextiles need input format 0.6",
+    if any(n["type"] in ("anchor", "geotextile", "pile") for n in sup) and d["brink"] != "0.6":
+        issues.append(Issue("brink", "anchors, geotextiles and piles need input format 0.6",
                             f"set brink: \"{FORMAT_VERSION}\""))
     for i, n in enumerate(sup):
+        if n["type"] == "pile":
+            issues += _pile_issues(i, n, S, base)
+            continue
         if n["type"] == "geotextile":
             (x1, y1), (x2, y2) = n["points"]
             if np.hypot(x2 - x1, y2 - y1) <= 1e-6:
@@ -333,7 +336,7 @@ def _semantic_issues(d: dict) -> list[Issue]:
     if not issues and sup:
         g = build_ground(d)
         for i, s in enumerate(build_supports(d, g)):
-            if s.kind == "geotextile":
+            if s.kind in ("geotextile", "pile"):
                 continue                   # both ends checked above
             tx, ty = s.tip
             if (not (S[0, 0] - 1e-9 <= tx <= S[-1, 0] + 1e-9) or ty <= base
@@ -407,6 +410,45 @@ def _seepage_issues(d: dict) -> list[Issue]:
                             "no fixed total head and no seepage face: the heads are not "
                             "determined",
                             "give at least one boundary with total_head or seepage_face"))
+    return issues
+
+
+#: parameters each pile failure mode needs (format 0.6)
+_PILE_NEEDS = {"shear": ("shear_capacity",),
+               "efw": ("equivalent_fluid_unit_weight", "force_location"),
+               "ito_matsui": ("diameter", "force_location")}
+
+
+def _pile_issues(i: int, n: dict, S, base: float) -> list[Issue]:
+    """Checks of a pile (format 0.6) the schema cannot express."""
+    issues: list[Issue] = []
+    p = f"supports/{i}"
+    mode = n["failure_mode"]
+    miss = [k for k in _PILE_NEEDS[mode] if k not in n]
+    if miss:
+        issues.append(Issue(p, f"failure mode '{mode}' needs {', '.join(miss)}",
+                            f"give {', '.join(miss)}"))
+    extra = [k for m, ks in _PILE_NEEDS.items() if m != mode for k in ks
+             if k in n and k not in _PILE_NEEDS[mode]]
+    extra += [k for k in ("top_pressure",) if k in n and mode != "efw"]
+    if extra:
+        issues.append(Issue(p, f"{', '.join(extra)} do(es) not apply to failure mode '{mode}'",
+                            "remove it or change failure_mode"))
+    if mode == "ito_matsui" and "diameter" in n and n["diameter"] >= n["spacing"]:
+        issues.append(Issue(f"{p}/diameter", f"the diameter ({n['diameter']:g} m) must be smaller "
+                            f"than the spacing ({n['spacing']:g} m)",
+                            "check the two values (Ito & Matsui need a gap between the piles)"))
+    (x1, y1), (x2, y2) = n["points"]
+    if y1 <= y2:
+        issues.append(Issue(f"{p}/points", "the first point must be the pile top (higher than "
+                            "the bottom)", "give [[top x, top y], [bottom x, bottom y]]"))
+    for j, (px, py) in enumerate(n["points"]):
+        if not (S[0, 0] - 1e-9 <= px <= S[-1, 0] + 1e-9):
+            issues.append(Issue(f"{p}/points/{j}", f"x = {px:g} m is outside the ground surface "
+                                f"(x = {S[0, 0]:g} to {S[-1, 0]:g})", "put the pile in the model"))
+        elif j == 1 and (py <= base or py >= float(np.interp(px, S[:, 0], S[:, 1]))):
+            issues.append(Issue(f"{p}/points/1", f"the pile bottom ({px:g}, {py:g}) is not in the "
+                                "soil body", "put the bottom below the ground and above base_y"))
     return issues
 
 
@@ -622,6 +664,22 @@ def build_supports(d: dict, ground) -> list:
     from .reinforcement import Support
     out = []
     for i, n in enumerate(d.get("supports") or []):
+        if n["type"] == "pile":
+            # Slide's micro-pile (engine kind "pile"): shear verified on Slide's
+            # #049 and #054, Ito-Matsui checked on the solved #106, EFW against
+            # the help's equations only; force along the slip surface
+            (x1, y1), (x2, y2) = n["points"]
+            out.append(Support(head=(float(x1), float(y1)), tip=(float(x2), float(y2)),
+                               kind="pile", shear=float(n.get("shear_capacity", 0.0)),
+                               pile_mode=n["failure_mode"],
+                               pile_diameter=float(n.get("diameter", 0.0)),
+                               efw=float(n.get("equivalent_fluid_unit_weight", 0.0)),
+                               top_pressure=float(n.get("top_pressure", 0.0)),
+                               force_location=n.get("force_location", "intersection"),
+                               spacing=float(n["spacing"]),
+                               active=n["application"] == "active",
+                               name=n.get("name", f"pile {i + 1}")))
+            continue
         if n["type"] == "geotextile":
             # Slide's geosynthetic (engine kind "geotextile", verified through
             # the Slide batch: #031, #087-#094): head = the face end

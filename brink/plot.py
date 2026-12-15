@@ -209,6 +209,11 @@ def _draw_model(ax, model):
                     ax.plot([tx], [ty], "|", color="#2d6a4f", ms=8, mew=2, zorder=6)
                 kinds.add((s.kind, raw.get("application", "passive")))
                 continue
+            if s.kind == "pile":
+                ax.plot([hx, tx], [hy, ty], color="#7f5539", lw=3.0, solid_capstyle="butt",
+                        zorder=6)
+                kinds.add((s.kind, raw.get("application", "passive")))
+                continue
             ax.plot([hx, tx], [hy, ty], color="#3d405b", lw=1.0, zorder=6)
             if s.kind == "anchor" and np.isfinite(s.bond_length):
                 f = 1.0 - s.bond_length / s.length       # bonded part, from the tip
@@ -220,6 +225,9 @@ def _draw_model(ax, model):
             if kind == "geotextile":
                 handles.append(ax.plot([], [], color="#2d6a4f", lw=1.6,
                                        label=f"geotextiles ({app}; bar: anchored end)")[0])
+                continue
+            if kind == "pile":
+                handles.append(ax.plot([], [], color="#7f5539", lw=3.0, label=f"piles ({app})")[0])
                 continue
             lab = ("soil nails (passive)" if kind == "nail" else
                    f"anchors ({app}; thick: bonded length)")

@@ -5,6 +5,20 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: piles
+- `supports` of type `pile`: top and bottom, spacing, `failure_mode` shear
+  (`shear_capacity`), efw (`equivalent_fluid_unit_weight`, `top_pressure`)
+  or ito_matsui (`diameter`), `force_location` for the pressure modes,
+  `application` active or passive (required). The engine's micro-pile; force
+  along the slip surface against sliding.
+- `verification/piles_native.py`: Slide's #054 and the four #106 scenarios
+  converted to this format reproduce the batch within 1e-9 on the same
+  circles. Tests: #054 written by hand, EFW and Ito & Matsui forces against
+  hand calculations, validation (parameters per mode, diameter < spacing).
+- Model figure draws piles.
+- `verification/geotextiles_native.py`: the comparison is a reusable
+  function (`compare`) and also converts piles and `.slmd` scenarios.
+
 ### Input format 0.6: geotextiles
 - `supports` of type `geotextile`: two points (face end first), tensile
   strength, anchorage (none, face, embedded, both), optional connection

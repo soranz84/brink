@@ -50,6 +50,11 @@ def materials_table(data: dict) -> str:
         elif hu != 1:
             out += f" Hu = {hu:g}."
     for i, ld in enumerate(data.get("loads") or []):
+        if ld["type"] == "point":
+            px, py = ld["point"]
+            out += (f"\n\nLoad {ld.get('name', i + 1)}: point load {ld['magnitude']:g} kN/m at "
+                    f"({px:g}, {py:g}), acting at {ld.get('direction', 270):g}°.")
+            continue
         (x1, y1), (x2, y2) = ld["points"]
         q1, q2 = ld["intensity"]
         out += (f"\n\nLoad {ld.get('name', i + 1)}: {q1:g} to {q2:g} kPa from ({x1:g}, {y1:g}) "

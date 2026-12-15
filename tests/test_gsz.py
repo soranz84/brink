@@ -78,13 +78,15 @@ def _xml(phi_b: float = 0.0, method: str = "Bishop") -> str:
 </GSIData>"""
 
 
-def _columns(n: int = 8) -> str:
+def _columns(n: int = 8, right_to_left: bool = False) -> str:
+    """GeoStudio's slice table: listed left to right for a mass moving toward
+    +x (this slope), right to left for one moving toward -x."""
     x0, x1 = _ends()
     e = np.linspace(x0, x1, n + 1)
     head = ("ColumnNum,X,Y,GroundSurfaceY,ColumnWidth,BotAlphaX,ColumnWeight,PoreWaterPressure,"
             "SuctionStrength,XLeft,XRight,YBackBotLeft,YBackBotRight\n")
     rows = []
-    for i in reversed(range(n)):                   # right to left
+    for i in (reversed(range(n)) if right_to_left else range(n)):
         a, b = e[i], e[i + 1]
         ya, yb = _circle_y(a), _circle_y(b)
         xm, ym = 0.5 * (a + b), 0.5 * (ya + yb)
@@ -95,7 +97,7 @@ def _columns(n: int = 8) -> str:
     return head + "\n".join(rows) + "\n"
 
 
-def _write(tmp_path, **kw) -> str:
+def _write(tmp_path, right_to_left: bool = False, **kw) -> str:
     p = tmp_path / "synthetic.gsz"
     lam_rows = "LambdaEntryNum,LambdaX,FOSByForce,FOSByMoment\n1,0,1.2,1.3\n"
     with zipfile.ZipFile(p, "w") as z:
@@ -103,13 +105,13 @@ def _write(tmp_path, **kw) -> str:
         z.writestr("A1/001/slip_surface.csv",
                    "SlipNum,SlipFOS,SlipCenterX,SlipCenterY,SlipRadiusX,LambdaX\n"
                    f"1,1.9,{XC + 3},{YC},{R},0\n2,1.31,{XC},{YC},{R},0\n")
-        z.writestr("A1/001/column_2.csv", _columns())
+        z.writestr("A1/001/column_2.csv", _columns(right_to_left=right_to_left))
         z.writestr("A1/001/lambdafos_2.csv", lam_rows)
     return str(p)
 
 
 def test_reads_critical_slip_and_conventions(tmp_path):
-    title, ans = gsz.read(_write(tmp_path))
+    title, ans = gsz.read(_write(tmp_path, right_to_left=True))
     assert title == "synthetic" and len(ans) == 1
     c = ans[0].critical
     # slip 1 has the higher F and no stored slices; slip 2 is the critical one
@@ -123,7 +125,8 @@ def test_reads_critical_slip_and_conventions(tmp_path):
 def test_to_model(tmp_path):
     _, ans = gsz.read(_write(tmp_path))
     m = gsz.to_model(ans[0])
-    assert m["brink"] == "0.4" and m["analysis"]["methods"] == ["bishop"]
+    assert m["brink"] == "0.6" and m["analysis"]["methods"] == ["bishop"]
+    assert m["analysis"]["failure_direction"] == "left_to_right"
     assert m["geometry"]["ground_surface"] == [[0.0, 12.0], [10.0, 12.0], [28.0, 3.0], [40.0, 3.0]]
     assert m["geometry"]["base_y"] == 0.0           # the point without a Y attribute
     assert m["materials"] == {"Soil": {"unit_weight": 19.0, "cohesion": 6.0, "friction_angle": 28.0}}
@@ -142,6 +145,90 @@ def test_unsupported_features_are_listed_not_dropped(tmp_path):
         gsz.to_model(ans[0])
     reasons = " ".join(ex.value.reasons)
     assert "method Janbu" in reasons and "phi_b 15" in reasons
+
+
+def test_failure_direction_from_the_slice_order(tmp_path):
+    _, ans = gsz.read(_write(tmp_path, right_to_left=True))
+    assert gsz.to_model(ans[0])["analysis"]["failure_direction"] == "right_to_left"
+
+
+def _el(xml: str):
+    import xml.etree.ElementTree as ET
+    return ET.fromstring(xml)
+
+
+def test_point_load_direction():
+    """GeoStudio's Direction is where the load comes from: 90 pushes down,
+    none (0) pushes toward -x (see gsz._point_load)."""
+    dps = [(30.0, 13.333)]
+    down = gsz._point_load(_el('<LineLoadPoint><ID>1</ID><LineLoad Value="100" Direction="90" />'
+                               '</LineLoadPoint>'), dps)
+    assert down == {"type": "point", "point": [30.0, 13.333], "magnitude": 100.0, "direction": 270.0}
+    left = gsz._point_load(_el('<LineLoadPoint><ID>1</ID><LineLoad Value="334" /></LineLoadPoint>'), dps)
+    assert left["direction"] == 180.0
+
+
+def _surcharge(ids, gamma, direction=""):
+    d = f"<Direction>{direction}</Direction>" if direction else ""
+    pts = "".join(f"<DataPoint>{i}</DataPoint>" for i in ids)
+    return _el(f"<Surcharge><ID>1</ID><DataPoints>{pts}</DataPoints><Pressure>{gamma}</Pressure>{d}"
+               f"</Surcharge>")
+
+
+def test_vertical_surcharge_is_unit_weight_times_height():
+    """'Surcharge Loads' 2 of the GeoStudio examples: a triangle (16, 25) -
+    (22, 30) - (28.5, 25) on flat ground at 25 m with unit weight 20; the
+    slice 20.95-22.00 m carries 20 x 4.5625 x 1.05 = 95.81 kN/m."""
+    ground = [[5.0, 25.0], [30.0, 25.0], [54.0, 13.0], [70.0, 13.0]]
+    dps = [(16.0, 25.0), (22.0, 30.0), (28.5, 25.0)]
+    reasons = []
+    loads = gsz._surcharge_loads(_surcharge([1, 2, 3], 20), dps, ground, reasons)
+    assert not reasons and len(loads) == 2
+    assert loads[0] == {"type": "distributed", "points": [[16.0, 25.0], [22.0, 25.0]],
+                        "intensity": [0.0, 100.0], "direction": 270.0}
+    from brink.loads import DistributedLoad
+    d = DistributedLoad(16.0, 25.0, 22.0, 25.0, 0.0, 100.0)
+    a, b = 20.95, 22.0
+    assert float(d.intensity(np.array([0.5 * (a + b)]))[0]) * (b - a) == pytest.approx(95.8125)
+
+
+def test_normal_surcharge_on_sloping_ground():
+    """'Material Model Mohr Coulomb' 2: a level line at 12 m over ground
+    rising at tan(a) = 0.5, unit weight 9.807, Direction Normal.  GeoStudio's
+    slice 13.2-14.0 m (mean height 0.2 m) carries 1.569 kN/m vertically and
+    0.785 kN/m horizontally (into the slope); brink's load per horizontal
+    metre is gamma h / cos(a) along the inward normal."""
+    ground = [[0.0, 5.0], [14.0, 12.0], [20.0, 12.0]]
+    reasons = []
+    loads = gsz._surcharge_loads(_surcharge([1, 2], 9.807, "Normal"), [(0.0, 12.0), (14.0, 12.0)],
+                                 ground, reasons)
+    assert not reasons and len(loads) == 1
+    from brink.loads import DistributedLoad
+    ld = loads[0]
+    (x1, y1), (x2, y2) = ld["points"]
+    d = DistributedLoad(x1, y1, x2, y2, *ld["intensity"], ld["direction"])
+    a, b = 13.2, 14.0
+    F = float(d.intensity(np.array([0.5 * (a + b)]))[0]) * (b - a)
+    ux, uy = d.unit()
+    assert -F * uy == pytest.approx(1.56912, rel=1e-5)
+    assert F * ux == pytest.approx(0.78456, rel=1e-5)
+
+
+def test_partial_factors_are_not_converted(tmp_path):
+    p = _write(tmp_path)
+    with zipfile.ZipFile(p) as z:
+        xml = z.read("synthetic.xml").decode()
+    xml = xml.replace("</MaterialUsesPiezs>",
+                      "</MaterialUsesPiezs><Control><DesignFactorID>1</DesignFactorID></Control>")
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("synthetic.xml", xml)
+        z.writestr("A1/001/slip_surface.csv",
+                   f"SlipNum,SlipFOS,SlipCenterX,SlipCenterY,SlipRadiusX,LambdaX\n2,1.31,{XC},{YC},{R},0\n")
+        z.writestr("A1/001/column_2.csv", _columns())
+    _, ans = gsz.read(p)
+    with pytest.raises(gsz.UnsupportedGsz) as ex:
+        gsz.to_model(ans[0])
+    assert "partial (design) factors" in " ".join(ex.value.reasons)
 
 
 def test_truncated_circle_becomes_polyline(tmp_path):

@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/soranz84/brink/schema/model-0.4.json",
-  "title": "brink model, format version 0.4",
+  "$id": "https://github.com/soranz84/brink/schema/model-0.6.json",
+  "title": "brink model, format version 0.6",
   "description": "A two-dimensional limit-equilibrium slope-stability model for brink. Units are SI throughout: lengths in m, stresses in kPa, unit weights in kN/m3, angles in degrees. x increases to the right, y upwards.",
   "type": "object",
   "additionalProperties": false,
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material). Older models are read unchanged.",
-      "enum": ["0.1", "0.2", "0.3", "0.4", "0.5"]
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point') and 'analysis.failure_direction'. Older models are read unchanged.",
+      "enum": ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
     "units": {
@@ -96,9 +96,9 @@
       }
     },
     "loads": {
-      "description": "External loads on the ground surface (format 0.3). Each load is a force per metre of slope width; it enters every method's equilibrium like the weight of the slices it acts on.",
+      "description": "External loads on the ground surface: distributed loads (format 0.3) and point loads (format 0.6). Loads are per metre of slope width. They enter every method's equilibrium: the vertical part like weight of the slice they act on, the horizontal part in the force balance and in the moment about the centre at the height where it acts. A load acts on a slip surface only if it lies over the sliding mass: a point load whose x is not strictly between the surface's ends is left out.",
       "type": "array",
-      "items": {"$ref": "#/$defs/distributed_load"}
+      "items": {"oneOf": [{"$ref": "#/$defs/distributed_load"}, {"$ref": "#/$defs/point_load"}]}
     },
     "weak_layers": {
       "description": "Weak layers (format 0.3): zero-thickness seams with their own strength, given as polylines. A slip surface that reaches a layer follows it (it is clipped to the layer) and a slice base lying on the layer takes the layer's material. How several layers are combined: analysis.weak_layer_handling. Only the non-circular searches clip surfaces to the layers; a given polyline is not clipped.",
@@ -161,6 +161,10 @@
         "slices": {
           "type": "integer", "minimum": 5, "maximum": 1000, "default": 50,
           "description": "Number of vertical slices."
+        },
+        "failure_direction": {
+          "enum": ["auto", "left_to_right", "right_to_left"], "default": "auto",
+          "description": "Direction in which the sliding mass moves (format 0.6): 'left_to_right' toward +x, 'right_to_left' toward -x. 'auto' takes it from the steepest segment of the ground surface (downhill), which can be wrong where the steepest segment is a ditch, a step or a model edge; on flat ground it takes right_to_left; give the direction whenever the ground is not one plain slope. It also allows a mass pushed uphill by a load (passive earth pressure)."
         },
         "surface": {
           "description": "The slip surface: one given circle, a search for the critical circle over a grid of centres, one given polyline, or a search for the critical non-circular surface (block search, path search, particle swarm).",
@@ -434,12 +438,27 @@
           "items": {"$ref": "#/$defs/point"}
         },
         "intensity": {
-          "description": "[q1, q2]: the load per metre of loaded length (kPa) at the first and the second end, varying linearly between them (equal values: a uniform load).",
+          "description": "[q1, q2]: the load per metre of horizontal length (kPa) at the first and the second end, varying linearly with x between them (equal values: a uniform load). The force on a slice is q times its width, in 'direction', also where the ground is inclined: a pressure p normal to ground inclined at angle a is q = p / cos(a).",
           "type": "array", "minItems": 2, "maxItems": 2,
           "items": {"type": "number", "minimum": 0}
         },
         "direction": {
           "description": "Direction in which the load acts, in degrees counter-clockwise from +x: 270 is vertically downwards.",
+          "type": "number", "default": 270
+        }
+      }
+    },
+    "point_load": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "point", "magnitude"],
+      "properties": {
+        "type": {"const": "point"},
+        "name": {"type": "string"},
+        "point": {"$ref": "#/$defs/point", "description": "Where the load acts [x, y] (m), on the ground surface."},
+        "magnitude": {"type": "number", "exclusiveMinimum": 0, "description": "Force per metre of slope width (kN/m), e.g. a line load along the crest."},
+        "direction": {
+          "description": "Direction in which the load acts, in degrees counter-clockwise from +x: 270 is vertically downwards, 0 points to the right.",
           "type": "number", "default": 270
         }
       }

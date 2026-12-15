@@ -98,6 +98,67 @@ def _draw_seepage(ax, model, S):
     return handles
 
 
+def _load_tails(d, S) -> list:
+    """The tails of the load arrows (and room for a label above them), so
+    that the frame shows the arrows whole."""
+    span = max(float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])), 1e-9)
+    L = 0.08 * span
+    out = []
+    for ld in d.get("loads") or []:
+        a = np.radians(float(ld.get("direction", 270)))
+        u = np.array([np.cos(a), np.sin(a)])
+        for p in ([ld["point"]] if ld["type"] == "point" else ld["points"]):
+            tail = np.asarray(p, float) - L * u
+            out.append(np.array([tail, tail + [0.0, 0.03 * span]]))
+    return out
+
+
+def _draw_loads(ax, d, S) -> list:
+    """Arrows of the surface loads, ending on the ground where they act:
+    distributed loads as a row of arrows scaled by the intensity, point
+    loads as one heavier arrow, labelled with the magnitude."""
+    loads = d.get("loads") or []
+    if not loads:
+        return []
+    span = max(float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])), 1e-9)
+    L = 0.08 * span                       # length of the largest arrow
+    qmax = max([max(ld["intensity"]) for ld in loads if ld["type"] == "distributed"] or [1.0]) or 1.0
+    kw = dict(length_includes_head=True, zorder=8)
+    handles = []
+    for ld in loads:
+        a = np.radians(float(ld.get("direction", 270)))
+        u = np.array([np.cos(a), np.sin(a)])
+        if ld["type"] == "point":
+            tip = np.asarray(ld["point"], float)
+            tail = tip - L * u
+            ax.arrow(*tail, *(L * u), width=0.006 * span, head_width=0.025 * span,
+                     head_length=0.03 * span, color="#6a040f", **kw)
+            ax.annotate(f"{ld['magnitude']:g} kN/m", tail, textcoords="offset points",
+                        xytext=(3, 3), fontsize=7, color="#6a040f", zorder=8)
+            continue
+        (x1, y1), (x2, y2) = ld["points"]
+        q1, q2 = ld["intensity"]
+        n = max(3, int(abs(x2 - x1) / span * 40) + 1)
+        for t in np.linspace(0, 1, n):
+            q = q1 + t * (q2 - q1)
+            if q <= 0:
+                continue
+            tip = np.array([x1 + t * (x2 - x1), y1 + t * (y2 - y1)])
+            ln = L * q / qmax
+            ax.arrow(*(tip - ln * u), *(ln * u), width=0.002 * span, head_width=0.012 * span,
+                     head_length=min(0.015 * span, 0.5 * ln), color="#9d0208", **kw)
+        tails = [np.array([x1, y1]) - L * q1 / qmax * u, np.array([x2, y2]) - L * q2 / qmax * u]
+        ax.plot([tails[0][0], tails[1][0]], [tails[0][1], tails[1][1]], color="#9d0208", lw=0.8,
+                zorder=8)
+    if any(ld["type"] == "distributed" for ld in loads):
+        handles.append(ax.plot([], [], color="#9d0208", lw=1.2,
+                               label="distributed loads (kPa per horizontal m), "
+                                     f"largest {qmax:g} kPa")[0])
+    if any(ld["type"] == "point" for ld in loads):
+        handles.append(ax.plot([], [], color="#6a040f", lw=2.4, label="point loads (kN/m)")[0])
+    return handles
+
+
 def _draw_model(ax, model):
     from matplotlib.patches import Patch, Polygon
     d = model.data
@@ -135,6 +196,7 @@ def _draw_model(ax, model):
                        label=f"weak layer {wl.get('name', i + 1)}: c {mat['cohesion']:g} kPa, "
                              f"$\\phi$ {mat['friction_angle']:g}°")
         handles.append(h)
+    handles += _draw_loads(ax, d, S)
     for n in names:
         al = d["materials"][n].get("anisotropic_linear")
         if al:
@@ -185,6 +247,7 @@ def _frame(ax, model, extra_pts=()):
         pts.append(np.array([[s["x"][0], s["y"][0]], [s["x"][1], s["y"][1]]]))
     if "axis" in d["analysis"]:
         pts.append(np.atleast_2d(np.asarray(d["analysis"]["axis"], float)))
+    pts += _load_tails(d, S)
     P = np.vstack(pts)
     lo, hi = P.min(axis=0), P.max(axis=0)
     pad = 0.04 * max(hi - lo)

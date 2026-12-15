@@ -65,7 +65,7 @@ python -m pytest tests/ -q
 python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
 ```
 
-### Command line (input format 0.5)
+### Command line (input format 0.6)
 
 brink's native input is a YAML file validated against a JSON Schema
 (`brink/schema/model.schema.json`; print it with `brink schema`). Every
@@ -123,9 +123,11 @@ fixed total head, seepage face, infiltration). It needs
 [rift](https://github.com/soranz84/rift) (`pip install
 git+https://github.com/soranz84/rift`), which solves it on a terrain-following
 mesh; every result states how much the pore pressure changes on a mesh of
-half the element size. Point loads, other reinforcement, tension cracks,
-vertical seismic coefficients and the other features of the engine are not
-in the format yet.
+half the element size. Format 0.6 adds point loads (`loads` of type
+`point`) and the direction of sliding (`analysis.failure_direction`, instead
+of the guess from the steepest ground segment). Other reinforcement, tension
+cracks, vertical seismic coefficients, partial factors and the other
+features of the engine are not in the format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/acads_1a_noncircular.yaml` (a path search),
 `verification/models/vp009.yaml` (Slide2 Verification Problem #9 re-encoded:
@@ -184,10 +186,10 @@ every intermediate sum is not guaranteed on every platform.
 | Tension crack (depth or polyline, dry or water-filled) | implemented, verified | VP2 / #2, #56 |
 | Reinforcement (tieback, nail, geosynthetic, pile) | implemented; active/passive verified against the block closed form | #54 pile **not verified**: passive 1.1776 vs 1.193 (pile force direction undocumented, see the progress report) |
 | Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3%); #48 0.8869 vs Slide 0.922 (−3.8%) but vs the original reference (Sheahan 2003) 0.887 |
-| External point / distributed surface loads | implemented | `loads.py`; covered only through #47/#48 |
+| External point / distributed surface loads | implemented; in the input format since 0.3 (distributed) and 0.6 (point) | `loads.py`; Slide #47/#48; GeoStudio SLOPE/W surcharges, point loads, active/passive wedge within 0.1% |
 | Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3%, #27 +0.3% |
 | Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #13 pass; #12 open (see progress-2026-11-29e) |
-| Finite-element seepage, steady (rift), from Slide's decks or brink's own input (format 0.5) | implemented; solver verified on Slide's meshes, own-format meshes checked | Groundwater manual: 14 of 18 comparable files on Slide's meshes; #002/#007 in format 0.5, mean head difference 6e-4 / 2.4e-3 of the range |
+| Finite-element seepage, steady (rift), from Slide's decks or brink's own input (format 0.5) | implemented; solver verified on Slide's meshes, own-format meshes checked | Groundwater manual: 14 of 18 comparable files on Slide's meshes; #002/#007 in format 0.5, mean head difference 6e-4 / 2.4e-3 of the range; #007 with strength added: F within 0.3% of Slide2 |
 | Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2% |
 | Non-circular surfaces: Spencer/GLE (any moment point), block search, path search, Monte-Carlo optimisation | implemented, verified on Slide's solved models | #7, #9, #18, #19, #46, #63 pass; Bishop only with a model axis |
 | Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |

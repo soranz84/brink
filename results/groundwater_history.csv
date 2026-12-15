@@ -1,0 +1,3 @@
+date,files_passing,files_comparable,event,source
+2026-12-07T22:00,14,18,"rift steady seepage on Slide's meshes, first full run (2 match, 12 agree within 1%)",report/progress-2026-12-07.tex; rift verification/slide_groundwater/comparison.md
+2026-12-08T22:00,14,18,"verdicts in the overview (unchanged)",report/progress-2026-12-08.tex

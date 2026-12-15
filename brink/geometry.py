@@ -298,6 +298,10 @@ class Ground:
     #: the solvers.  The verification batch passes its loads itself and
     #: leaves this None.
     distributed: list | None = None
+    #: Point loads on the ground surface (:class:`brink.lem.PointLoad`) of a
+    #: native model (format 0.6, 15 Dec 2026); brink.analysis passes those
+    #: strictly between the ends of a slip surface to the solvers.
+    point_loads: list | None = None
     #: Pseudo-static horizontal seismic coefficient of a native model (format
     #: 0.4, 12 Dec 2026): a force kh * W at each slice's centroid, in the
     #: direction of sliding (lem._seismic_terms); brink.analysis passes it

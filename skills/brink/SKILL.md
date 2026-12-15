@@ -116,10 +116,10 @@ their code or standard, not brink's. Do not describe a feature as verified
 unless the user's question is about a case listed as verified in the
 repository's `report/overview.pdf`.
 
-## Input format 0.5 (SI units: m, kPa, kN/m3, degrees; y up)
+## Input format 0.6 (SI units: m, kPa, kN/m3, degrees; y up)
 
 ```yaml
-brink: "0.5"
+brink: "0.6"
 title: Cut slope, section A
 units: SI
 geometry:
@@ -263,13 +263,17 @@ Reporting a non-circular result:
   it follows. A warning that an end lies on a slope limit means: widen the
   limits and run again.
 
-## Surface loads, Hu and seismic loading (formats 0.3 and 0.4)
+## Surface loads, Hu, seismic loading and the failure direction (formats 0.3 to 0.6)
 
 ```yaml
-brink: "0.4"
+brink: "0.6"
 loads:                           # force per metre of slope width
   - {type: distributed, points: [[23, 27.75], [43, 27.75]], intensity: [20, 20]}   # kPa at each end
   - {type: distributed, points: [[80, 40], [70, 40]], intensity: [20, 40], direction: 270}
+  - {type: point, point: [12, 8], magnitude: 13.2}              # kN/m, e.g. a line load (format 0.6)
+  - {type: point, point: [30, 15], magnitude: 334, direction: 180}   # horizontal, toward -x
+analysis:
+  failure_direction: left_to_right   # or right_to_left; default auto (format 0.6)
 water:
   water_table: [[0, 8], [50, 14]]
   hu: parallel_seepage           # or a number 0..1; default 1 (hydrostatic)
@@ -280,8 +284,21 @@ seismic:
 Both ends of a load lie on the ground surface, on one straight piece of it
 (split a load at the ground's vertices). The intensity varies linearly from
 the first end to the second; `direction` is the direction the load acts, in
-degrees counter-clockwise from +x (270, downwards, is the default). Ask the
-user whether a load is characteristic or design (factored) and say which.
+degrees counter-clockwise from +x (270, downwards, is the default). A
+distributed load's intensity is per horizontal metre, also on sloping ground:
+a pressure p normal to ground inclined at angle a is `intensity` p / cos(a)
+with the normal as `direction`. A point load lies on the ground surface (or
+on a vertical face); it acts on a slip surface only if it lies over the
+sliding mass or on a face above the exit point (a wall): one beyond the
+surface's ends is left out. Ask the user whether a load is characteristic or
+design (factored) and say which; brink has no partial factors.
+
+`failure_direction` states which way the mass moves (`left_to_right`: toward
++x). Without it brink takes it from the steepest ground segment, downhill;
+give it whenever the ground is not one plain slope (a ditch, a step, a level
+ground: brink then warns) and for a mass pushed uphill (passive earth
+pressure). Every result reports `settings.failure_direction` (the direction
+used and whether it came from the model or the geometry).
 `hu: parallel_seepage` (format 0.3 called it `auto`) reduces the pore
 pressure below a sloping water table to u = gamma_w h cos²(a), a the water
 table's inclination; ask before using it (it assumes steady seepage parallel
@@ -337,14 +354,16 @@ water:
   pass that warning on and refine `mesh` if the change matters. Suction is
   not used for strength (u = 0 above the water). A water table derived
   from the solution sets the saturated unit weight and ponded water.
-- Verified so far against two problems of the Slide2 Groundwater
-  Verification Manual (#002 and #007) re-encoded in this format, not against
-  a slope-stability benchmark with seepage: say so when reporting.
+- Checked so far on two problems of the Slide2 Groundwater Verification
+  Manual (#002 and #007) re-encoded in this format (pore pressures) and one
+  factor-of-safety comparison with Slide2 (#007 with strength added: within
+  0.3%). That is a first check, not a verification of seepage cases in
+  general: say so when reporting.
 
-## Not available in format 0.5
+## Not available in format 0.6
 
-Point (line) loads, reinforcement other than soil nails (anchors, geotextiles,
-piles), tension cracks, vertical seismic coefficients, rapid drawdown, non-linear strength,
+Reinforcement other than soil nails (anchors, geotextiles, piles), tension
+cracks, partial factors, vertical seismic coefficients, rapid drawdown, non-linear strength,
 transient seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate

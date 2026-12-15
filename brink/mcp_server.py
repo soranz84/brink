@@ -30,7 +30,8 @@ except ImportError:  # pragma: no cover - the mcp extra is optional
 INSTRUCTIONS = f"""brink {__version__}: two-dimensional limit-equilibrium slope stability
 (Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces, and
 non-circular ones by block search, path search or particle swarm; weak layers;
-anisotropic strength; surface loads; pseudo-static seismic kh).
+anisotropic strength; distributed and point loads; pseudo-static seismic kh;
+pore pressures from finite-element seepage).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);
 write a model in brink's input format (brink_schema; example: resource
@@ -76,7 +77,7 @@ def build_server():
 
     @srv.tool(annotations=ro)
     def brink_schema() -> dict:
-        """The JSON Schema of brink's input format (versions 0.1 to 0.5):
+        """The JSON Schema of brink's input format (versions 0.1 to 0.6):
         every key, its unit, allowed values and default."""
         return api.schema()
 

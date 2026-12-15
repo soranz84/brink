@@ -41,7 +41,16 @@ none.
 \emph{Input format 0.5: seepage (15 December 2026).}  Pore pressures from a
 steady finite-element seepage analysis in brink's own input
 (\texttt{water.seepage}, solved by rift on a terrain-following mesh with a
-mesh check in every result; Section~\ref{sec:groundwater}).
+mesh check in every result; Section~\ref{sec:groundwater}).  First check of a
+factor of safety with seepage: Groundwater \#007 with strength added, solved
+by the project owner in Slide2; brink agrees within 0.05\% with Slide's pore
+pressures and within 0.3\% with its own (Table~\ref{tab:seepage-stability}).
+
+\emph{Input format 0.6: point loads and the failure direction (15 December
+2026, roadmap step 4).}  Point loads on the ground surface and a stated
+direction of sliding (\texttt{analysis.failure\_direction}); the GeoStudio
+reader converts SLOPE/W's point loads and surcharges with them; eight more
+SLOPE/W analyses are compared (Section~\ref{sec:geostudio}).
 
 \emph{Input format 0.3 (12 December 2026, issue \#8).}  The non-circular
 searches, weak layers and the Anisotropic Linear strength, until then
@@ -274,13 +283,14 @@ Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady state)
   ``Simple'' function), 11 transient not run.  Used by brink for Slide's
   seepage files and, since 15 December, for its own input format 0.5
   (\#002 and \#007 re-encoded: mean head difference $6\times10^{-4}$ and
-  $2.4\times10^{-3}$ of the range).  Section~\ref{sec:groundwater}. \\
+  $2.4\times10^{-3}$ of the range); \#007 with strength added: factor of
+  safety within 0.3\% of Slide's.  Section~\ref{sec:groundwater}. \\
 GeoStudio SLOPE/W examples (52 files, 176 analyses; 15 Dec) & brink
   (\texttt{brink.gsz} reader, \texttt{brink.lem}) &
-  24 analyses convertible; all 24 agree with SLOPE/W within 0.2\% on
-  SLOPE/W's critical surface (22 within 0.09\%), the planar one after the
-  fix of 15 December; 152 need features brink lacks.
-  Section~\ref{sec:geostudio}. \\
+  32 analyses convertible; 31 agree with SLOPE/W within 0.2\% on
+  SLOPE/W's critical surface (30 within 0.1\%); on one (a 37\,m wall,
+  $\lambda=1.88$) brink's GLE finds no solution; 144 need features brink
+  lacks.  Section~\ref{sec:geostudio}. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -514,8 +524,10 @@ batch, so it is current; its causes were reviewed one by one.
   results).
 \item Finite-element seepage in brink's own input format (done 15 December
   2026, format 0.5; Section~\ref{sec:groundwater}).
-\item The input format brought up to the engine: point and line loads,
-  tension cracks, anchors and geotextiles first; then piles, vertical
+\item The input format brought up to the engine: point and line loads
+  (done 15 December 2026, format 0.6, with the failure direction;
+  Section~\ref{sec:geostudio}), tension cracks, anchors and geotextiles
+  first; then piles, vertical
   seismic loading, rapid drawdown, non-linear strength, Sarma and
   reliability on non-circular surfaces.
 \item A default concave-angle limit for optimised surfaces and the
@@ -891,8 +903,30 @@ largest difference, 4.3\%, is where the upper edge of the lens meets the
 slope face (1.0, 0.7); 1.2\% of the nodes differ by more than 1\%.
 Unlike rift on Slide's own mesh, this comparison includes the difference
 of the meshes: it shows the input format and the mesh builder, not the
-solver, which the table above verifies.  Not yet checked: a slope-stability
-result with seepage against a published value.
+solver, which the table above verifies.
+
+\emph{A factor of safety with seepage (15 December 2026).}  The manual
+publishes no slope stability for its seepage problems, so the project owner
+added strength to \#007 in Slide2 ($c'=1$\,kPa, $\phi'=35^\circ$,
+$\gamma=20$\,kN/m$^3$ above and below the water table, no suction strength;
+25 slices; Slide's circular grid search with Bishop, Janbu simplified and
+Janbu corrected) and solved it with Slide's finite-element pore pressures.
+brink analyses every circle of Slide's search with a valid factor of safety
+(2780) twice (\texttt{verification/seepage\_stability\_007.py}).  With
+Slide's own heads (linear on Slide's triangles) the comparison tests the
+stability calculation with a seepage field; with brink's own seepage
+solution of the re-encoded model (format 0.5, mesh 192 by 80) it tests the
+whole chain:
+
+\input{tables/seepage_stability_007.tex}
+
+With Slide's heads the critical circles agree within 0.05\% and the mean
+difference is 0.02\%; with brink's own seepage brink is lower by 0.2\% on
+average (0.27\% and 0.24\% on the critical circles), the size of the head
+differences above.  The largest single differences (0.7--0.8\% with Slide's
+heads, about 1\% with brink's) were not investigated; they are on circles
+far from critical.  One problem, two methods, one program: this is a first
+check, not a verification of every seepage case.
 
 \section{Hand calculations of the manual (\#110, \#111)}\label{sec:hand}
 
@@ -1235,14 +1269,23 @@ method, so the comparison tests the factor of safety and not the search.
 Before each comparison the converted model is checked against SLOPE/W's own
 slice table on that surface: the ground level above every slice and the pore
 pressure at the middle of every slice base agree to round-off
-($10^{-13}$\,kPa and m) in all 24 compared analyses; no slice has suction
-strength.
+($10^{-13}$\,kPa and m) in all 32 compared analyses; no slice has suction
+strength; where there is a surcharge, its force on every slice agrees to
+round-off ($10^{-13}$\,kN/m; 0.004\,kN/m on the wall that has no brink result).
 
-\paragraph{Result.}  All 24 analyses agree within 0.2\% (largest
-0.17\%, undrained strength), 22 of them within 0.09\%
+\paragraph{Result.}  32 analyses are compared (24 on 15 December, eight
+more with format 0.6 the same day).  31 agree within 0.2\% (largest
+0.17\%, undrained strength), 30 of them within 0.1\%
 (Table~\ref{tab:geostudio}; the planar surface after the fix below): Ordinary, Bishop, Spencer and
 Morgenstern--Price; circles, block surfaces and optimised surfaces;
-piezometric lines, $r_u$ and undrained strength.  $|\lambda|$ agrees within
+piezometric lines, $r_u$ and undrained strength; surcharges, point loads,
+an active and a passive wedge and a footing on level ground.  On the 32nd
+(\emph{Maccaferri 37\,m High MSE Wall}, analysis 1) brink's GLE finds no
+solution: SLOPE/W reports 0.4592 at $\lambda=1.88$, where its own moment
+and force factors of safety still differ (0.4597 and 0.4587); the two curves
+are nearly parallel from $\lambda=-0.1$ on and do not cross in the range
+SLOPE/W tried.  brink's Spencer and Janbu corrected on the same surface give
+0.4603 and 0.4599.  Not resolved; reported as no result.  $|\lambda|$ agrees within
 0.01 except on the two purely frictional surfaces (0.63 against 0.50 and 0.51
 against 0.50), where both equilibrium curves are nearly flat in $\lambda$ and
 $F$ still agrees within 0.1\%.
@@ -1271,8 +1314,42 @@ $F$ still agrees within 0.1\%.
   polyline whenever its mass ends elsewhere than the circle meets the
   ground; on them brink gives 1.2533 against 1.2535.
 \item \emph{Slice order.}  For a mass sliding to the left, SLOPE/W lists the
-  slices from right to left.
+  slices from right to left.  The reader takes the failure direction from
+  this order (or from \texttt{DirectionOfSlip} where given; they agree in
+  every compared analysis that gives it) and states it in the converted
+  model.
+\item \emph{Surcharges.}  A SLOPE/W surcharge is a line above the ground
+  with a unit weight: the load on a slice is the unit weight times the
+  height of the line above the ground, per horizontal metre (\emph{Surcharge
+  Loads}~2: $20\times4.5625\times1.050=95.81$\,kN/m on one slice, as
+  stored).  With \emph{Normal} it acts normal to the ground with the same
+  vertical part (stored horizontal part = vertical part $\times\tan\alpha$).
+  Eurocode analyses with partial factors are refused: SLOPE/W factors the
+  weights and loads slice by slice as favourable or unfavourable.
+\item \emph{Point-load direction.}  SLOPE/W's \texttt{Direction} of a point
+  load is where the load comes from, counter-clockwise from $+x$ (90 pushes
+  down; without it the load pushes toward $-x$).  Shown by the stored slice
+  forces and by the active wedge, whose factor of safety brink reproduces
+  only with that reading (1.0062 against 1.0068; with the opposite reading
+  Spencer and GLE have no solution).
 \end{itemize}
+
+\paragraph{Found in brink and changed: loads and the direction of sliding.}
+(1)~A point load beyond the ends of a slip surface would have been put on the
+end slice by the solvers; native models now pass a point load only when it
+lies over the sliding mass or on a vertical face above the exit point (the
+wall of the active and passive wedges, where SLOPE/W puts it on the end
+slice).  The Slide verification batch passes its point loads unchanged; only
+\#048 has one, on its wall crest.  (2)~brink's own input took the direction
+of sliding from the steepest segment of the ground, which fails on level
+ground (the footing) and for a passive wedge pushed uphill; the guess was
+wrong on 35 of the 250 Slide models before they stated their direction (27
+November 2026).  Format 0.6 lets the model state it and warns on level
+ground without it; every result reports which direction was used and where
+it came from.  (3)~The schema described a distributed load as ``per metre of
+loaded length''; the engine has always applied it per horizontal metre (as
+SLOPE/W does).  The text is corrected; on a level ground, as in every Slide
+model with a distributed load, the two are the same.
 
 \paragraph{Found in brink and fixed: a planar surface.}  On a single plane
 (\emph{Limit Equilibrium Formulation}, analysis~2) every slice base has the
@@ -1302,8 +1379,8 @@ Janbu values only, which already passed); every other value of the
 \input{tables/geostudio.tex}
 \input{tables/geostudio_skips.tex}
 
-Most of the 152 analyses not compared need features the input format lacks
-(roadmap step~4: surcharges, tension cracks, reinforcement, point loads),
+Most of the 144 analyses not compared need features the input format lacks
+(roadmap step~4: tension cracks, reinforcement; partial factors),
 SEEP/W pore pressures (step~3) or strength models brink does not have
 (strength rising with overburden or depth, Hoek--Brown, shear--normal
 functions, suction strength).  15 analyses store no solved slip surface.
@@ -1414,15 +1491,23 @@ Section~\ref{sec:aniso}). \\
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\textwidth]{figs/pass_history.pdf}
-\caption{Verification problems passing (ledger verdict, top) and passing
-method comparisons (bottom) against time, from the first archived batch
-(26 November 2026: 22 problems, 47 comparisons) to the current one
-(9 December 2026: 99 problems, 222 comparisons).  Every batch is
-re-evaluated with the current ledger rules and published values
+\caption{Top and middle: Slide verification problems passing (ledger
+verdict) and passing method comparisons against time, from the first
+archived batch (26 November 2026: 22 problems, 47 comparisons) to the
+current one (15 December 2026: 100 problems, 225 comparisons).  Every batch
+is re-evaluated with the current ledger rules and published values
 (\texttt{verification/pass\_history.py}); batches are dated by the date in
 their file name, those of one day spread over the day in run order.  No
-batch was run between 3 and 8 December (Sarma and groundwater work, reported
-separately).}
+batch was run between 3 and 8 December (Sarma and groundwater work).
+Bottom: Groundwater manual model files passing (rift on Slide's meshes,
+largest head difference at most 1\% of the head range;
+Section~\ref{sec:groundwater}).  Before 7 December there was no seepage
+solver and brink refused these files; the first full run on 7 December
+passed 14 of the 18 comparable files, unchanged since (dated records in
+\texttt{results/groundwater\_history.csv}, from the progress reports of 7 and
+8 December; rift's results file has a single version).  The star marks the
+first factor of safety with seepage against Slide (\#007 with strength
+added, 15 December, within 0.3\%; Table~\ref{tab:seepage-stability}).}
 \end{figure}
 
 \section{Problem-by-problem ledger}\label{sec:ledger}

@@ -1,5 +1,5 @@
 """brink's native input: a YAML (or JSON) model validated against
-``brink/schema/model.schema.json`` (format versions 0.1 to 0.5).
+``brink/schema/model.schema.json`` (format versions 0.1 to 0.6).
 
 Validation has two stages, and both report every problem found, not only the
 first, as :class:`Issue` records (where, what, how to fix) so that an agent
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-FORMAT_VERSION = "0.5"
+FORMAT_VERSION = "0.6"
 
 #: surface types of each kind
 CIRCULAR = ("circle", "grid_search")
@@ -106,9 +106,11 @@ def _schema_issues(data) -> list[Issue]:
                                      c.message, _HINTS.get(c.validator, "")))
                 continue
             if not meant:
+                kinds = (("distributed", "point") if list(e.absolute_path)[:1] == ["loads"]
+                         else CIRCULAR + NONCIRCULAR)
                 out.append(Issue(_path(list(e.absolute_path) + ["type"]),
                                  f"unknown type {e.instance['type']!r}",
-                                 "use one of: " + ", ".join(CIRCULAR + NONCIRCULAR)))
+                                 "use one of: " + ", ".join(kinds)))
                 continue
         out.append(Issue(_path(e.absolute_path), e.message, _HINTS.get(e.validator, "")))
     return out
@@ -305,8 +307,9 @@ def _seepage_issues(d: dict) -> list[Issue]:
                                 "'hydraulic' is used only with water.seepage",
                                 "remove it or give water.seepage"))
         return issues
-    if d["brink"] != "0.5":
-        issues.append(Issue("brink", "water.seepage needs input format 0.5", "set brink: \"0.5\""))
+    if d["brink"] not in ("0.5", "0.6"):
+        issues.append(Issue("brink", "water.seepage needs input format 0.5 or later",
+                            f"set brink: \"{FORMAT_VERSION}\""))
     for r_ in d["regions"]:
         m = d["materials"].get(r_["material"], {})
         if r_["material"] in d["materials"] and "hydraulic" not in m:
@@ -376,7 +379,7 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     w = d.get("water") or {}
     if "hu" in w and w["hu"] != 1:
         used.append("'water.hu'")
-    if used and d["brink"] not in ("0.3", "0.4", "0.5"):
+    if used and d["brink"] not in ("0.3", "0.4", "0.5", "0.6"):
         issues.append(Issue("brink", f"{', '.join(used)} needs input format 0.3 or later",
                             f"set brink: \"{FORMAT_VERSION}\""))
     used4 = []
@@ -384,8 +387,16 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
         used4.append("'seismic'")
     if w.get("hu") == "parallel_seepage":
         used4.append("water.hu: parallel_seepage")
-    if used4 and d["brink"] not in ("0.4", "0.5"):
+    if used4 and d["brink"] not in ("0.4", "0.5", "0.6"):
         issues.append(Issue("brink", f"{', '.join(used4)} needs input format 0.4 or later",
+                            f"set brink: \"{FORMAT_VERSION}\""))
+    used6 = []
+    if any(ld["type"] == "point" for ld in d.get("loads") or []):
+        used6.append("point loads")
+    if a.get("failure_direction", "auto") != "auto":
+        used6.append("'analysis.failure_direction'")
+    if used6 and d["brink"] != "0.6":
+        issues.append(Issue("brink", f"{', '.join(used6)} needs input format 0.6",
                             f"set brink: \"{FORMAT_VERSION}\""))
     issues += _seepage_issues(d)
     if nc:
@@ -436,6 +447,23 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
         issues.append(Issue("water/hu", "'hu' applies to a water table only",
                             "remove 'hu' or give a 'water_table' instead of 'ru'"))
     for i, ld in enumerate(d.get("loads") or []):
+        if ld["type"] == "point":
+            px, py = ld["point"]
+            if not (S[0, 0] - 1e-9 <= px <= S[-1, 0] + 1e-9):
+                issues.append(Issue(f"loads/{i}/point", f"x = {px:g} m is outside the ground "
+                                    f"surface (x = {S[0, 0]:g} to {S[-1, 0]:g})",
+                                    "put the load on the ground surface"))
+                continue
+            # on the ground: within 0.05 m of the surface polyline (a point on
+            # a vertical face lies between the face's two y values)
+            dist = min(_point_segment_distance(px, py, *S[k], *S[k + 1]) for k in range(len(S) - 1))
+            if dist > 0.05:
+                gy = float(np.interp(px, S[:, 0], S[:, 1]))
+                issues.append(Issue(f"loads/{i}/point",
+                                    f"({px:g}, {py:g}) is not on the ground surface "
+                                    f"(ground at x = {px:g}: y = {gy:g})",
+                                    f"set y to {gy:g}"))
+            continue
         (x1, y1), (x2, y2) = ld["points"]
         if abs(x2 - x1) <= 1e-9:
             issues.append(Issue(f"loads/{i}/points", "the load's two ends have the same x; a "
@@ -474,6 +502,13 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
                                 f"angle_a ({al['angle_a']:g}) must be smaller than angle_b ({al['angle_b']:g})",
                                 "swap or change the angles"))
     return issues
+
+
+def _point_segment_distance(px, py, ax, ay, bx, by) -> float:
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else min(1.0, max(0.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return float(np.hypot(px - ax - t * dx, py - ay - t * dy))
 
 
 def build_supports(d: dict, ground) -> list:
@@ -569,12 +604,22 @@ def build_ground(d: dict):
         kw["phreatic"] = wt
     if wls:
         kw["weak_layers"] = wls
-    if d.get("loads"):
+    if build_loads(d):
         kw["distributed"] = build_loads(d)
+    if build_point_loads(d):
+        kw["point_loads"] = build_point_loads(d)
     if d.get("seismic"):
         kw["kh"] = float(d["seismic"]["kh"])
-    return Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
-                  base_y=float(d["geometry"]["base_y"]), **kw)
+    g = Ground(np.asarray(d["geometry"]["ground_surface"], float), regions,
+               base_y=float(d["geometry"]["base_y"]), **kw)
+    # (format 0.6) a stated failure direction wins over the geometric guess
+    # (as for Slide's models, brink.slimmodel)
+    g.slide_sign_geometric = g.slide_sign
+    fd = d["analysis"].get("failure_direction", "auto")
+    if fd != "auto":
+        g.slide_sign = 1.0 if fd == "left_to_right" else -1.0
+    g.direction_source = "geometry" if fd == "auto" else "model"
+    return g
 
 
 def build_loads(d: dict) -> list:
@@ -584,7 +629,22 @@ def build_loads(d: dict) -> list:
                             float(ld["points"][1][0]), float(ld["points"][1][1]),
                             float(ld["intensity"][0]), float(ld["intensity"][1]),
                             float(ld["direction"]))
-            for ld in d.get("loads") or []]
+            for ld in d.get("loads") or [] if ld["type"] == "distributed"]
+
+
+def build_point_loads(d: dict) -> list:
+    """Point loads of the input (format 0.6) as :class:`brink.lem.PointLoad`
+    (global components, fy positive upwards)."""
+    from .lem import PointLoad
+    out = []
+    for ld in d.get("loads") or []:
+        if ld["type"] != "point":
+            continue
+        a = np.radians(float(ld["direction"]))
+        F = float(ld["magnitude"])
+        out.append(PointLoad(fx=float(F * np.cos(a)), fy=float(F * np.sin(a)),
+                             x=float(ld["point"][0]), y=float(ld["point"][1])))
+    return out
 
 
 def load(source) -> Model:
@@ -641,6 +701,11 @@ def load(source) -> Model:
             f"{ref.get('max_pore_pressure_change_kpa', float('nan')):.3g} kPa (largest pore "
             f"pressure {ref.get('max_pore_pressure_kpa', float('nan')):.3g} kPa); refine "
             f"water.seepage.mesh if that matters")
+    S_ = np.asarray(data["geometry"]["ground_surface"], float)
+    if (data["analysis"].get("failure_direction", "auto") == "auto"
+            and float(np.max(np.abs(np.diff(S_[:, 1])))) <= 1e-9):
+        warns.append("the ground surface is flat, so the failure direction cannot be taken "
+                     "from it; right_to_left is assumed. Give analysis.failure_direction")
     if (data.get("water") or {}).get("hu") == "auto" and data["brink"] == "0.4":
         warns.append("water.hu: 'auto' is the format-0.3 name of 'parallel_seepage' "
                      "(Hu = cos^2 of the water table's inclination); read as such")

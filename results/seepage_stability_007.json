@@ -1,0 +1,96 @@
+{
+ "source": "Slide2 Groundwater Verification #007 with strength added by the project (Rocscience model; re-encoded, not redistributed)",
+ "strength": {
+  "c_kpa": 1.0,
+  "phi_deg": 35.0,
+  "unit_weight": 20.0
+ },
+ "slices": 25,
+ "brink_mesh": [
+  192,
+  80
+ ],
+ "circles_compared": 2780,
+ "cases": {
+  "slide_pore_pressures": {
+   "critical": {
+    "bishop": {
+     "slide_fs": 1.81811,
+     "brink_fs": 1.8173405054284624,
+     "status": "converged",
+     "circle": [
+      0.417191270326549,
+      1.63608060063281,
+      1.47557399423115
+     ],
+     "rel_diff": -0.00042323873227556597
+    },
+    "janbu": {
+     "slide_fs": 1.76997,
+     "brink_fs": 1.769134550584771,
+     "status": "converged",
+     "circle": [
+      0.49562842756959,
+      1.40076912890368,
+      1.27670146016676
+     ],
+     "rel_diff": -0.00047201331956414627
+    }
+   },
+   "all_circles": {
+    "bishop": {
+     "n": 2780,
+     "mean_abs_rel_diff": 0.00019104754518611112,
+     "max_abs_rel_diff": 0.006720150780332945,
+     "mean_rel_diff": -0.00016663311854473283
+    },
+    "janbu": {
+     "n": 2780,
+     "mean_abs_rel_diff": 0.00015073469233791247,
+     "max_abs_rel_diff": 0.008149026667737203,
+     "mean_rel_diff": -9.994566449572795e-05
+    }
+   }
+  },
+  "brink_seepage": {
+   "critical": {
+    "bishop": {
+     "slide_fs": 1.81811,
+     "brink_fs": 1.8132495749709632,
+     "status": "converged",
+     "circle": [
+      0.417191270326549,
+      1.63608060063281,
+      1.47557399423115
+     ],
+     "rel_diff": -0.00267333936287506
+    },
+    "janbu": {
+     "slide_fs": 1.76997,
+     "brink_fs": 1.7656407356959904,
+     "status": "converged",
+     "circle": [
+      0.49562842756959,
+      1.40076912890368,
+      1.27670146016676
+     ],
+     "rel_diff": -0.002445953493002473
+    }
+   },
+   "all_circles": {
+    "bishop": {
+     "n": 2780,
+     "mean_abs_rel_diff": 0.002502428258351512,
+     "max_abs_rel_diff": 0.009355166038274687,
+     "mean_rel_diff": -0.002045857367440465
+    },
+    "janbu": {
+     "n": 2780,
+     "mean_abs_rel_diff": 0.002233261131115677,
+     "max_abs_rel_diff": 0.010385242645891912,
+     "mean_rel_diff": -0.0017499956293144372
+    }
+   }
+  }
+ }
+}

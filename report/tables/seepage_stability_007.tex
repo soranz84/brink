@@ -1,0 +1,10 @@
+\begin{table}[ht]\centering\small
+\caption{Groundwater \#007 with strength added ($c'=1$\,kPa, $\phi'=35^\circ$, $\gamma=20$\,kN/m$^3$, 25 slices) against Slide2: the critical circle of each method and all 2780 circles of Slide's grid search.  Pore pressures from Slide's finite-element heads on Slide's mesh or from brink's own seepage solution (format 0.5, mesh 192 by 80).  $\Delta$: brink/Slide $-$ 1.}\label{tab:seepage-stability}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+Pore pressures & Method & $F$ Slide & $F$ brink & $\Delta$ & mean $\Delta$ & mean $|\Delta|$ & max $|\Delta|$ \\
+& & \multicolumn{3}{c}{critical circle} & \multicolumn{3}{c}{all circles} \\\midrule
+Slide's heads & Bishop & 1.8181 & 1.8173 & -0.04\% & -0.017\% & 0.019\% & 0.67\% \\
+Slide's heads & Janbu corrected & 1.7700 & 1.7691 & -0.05\% & -0.010\% & 0.015\% & 0.81\% \\
+brink's seepage & Bishop & 1.8181 & 1.8132 & -0.27\% & -0.205\% & 0.250\% & 0.94\% \\
+brink's seepage & Janbu corrected & 1.7700 & 1.7656 & -0.24\% & -0.175\% & 0.223\% & 1.04\% \\
+\bottomrule\end{tabular}\end{table}

@@ -83,6 +83,33 @@ def _nail_forces(ground, circle, iv, supports):
             if iv[0] - eps <= r.point[0] <= iv[1] + eps and r.point[1] <= circle.yc + eps]
 
 
+#: x tolerance (m) of a point load at an end of a slip surface: larger than
+#: the 1e-6 m width of a vertical face in the ground surface
+POINT_LOAD_END_TOL = 1e-5
+
+
+def _point_loads_on(ground, surf, iv) -> list:
+    """The model's point loads that act on the sliding mass of ``surf``
+    running from x = iv[0] to iv[1] (after a tension crack): x between the
+    ends or at an end on a vertical face above the point where the surface
+    leaves the ground (a wall face: 'Active and Passive Earth Pressures',
+    GeoStudio applies the load to the end slice).  The solvers would put a
+    load beyond an end on the end slice (lem._loads_by_slice), so loads
+    outside are left out here."""
+    out = []
+    for p in ground.point_loads or ():
+        if iv[0] + POINT_LOAD_END_TOL < p.x < iv[1] - POINT_LOAD_END_TOL:
+            out.append(p)
+            continue
+        for xe in iv:
+            if abs(p.x - xe) <= POINT_LOAD_END_TOL:
+                ye = float(np.asarray(surf.y_lower(np.array([xe])), float).ravel()[0])
+                if p.y > ye + 1e-6:
+                    out.append(p)
+                break
+    return out
+
+
 def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
                  supports=(), interval=None, crossover: bool = False) -> tuple[dict, dict]:
     """Each method on one circle, with status.  Returns (per-method results,
@@ -110,6 +137,7 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
                                    "force_kN_per_m": r.force, "governed_by": r.mode,
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
+    loads += _point_loads_on(ground, circle, iv)
     loads = (loads + ponded_loads(ground, sl, circle)) or None
     # every external force: ponded water and supports (loads), surface loads
     # (distributed) and the pseudo-static seismic force (kh)
@@ -181,6 +209,7 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
                                    "force_kN_per_m": r.force, "governed_by": r.mode,
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
+    loads += _point_loads_on(ground, surf, iv)
     loads = (loads + ponded_loads(ground, sl, surf)) or None
     kw = dict(loads=loads, distributed=ground.distributed or None, kh=ground.kh)
     ms = _moment_surface(surf, axis)
@@ -367,7 +396,7 @@ def _grid(model, a, methods):
     gm = tuple(dict.fromkeys(["bishop"] + [METHODS[m][0] for m in methods if m not in mp]))
     sup = list(model.supports or [])
     evaluator = None
-    if sup or ground.distributed or ground.kh:
+    if sup or ground.distributed or ground.point_loads or ground.kh:
         # the search minimises the reported problem: every circle with the
         # nails, the surface loads and the seismic force (the built-in
         # evaluator has none of them)
@@ -720,6 +749,9 @@ def run(model, processes: int | None = 1) -> dict:
         "settings": {"methods": methods, "slices": a["slices"], "surface": s,
                      "unit_weight_water": (model.data.get("water") or {}).get("unit_weight_water", 9.81),
                      "seismic_kh": float(model.ground.kh),
+                     "failure_direction": {
+                         "used": "left_to_right" if model.ground.slide_sign > 0 else "right_to_left",
+                         "source": getattr(model.ground, "direction_source", "geometry")},
                      "solver": {"bishop_tolerance": 1e-12, "morgenstern_price_tolerance": 1e-10,
                                 # admissibility of Spencer/GLE roots (brink.lem)
                                 "spencer_gle_lambda_max": lem.MP_LAMBDA_MAX,

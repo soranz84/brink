@@ -181,7 +181,28 @@ def input_check(model: dict, c: CriticalSlip) -> dict:
     u_b = g.pore_pressure_at(X, Y)
     ys = np.asarray(g.y_top(X), dtype=float)
     suc = max(abs(r.get("SuctionStrength") or 0.0) for r in c.columns)
-    return {"max_suction_strength_kpa": float(suc),
+    # surcharge force on each of GeoStudio's slices: brink's distributed
+    # loads integrated over the slice (magnitudes: GeoStudio reports x in the
+    # direction of sliding).  Only with a surcharge: GeoStudio also reports
+    # the weight of ponded water as a surcharge force ('Material Model Mohr
+    # Coulomb' 1 and 3), which brink applies as ponded water, not as a load.
+    from .model import build_loads
+    dl = build_loads(model)
+    sur = 0.0
+    if dl:
+        for r in c.columns:
+            a, b = sorted((r["XLeft"], r["XRight"]))
+            fx = fy = 0.0
+            for d_ in dl:
+                lo, hi = max(a, d_.x_lo), min(b, d_.x_hi)
+                if hi - lo > 1e-12:
+                    F = float(d_.intensity(np.array([0.5 * (lo + hi)]))[0]) * (hi - lo)
+                    ux, uy = d_.unit()
+                    fx, fy = fx + F * ux, fy + F * uy
+            sur = max(sur, abs(abs(fy) - abs(r.get("SurchargeForceY") or 0.0)),
+                      abs(abs(fx) - abs(r.get("SurchargeForceX") or 0.0)))
+    return {"max_surcharge_force_diff_kn_per_m": float(sur),
+            "max_suction_strength_kpa": float(suc),
             "max_pore_pressure_diff_kpa": float(np.max(np.abs(u_b - u_gs))),
             "max_pore_pressure_kpa": float(np.max(u_gs)),
             "max_ground_diff_m": float(np.max(np.abs(ys - gs)))}
@@ -310,8 +331,81 @@ def _datapoints(entry: ET.Element) -> list[tuple[float, float]]:
     return [] if dp is None else [(_num(p.get("X")), _num(p.get("Y"))) for p in dp]
 
 
+def _point_load(lp: ET.Element, dps) -> dict:
+    """A SLOPE/W point load (``LineLoadPoint``: a force per metre at a data
+    point).  Its ``Direction`` (degrees, absent: 0) is read as the direction
+    the load comes from, counter-clockwise from +x, so that the force points
+    the opposite way: 90 pushes down, 0 pushes toward -x.  Evidence: the
+    slice table of 'Basic Probabilistic Stability Analysis' 3 gives
+    PointForceY = +100 (downward positive) for Direction 90.  In 'Active and
+    Passive Earth Pressures' the load (no Direction) holds the active wedge
+    (which slides toward +x) and pushes the passive wedge toward -x (its
+    DirectionOfSlip is RightToLeft); brink matches GeoStudio's active factor
+    of safety only with the force toward -x (1.0062 against 1.0068; toward
+    +x Spencer and GLE have no solution).  brink's direction is the
+    one the force points to: 180 + Direction."""
+    x, y = dps[int(lp.findtext("ID")) - 1]
+    ll = lp.find("LineLoad")
+    theta = _num(ll.get("Direction"))
+    return {"type": "point", "point": [x, y], "magnitude": _num(ll.get("Value")),
+            "direction": (180.0 + theta) % 360.0}
+
+
+def _surcharge_loads(su: ET.Element, dps, ground, reasons: list[str]) -> list[dict]:
+    """A SLOPE/W surcharge as distributed loads.  The surcharge is a line
+    above the ground and ``Pressure`` a unit weight (kN/m3): the load on a
+    slice is the unit weight times the height of the line above the ground,
+    per horizontal metre (checked on GeoStudio's slice tables: 'Surcharge
+    Loads' 2, slice 20.95-22.00 m: 20 x 4.5625 m x 1.050 m = 95.81 kN/m; a
+    line 0.1 m above the ground in 'Footing bearing capacity': 302 and 552 kPa
+    for 3020 and 5520).  By default it acts vertically; with ``Direction``
+    Normal it acts normal to the ground with the same vertical part (the
+    slice tables give SurchargeForceX = SurchargeForceY tan(alpha),
+    'Material Model Mohr Coulomb' 2), i.e. a pressure of gamma h / cos(alpha)
+    per horizontal metre in brink's convention.  One load per straight piece
+    of ground and of the surcharge line."""
+    import numpy as np
+    gam = _num(su.findtext("Pressure"))
+    how = (su.findtext("Direction") or "Vertical").strip()
+    if how not in ("Vertical", "Normal"):
+        reasons.append(f"surcharge direction {how} is not available")
+        return []
+    P = sorted((dps[int(i.text) - 1] for i in su.find("DataPoints")), key=lambda p: p[0])
+    if any(b[0] - a[0] <= 1e-9 for a, b in zip(P[:-1], P[1:])):
+        reasons.append("a surcharge line that is not single-valued in x is not available")
+        return []
+    G = np.asarray(ground, float)
+    sx, sy = np.array([p[0] for p in P]), np.array([p[1] for p in P])
+    xs = sorted({*sx.tolist(), *[x for x in G[:, 0] if sx[0] < x < sx[-1]]})
+    h = lambda x: float(np.interp(x, sx, sy) - np.interp(x, G[:, 0], G[:, 1]))   # noqa: E731
+    pts = []
+    for a, b in zip(xs[:-1], xs[1:]):
+        ha, hb = h(a), h(b)
+        pts.append(a)
+        if ha * hb < 0:                              # the line crosses the ground
+            pts.append(a + (b - a) * ha / (ha - hb))
+    pts.append(xs[-1])
+    out = []
+    for a, b in zip(pts[:-1], pts[1:]):
+        if b - a < 1e-5:                             # a vertical step of the ground
+            continue
+        ha, hb = max(h(a), 0.0), max(h(b), 0.0)
+        if ha <= 1e-12 and hb <= 1e-12:
+            continue
+        ga, gb = (float(np.interp(x, G[:, 0], G[:, 1])) for x in (a, b))
+        q, direction = [gam * ha, gam * hb], 270.0
+        if how == "Normal":
+            al = math.atan2(gb - ga, b - a)
+            q = [v / math.cos(al) for v in q]
+            # inward normal of the ground (the soil lies below it)
+            direction = math.degrees(math.atan2(-math.cos(al), math.sin(al))) % 360.0
+        out.append({"type": "distributed", "points": [[a, ga], [b, gb]],
+                    "intensity": q, "direction": direction})
+    return out
+
+
 def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
-    """brink model (format 0.4) of a SLOPE/W analysis, analysed on
+    """brink model (format 0.6) of a SLOPE/W analysis, analysed on
     GeoStudio's critical slip surface.  Raises :class:`UnsupportedGsz` with
     every reason the analysis cannot be expressed."""
     reasons: list[str] = []
@@ -435,11 +529,22 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
     kv = _num(seis.get("Vertical")) if seis is not None else 0.0
     if kv:
         reasons.append(f"vertical seismic coefficient {kv:g} is not available")
-    for tag, what in (("Surcharges", "surcharge loads"), ("TensionCrack", "tension crack"),
-                      ("ReinforcementLines", "reinforcement"), ("LineLoadPoints", "point loads")):
+    for tag, what in (("TensionCrack", "tension crack"), ("ReinforcementLines", "reinforcement")):
         el = e.find(tag)
         if el is not None and (len(el) or el.attrib):
             reasons.append(f"{what}: not yet converted")
+    if (e.findtext("Control/DesignFactorID") or "").strip():
+        # partial factors (e.g. Eurocode 7): SLOPE/W factors the soil weight
+        # and loads slice by slice as favourable or unfavourable and divides
+        # the strengths; brink has no partial factors
+        reasons.append("partial (design) factors are not available")
+    ground = _upper_envelope(polys)
+    own = _datapoints(e)                 # the loads' points are this analysis' own
+    loads = []
+    for su in (e.find("Surcharges") if e.find("Surcharges") is not None else []):
+        loads += _surcharge_loads(su, own, ground, reasons)
+    for lp in (e.find("LineLoadPoints") if e.find("LineLoadPoints") is not None else []):
+        loads.append(_point_load(lp, own))
     ctl = e.find("Control")
     if ctl is not None:
         if (ctl.findtext("IsRapidDrawdown") or "").strip() == "true":
@@ -460,7 +565,7 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
         "brink": "0.4",
         "title": an.name,
         "units": "SI",
-        "geometry": {"ground_surface": _upper_envelope(polys),
+        "geometry": {"ground_surface": ground,
                      "base_y": min(y for P in polys for _, y in P)},
         "materials": materials,
         "regions": out_regions,
@@ -470,6 +575,18 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
     }
     if water:
         model["water"] = water
+    if loads:
+        model["loads"] = loads
+    # the failure direction: SLOPE/W's DirectionOfSlip if given, else from
+    # its slice table (listed from right to left when the mass moves toward
+    # -x); stated explicitly so that brink does not guess it from the ground
+    cols = c.columns
+    moves_left = len(cols) > 1 and cols[0]["XLeft"] > cols[-1]["XLeft"]
+    stated = (e.findtext("SlipSurface/DirectionOfSlip") or "").strip()
+    if stated in ("LeftToRight", "RightToLeft") and (stated == "RightToLeft") != moves_left:
+        raise UnsupportedGsz([f"DirectionOfSlip {stated} contradicts the order of the slice table"])
+    model["brink"] = "0.6"
+    model["analysis"]["failure_direction"] = "right_to_left" if moves_left else "left_to_right"
     if kh:
         model["seismic"] = {"kh": kh}
     if c.circular:

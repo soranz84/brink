@@ -5,6 +5,35 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: point loads and the failure direction
+- `loads` items of `type: point` (`point`, `magnitude` kN/m, `direction`
+  counter-clockwise from +x, default 270). A point load acts on a slip surface
+  only if it lies over the sliding mass or on a vertical face above the exit
+  point (a wall); one beyond the surface's ends is left out (the solvers would
+  have put it on the end slice).
+- `analysis.failure_direction` (`auto`, `left_to_right`, `right_to_left`):
+  states which way the mass moves instead of guessing it from the steepest
+  ground segment. A warning on level ground without it; every result reports
+  `settings.failure_direction` (used, source).
+- Model figure: distributed and point loads drawn as arrows; the property
+  table lists point loads.
+- Corrected the schema text of distributed loads: the intensity is per
+  horizontal metre (as the engine has always applied it), not per metre of
+  loaded length; on level ground the two are the same.
+- GeoStudio reader: point loads (SLOPE/W's `Direction` is where the load comes
+  from), surcharges (unit weight times the height of the surcharge line above
+  the ground; vertical or normal), the failure direction (from
+  `DirectionOfSlip` or the order of SLOPE/W's slice table); analyses with
+  partial (design) factors are refused. `gsz.input_check` also compares the
+  surcharge force on every slice. 32 of 176 SLOPE/W analyses now convert: 31
+  agree within 0.2% (30 within 0.1%); on one (a 37 m wall, lambda 1.88)
+  brink's GLE finds no solution.
+- First factor of safety with seepage against another program:
+  `verification/seepage_stability_007.py`, Groundwater #007 with strength
+  added, solved in Slide2 by the project owner: within 0.05% with Slide's pore
+  pressures and within 0.3% with brink's own seepage solution on the critical
+  circles.
+
 ### Input format 0.5: finite-element seepage
 - `water.seepage`: pore pressures from a steady saturated-unsaturated
   seepage analysis, solved by rift (`rift.terrain_seepage`, on rift's

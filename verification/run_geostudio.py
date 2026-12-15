@@ -112,17 +112,20 @@ def main(d: str) -> None:
             rows.append(row)
             ic = row["input_check"]
             # the converted model must reproduce GeoStudio's slice inputs:
-            # pore pressure within 0.5 kPa, ground within 1 mm, no suction
+            # pore pressure within 0.5 kPa, ground within 1 mm, no suction,
+            # surcharge force on every slice within 0.01 kN/m
             row["input_ok"] = (ic.get("max_pore_pressure_diff_kpa", 1e9) <= 0.5
                                and ic.get("max_ground_diff_m", 1e9) <= 1e-3
-                               and ic.get("max_suction_strength_kpa", 1e9) == 0.0)
+                               and ic.get("max_suction_strength_kpa", 1e9) == 0.0
+                               and ic.get("max_surcharge_force_diff_kn_per_m", 1e9) <= 0.01)
             print(("   " if row["input_ok"] else "!! ") +f"{fname[:40]:40s} {an.name[:34]:34s} {m:9s} GS {c.fos:.4f} brink "
                   f"{(r['factor_of_safety'] or float('nan')):.4f} "
                   f"({100 * row.get('rel_diff', float('nan')):+.2f}%) same slices "
                   f"{100 * row.get('rel_diff_same_slices', float('nan')):+.4f}%  du "
                   f"{ic.get('max_pore_pressure_diff_kpa', float('nan')):.3f}/"
                   f"{ic.get('max_pore_pressure_kpa', float('nan')):.1f} kPa dy "
-                  f"{ic.get('max_ground_diff_m', float('nan')):.4f} m")
+                  f"{ic.get('max_ground_diff_m', float('nan')):.4f} m dq "
+                  f"{ic.get('max_surcharge_force_diff_kn_per_m', float('nan')):.4f} kN/m")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump({"source": "GeoStudio 2023.1 SLOPE/W example files (Seequent); not redistributed",

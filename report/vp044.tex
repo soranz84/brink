@@ -29,7 +29,7 @@ Spencer & 1.536 \\
 Janbu simplified & 1.469 \\
 \bottomrule\end{tabular}\end{center}
 \section{Model, as read from the published model file}
-The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
+The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual; the engine was driven from those numbers directly:
 \begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
 Source file & \texttt{slope stability \#044-\allowbreak{}M-\allowbreak{}C.slim} \\
 Units & metric (metres, kN, kPa) \\
@@ -61,7 +61,7 @@ Janbu corrected & -- & 1.5625 & -- & -- \\
 Janbu simplified & 1.469 & 1.4693 & +0.0003 & \pass \\
 \bottomrule\end{tabular}\end{center}
 
-\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
+\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite or collapsed onto the trivial root $F = 0$); no comparison is made for it.
 Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 30 slices:
 \begin{center}\small\begin{tabular}{lrrr}\toprule
 Method & $x_c$ & $y_c$ & $R$ \\ \midrule
@@ -72,16 +72,16 @@ GLE (Morgenstern--Price) & -0.075 & 9.007 & 8.889 \\
 Janbu corrected & 0.157 & 8.775 & 8.654 \\
 Janbu simplified & 0.389 & 8.311 & 8.195 \\
 \bottomrule\end{tabular}\end{center}
-\noindent Spencer and GLE were evaluated on the 4214 circles whose Bishop factor of safety is within 25\,\% of the Bishop minimum; the other methods on every circle.
+\noindent Spencer and GLE were evaluated on the 4214 circles whose Bishop factor of safety is within 25\% of the Bishop minimum; the other methods on every circle.
 \noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 30 slices (most tensile: slice 30, $N'$ = -2.399 kN/m).  Gle converged with a warning: tensile effective base normal on 1 of 30 slices (most tensile: slice 30, $N'$ = -4.771 kN/m).
 
-\section{What was verified, and what was not}
+\section{What was verified and what was not}
 \begin{itemize}[leftmargin=1.5em]
 \item The geometry, material strengths and unit weights are the published model's own numbers, not a reconstruction.
 \item Each limit-equilibrium method was searched for its own critical circle over the same trial circles; the published methods are compared above.
 \item The search reproduced the manual's own protocol ($40\times40$ centre intervals, 11 radii per centre).
 \item The engine's search radius rule is documented but is not Slide's (proprietary) rule, so the located circle can differ slightly from the manual's; the published-critical-circle column of the earlier reports in this series is the check that removes search from the comparison.
-\item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
+\item This is verification against a published benchmark, not validation against observed failure nor a certification for design use.
 \end{itemize}
 
 \section{Other model files supplied for this problem}
@@ -91,7 +91,7 @@ Janbu simplified & 0.389 & 8.311 & 8.195 \\
 \bottomrule\end{tabular}\end{center}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used; the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S44.

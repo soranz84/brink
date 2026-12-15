@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{microtype}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small brink verification report SARMA-04}
+\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+\newcommand{\pass}{\textcolor{okg}{\textbf{pass}}}
+\newcommand{\flag}{\textcolor{warn}{\textbf{flag}}}
+
+\title{\textbf{brink Verification Report SARMA-04}\\[4pt]
+\large Sarma Verification Problem \#4: Pile, two materials, weak layer, water table\\[2pt]\normalsize model file \texttt{slope stability sarma \#004.slim}}
+\author{brink project}\date{\today}
+\begin{document}\maketitle\thispagestyle{fancy}\sloppy
+
+\begin{abstract}\noindent
+This report checks brink against Problem~\#4 of the Slide Slope Stability Verification Manual (Sarma Method)~\cite{roc}, model file \texttt{slope stability sarma \#004.slim}.  Method: Sarma's method with non-vertical slices (Sarma 1979; \texttt{brink.sarma}).  The slip surface is Slide's own critical surface from the solved model file; the search is not checked.  brink's end-to-end value is 1.1977 against the published 1.198 ($\Delta = -0.021$\%) --- \pass.  Slide's own value in the solved file is 1.19667.
+\end{abstract}
+\section{The problem}
+A spoil pile on a weak, inclined sheared floor, a failure mode of strip coal mining (Coulthard 1979; Hoek 1987), with two wedges.  This file is the drained case.  (Summary in this project's words of \S4 of the manual~\cite{roc}.)
+
+\noindent Published factor of safety (manual, Table 4.2, column ``Slide Factor of Safety''): 1.198.  The manual's ``Reference Factor of Safety'' of other authors is not used, as in the overview table.
+\section{Model, as read from the solved model file}
+The numerical inputs were read from the solved \texttt{.slim} file that accompanies the manual; the slip surface and Slide's wedges (or slices) are those of the file's result block (critical surface).
+\begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
+Source file & \texttt{slope stability sarma \#004.slim} \\
+Units & metric (m, kPa, kN/m$^3$) \\
+Failure direction & right to left \\
+Slices & 2 non-vertical wedges \\
+Interslice strength & per vertex (user) \\
+Interslice angles & optimised by Slide \\
+Water & dry \\
+Unit weight of water & 9.81 kN/m$^3$ \\
+Seismic coefficient & none \\
+Slide's critical surface & 3 base points from $x$ = 0.013 to 128.000 m \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tabular}{lrrr}\toprule Material (file name) & $c'$ (kPa) & $\phi'$ (deg) & $\gamma$ (kN/m$^3$) \\ \midrule
+soil1 & 100 & 42 & 15.7 \\
+soil2 & 10 & 6 & 15.7 \\
+\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/sarma/sarma_04.pdf}
+\caption{The model of the file: material regions of the model's own mesh, ground surface, Slide's critical slip surface (red) and the boundaries of Slide's solved wedges (purple); dashed: the boundaries of brink's own angle optimisation on the same slip surface (\texttt{sarma.optimise\_angles}).}\end{figure}
+\section{Results}
+\begin{center}\begin{tabular}{p{0.47\textwidth}rrr}\toprule
+Comparison & brink & Slide & $\Delta$ (\%) \\ \midrule
+Slide's starting wedges (fixed angles from the input; other boundaries as in the slice table) against Slide's FS of the starting wedges & 1.1977 & 1.19774 & +0.000 \\
+Slide's optimised (final) wedges against Slide's global minimum & 1.1970 & 1.19667 & +0.025 \\
+brink's own angle optimisation on Slide's slip surface against Slide's global minimum & 1.1977 & 1.19667 & +0.090 \\
+\bottomrule\end{tabular}\end{center}
+\noindent These rows check the equations and the loads on exactly Slide's geometry; they are not part of the acceptance rule below.
+\begin{itemize}[leftmargin=1.5em]
+\item wedge weights against Slide's on the starting wedges: largest relative difference 9.5e-07
+\item solver status on Slide's final wedges: converged; warnings: none
+\item brink's optimisation: 1 sweeps, 1 evaluations, starting FS 1.1977, 1 boundaries fixed by the input
+\end{itemize}
+\subsection*{Against the published value}
+\begin{center}\small\begin{tabular}{p{0.3\textwidth}rrrrl}\toprule
+brink value used & brink & Published & Solved file & $\Delta_\mathrm{pub}$ (\%) & Verdict \\ \midrule
+brink's own angle optimisation on Slide's slip surface & 1.1977 & 1.198 & 1.19667 & -0.021 & \pass \\
+\bottomrule\end{tabular}\end{center}
+\noindent Acceptance: $|F_\mathrm{brink} - F_\mathrm{pub}| \le \max(0.005,\ 0.5\%\ \text{of}\ F_\mathrm{pub})$, the rule of the overview's Sarma table (\texttt{verification/sarma\_table.py}).  brink's value is its own angle optimisation where Slide optimised the angles, Slide's wedges where the input fixes them and brink's own slicing for the vertical-slice method.
+\section{Source of the numbers and reproducibility}
+The numbers above are those of \texttt{results/sarma/check.json}, written by \texttt{verification/sarma\_check.py}; the overview's Table ``Sarma verification'' (\texttt{report/tables/sarma.tex}) is generated from the same file.
+  When this report was generated the check was run again (\texttt{sarma\_check.check}): every number reproduced the stored one (largest relative difference 0; run times ignored).
+  The dashed boundaries of the figure come from a fresh run of brink's angle optimisation (FS 1.1977).
+\section{What was verified and what was not}
+\begin{itemize}[leftmargin=1.5em]
+\item The geometry, strengths and unit weights are the model file's own numbers.
+\item The slip surface is Slide's critical surface from the solved file.  Searches with the Sarma method are not verified.
+\item The interslice angles: brink's own optimisation on Slide's slip surface is compared, so the angle search is checked on this surface.
+\item This is verification against a published benchmark, not validation against observed failure and not a certification for design use.  brink is a developing engineering tool and does not replace qualified engineering judgement or independent review.
+\end{itemize}
+\section{Provenance}
+The model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only its numerical inputs and Slide's solved critical surface were used and the analysis was performed by brink's own code.  The problem summary above is written in this project's own words.  Report generated by \texttt{verification/make\_sarma\_reports.py}.
+\begin{thebibliography}{9}
+\bibitem{roc} Rocscience Inc.  \emph{Slide Slope Stability Verification Manual (Sarma Method)}. Rocscience Inc., Toronto, 2016.  \S4.
+\bibitem{s73} Sarma, S.K.  Stability analysis of embankments and slopes. \emph{G\'eotechnique} 23(3), 423--433, 1973.
+\bibitem{s79} Sarma, S.K.  Stability analysis of embankments and slopes. \emph{Journal of the Geotechnical Engineering Division, ASCE} 105(GT12), 1511--1524, 1979.
+\end{thebibliography}
+\end{document}

@@ -259,7 +259,7 @@ def fmt(x: float | None, n: int = 4) -> str:
 def fmt_fs(x: float | None, n: int = 4) -> str:
     """A computed factor of safety for display.
 
-    An inadmissible value (non-finite, non-positive, or outside the plausibility
+    An inadmissible value (non-finite, non-positive or outside the plausibility
     window) is printed as *rejected*, never as a number that could be read as a
     result.
     """
@@ -379,8 +379,8 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
           r"\texttt{%s} and analysed independently." % brk(name))
         if not sane(v.get(headline)):
             a(r"\textbf{No admissible factor of safety was obtained} on the governing "
-              r"surface: the solver did not converge, or returned a non-positive or "
-              r"non-finite value, or collapsed onto the trivial root $F = 0$.  "
+              r"surface: the solver did not converge, returned a non-positive or "
+              r"non-finite value or collapsed onto the trivial root $F = 0$.  "
               r"No value is compared with the published one.")
         elif headline == "bishop" and pb is not None:
             a(r"Bishop's factor of safety is %.4f against the published %.3f%s." %
@@ -427,7 +427,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     # ---- 2. model as read from the published file
     a(r"\section{Model, as read from the published model file}")
     a(r"The model was not reconstructed from a figure.  The numerical inputs were read "
-      r"from the published \texttt{.slim} model file that accompanies the manual, and the "
+      r"from the published \texttt{.slim} model file that accompanies the manual; the "
       r"engine was driven from those numbers directly:")
     a(r"\begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule")
     a(r"Source file & \texttt{%s} \\" % brk(name))
@@ -494,7 +494,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
         if gs.get("search") in ("block", "path"):
             a(r"The critical non-circular surface of each method was located by a %s "
               r"search over %d surfaces (each method its own minimum; Spencer and GLE "
-              r"on the surfaces within 25\,\%% of the Janbu minimum)%s." %
+              r"on the surfaces within 25\%% of the Janbu minimum)%s." %
               (gs["search"], gs.get("surfaces", 0),
                ", followed by Monte-Carlo optimisation" if gs.get("optimize_in_model") else ""))
         elif g:
@@ -544,7 +544,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
         a(r"\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published "
           r"value})$.  The manual prints three decimals, so 0.001 is its own resolution.  "
           r"\textit{Rejected} means the solver returned no admissible value (not "
-          r"converged, $F \le 0$, non-finite, or collapsed onto the trivial root "
+          r"converged, $F \le 0$, non-finite or collapsed onto the trivial root "
           r"$F = 0$); no comparison is made for it.")
         if best and best.get("critical_by_method") and "surface" in best:
             a(r"Each method's value is that method's own minimum over the search.  "
@@ -572,7 +572,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
             g_ = entry.get("grid") or {}
             if g_.get("mp_screen") is not None:
                 a(r"\noindent Spencer and GLE were evaluated on the %d circles whose "
-                  r"Bishop factor of safety is within %.0f\,\%% of the Bishop "
+                  r"Bishop factor of safety is within %.0f\%% of the Bishop "
                   r"minimum; the other methods on every circle." %
                   (g_.get("mp_circles", 0), 100 * g_["mp_screen"]))
         elif best and "center" in best:
@@ -596,7 +596,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     a("")
 
     # ---- 4. what was and was not verified
-    a(r"\section{What was verified, and what was not}")
+    a(r"\section{What was verified and what was not}")
     a(r"\begin{itemize}[leftmargin=1.5em]")
     if v:
         a(r"\item The geometry, material strengths and unit weights are the published "
@@ -625,7 +625,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
         a(r"\item Not modelled: " + ", ".join(REASON_TEXT.get(r, r) for r in entry.get("reasons", [])) + ".")
         a(r"\item The engine reports no number rather than an approximation.")
     a(r"\item This is verification against a published benchmark, not validation "
-      r"against observed failure, and not a certification for design use.")
+      r"against observed failure nor a certification for design use.")
     a(r"\end{itemize}")
     a("")
 
@@ -656,7 +656,7 @@ def build_report(pid: int, entry: dict, published: dict, subtitle: str,
     a(r"\section{Provenance}")
     a(r"The published model file is Rocscience's material and is not redistributed "
       r"with brink.  It was read at run time; only the numerical inputs it "
-      r"contains were used, and the analysis was performed by brink's own code.  "
+      r"contains were used; the analysis was performed by brink's own code.  "
       r"See the project's \texttt{AGENTS.md} for the provenance rules.")
     a("")
     a(r"\begin{thebibliography}{9}")

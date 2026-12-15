@@ -31,7 +31,7 @@ Janbu corrected & 1.168 \\
 Janbu simplified & 1.127 \\
 \bottomrule\end{tabular}\end{center}
 \section{Model, as read from the published model file}
-The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
+The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual; the engine was driven from those numbers directly:
 \begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
 Source file & \texttt{slope stability \#029.slim} \\
 Units & imperial (feet, lb, psf) \\
@@ -51,15 +51,15 @@ Seismic coefficient & none \\
 \section{Results}
 \nay.  undrained strength varying with depth, of a form not implemented (material above its datum).
 
-\section{What was verified, and what was not}
+\section{What was verified and what was not}
 \begin{itemize}[leftmargin=1.5em]
 \item Not modelled: undrained strength varying with depth, of a form not implemented (material above its datum).
 \item The engine reports no number rather than an approximation.
-\item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
+\item This is verification against a published benchmark, not validation against observed failure nor a certification for design use.
 \end{itemize}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used; the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S29.

@@ -29,7 +29,7 @@ Bishop simplified & 1.656 \\
 Janbu simplified & 1.563 \\
 \bottomrule\end{tabular}\end{center}
 \section{Model, as read from the published model file}
-The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
+The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual; the engine was driven from those numbers directly:
 \begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
 Source file & \texttt{slope stability \#041.slim} \\
 Units & metric (metres, kN, kPa) \\
@@ -48,7 +48,7 @@ Non-circular search & path search, 5000 surfaces, Monte-Carlo optimisation \\
 \end{figure}
 
 \section{Results}
-The critical non-circular surface of each method was located by a path search over 5000 surfaces (each method its own minimum; Spencer and GLE on the surfaces within 25\,\% of the Janbu minimum), followed by Monte-Carlo optimisation.
+The critical non-circular surface of each method was located by a path search over 5000 surfaces (each method its own minimum; Spencer and GLE on the surfaces within 25\% of the Janbu minimum), followed by Monte-Carlo optimisation.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
@@ -60,7 +60,7 @@ Janbu corrected & -- & 1.6575 & -- & -- \\
 Janbu simplified & 1.563 & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
-\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
+\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite or collapsed onto the trivial root $F = 0$); no comparison is made for it.
 Each method's value is that method's own minimum over the search.  Critical non-circular surfaces (vertices $x$, $y$):
 \begin{center}\small\begin{tabular}{lp{0.75\textwidth}}\toprule
 Method & Vertices \\ \midrule
@@ -71,16 +71,16 @@ Janbu corrected & (2.32, 30.00), (7.68, 24.32), (9.80, 22.42), (12.47, 20.37), (
 \bottomrule\end{tabular}\end{center}
 
 
-\section{What was verified, and what was not}
+\section{What was verified and what was not}
 \begin{itemize}[leftmargin=1.5em]
 \item The geometry, material strengths and unit weights are the published model's own numbers, not a reconstruction.
 \item Each limit-equilibrium method was searched for its own critical circle over the same trial circles; the published methods are compared above.
 \item The engine's search radius rule is documented but is not Slide's (proprietary) rule, so the located circle can differ slightly from the manual's; the published-critical-circle column of the earlier reports in this series is the check that removes search from the comparison.
-\item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
+\item This is verification against a published benchmark, not validation against observed failure nor a certification for design use.
 \end{itemize}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used; the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S41.

@@ -33,7 +33,7 @@ GLE (Morgenstern--Price) & 1.059 \\
 Janbu corrected & 1.077 \\
 \bottomrule\end{tabular}\end{center}
 \section{Model, as read from the published model file}
-The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual, and the engine was driven from those numbers directly:
+The model was not reconstructed from a figure.  The numerical inputs were read from the published \texttt{.slim} model file that accompanies the manual; the engine was driven from those numbers directly:
 \begin{center}\begin{tabular}{lp{0.6\textwidth}}\toprule Item & Value \\ \midrule
 Source file & \texttt{slope stability \#011.slim} \\
 Units & metric (metres, kN, kPa) \\
@@ -65,7 +65,7 @@ Janbu corrected & 1.077 & 1.0769 & -0.0001 & \pass \\
 Janbu simplified & -- & 0.9887 & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
-\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite, or collapsed onto the trivial root $F = 0$); no comparison is made for it.
+\noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite or collapsed onto the trivial root $F = 0$); no comparison is made for it.
 Each method's value is that method's own minimum over the search (the global minimum surface of each method need not be the same circle).  Critical circles, 25 slices:
 \begin{center}\small\begin{tabular}{lrrr}\toprule
 Method & $x_c$ & $y_c$ & $R$ \\ \midrule
@@ -76,20 +76,20 @@ GLE (Morgenstern--Price) & 12.436 & 13.157 & 9.154 \\
 Janbu corrected & 12.436 & 12.814 & 8.285 \\
 Janbu simplified & 12.436 & 12.814 & 8.285 \\
 \bottomrule\end{tabular}\end{center}
-\noindent Spencer and GLE were evaluated on the 819 circles whose Bishop factor of safety is within 25\,\% of the Bishop minimum; the other methods on every circle.
+\noindent Spencer and GLE were evaluated on the 819 circles whose Bishop factor of safety is within 25\% of the Bishop minimum; the other methods on every circle.
 
 
-\section{What was verified, and what was not}
+\section{What was verified and what was not}
 \begin{itemize}[leftmargin=1.5em]
 \item The geometry, material strengths and unit weights are the published model's own numbers, not a reconstruction.
 \item Each limit-equilibrium method was searched for its own critical circle over the same trial circles; the published methods are compared above.
 \item The search reproduced the manual's own protocol ($20\times20$ centre intervals, 11 radii per centre).
 \item The engine's search radius rule is documented but is not Slide's (proprietary) rule, so the located circle can differ slightly from the manual's; the published-critical-circle column of the earlier reports in this series is the check that removes search from the comparison.
-\item This is verification against a published benchmark, not validation against observed failure, and not a certification for design use.
+\item This is verification against a published benchmark, not validation against observed failure nor a certification for design use.
 \end{itemize}
 
 \section{Provenance}
-The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used, and the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
+The published model file is Rocscience's material and is not redistributed with brink.  It was read at run time; only the numerical inputs it contains were used; the analysis was performed by brink's own code.  See the project's \texttt{AGENTS.md} for the provenance rules.
 
 \begin{thebibliography}{9}
 \bibitem{roc} Rocscience Inc.  \emph{Slide2 Slope Stability Verification Manual}. Rocscience Inc., Toronto, 2022.  \S11.

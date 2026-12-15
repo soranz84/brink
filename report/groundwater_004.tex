@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern}\usepackage{microtype}\usepackage{amsmath}\usepackage{booktabs}
+\usepackage{array}\usepackage{graphicx}\usepackage{float}\usepackage{enumitem}\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small brink verification report GW-004}
+\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\definecolor{okg}{RGB}{0,115,60}\definecolor{warn}{RGB}{165,100,0}
+
+\title{\textbf{brink Verification Report GW-004}\\[4pt]
+\large Groundwater Verification Problem \#4: Steady unconfined flow through an earth dam}
+\author{brink project}\date{\today}
+\begin{document}\maketitle\thispagestyle{fancy}\sloppy
+
+\begin{abstract}\noindent
+This report checks the steady seepage solver of rift (\texttt{rift.seepage}, which brink uses for pore pressures from seepage) against Problem~\#4 of the Slide2 Groundwater Verification Manual~\cite{roc} (1 model file).  rift solves Slide's own mesh with Slide's boundary conditions and is compared node by node with Slide's total heads.  Outcome: \texttt{\#004}: not comparable.
+\end{abstract}
+\section{The problem}
+Seepage through an earth dam with a trapezoidal toe drain; the line of seepage is compared with Kozeny's basic parabola (Haar 1990).  (Summary in this project's words of \S4 of the manual~\cite{roc}.)
+
+\noindent The comparison is with Slide's own finite-element solution stored in each model file (\texttt{.w01}), not with the closed-form or published solutions the manual cites.  Model files:
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{groundwater \#004.slim}
+\end{itemize}
+\section{Method and acceptance rule}
+Each model file holds Slide's finite-element deck (\texttt{.slw}: nodes, elements, conductivity of each material, fixed total heads, candidate seepage-face nodes, edge inflows) and Slide's nodal solution.  rift reads them with \texttt{rift.slide\_io} and solves the steady problem with \texttt{rift.seepage.solve\_steady} on the same mesh (tolerance $10^{-7}$, at most 1000 iterations, conductivity evaluated from the pressure head at each Gauss point, linear interpolation of conductivity tables), exactly as rift's \texttt{verification/slide\_groundwater/check.py}.
+
+\noindent\emph{Acceptance rule}: the largest difference of total head at Slide's nodes, divided by the range of Slide's heads, is at most $10^{-2}$ (1\%; ``agrees''); at most $10^{-4}$ it ``matches'' (Slide prints five significant digits).  Files using Slide's undocumented ``Simple'' conductivity function are not comparable where Slide's solution has negative pressure heads; transient files are not run.
+\section{File \texttt{groundwater \#004.slim}}
+\begin{center}\begin{tabular}{lp{0.66\textwidth}}\toprule Item & Value \\ \midrule
+Analysis & steady (\texttt{analysis: steady}) \\
+Units & metric (m) \\
+Mesh & 254 nodes, 441 elements (441 tri3) \\
+Fixed total head & 13 nodes, 0 to 4 m \\
+Candidate seepage face & 26 nodes (\texttt{f: 0}; fixed at pressure head zero where water leaves the domain) \\
+Edge inflow & 0 element edges \\
+Other boundaries & no flow \\
+Material water1 & ``Simple'' (undocumented; type General), $K_s$ = 0.00864; $k_\mathrm{ratio}$ = 1, angle 0$^\circ$ \\
+\bottomrule\end{tabular}\end{center}
+\noindent Conductivities are as stored in the deck; the deck does not state their unit.  Steady heads with fixed heads only do not depend on a common scale of all conductivities.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{figs/groundwater/gw004.pdf}
+\caption{File \texttt{groundwater \#004.slim}: mesh outline (solid), material boundaries (dashed grey), fixed-head nodes (triangles), candidate seepage-face nodes (circles) and edge inflows (green). Top or left: Slide's total head (filled contours, white lines) with rift's total head on the same contour levels (black dashed lines).  Bottom or right: $|h_\mathrm{rift}-h_\mathrm{Slide}|$ divided by the range of Slide's heads, with its largest value marked (at a node; the contours interpolate between element corners only, so the mark can sit where the contours show less).}\end{figure}
+\subsection*{Comparison with Slide}
+\begin{center}\begin{tabular}{lp{0.5\textwidth}}\toprule Quantity & Value \\ \midrule
+Conductivity models (rift) & Simple \\
+Nodes compared & 254 \\
+Candidate seepage-face nodes & 26 \\
+rift converged & yes (3 iterations) \\
+$\max|\Delta h|$ & 0.134 m \\
+$\max|\Delta h|$ / range of Slide's heads & $3.3\times10^{-2}$ \\
+mean $|\Delta h|$ / range of Slide's heads & $7.9\times10^{-3}$ \\
+Range of Slide's heads & 4 m \\
+Slide's smallest pressure head & -1.888 m \\
+Verdict & \textbf{not comparable} (Slide's undocumented ``Simple'' function) \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}[leftmargin=1.5em]
+\item This file uses Slide's ``Simple'' conductivity function, whose curve is not documented (open question 40 of the overview).  rift runs such material as saturated, which is comparable only where Slide's solution has no negative pressure head; here Slide's smallest pressure head is -1.888 m.  The difference is shown but not judged.
+\item Re-solve for this report: $\max|\Delta h|$/range $3.340\times10^{-2}$ against the stored $3.340\times10^{-2}$ (reproduced).
+\end{itemize}
+\section{Source of the numbers and reproducibility}
+The comparison numbers and verdicts are those of rift's \texttt{verification/slide\_groundwater/results.json}, from which \texttt{verification/groundwater\_table.py} writes the overview's Table ``Groundwater verification''.  For the figures every steady file was solved again when this report was generated (\texttt{verification/make\_groundwater\_reports.py}).
+  The re-solve reproduced the stored largest difference of every steady file of this problem.
+\section{What was verified and what was not}
+\begin{itemize}[leftmargin=1.5em]
+\item rift's steady solution on Slide's mesh and boundary conditions, against Slide's nodal total heads.  Mesh generation and the definition of the boundary conditions are Slide's and are not checked.
+\item Not checked: flow rates, the manual's closed-form or published reference solutions, transient analysis and any stability calculation.
+\item This is verification against another program's solution, not validation against measurements.  brink and rift are developing engineering tools and do not replace qualified engineering judgement or independent review.
+\end{itemize}
+\section{Provenance}
+The model files are Rocscience's material and are not redistributed with brink or rift.  They were read at run time; only the numerical deck and Slide's nodal heads were used.  The problem summary is written in this project's own words.  Report generated by \texttt{verification/make\_groundwater\_reports.py}.
+\begin{thebibliography}{9}
+\bibitem{roc} Rocscience Inc.  \emph{Slide2 Groundwater Verification Manual}. Rocscience Inc., Toronto, 2022.  \S4.
+\end{thebibliography}
+\end{document}

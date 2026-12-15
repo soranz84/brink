@@ -109,7 +109,7 @@ vertical-slice method (\texttt{{brink.sarma73}}, uniform local factor of
 safety, since 8 December 2026); ``opt.\ wedges'' column: brink on Slide's
 slices, ``own'' columns: brink's standard slicing of Slide's slip surface.
 Problem 9's solved file (1.45955) differs from the manual (1.438) by
-$+1.5\,\%$.}}
+$+1.5\%$.}}
 \label{{tab:sarma}}
 \setlength{{\tabcolsep}}{{3.5pt}}
 \begin{{tabular}}{{@{{}}lrrrrrrrl@{{}}}}

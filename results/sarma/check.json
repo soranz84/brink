@@ -20,7 +20,7 @@
    "sweeps": 2,
    "evaluations": 138,
    "fs_start": 1.3967694472498897,
-   "seconds": 0.8,
+   "seconds": 1.0,
    "diff_pct": -0.005137627376639692
   }
  },
@@ -45,7 +45,7 @@
    "sweeps": 2,
    "evaluations": 507,
    "fs_start": 1.3261536509773542,
-   "seconds": 5.2,
+   "seconds": 7.5,
    "diff_pct": -0.05697181563017504
   }
  },
@@ -70,7 +70,7 @@
    "sweeps": 3,
    "evaluations": 479,
    "fs_start": 1.126156720941845,
-   "seconds": 3.6,
+   "seconds": 5.0,
    "diff_pct": -0.0016423827479517881
   }
  },
@@ -104,7 +104,7 @@
    "sweeps": 2,
    "evaluations": 1695,
    "fs_start": 1.5150405902145117,
-   "seconds": 48.0,
+   "seconds": 67.7,
    "diff_pct": 0.025567212467670006
   }
  },
@@ -240,7 +240,7 @@
    "sweeps": 2,
    "evaluations": 1653,
    "fs_start": 1.1897700428827382,
-   "seconds": 38.6,
+   "seconds": 38.5,
    "diff_pct": -0.00189552913781282
   }
  },
@@ -316,24 +316,24 @@
    "diff_pct": -0.16206721776879837
   },
   "brink_slices_uniform": {
-   "brink_fs": 1.4585088435034383,
-   "lambda": 0.08841310211148,
+   "brink_fs": 1.458600511592633,
+   "lambda": 0.08857311105084566,
    "status": "converged",
    "warnings": [
     "tension: negative effective interslice normal force on some verticals",
     "tension: negative effective base normal force on some slices"
    ],
-   "diff_pct": -0.07133407533565532
+   "diff_pct": -0.0650535032966915
   },
   "brink_slices_1973": {
-   "brink_fs": 1.4569914488123232,
-   "lambda": 0.07820439169231923,
+   "brink_fs": 1.4570422626637032,
+   "lambda": 0.078285395660901,
    "status": "converged",
    "warnings": [
     "tension: negative effective interslice normal force on some verticals",
     "tension: negative effective base normal force on some slices"
    ],
-   "diff_pct": -0.17529726201066576
+   "diff_pct": -0.17181578817421278
   },
   "weight_max_abs_diff_kN": 0.004858774583226477,
   "weight_sum_rel_diff": 5.270333347517919e-08

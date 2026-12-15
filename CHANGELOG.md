@@ -15,13 +15,22 @@ before 1.0 the input format and interfaces may still change.
   `gsz.input_check` compares the converted model with SLOPE/W's own slice
   table (ground level and pore pressure per slice).
 - `verification/run_geostudio.py` compares brink with the GeoStudio 2023.1
-  example files (not redistributed): 24 of 176 SLOPE/W analyses convert; 23
-  agree within 0.2% (21 within 0.09%). The remaining 0.01-0.1% on circles is
-  SLOPE/W's moment arm of the base shear (the perpendicular distance to the
-  chord, shown on the hand-calculation file; brink and Slide use R).
-- Found: on a single planar surface brink's Spencer and GLE report
-  `no_root_in_range` (force equilibrium does not depend on λ there; SLOPE/W
-  2.6127, brink's Janbu corrected 2.6127). Open.
+  example files (not redistributed): 24 of 176 SLOPE/W analyses convert; all
+  24 agree within 0.2% (22 within 0.09%). The remaining 0.01-0.1% on circles
+  is SLOPE/W's moment arm of the base shear (the perpendicular distance to
+  the chord, shown on the hand-calculation file; brink and Slide use R).
+
+### Spencer and GLE on a planar surface
+- Found by the GeoStudio comparison: on a single plane (all slice bases
+  parallel) Spencer and GLE gave `no_root_in_range` (or `not_converged`
+  when round-off in the base angles created spurious brackets): force
+  equilibrium fixes F there for every λ, so λ cannot be solved for each
+  trial F. Now F is solved from force equilibrium and λ from moment
+  equilibrium at that F (`lem._mp_parallel_bases`), with the usual
+  admissibility checks and a warning naming the route. SLOPE/W's planar
+  example: 2.612713 against 2.612679. Slide's #048 and #053 (13 files) now
+  have Spencer and GLE values (equal to Janbu's on a plane); every other
+  value of those files is unchanged.
 
 ### Input format 0.4
 - `seismic: {kh: ...}`: pseudo-static horizontal seismic coefficient, a force

@@ -171,7 +171,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.32,
+   "elapsed_s": 0.59,
    "brink_fos_same_slices": 1.5179208984553851,
    "rel_diff_same_slices": -0.00012621453717753806,
    "status": "converged",
@@ -202,7 +202,7 @@
     "max_pore_pressure_kpa": 30.30346316585081,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.15,
    "brink_fos_same_slices": 1.506899074292114,
    "rel_diff_same_slices": 0.00023353873956910576,
    "status": "converged",
@@ -235,7 +235,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.05,
+   "elapsed_s": 0.08,
    "brink_fos_same_slices": 1.1635418818788685,
    "rel_diff_same_slices": -0.0009676932965202445,
    "status": "converged",
@@ -751,7 +751,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 3.552713678800501e-15
    },
-   "elapsed_s": 0.06,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.3419181509076135,
    "rel_diff_same_slices": 9.150989442785473e-05,
    "status": "converged",
@@ -860,7 +860,7 @@
     "max_pore_pressure_kpa": 31.80080118608791,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.06,
+   "elapsed_s": 0.08,
    "brink_fos_same_slices": 1.5290600625865545,
    "rel_diff_same_slices": 0.00030934934051529694,
    "status": "converged",
@@ -891,7 +891,7 @@
     "max_pore_pressure_kpa": 31.80080118608791,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.5290600625865545,
    "rel_diff_same_slices": 0.00030934934051529694,
    "status": "converged",
@@ -922,7 +922,7 @@
     "max_pore_pressure_kpa": 20.15559488867266,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.14,
    "brink_fos_same_slices": 1.541932741392554,
    "rel_diff_same_slices": 0.0005219198800745506,
    "status": "converged",
@@ -953,7 +953,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.06,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.0738553331600122,
    "rel_diff_same_slices": -0.00015403161320415304,
    "status": "converged",
@@ -986,7 +986,7 @@
     "max_pore_pressure_kpa": 27.55646774568413,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.1,
    "brink_fos_same_slices": 1.5233843489465653,
    "rel_diff_same_slices": 0.0002935565298936016,
    "status": "converged",
@@ -1017,13 +1017,19 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.17,
-   "brink_fos_same_slices": null,
-   "status": "not_converged",
+   "elapsed_s": 0.46,
+   "brink_fos_same_slices": 2.6127132557434054,
+   "rel_diff_same_slices": 1.3128645035997977e-05,
+   "status": "converged",
    "brink_method": "spencer",
-   "brink_fos": null,
+   "brink_fos": 2.6127132557434054,
    "slices": 30,
-   "warnings": [],
+   "warnings": [
+    "interslice shear exceeds the boundary strength mobilised at F on 11 of 29 slice boundaries (smallest ratio of strength to shear 0.76; lambda = -0.393). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+    "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+   ],
+   "brink_lambda": -0.39285714285715,
+   "rel_diff": 1.3128645035997977e-05,
    "geostudio_interslice_function": {
     "min": 0.9999999999999993,
     "max": 1.0000000000000002,
@@ -1177,7 +1183,7 @@
     "max_pore_pressure_kpa": 42.54202386484832,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.08,
+   "elapsed_s": 0.15,
    "brink_fos_same_slices": 1.3516676317734042,
    "rel_diff_same_slices": 0.00045165163249838436,
    "status": "converged",
@@ -1222,7 +1228,7 @@
     "max_pore_pressure_kpa": 75.78727763403349,
     "max_ground_diff_m": 1.0658141036401503e-14
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.1379135711251749,
    "rel_diff_same_slices": 0.0010430226774513773,
    "status": "converged",
@@ -1408,7 +1414,7 @@
     "max_pore_pressure_kpa": 29.18557194524654,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.09,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.315237982484323,
    "rel_diff_same_slices": 0.0004743277663337153,
    "status": "converged",
@@ -1995,7 +2001,7 @@
     "max_pore_pressure_kpa": 25.76450020009969,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.08,
+   "elapsed_s": 0.15,
    "brink_fos_same_slices": 1.5238622059134312,
    "rel_diff_same_slices": 0.000700802249675947,
    "status": "converged",
@@ -2026,7 +2032,7 @@
     "max_pore_pressure_kpa": 22.4336206756489,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.07,
+   "elapsed_s": 0.16,
    "brink_fos_same_slices": 1.5457812853433115,
    "rel_diff_same_slices": 0.0005490345963299337,
    "status": "converged",
@@ -2057,7 +2063,7 @@
     "max_pore_pressure_kpa": 21.31592570928374,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.08,
+   "elapsed_s": 0.16,
    "brink_fos_same_slices": 1.5321070933369132,
    "rel_diff_same_slices": 0.0005628412120450843,
    "status": "converged",
@@ -2100,7 +2106,7 @@
     "max_pore_pressure_kpa": 39.88474303496128,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.08,
+   "elapsed_s": 0.15,
    "brink_fos_same_slices": 1.3466903615558792,
    "rel_diff_same_slices": 0.0006002570129537421,
    "status": "converged",
@@ -2131,7 +2137,7 @@
     "max_pore_pressure_kpa": 39.42183419364473,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.14,
+   "elapsed_s": 0.25,
    "brink_fos_same_slices": 1.3275510975873652,
    "rel_diff_same_slices": -5.941615664661892e-05,
    "status": "converged",
@@ -2164,7 +2170,7 @@
     "max_pore_pressure_kpa": 69.6000687134503,
     "max_ground_diff_m": 7.105427357601002e-15
    },
-   "elapsed_s": 0.15,
+   "elapsed_s": 0.25,
    "brink_fos_same_slices": 1.525122067705728,
    "rel_diff_same_slices": 0.0006759625623680154,
    "status": "converged",
@@ -2195,7 +2201,7 @@
     "max_pore_pressure_kpa": 56.16933261450001,
     "max_ground_diff_m": 3.552713678800501e-15
    },
-   "elapsed_s": 0.15,
+   "elapsed_s": 0.27,
    "brink_fos_same_slices": 1.3827696331558534,
    "rel_diff_same_slices": -0.0006082608277093726,
    "status": "converged",
@@ -2415,7 +2421,7 @@
     "max_pore_pressure_kpa": 45.21193127822988,
     "max_ground_diff_m": 0.0
    },
-   "elapsed_s": 0.08,
+   "elapsed_s": 0.13,
    "brink_fos_same_slices": 1.5655775403001508,
    "rel_diff_same_slices": 0.0007207305019363286,
    "status": "converged",
@@ -2458,7 +2464,7 @@
     "max_pore_pressure_kpa": 0.0,
     "max_ground_diff_m": 8.881784197001252e-15
    },
-   "elapsed_s": 0.14,
+   "elapsed_s": 0.24,
    "brink_fos_same_slices": 1.2533252517919873,
    "rel_diff_same_slices": -0.0001290495347752163,
    "status": "converged",
@@ -2568,7 +2574,7 @@
     "max_pore_pressure_kpa": 45.53063780820668,
     "max_ground_diff_m": 5.329070518200751e-15
    },
-   "elapsed_s": 0.02,
+   "elapsed_s": 0.06,
    "brink_fos_same_slices": 1.1706798054455656,
    "rel_diff_same_slices": 0.0003802797076652986,
    "status": "converged",

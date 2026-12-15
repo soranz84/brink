@@ -2639,6 +2639,86 @@ def _mp_passive_horizontal(sl: SliceSet, f_kind, tol, max_iter, f_seed, loads, c
     return Solution.fail(SolveStatus.NOT_CONVERGED, 200)
 
 
+#: largest spread of sin(alpha) over the slices for which the bases count as
+#: parallel (a planar surface) in :func:`_mp_parallel_bases`
+MP_PARALLEL_SIN_TOL = 1e-9
+
+
+def _mp_parallel_bases(arrays, f_slice, grid) -> tuple[float, float] | None:
+    """Spencer/GLE on a surface whose slice bases are all parallel (a single
+    plane): (F, lambda), or None when the bases are not parallel or no root
+    is found.
+
+    (15 Dec 2026, from GeoStudio's 'Limit Equilibrium Formulation', analysis 2:
+    SLOPE/W 2.6127, brink no root.)  With parallel bases the interslice forces
+    cancel in the force balance of the whole mass, so force equilibrium fixes
+    F independently of lambda: the closing interslice force E(F, lambda) is
+    zero at the same F for every lambda, and nowhere else.  The usual solve
+    (lambda from E = 0 for each trial F, then F from moment equilibrium) then
+    finds no lambda at any trial F but that one.  Here the order is reversed:
+    F from E(F, 0) = 0 on the scan grid (Brent), checked to close E at
+    lambda = -1 and 1 as well; then lambda from moment equilibrium at that F,
+    scanned outward from 0 in steps of 0.05 up to |lambda| = 6, stopping at
+    the first pole on each side (as :func:`_solve_lambda`), the smaller
+    |lambda| of the two sides taken (a tie: the positive one).  This is the
+    crossing of the equilibrium curves Fm(lambda) and Ff(lambda) = const.
+    The caller applies the usual admissibility checks to the result."""
+    sa = np.asarray(arrays["sin_a"], dtype=float)
+    if sa.size < 2 or float(np.ptp(sa)) > MP_PARALLEL_SIN_TOL:
+        return None
+    W = max(1.0, float(np.sum(np.abs(arrays["W"]))))
+
+    def E(F, lam):
+        v = _E_of(arrays, float(F), float(lam), f_slice)
+        return v if v is not None and np.isfinite(v) else np.nan
+
+    vals = [E(F, 0.0) for F in grid]
+    F_root = None
+    for (Fa, va), (Fb, vb) in zip(zip(grid, vals), zip(grid[1:], vals[1:])):
+        if np.isfinite(va) and np.isfinite(vb) and va * vb <= 0.0:
+            try:
+                F_root = float(brentq(lambda F: E(F, 0.0), float(Fa), float(Fb),
+                                      xtol=1e-12, maxiter=200))
+            except (ValueError, RuntimeError):
+                F_root = None
+            break
+    if F_root is None or F_root <= 0.0:
+        return None
+    if any(not abs(E(F_root, lam)) <= 1e-9 * W for lam in (-1.0, 1.0)):
+        return None                     # force equilibrium depends on lambda after all
+
+    def M(lam):
+        o = _march_flat(arrays, F_root, float(lam), f_slice)
+        return np.nan if o is None or not np.isfinite(o[0]) else float(o[0])
+
+    m0 = M(0.0)
+    if not np.isfinite(m0):
+        return None
+    if m0 == 0.0:
+        return F_root, 0.0
+    best = None
+    for side in (1.0, -1.0):
+        a, ma = 0.0, m0
+        for k in range(1, 121):
+            b = side * 0.05 * k
+            mb = M(b)
+            if not np.isfinite(mb):
+                break                   # a pole: no admissible root beyond it
+            if ma * mb <= 0.0:
+                lo, hi = sorted((a, b))
+                try:
+                    lam = float(brentq(M, lo, hi, xtol=1e-13, maxiter=200))
+                except (ValueError, RuntimeError):
+                    break
+                if best is None or abs(lam) < abs(best):
+                    best = lam
+                break
+            a, ma = b, mb
+    if best is None:
+        return None
+    return F_root, best
+
+
 def morgenstern_price_solve(
     sl: SliceSet,
     f_kind: str = "constant",
@@ -2805,60 +2885,9 @@ def morgenstern_price_solve(
         elif prev_r is not None and prev_r * r <= 0.0:
             brackets.append((prev_F, float(F)))
         prev_F, prev_r, prev_lam = float(F), r, lam_F
-    if not brackets:
-        return Solution.fail(SolveStatus.NO_ROOT_IN_RANGE)
-    def _root_in(lo, hi):
-        nonlocal lam_hint
-        f_lo = residual(lo)
-        it = 0
-        # Brent's method on the bracket [lo, hi] (same root, |error| < tol, far
-        # fewer moment evaluations than bisection); bisection below remains the
-        # fallback when a residual inside the bracket is not finite.
-        def r_or_raise(F_):
-            v = residual(float(F_))
-            if not np.isfinite(v):
-                raise ValueError("non-finite residual")
-            return v
-        brent_root = None
-        try:
-            brent_root, rr = brentq(r_or_raise, lo, hi, xtol=tol, rtol=4 * np.finfo(float).eps,
-                                    maxiter=max_iter, full_output=True, disp=False)
-            if rr.converged:
-                it = rr.iterations
-            else:
-                brent_root = None
-        except (ValueError, RuntimeError):
-            brent_root = None
-        if brent_root is not None:
-            root = float(brent_root)
-        else:
-            for it in range(1, max_iter + 1):
-                mid = 0.5 * (lo + hi)
-                f_mid = residual(mid)
-                if not np.isfinite(f_mid):
-                    lo = mid
-                    f_lo = residual(lo)
-                    continue
-                if f_lo * f_mid <= 0.0:
-                    hi = mid
-                else:
-                    lo, f_lo = mid, f_mid
-                if hi - lo < tol:
-                    break
-            else:
-                return Solution.fail(SolveStatus.NOT_CONVERGED, max_iter), float('nan')
-            root = 0.5 * (lo + hi)
-
-        # Admissibility guard: at the solution every slice base must carry a
-        # compressive effective normal.  A root that violates this is a numerical
-        # artefact of the interslice march, not an equilibrium state; report it as
-        # not admissible rather than returning a plausible-looking number.
-        # lambda at the root, warm-started from the iterate nearest to the root:
-        # E(lambda) can have more than one root, and the branch the iteration
-        # followed into the root is the one that belongs to this F.
-        if history:
-            lam_hint = min(history, key=lambda h: abs(h[0] - root))[1]
-        lam = _solve_lambda(arrays, root, f_slice, lam_hint=lam_hint)
+    def _accept(root, lam, it):
+        """The admissibility and equilibrium checks of a root ``root`` with
+        interslice scaling ``lam``: (Solution, lambda)."""
         if not np.isfinite(lam):
             return Solution.fail(SolveStatus.ADMISSIBILITY_UNCHECKED, it), float('nan')
         if MP_LAMBDA_MAX is not None and abs(lam) > MP_LAMBDA_MAX:
@@ -2922,6 +2951,79 @@ def morgenstern_price_solve(
                     f"admissible -- compare with the other methods on this surface",)
         return Solution(root, SolveStatus.CONVERGED, it, warnings, normals=np.asarray(N_eff),
                         mp_state=(arrays, f_slice, float(lam))), lam
+
+    # Parallel bases (a planar surface): the lambda-for-each-F route is
+    # ill-posed there (E(F, lambda) = 0 only at one F, for every lambda), and
+    # round-off in the base angles can give it spurious brackets (SLOPE/W's
+    # planar surface as 31 collinear points: sin(alpha) spread 2e-14,
+    # 'not converged'), so F and lambda are solved the other way round.
+    planar = (_mp_parallel_bases(arrays, f_slice, grid)
+              if float(np.ptp(arrays["sin_a"])) <= MP_PARALLEL_SIN_TOL else None)
+    if not brackets and planar is None:
+        return Solution.fail(SolveStatus.NO_ROOT_IN_RANGE)
+    if planar is not None:
+        sol_p, _ = _accept(planar[0], planar[1], 0)
+        if sol_p.ok:
+            from dataclasses import replace as _replace
+            sol_p = _replace(sol_p, warnings=sol_p.warnings + (
+                "all slice bases are parallel (a planar surface): horizontal force "
+                "equilibrium does not depend on lambda, so F was found from force "
+                "equilibrium alone and lambda from moment equilibrium at that F",))
+        return sol_p
+
+    def _root_in(lo, hi):
+        nonlocal lam_hint
+        f_lo = residual(lo)
+        it = 0
+        # Brent's method on the bracket [lo, hi] (same root, |error| < tol, far
+        # fewer moment evaluations than bisection); bisection below remains the
+        # fallback when a residual inside the bracket is not finite.
+        def r_or_raise(F_):
+            v = residual(float(F_))
+            if not np.isfinite(v):
+                raise ValueError("non-finite residual")
+            return v
+        brent_root = None
+        try:
+            brent_root, rr = brentq(r_or_raise, lo, hi, xtol=tol, rtol=4 * np.finfo(float).eps,
+                                    maxiter=max_iter, full_output=True, disp=False)
+            if rr.converged:
+                it = rr.iterations
+            else:
+                brent_root = None
+        except (ValueError, RuntimeError):
+            brent_root = None
+        if brent_root is not None:
+            root = float(brent_root)
+        else:
+            for it in range(1, max_iter + 1):
+                mid = 0.5 * (lo + hi)
+                f_mid = residual(mid)
+                if not np.isfinite(f_mid):
+                    lo = mid
+                    f_lo = residual(lo)
+                    continue
+                if f_lo * f_mid <= 0.0:
+                    hi = mid
+                else:
+                    lo, f_lo = mid, f_mid
+                if hi - lo < tol:
+                    break
+            else:
+                return Solution.fail(SolveStatus.NOT_CONVERGED, max_iter), float('nan')
+            root = 0.5 * (lo + hi)
+
+        # Admissibility guard: at the solution every slice base must carry a
+        # compressive effective normal.  A root that violates this is a numerical
+        # artefact of the interslice march, not an equilibrium state; report it as
+        # not admissible rather than returning a plausible-looking number.
+        # lambda at the root, warm-started from the iterate nearest to the root:
+        # E(lambda) can have more than one root, and the branch the iteration
+        # followed into the root is the one that belongs to this F.
+        if history:
+            lam_hint = min(history, key=lambda h: abs(h[0] - root))[1]
+        lam = _solve_lambda(arrays, root, f_slice, lam_hint=lam_hint)
+        return _accept(root, lam, it)
     results = [_root_in(lo_, hi_) for lo_, hi_ in brackets]
     good = [(sol_, lam_) for sol_, lam_ in results if sol_.ok]
     if not good:

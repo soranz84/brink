@@ -32,17 +32,29 @@
    "values": {
     "bishop": 1.1052883575948778,
     "fellenius": 1.0359981115463721,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 1.1233252227135864,
+    "gle": 1.1233252227135864,
     "janbu": 1.1233252227129877,
     "janbu_simpl": 1.1233252227129877,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 1, N' = -18.9 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.15; lambda = -5.79). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "tensile effective base normal on 2 of 25 slices (most tensile: slice 1, N' = -4.21 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 16 of 24 slice boundaries (smallest ratio of strength to shear 0.32; lambda = -5.73). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 25,
     "n_supports": 7,
@@ -66,17 +78,29 @@
    "values": {
     "bishop": 1.0081911842732922,
     "fellenius": 0.9129024692150506,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 1.0430050991792073,
+    "gle": 1.0430050991792073,
     "janbu": 1.043005099178313,
     "janbu_simpl": 1.043005099178313,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 1, N' = -2.724 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 13 of 24 slice boundaries (smallest ratio of strength to shear 0.43; lambda = -1.55). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 1, N' = -0.6622 kN/m)",
+      "interslice shear exceeds the boundary strength mobilised at F on 10 of 24 slice boundaries (smallest ratio of strength to shear 0.41; lambda = -2). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 25,
     "n_supports": 7,
@@ -100,17 +124,27 @@
    "values": {
     "bishop": 0.93018724970229,
     "fellenius": 0.8051382737004169,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 0.9885477577577535,
+    "gle": 0.9885477577577535,
     "janbu": 0.9885477577566554,
     "janbu_simpl": 0.9885477577566554,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 18 of 24 slice boundaries (smallest ratio of strength to shear 0.33; lambda = -1.4). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 15 of 24 slice boundaries (smallest ratio of strength to shear 0.30; lambda = -1.84). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 25,
     "n_supports": 7,
@@ -134,17 +168,27 @@
    "values": {
     "bishop": 0.8618077719473743,
     "fellenius": 0.7060771102656188,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 0.945459738377578,
+    "gle": 0.945459738377578,
     "janbu": 0.945459738376367,
     "janbu_simpl": 0.945459738376367,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 20 of 24 slice boundaries (smallest ratio of strength to shear 0.16; lambda = -1.46). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.27; lambda = -2). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 25,
     "n_supports": 7,
@@ -168,17 +212,27 @@
    "values": {
     "bishop": 0.804811710281953,
     "fellenius": 0.6164669193593921,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 0.9221781441584014,
+    "gle": 0.9221781441584014,
     "janbu": 0.9221781441567898,
     "janbu_simpl": 0.9221781441567898,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 20 of 24 slice boundaries (smallest ratio of strength to shear 0.12; lambda = -1.7). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.22; lambda = -2.39). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 25,
     "n_supports": 7,
@@ -202,17 +256,27 @@
    "values": {
     "bishop": 0.7562202323057148,
     "fellenius": 0.5347254170463867,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 0.9235738440560649,
+    "gle": 0.9235738440560649,
     "janbu": 0.9235738440541779,
     "janbu_simpl": 0.9235738440541779,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "not_converged",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "interslice shear exceeds the boundary strength mobilised at F on 21 of 24 slice boundaries (smallest ratio of strength to shear 0.12; lambda = -2.03). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "interslice shear exceeds the boundary strength mobilised at F on 20 of 24 slice boundaries (smallest ratio of strength to shear 0.23; lambda = -2.92). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 25,
     "n_supports": 7,
@@ -237,17 +301,27 @@
   "values": {
    "bishop": 0.804811710281953,
    "fellenius": 0.6164669193593921,
-   "spencer": NaN,
-   "gle": NaN,
+   "spencer": 0.9221781441584014,
+   "gle": 0.9221781441584014,
    "janbu": 0.9221781441567898,
    "janbu_simpl": 0.9221781441567898,
    "status": {
     "bishop": "converged",
     "fellenius": "converged",
-    "spencer": "no_root_in_range",
-    "gle": "no_root_in_range",
+    "spencer": "converged",
+    "gle": "converged",
     "janbu_simpl": "converged",
     "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "interslice shear exceeds the boundary strength mobilised at F on 20 of 24 slice boundaries (smallest ratio of strength to shear 0.12; lambda = -1.7). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+     "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+    ],
+    "gle": [
+     "interslice shear exceeds the boundary strength mobilised at F on 19 of 24 slice boundaries (smallest ratio of strength to shear 0.22; lambda = -2.39). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface",
+     "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+    ]
    },
    "n_slices": 25,
    "n_supports": 7,
@@ -257,5 +331,5 @@
    "support_force": 91.3
   }
  },
- "seconds": 0.8779277801513672
+ "seconds": 1.448390245437622
 }

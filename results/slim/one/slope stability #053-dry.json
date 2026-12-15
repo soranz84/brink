@@ -32,17 +32,26 @@
    "values": {
     "bishop": 1.1525143945897742,
     "fellenius": 1.1478137774050314,
-    "spencer": NaN,
-    "gle": NaN,
+    "spencer": 1.1478137774050312,
+    "gle": 1.1478137774050312,
     "janbu": 1.1478137774050312,
     "janbu_simpl": 1.1478137774050312,
     "status": {
      "bishop": "converged",
      "fellenius": "converged",
-     "spencer": "no_root_in_range",
-     "gle": "no_root_in_range",
+     "spencer": "converged",
+     "gle": "converged",
      "janbu_simpl": "converged",
      "janbu": "converged"
+    },
+    "warnings": {
+     "spencer": [
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ],
+     "gle": [
+      "tensile effective base normal on 1 of 50 slices (most tensile: slice 1, N' = -0.8164 kN/m)",
+      "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+     ]
     },
     "n_slices": 50,
     "n_supports": 0,
@@ -64,22 +73,31 @@
   "values": {
    "bishop": 1.1525143945897742,
    "fellenius": 1.1478137774050314,
-   "spencer": NaN,
-   "gle": NaN,
+   "spencer": 1.1478137774050312,
+   "gle": 1.1478137774050312,
    "janbu": 1.1478137774050312,
    "janbu_simpl": 1.1478137774050312,
    "status": {
     "bishop": "converged",
     "fellenius": "converged",
-    "spencer": "no_root_in_range",
-    "gle": "no_root_in_range",
+    "spencer": "converged",
+    "gle": "converged",
     "janbu_simpl": "converged",
     "janbu": "converged"
+   },
+   "warnings": {
+    "spencer": [
+     "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+    ],
+    "gle": [
+     "tensile effective base normal on 1 of 50 slices (most tensile: slice 1, N' = -0.8164 kN/m)",
+     "all slice bases are parallel (a planar surface): horizontal force equilibrium does not depend on lambda, so F was found from force equilibrium alone and lambda from moment equilibrium at that F"
+    ]
    },
    "n_slices": 50,
    "n_supports": 0,
    "support_force": 0.0
   }
  },
- "seconds": 0.06116914749145508
+ "seconds": 0.20116019248962402
 }

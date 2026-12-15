@@ -28,6 +28,16 @@ earlier edits restored, no line over 100 characters).  The parsed program
 is identical before and after (Python AST compared without positions) and
 the full test suite (441 tests) passes.
 
+\emph{GeoStudio verification (15 December 2026).}  A fourth reference
+set: the solved SLOPE/W example files of GeoStudio 2023.1, read by
+\texttt{brink/gsz.py} (interoperability only) and compared on SLOPE/W's
+critical slip surfaces (Section~\ref{sec:geostudio}).  It found a gap in
+brink: Spencer and GLE gave no factor of safety on a single planar surface.
+That is fixed (F from force equilibrium, $\lambda$ from moment equilibrium,
+used only where all slice bases are parallel); it also gives Spencer and GLE
+on the planar surfaces of the Slide problems \#048 and \#053, which had
+none.
+
 \emph{Input format 0.3 (12 December 2026, issue \#8).}  The non-circular
 searches, weak layers and the Anisotropic Linear strength, until then
 reachable only through the verification batch on Slide's model files, are
@@ -230,11 +240,12 @@ standalone report per problem (\texttt{vpNNN.pdf}, linked from the ledger in
 Section~\ref{sec:ledger}) and the dated progress reports
 (\texttt{progress-<date>.pdf}).
 
-\section{Three verification sets at a glance}
+\section{Verification sets at a glance}
 
-brink is checked against three Rocscience Slide2 verification manuals.  By
-the project owner's rule (2 December 2026) each has its own table; only the
-first is counted in the ledger of this overview.
+brink is checked against three Rocscience Slide2 verification manuals and,
+since 15 December 2026, against the solved SLOPE/W example files of
+GeoStudio.  By the project owner's rule (2 December 2026) each has its own
+table; only the first is counted in the ledger of this overview.
 
 \begin{center}\small
 \begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
@@ -257,6 +268,12 @@ Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady state)
   3 differ by 1--2\%, 1 not converged; 7 not comparable (undocumented
   ``Simple'' function), 11 transient not run.  Not yet linked to brink.
   Section~\ref{sec:groundwater}. \\
+GeoStudio SLOPE/W examples (52 files, 176 analyses; 15 Dec) & brink
+  (\texttt{brink.gsz} reader, \texttt{brink.lem}) &
+  24 analyses convertible; all 24 agree with SLOPE/W within 0.2\% on
+  SLOPE/W's critical surface (22 within 0.09\%), the planar one after the
+  fix of 15 December; 152 need features brink lacks.
+  Section~\ref{sec:geostudio}. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1153,9 +1170,9 @@ pressure at the middle of every slice base agree to round-off
 ($10^{-13}$\,kPa and m) in all 24 compared analyses; no slice has suction
 strength.
 
-\paragraph{Result.}  23 of the 24 analyses agree within 0.2\% (largest
-0.17\%, undrained strength), 21 of them within 0.09\%
-(Table~\ref{tab:geostudio}): Ordinary, Bishop, Spencer and
+\paragraph{Result.}  All 24 analyses agree within 0.2\% (largest
+0.17\%, undrained strength), 22 of them within 0.09\%
+(Table~\ref{tab:geostudio}; the planar surface after the fix below): Ordinary, Bishop, Spencer and
 Morgenstern--Price; circles, block surfaces and optimised surfaces;
 piezometric lines, $r_u$ and undrained strength.  $|\lambda|$ agrees within
 0.01 except on the two purely frictional surfaces (0.63 against 0.50 and 0.51
@@ -1189,16 +1206,30 @@ $F$ still agrees within 0.1\%.
   slices from right to left.
 \end{itemize}
 
-\paragraph{Found in brink: a planar surface.}  On a single plane
+\paragraph{Found in brink and fixed: a planar surface.}  On a single plane
 (\emph{Limit Equilibrium Formulation}, analysis~2) every slice base has the
-same inclination, so horizontal force equilibrium does not depend on
-$\lambda$: SLOPE/W's force curve is flat at 2.6127; brink's Janbu corrected
-gives 2.6127 too.  brink's Spencer and GLE solve $\lambda$ for each trial $F$
-and report \texttt{no\_root\_in\_range}: with the force equation independent
-of $\lambda$ no such $\lambda$ exists.  No factor of safety is reported, so
-nothing wrong is shown, but a planar surface is a common case: the solver
-needs a branch for it (open; after the speed-up batch, which must not see a
-changed solver).
+same inclination, so horizontal force equilibrium of the whole mass does not
+involve the interslice forces and fixes $F$ for every $\lambda$: SLOPE/W's
+force curve is flat at 2.6127; brink's Janbu corrected gives 2.6127 too.
+brink's Spencer and GLE solve $\lambda$ for each trial $F$; that has no
+solution there (the closing interslice force vanishes at one $F$ only, for
+every $\lambda$), so they reported \texttt{no\_root\_in\_range}.  With SLOPE/W's
+surface given as 31 collinear points, round-off in the base angles ($2\times
+10^{-14}$) gave spurious brackets and \texttt{not\_converged}.  \emph{Fix}
+(\texttt{brink.lem.\_mp\_parallel\_bases}): where all slice bases are
+parallel (spread of $\sin\alpha$ at most $10^{-9}$), $F$ is solved from force
+equilibrium at $\lambda=0$ and checked to close it at $\lambda=\pm1$ as well;
+$\lambda$ is then solved from moment equilibrium at that $F$, the root of
+smallest $|\lambda|$ before the first pole on each side.  This is the
+crossing of the two equilibrium curves.  The usual admissibility checks
+apply, and the result carries a warning naming the route.  Spencer 2.612713
+($\lambda$ 0.393) against SLOPE/W's 2.612679 ($\lambda$ 0.394).  On the
+Slide verification set the route is taken only on planar surfaces: on
+\#048 and the 13 files of \#053 Spencer and GLE now equal Janbu's
+force-equilibrium value (they had no result before; the manual publishes
+Janbu values only, which already passed); every other value of the
+17 files of \#023, \#030, \#048 and \#053 is unchanged.  Tests:
+\texttt{tests/test\_planar\_mp.py}.
 
 \input{tables/geostudio.tex}
 \input{tables/geostudio_skips.tex}

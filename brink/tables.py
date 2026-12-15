@@ -70,6 +70,10 @@ def materials_table(data: dict) -> str:
     if data.get("seismic"):
         out += (f"\n\nSeismic (pseudo-static): k_h = {data['seismic']['kh']:g}, a horizontal "
                 "force k_h·W on each slice in the direction of sliding.")
+        kv = data["seismic"].get("kv", 0)
+        if kv:
+            out += (f" k_v = {kv:g}: a vertical force k_v·W on each slice, "
+                    f"{'downward' if kv > 0 else 'upward'}.")
     return out
 
 

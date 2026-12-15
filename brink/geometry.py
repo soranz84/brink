@@ -308,6 +308,12 @@ class Ground:
     #: direction of sliding (lem._seismic_terms); brink.analysis passes it
     #: to the solvers.  The verification batch passes its own and leaves 0.
     kh: float = 0.0
+    #: Pseudo-static vertical seismic coefficient of a native model (format
+    #: 0.6, 16 Dec 2026): a vertical force kv * W at each slice's centroid,
+    #: positive DOWNWARD (adds to the weight; as SLOPE/W's slice tables show
+    #: for a positive coefficient); brink.analysis applies it as point loads.
+    #: The horizontal force stays kh * W with the unfactored weight.
+    kv: float = 0.0
 
     def __post_init__(self) -> None:
         self.surface = np.asarray(self.surface, dtype=float)

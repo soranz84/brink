@@ -533,6 +533,8 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
         used6.append("point loads")
     if a.get("failure_direction", "auto") != "auto":
         used6.append("'analysis.failure_direction'")
+    if (d.get("seismic") or {}).get("kv", 0):
+        used6.append("'seismic.kv'")
     if d.get("tension_crack") is not None:
         used6.append("'tension_crack'")
         issues += _crack_issues(d, S)
@@ -809,6 +811,7 @@ def build_ground(d: dict):
         kw["point_loads"] = build_point_loads(d)
     if d.get("seismic"):
         kw["kh"] = float(d["seismic"]["kh"])
+        kw["kv"] = float(d["seismic"].get("kv", 0.0))
     tc = d.get("tension_crack")
     if tc:
         # (format 0.6) the engine's tension crack (lem.truncate_at_crack,

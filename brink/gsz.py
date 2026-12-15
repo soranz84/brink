@@ -646,8 +646,6 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
     seis = e.find("Seismic")
     kh = _num(seis.get("Horizontal")) if seis is not None else 0.0
     kv = _num(seis.get("Vertical")) if seis is not None else 0.0
-    if kv:
-        reasons.append(f"vertical seismic coefficient {kv:g} is not available")
     supports = _reinforcement(an, e, _datapoints(e), _upper_envelope(polys), reasons)
     crack = _tension_crack(e.find("TensionCrack"), _datapoints(e), gw, reasons,
                            has_pore_water=water is not None)
@@ -670,7 +668,8 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
         if (ctl.findtext("StagedPseudoStaticAnalysis") or "").strip() == "true":
             reasons.append("staged pseudo-static analysis is not available")
     if reasons:
-        raise UnsupportedGsz(reasons)
+        # one reason per kind (a reinforcement of 39 layers gave 39 copies)
+        raise UnsupportedGsz(list(dict.fromkeys(reasons)))
 
     # --- surface ----------------------------------------------------------
     c = an.critical
@@ -705,8 +704,13 @@ def to_model(an: GszAnalysis, surface: str = "critical") -> dict:
         raise UnsupportedGsz([f"DirectionOfSlip {stated} contradicts the order of the slice table"])
     model["brink"] = "0.6"
     model["analysis"]["failure_direction"] = "right_to_left" if moves_left else "left_to_right"
-    if kh:
+    if kh or kv:
+        # SLOPE/W's Vertical acts downward when positive: its slice tables
+        # give SeismicForceY = +Vertical x ColumnWeight, in the sense of the
+        # weight ('Maccaferri 37 m High MSE Wall' 3-6), as brink's kv
         model["seismic"] = {"kh": kh}
+        if kv:
+            model["seismic"]["kv"] = kv
     if supports:
         # brink points an anchor into the slope, against the failure
         # direction (model.build_supports); SLOPE/W's own tip must be there

@@ -130,8 +130,9 @@ of the guess from the steepest ground segment) and tension cracks
 partly filled), anchors (`supports` of type `anchor`: grouted or
 end-anchored, active or passive), geotextiles (`supports` of type
 `geotextile`) and piles (`supports` of type `pile`: shear, equivalent fluid
-weight or Ito & Matsui). Vertical seismic coefficients, partial factors and
-the other features of the engine are not in the format yet.
+weight or Ito & Matsui) and a vertical seismic coefficient (`seismic.kv`,
+positive downward). Partial factors and the other features of the engine
+are not in the format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/acads_1a_noncircular.yaml` (a path search),
 `verification/models/vp009.yaml` (Slide2 Verification Problem #9 re-encoded:

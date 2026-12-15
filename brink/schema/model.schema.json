@@ -8,7 +8,7 @@
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point'), 'analysis.failure_direction', 'tension_crack', anchors, geotextiles and piles ('supports' of type 'anchor', 'geotextile' and 'pile'). Older models are read unchanged.",
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point'), 'analysis.failure_direction', 'tension_crack', anchors, geotextiles and piles ('supports' of type 'anchor', 'geotextile' and 'pile') and the vertical seismic coefficient 'seismic.kv'. Older models are read unchanged.",
       "enum": ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
@@ -86,13 +86,15 @@
       ]
     },
     "seismic": {
-      "description": "Pseudo-static seismic loading (format 0.4): a horizontal force kh * W at the centroid of each slice (W its weight), in the direction of sliding, in every method. A vertical coefficient is not available.",
+      "description": "Pseudo-static seismic loading (format 0.4; kv format 0.6): a horizontal force kh * W at the centroid of each slice (W its weight) in the direction of sliding and a vertical force kv * W there, positive DOWNWARD, in every method. The horizontal force uses the weight W itself, not W (1 + kv). Programs differ in the sign of a vertical coefficient: here a positive kv adds to the weight; give a negative kv for an upward force. Design codes often ask for both signs: run both.",
       "type": "object",
       "additionalProperties": false,
       "required": ["kh"],
       "properties": {
         "kh": {"type": "number", "minimum": 0, "exclusiveMaximum": 1,
-               "description": "Horizontal seismic coefficient (fraction of g), e.g. 0.15."}
+               "description": "Horizontal seismic coefficient (fraction of g), e.g. 0.15."},
+        "kv": {"type": "number", "exclusiveMinimum": -1, "exclusiveMaximum": 1,
+               "description": "Vertical seismic coefficient (fraction of g), positive downward (format 0.6); default 0."}
       }
     },
     "loads": {

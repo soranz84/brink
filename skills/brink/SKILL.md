@@ -279,6 +279,7 @@ water:
   hu: parallel_seepage           # or a number 0..1; default 1 (hydrostatic)
 seismic:
   kh: 0.15                       # pseudo-static, horizontal (format 0.4)
+  kv: 0.05                       # vertical, POSITIVE DOWNWARD (format 0.6); optional
 ```
 
 Both ends of a load lie on the ground surface, on one straight piece of it
@@ -307,8 +308,11 @@ to the water table).
 `seismic.kh` puts a horizontal force kh x W at each slice's centroid, in the
 direction of sliding, in every method. Ask the user for kh and where it comes
 from (e.g. a design code's formula); report it with the result
-(`settings.seismic_kh`). A vertical coefficient is not available: say so if
-the user needs one.
+(`settings.seismic_kh`). `seismic.kv` adds a vertical force kv x W at the
+centroid, positive downward (negative: upward); the horizontal force stays
+kh x W. Programs and codes differ in the sign convention of a vertical
+coefficient: confirm the direction with the user. If the code asks for
+both (e.g. upward and downward), run both and report the lower F.
 
 ## Anchors (format 0.6)
 
@@ -430,7 +434,7 @@ water:
 ## Not available in format 0.6
 
 Partial factors, tension cracks defined by a base angle, undrained
-strength rising with depth, vertical seismic coefficients, rapid drawdown, non-linear strength,
+strength rising with depth, rapid drawdown, non-linear strength,
 transient seepage, Sarma's method, reliability on non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate

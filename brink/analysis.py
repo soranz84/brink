@@ -85,6 +85,21 @@ def _nail_forces(ground, circle, iv, supports):
             if iv[0] - eps <= r.point[0] <= iv[1] + eps and r.point[1] <= circle.yc + eps]
 
 
+def _vertical_seismic_loads(ground, sl) -> list:
+    """The vertical pseudo-static force kv * W of every slice (format 0.6)
+    as a point load at the slice's centroid, positive kv downward; the
+    solvers carry it like any vertical load (in the base normal through the
+    slice weight, in the moment about the centre at the slice's mid-x, which
+    is where the weight acts)."""
+    from .lem import PointLoad
+    kv = float(getattr(ground, "kv", 0.0) or 0.0)
+    if kv == 0.0 or sl is None:
+        return []
+    yc = sl.y_centroid if sl.y_centroid is not None else 0.5 * (sl.y_top + sl.y_base)
+    return [PointLoad(fx=0.0, fy=float(-kv * w), x=float(x), y=float(y))
+            for w, x, y in zip(sl.weight, sl.x_mid, yc)]
+
+
 def _crack_record(ground, crack, desc: dict) -> list:
     """The water force in the tension crack that ends a surface (a
     horizontal point load, lem.crack_loads) and its record in the surface
@@ -157,6 +172,7 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
     loads += _point_loads_on(ground, circle, iv)
+    loads += _vertical_seismic_loads(ground, sl)
     loads = (loads + ponded_loads(ground, sl, circle)) or None
     # every external force: ponded water and supports (loads), surface loads
     # (distributed) and the pseudo-static seismic force (kh)
@@ -231,6 +247,7 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
                                    "length_beyond_surface_m": r.bonded_length}
                                   for r in resolved]
     loads += _point_loads_on(ground, surf, iv)
+    loads += _vertical_seismic_loads(ground, sl)
     loads = (loads + ponded_loads(ground, sl, surf)) or None
     kw = dict(loads=loads, distributed=ground.distributed or None, kh=ground.kh)
     ms = _moment_surface(surf, axis)
@@ -417,7 +434,7 @@ def _grid(model, a, methods):
     gm = tuple(dict.fromkeys(["bishop"] + [METHODS[m][0] for m in methods if m not in mp]))
     sup = list(model.supports or [])
     evaluator = None
-    if sup or ground.distributed or ground.point_loads or ground.kh:
+    if sup or ground.distributed or ground.point_loads or ground.kh or ground.kv:
         # the search minimises the reported problem: every circle with the
         # nails, the surface loads and the seismic force (the built-in
         # evaluator has none of them)
@@ -770,6 +787,7 @@ def run(model, processes: int | None = 1) -> dict:
         "settings": {"methods": methods, "slices": a["slices"], "surface": s,
                      "unit_weight_water": (model.data.get("water") or {}).get("unit_weight_water", 9.81),
                      "seismic_kh": float(model.ground.kh),
+                     "seismic_kv": float(model.ground.kv),
                      "failure_direction": {
                          "used": "left_to_right" if model.ground.slide_sign > 0 else "right_to_left",
                          "source": getattr(model.ground, "direction_source", "geometry")},

@@ -5,6 +5,19 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: vertical seismic coefficient
+- `seismic.kv`: a vertical force kv W at each slice's centroid, positive
+  downward (as SLOPE/W's slice tables show for its positive coefficient);
+  the horizontal force stays kh W. New in the engine (applied as point loads
+  by brink.analysis; the grid search uses the full evaluator with it).
+  Reported in `settings.seismic_kv` and the property table.
+- Check: without water and kh, kv W equals unit weights (1 + kv) gamma in all
+  five methods to 1e-9; signs on an undrained soil
+  (`tests/test_vertical_seismic.py`). No Slide or SLOPE/W verification model
+  allows a factor-of-safety comparison.
+- GeoStudio reader: passes SLOPE/W's vertical coefficient on; a reason
+  repeated for every reinforcement layer is listed once.
+
 ### Input format 0.6: piles
 - `supports` of type `pile`: top and bottom, spacing, `failure_mode` shear
   (`shear_capacity`), efw (`equivalent_fluid_unit_weight`, `top_pressure`)

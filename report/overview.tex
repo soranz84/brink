@@ -142,6 +142,21 @@ vertical seismic coefficient as the horizontal one; a vertical coefficient
 is now kept apart and the batch skips such a model (no verification model
 has one, so no result changes).
 
+\emph{Vertical seismic coefficient (format 0.6, 16 December 2026).}
+\texttt{seismic.kv} puts a vertical force $k_v W$ at each slice's centroid,
+positive downward; the horizontal force stays $k_h W$ with the weight
+itself.  That is what SLOPE/W's slice tables show for its four analyses with
+a vertical coefficient (\emph{Maccaferri 37\,m High MSE Wall} 3--6:
+SeismicForceX $=0.062\,W$, SeismicForceY $=+0.03\,W$ in the sense of the
+weight); their factors of safety cannot be compared (distributed
+reinforcement).  No Slide verification model has one either, so $k_v$ is
+checked by an exact equivalence: without water and without $k_h$, $k_v W$
+gives the factor of safety of unit weights $(1+k_v)\gamma$ in all five
+methods to $10^{-9}$ (\texttt{tests/test\_vertical\_seismic.py}, with the
+signs on an undrained soil).  Programs differ in the sign of a vertical
+coefficient; brink's input states it; the GeoStudio reader passes
+SLOPE/W's on unchanged.  The Slide batch still skips a model with one.
+
 \emph{Speed (12 December 2026).}  On a non-circular surface the time goes
 to Spencer and GLE: about 70 moment residuals per solve, each scanning
 $\lambda$ in steps of 0.05 with one slice march per step (about 1\,$\mu$s
@@ -543,10 +558,9 @@ batch, so it is current; its causes were reviewed one by one.
 \item The input format brought up to the engine: point and line loads
   (done 15 December 2026, format 0.6, with the failure direction;
   Section~\ref{sec:geostudio}), tension cracks, anchors and geotextiles
-  (done the same day; Section~\ref{sec:anchors}), piles (16 December); next
-  vertical
-  seismic loading, rapid drawdown, non-linear strength, Sarma and
-  reliability on non-circular surfaces.
+  (done the same day; Section~\ref{sec:anchors}), piles and vertical
+  seismic loading (16 December); next rapid drawdown, non-linear strength,
+  Sarma and reliability on non-circular surfaces.
 \item A default concave-angle limit for optimised surfaces and the
   admissibility of steep Spencer/GLE roots (GitHub issue \#5).
 \item Verification against solved GeoStudio models supplied by the project

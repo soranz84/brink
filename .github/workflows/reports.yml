@@ -25,7 +25,12 @@ jobs:
 
       - name: Install LaTeX
         run: |
-          sudo apt-get update
+          # third-party apt sources of the runner image are not needed for
+          # LaTeX; one of them (packages.microsoft.com) answered 403 on
+          # 16 Dec 2026 and failed the update.  Drop them; a failed update
+          # is a warning only, the install below must still succeed.
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+          sudo apt-get update || echo "::warning::apt-get update reported errors"
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
             lmodern latexmk

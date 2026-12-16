@@ -34,7 +34,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 BRINK_TOOLS = ["mcp__brink__brink_schema", "mcp__brink__brink_validate",
-               "mcp__brink__brink_plot_model", "mcp__brink__brink_run"]
+               "mcp__brink__brink_plot_model", "mcp__brink__brink_run",
+               # (16 Dec 2026, issue #11) tools added after the December runs
+               "mcp__brink__brink_verify", "mcp__brink__brink_job_status",
+               "mcp__brink__brink_job_result", "mcp__brink__brink_job_cancel"]
+#: the benchmark's model, pinned so that results stay comparable (owner's
+#: choice, 16 Dec 2026); --model overrides it
+DEFAULT_MODEL = "claude-opus-5-5"
 
 
 def redact(path: Path) -> None:
@@ -105,7 +111,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("task")
     ap.add_argument("--repeat", type=int, default=1)
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--budget", type=float, default=5.0, help="USD per session")
     ap.add_argument("--max-turns", type=int, default=80)
     a = ap.parse_args()

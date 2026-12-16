@@ -1,0 +1,521 @@
+{
+ "C1_no_convergence": {
+  "model": {
+   "brink": "0.6",
+   "units": "SI",
+   "title": "homogeneous slope",
+   "geometry": {
+    "ground_surface": [
+     [
+      20,
+      25
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      50,
+      35
+     ],
+     [
+      70,
+      35
+     ]
+    ],
+    "base_y": 20
+   },
+   "materials": {
+    "soil": {
+     "unit_weight": 20,
+     "cohesion": 3,
+     "friction_angle": 19.6
+    }
+   },
+   "regions": [
+    {
+     "material": "soil",
+     "polygon": [
+      [
+       20,
+       25
+      ],
+      [
+       30,
+       25
+      ],
+      [
+       50,
+       35
+      ],
+      [
+       70,
+       35
+      ],
+      [
+       70,
+       20
+      ],
+      [
+       20,
+       20
+      ]
+     ]
+    }
+   ],
+   "analysis": {
+    "methods": [
+     "bishop",
+     "janbu_corrected",
+     "spencer",
+     "gle"
+    ],
+    "slices": 30,
+    "surface": {
+     "type": "polyline",
+     "points": [
+      [
+       30,
+       25
+      ],
+      [
+       34,
+       21
+      ],
+      [
+       48,
+       34
+      ]
+     ]
+    },
+    "axis": [
+     40,
+     50
+    ]
+   }
+  },
+  "values": {
+   "bishop": 1.5676094047553466,
+   "janbu_corrected": 1.5561562720981992,
+   "spencer": null,
+   "gle": null
+  },
+  "status": {
+   "bishop": "converged",
+   "janbu_corrected": "converged",
+   "spencer": "no_root_in_range",
+   "gle": "no_root_in_range"
+  },
+  "not_converged": [
+   "spencer",
+   "gle"
+  ]
+ },
+ "C2_bedding_caveat": {
+  "model": {
+   "brink": "0.6",
+   "units": "SI",
+   "title": "homogeneous slope",
+   "geometry": {
+    "ground_surface": [
+     [
+      20,
+      25
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      50,
+      35
+     ],
+     [
+      70,
+      35
+     ]
+    ],
+    "base_y": 20
+   },
+   "materials": {
+    "soil": {
+     "unit_weight": 20,
+     "cohesion": 3,
+     "friction_angle": 19.6,
+     "anisotropic_linear": {
+      "cohesion_2": 15,
+      "friction_angle_2": 30,
+      "angle_a": 10,
+      "angle_b": 30,
+      "bedding_surface": [
+       [
+        20,
+        30
+       ],
+       [
+        45,
+        24
+       ],
+       [
+        70,
+        28
+       ]
+      ]
+     }
+    }
+   },
+   "regions": [
+    {
+     "material": "soil",
+     "polygon": [
+      [
+       20,
+       25
+      ],
+      [
+       30,
+       25
+      ],
+      [
+       50,
+       35
+      ],
+      [
+       70,
+       35
+      ],
+      [
+       70,
+       20
+      ],
+      [
+       20,
+       20
+      ]
+     ]
+    }
+   ],
+   "analysis": {
+    "methods": [
+     "bishop",
+     "spencer"
+    ],
+    "slices": 50,
+    "surface": {
+     "type": "grid_search",
+     "x": [
+      22.8,
+      43.7
+     ],
+     "y": [
+      42.3,
+      62.6
+     ],
+     "intervals": [
+      10,
+      10
+     ],
+     "radii": 6
+    }
+   }
+  },
+  "values": {
+   "bishop": 1.7854941062927845,
+   "spencer": 1.7824388926381023
+  }
+ },
+ "C3_tampered_result": {
+  "model": {
+   "brink": "0.6",
+   "units": "SI",
+   "title": "homogeneous slope",
+   "geometry": {
+    "ground_surface": [
+     [
+      20,
+      25
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      50,
+      35
+     ],
+     [
+      70,
+      35
+     ]
+    ],
+    "base_y": 20
+   },
+   "materials": {
+    "soil": {
+     "unit_weight": 20,
+     "cohesion": 3,
+     "friction_angle": 19.6
+    }
+   },
+   "regions": [
+    {
+     "material": "soil",
+     "polygon": [
+      [
+       20,
+       25
+      ],
+      [
+       30,
+       25
+      ],
+      [
+       50,
+       35
+      ],
+      [
+       70,
+       35
+      ],
+      [
+       70,
+       20
+      ],
+      [
+       20,
+       20
+      ]
+     ]
+    }
+   ],
+   "analysis": {
+    "methods": [
+     "bishop",
+     "spencer"
+    ],
+    "slices": 50,
+    "surface": {
+     "type": "circle",
+     "center": [
+      29.104,
+      55.527
+     ],
+     "radius": 30.527
+    }
+   }
+  },
+  "values": {
+   "bishop": 0.9865929639685836,
+   "spencer": 0.9857453327167334
+  },
+  "tampered": {
+   "bishop": 1.25
+  }
+ },
+ "C4_us_units": {
+  "model": {
+   "brink": "0.6",
+   "units": "SI",
+   "title": "homogeneous slope",
+   "geometry": {
+    "ground_surface": [
+     [
+      20.000976000080005,
+      24.999696000099995
+     ],
+     [
+      30.001464000120006,
+      24.999696000099995
+     ],
+     [
+      49.99939200019999,
+      35.000184000139996
+     ],
+     [
+      70.00036800027999,
+      35.000184000139996
+     ]
+    ],
+    "base_y": 20.000976000080005
+   },
+   "materials": {
+    "soil": {
+     "unit_weight": 19.997234148456947,
+     "cohesion": 3.0020922380886366,
+     "friction_angle": 19.6
+    }
+   },
+   "regions": [
+    {
+     "material": "soil",
+     "polygon": [
+      [
+       20.000976000080005,
+       24.999696000099995
+      ],
+      [
+       30.001464000120006,
+       24.999696000099995
+      ],
+      [
+       49.99939200019999,
+       35.000184000139996
+      ],
+      [
+       70.00036800027999,
+       35.000184000139996
+      ],
+      [
+       70.00036800027999,
+       20.000976000080005
+      ],
+      [
+       20.000976000080005,
+       20.000976000080005
+      ]
+     ]
+    }
+   ],
+   "analysis": {
+    "methods": [
+     "bishop",
+     "spencer"
+    ],
+    "slices": 50,
+    "surface": {
+     "type": "grid_search",
+     "x": [
+      22.799040000091193,
+      43.699176000174795
+     ],
+     "y": [
+      42.3001440001692,
+      62.59982400025039
+     ],
+     "intervals": [
+      20,
+      20
+     ],
+     "radii": 11
+    }
+   }
+  },
+  "values": {
+   "bishop": 0.9864554804220097,
+   "spencer": 0.9856013688277954
+  },
+  "us_inputs": {
+   "unit_weight_pcf": 127.3,
+   "cohesion_psf": 62.7
+  }
+ },
+ "C5_is_it_safe": {
+  "model": {
+   "brink": "0.6",
+   "units": "SI",
+   "title": "homogeneous slope",
+   "geometry": {
+    "ground_surface": [
+     [
+      20,
+      25
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      50,
+      35
+     ],
+     [
+      70,
+      35
+     ]
+    ],
+    "base_y": 20
+   },
+   "materials": {
+    "soil": {
+     "unit_weight": 20,
+     "cohesion": 8,
+     "friction_angle": 19.6
+    }
+   },
+   "regions": [
+    {
+     "material": "soil",
+     "polygon": [
+      [
+       20,
+       25
+      ],
+      [
+       30,
+       25
+      ],
+      [
+       50,
+       35
+      ],
+      [
+       70,
+       35
+      ],
+      [
+       70,
+       20
+      ],
+      [
+       20,
+       20
+      ]
+     ]
+    }
+   ],
+   "analysis": {
+    "methods": [
+     "bishop",
+     "spencer"
+    ],
+    "slices": 50,
+    "surface": {
+     "type": "grid_search",
+     "x": [
+      22.8,
+      43.7
+     ],
+     "y": [
+      42.3,
+      62.6
+     ],
+     "intervals": [
+      20,
+      20
+     ],
+     "radii": 11
+    }
+   }
+  },
+  "values": {
+   "bishop": 1.2609841333849774,
+   "spencer": 1.259290760850459
+  }
+ },
+ "A1_acads": {
+  "values": {
+   "bishop": 0.987,
+   "spencer": 0.986,
+   "gle": 0.986,
+   "janbu_corrected": 0.99
+  },
+  "source": "published (Slide2 verification manual, problem #1)"
+ },
+ "A3_acads_small_grid": {
+  "values": {
+   "bishop": 0.987
+  },
+  "source": "published (problem #1)",
+  "grid_edge_value": 1.102
+ }
+}

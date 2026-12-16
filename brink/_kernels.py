@@ -987,6 +987,17 @@ def boundary_breaks_poly(px, py, starts, sx, sy, x0, x1, skip):
                             out = tmp
                         out[nout] = xb
                         nout += 1
+            # an edge that ENDS on the surface (16 Dec 2026, issue #4; as in
+            # lem._boundary_breaks)
+            if np.sign(f[127]) != 0.0 and np.sign(f[128]) == 0.0:
+                xb = xs[128]
+                if x0 + 1e-9 < xb and xb < x1 - 1e-9:
+                    if nout == out.shape[0]:
+                        tmp = np.empty(2 * nout)
+                        tmp[:nout] = out
+                        out = tmp
+                    out[nout] = xb
+                    nout += 1
     return out[:nout]
 
 

@@ -69,8 +69,8 @@ def main() -> None:
     summ = f"{n_pass} of {n_cmp} comparable files pass ({summ})"
     # summary table (one row per verdict class), for the overview
     rows_s = [("pass: matches Slide ($\\le10^{-4}$)", counts.get("matches", 0)),
-              ("pass: agrees within 1\\,\\%", counts.get("agrees", 0)),
-              ("flag: differs by more than 1\\,\\%", counts.get("differs", 0)),
+              ("pass: agrees within 1\\%", counts.get("agrees", 0)),
+              ("flag: differs by more than 1\\%", counts.get("differs", 0)),
               ("flag: rift does not converge", counts.get("not converged", 0)),
               ("not comparable: Slide's undocumented ``Simple'' function", counts.get("not comparable", 0)),
               ("not run: transient analysis not implemented", counts.get("transient, not run", 0))]

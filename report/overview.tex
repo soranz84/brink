@@ -1740,6 +1740,31 @@ the result is unchanged (Bishop 1.26098), as the skipped surfaces had
 factors of safety far above any minimum.  The Slide batch is unchanged.
 Tests: \texttt{tests/test\_driving\_check.py}.
 
+\section{A material boundary ending on a slip surface (\#077)}\label{sec:boundary-end}
+
+\emph{16 December 2026 (GitHub issue \#4, closed).}  Since the stronger
+non-circular searches of 10 and 11 December both \#077 non-circular files
+had given lower minima for every method (piezometric line: Bishop 1.4277,
+Spencer 1.5322 against the published 1.478 and 1.570).  brink's critical
+surface ran 330\,ft exactly along the model base ($y=127$\,ft), where the
+boundary between the core ($\varphi=20^\circ$) and the shell ($38^\circ$)
+ends.  Lifting that stretch by $10^{-6}$\,ft raised Bishop to 1.4608: on the
+base the boundary was not a slice edge, so one slice took the core's
+strength across 12\,ft of shell.  Cause: the test for the crossings of a
+polyline surface with a polygon edge counted an edge \emph{starting} on the
+surface but not one \emph{ending} on it, so the result depended on the order
+in which the polygon lists its vertices; the optimiser had found that case.
+Both directions now count (\texttt{lem.\_boundary\_breaks} and its compiled
+form; polyline surfaces only).  The 332 non-circular critical surfaces of
+the batch were solved again: only the two \#077 files changed.  Rerun of
+\#077: piezometric line Bishop 1.4622 ($-1.1\%$), Spencer 1.5675
+($-0.16\%$), GLE 1.5788; FE seepage (not comparable) Bishop 1.3469; the
+circular files are unchanged.  The totals stay 100 problems and 225 of 273
+comparisons (\#077's primary comparison is circular).  Test:
+\texttt{tests/test\_boundary\_on\_base.py} (a synthetic embankment; without
+the fix the factor of safety jumps by 2.2\% when the surface leaves the
+base, with it by $9\times10^{-5}$, a slightly different slicing).
+
 \section{Agent benchmark}\label{sec:benchmark}
 
 \emph{16 December 2026 (GitHub issue \#11; open for the design tasks).}

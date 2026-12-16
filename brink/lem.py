@@ -990,6 +990,14 @@ def _boundary_breaks(ground: Ground, circle: Circle, x0: float, x1: float) -> li
                 # is a break (29 Nov 2026; before, every scan point was one)
                 hits = np.nonzero(((sgn[:-1] == 0.0) & (sgn[1:] != 0.0))
                                   | (sgn[:-1] * sgn[1:] < 0.0))[0]
+                # an edge that ENDS on the surface (16 Dec 2026, issue #4):
+                # the rule above counts an edge starting on the surface but
+                # not one ending on it, so a material boundary met at its
+                # lower vertex by a surface running along the model base
+                # was missed and its slice took one material across both
+                # (#077: Bishop 1.4277 on the base, 1.4608 at 1e-6 above)
+                if sgn[-2] != 0.0 and sgn[-1] == 0.0 and x0 + 1e-9 < xs[-1] < x1 - 1e-9:
+                    breaks.append(float(xs[-1]))
             for i in hits.tolist():
                 if True:
                     a, b = float(xs[i]), float(xs[i + 1])

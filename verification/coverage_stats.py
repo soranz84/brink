@@ -81,8 +81,8 @@ def main() -> None:
         ("Problems with a readable model file (.slim or .slmd scenario)", len(by_problem)),
         ("Distinct problems with an admissible result", n_prob_ok),
         ("Method-level comparisons against a published value", n_cmp),
-        (r"\quad within 0.5\,\% of the published value", n05),
-        (r"\quad within 1.0\,\% of the published value", n10),
+        (r"\quad within 0.5\% of the published value", n05),
+        (r"\quad within 1.0\% of the published value", n10),
         ("Pairs not compared: published surface non-circular or composite, "
          "brink circular", n_ns),
     ]

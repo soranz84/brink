@@ -5,6 +5,23 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### A material boundary ending on a slip surface is a slice edge (closes #4)
+- The crossing test of a polyline slip surface with a material boundary
+  counted a polygon edge starting on the surface but not one ending on it,
+  so the slicing depended on the order of the polygon's vertices. On
+  Slide's #077 the optimiser found that case: its surface ran along the
+  model base where the core/shell boundary ends; one slice took the
+  core's strength across 12 ft of shell (Bishop 1.4277 on the base, 1.4608
+  1e-6 ft above).
+- Both directions now count (`lem._boundary_breaks`, compiled and Python;
+  polyline surfaces only). Of the batch's 332 non-circular critical
+  surfaces only the two #077 files changed. #077 piezometric line: Bishop
+  1.4622 (published 1.478), Spencer 1.5675 (1.570). Totals unchanged (100
+  problems, 225 of 273).
+- Report tables regenerated from the current batch; their generators no
+  longer put a space before % (`coverage_stats.py`, `groundwater_table.py`).
+- Test: `tests/test_boundary_on_base.py`.
+
 ### No factor of safety without driving; reversed failure direction warned
 - Found by the agent benchmark (issue #11, task C5): an agent's model with
   `failure_direction` reversed gave Bishop 7.2e15 and Spencer 7.0e15,

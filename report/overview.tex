@@ -243,8 +243,9 @@ match the published values have $|\lambda|$ from 1.3 to 5.9 (\#090-1
 Spencer/GLE $-1.81$/$-3.09$ at 1.0003/1.0010 against 1.002/1.004; \#043,
 \#087, \#089, \#093, \#094).  A minimum interslice strength ratio of 0.5
 would reject 33 good non-circular solutions.  Both stay available as
-options, off by default; the admissibility of steep roots is open
-(GitHub issue \#5).
+options, off by default; the admissibility of steep roots (GitHub issue
+\#5) was settled on 16 December with a warning, not a rejection
+(Section~\ref{sec:thrust}).
 
 \emph{Interface.}  brink is driven by an agent through its own input format
 (YAML, JSON Schema, version 0.4: circular and non-circular surfaces,
@@ -568,7 +569,8 @@ batch, so it is current; its causes were reviewed one by one.
   ``tension crack for reverse curvature'' option, partial factors.
 \item A default concave-angle limit for optimised surfaces (done
   16 December 2026, Section~\ref{sec:concave-default}) and the
-  admissibility of steep Spencer/GLE roots (GitHub issue \#5; open).
+  admissibility of steep Spencer/GLE roots (GitHub issue \#5; closed
+  16 December 2026 with a line-of-thrust warning, Section~\ref{sec:thrust}).
 \item Verification against solved GeoStudio models supplied by the project
   owner (brought forward on 15 December 2026; first results in
   Section~\ref{sec:geostudio}).
@@ -1536,7 +1538,74 @@ reproduced exactly.  The limit acts on the optimiser's intermediate surfaces
 so it can change a result even where the minimum itself is convex.  The
 Slide verification batch is unchanged: it follows each model file's own
 setting.  The second half of issue \#5, the admissibility of steep
-Spencer/GLE roots, is open.
+Spencer/GLE roots, follows in Section~\ref{sec:thrust}.
+
+\section{Line of thrust of Spencer and GLE roots}\label{sec:thrust}
+
+\emph{16 December 2026, roadmap step 5 (second half of GitHub issue \#5,
+closed).}  The issue named two candidate admissibility checks of a
+Morgenstern--Price root: the interslice shear against the strength (tried
+on 15 December: a minimum ratio of 0.5 rejects 33 good non-circular
+solutions) and the line of thrust (Morgenstern \& Price 1965; Spencer
+1973).  The second is now computed (\texttt{brink.lem.thrust\_line}): with
+the interslice forces of the root known on every boundary, each slice's
+moment balance gives the height at which the normal force acts on its right
+boundary, marched from the left end.  The forces act where the solvers'
+moment equation puts them (weight and vertical loads on the slice
+centreline, base forces through the base point, horizontal loads at their
+own elevation), so the moment left at
+the right end must vanish; it does to round-off ($10^{-12}$ of
+$\sum|W|$ times the mass height or less) on circles, non-circular surfaces,
+loads and supports.
+
+\emph{Study.}  All 409 critical Spencer and GLE solutions of the batch of
+15 December 2026 were solved again with the batch's evaluator
+(\texttt{verification/thrust\_line\_study.py}).  On each interior boundary
+in compression the relative height $r$ of the thrust is 0 on the slip
+surface and 1 on the ground.  Table~\ref{tab:thrust} counts what each
+candidate rule would reject among the 139 solutions that pass against a
+published value and the 25 that are more than 5\% below theirs
+(\texttt{verification/thrust\_line\_rules.py}).
+
+\begin{table}[ht]\centering\small
+\caption{Candidate rejection rules on the 409 critical Spencer/GLE
+solutions of the batch of 15 December 2026.}\label{tab:thrust}
+\begin{tabular}{lrr}\toprule
+Reject the root when & passing (of 139) & $>5\%$ low (of 25) \\ \midrule
+thrust outside on a core boundary (outer 10\% excluded) & 36 & 20 \\
+thrust inside on fewer than half of the boundaries & 9 & 7 \\
+median thrust below the slip surface & 5 & 7 \\
+thrust outside on every boundary & 2 & 4 \\
+$|\lambda|>1$ (for comparison; withdrawn 15 December) & 6 & 9 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Result.}  No rule separates the groups.  Correct solutions often
+have their thrust partly outside the mass: \#092-2 Spencer (1.1256 against
+1.131) on 94\% of its boundaries, \#090-1 Spencer (1.0003 against 1.002) on
+83\%; support forces move it far out (\#085 active supports, GLE 1.5727
+against 1.575).  Even the loosest rule rejects the infinite-slope GLE
+solutions \#079 and \#081, which match the published values and whose
+thrust heights range from $-20$ to $+21$ times the mass height.  Several of
+the low non-circular results (\#078) have ordinary thrust lines, so their
+difference has another cause.
+
+\emph{Decision (project owner, 16 December 2026).}  No root is rejected.
+A Spencer/GLE result whose thrust lies outside the sliding mass on every
+boundary where it is defined carries a warning that names the number of
+boundaries and $\lambda$ and asks for a comparison with the other methods
+(\texttt{brink.lem.MP\_THRUST\_DIAGNOSTIC}).  On the 409 solutions it fires
+17 times: on four more than 5\% below their published values (\#015 and
+\#072 case 2b Spencer, \#090-2 Spencer and GLE; 7--45\% low), four flagged
+within 5\%, seven without a published value and the two infinite slopes.
+No factor of safety changes.  The remaining low Spencer/GLE minima on
+concave optimised surfaces (\#072 case 2a, \#074, \#085) stay known open
+items; for brink's own models the 5\textdegree{} concave limit
+(Section~\ref{sec:concave-default}) keeps the optimiser away from strongly
+concave surfaces.  Tests: \texttt{tests/test\_thrust\_line.py} (closure on
+a circle with both interior functions and on a polyline with a point load;
+the counting; the warning on \#072 case 2b's root where the model file is
+available).
 
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 

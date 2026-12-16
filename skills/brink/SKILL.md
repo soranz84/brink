@@ -77,6 +77,13 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   accepted solutions; well below 1 (e.g. under 0.5) means the solution may
   not be physically admissible: compare with Bishop on the same surface and
   say so.
+- A Spencer/GLE result may carry the warning *the line of thrust lies
+  outside the sliding mass on all N slice boundaries*. The value is kept,
+  but such roots were 7-45% below the published values in brink's
+  verification set (non-circular surfaces, steep lambda); some correct
+  solutions (infinite slopes) give it too. Do not present that method's
+  value as reliable on its own: compare with Bishop and Janbu on the same
+  surface and tell the user.
 - Every Spencer/GLE result carries `equilibrium_curves`: the factor of safety
   from moment equilibrium and from force equilibrium as functions of lambda,
   and how often they cross near the solution. A clear solution crosses once.

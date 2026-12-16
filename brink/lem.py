@@ -2499,6 +2499,131 @@ def interslice_margin(sl: "SliceSet", arrays, F, lam, f_slice):
     return float(np.min(ratio)) if ratio.size else np.inf, int(np.sum(ratio < 1.0)), int(ratio.size)
 
 
+def thrust_line(sl: "SliceSet", sol: "Solution", loads=None, circle=None,
+                kh: float = 0.0, distributed=None) -> dict | None:
+    """Line of thrust of a Morgenstern--Price (Spencer/GLE) solution
+    (diagnostic; 16 Dec 2026, GitHub issue #5).  Nothing is rejected here.
+
+    The interslice forces (E, X) of the solution are known on every slice
+    boundary; where the normal force E acts follows from the moment
+    equilibrium of each slice, marched from the left end (Spencer 1967,
+    1973; Morgenstern & Price 1965).  The slice forces act where the solvers'
+    moment equation puts them: the weight (with the vertical loads) on the
+    slice centreline, the base forces through the base point (the chord
+    midpoint; on a plain circle the point of the arc whose normal is the
+    chord's, since the base shear has the arm R and the normal passes
+    through the centre), horizontal
+    loads at their own elevation, point loads' vertical parts at their own x
+    where the solvers take that arm (plain circles).  Moments are counter-
+    clockwise in the global frame about each slice's base point.
+
+    Returns ``x`` (the n + 1 boundaries), ``y_slip`` and ``y_ground`` there,
+    ``E`` (interslice normal force, positive in compression, kN/m), ``X``
+    (shear, kN/m), ``y_thrust`` (NaN at the two ends and wherever E is
+    negligible) and ``closure``: the moment left over at the right end
+    divided by sum|W| times the mass height, which is zero when the per-slice
+    balances agree with the global moment equation the root satisfies (a
+    check of this function, not of the root).  None without ``sol.mp_state``.
+    """
+    if sol is None or sol.mp_state is None:
+        return None
+    arrays, f_slice, lam = sol.mp_state
+    E, X = _march_EX(arrays, sol.F, lam, f_slice)
+    s = sl.slide_sign
+    Gx = -s * E                 # force on the slice right of a boundary from its left
+    Gy = -X                     # neighbour; positive Gx = compression
+    n = sl.n_slices
+    xb = sl.x_left + np.concatenate([[0.0], np.cumsum(sl.b)])
+    xm, yb = sl.x_mid, sl.y_base
+    plain_circle = (circle is not None and hasattr(circle, "R") and hasattr(circle, "xc")
+                    and not getattr(circle, "general", False)
+                    and not getattr(circle, "composite", False))
+    px, py = xm.astype(float).copy(), yb.astype(float).copy()
+    if plain_circle:
+        # the base shear acts along the chord at the distance R from the
+        # centre and the base normal through the centre: both pass through
+        # the point where the circle's normal is the chord's normal
+        nx, ny = s * sl.sin_a, sl.cos_a          # normal into the mass
+        px, py = circle.xc - circle.R * nx, circle.yc - circle.R * ny
+    W = np.asarray(arrays["W"], float)
+    m_ext = -(xm - px) * W      # weight and vertical loads on the centreline
+    if kh and sl.y_centroid is not None:
+        fx = s * kh * sl.weight
+        m_ext -= (sl.y_centroid - py) * fx
+    edges = xb
+    if distributed:
+        for dl in distributed:
+            ux, uy = dl.unit()
+            for i in range(n):
+                a, b_ = max(edges[i], dl.x_lo), min(edges[i + 1], dl.x_hi)
+                if b_ - a <= 1e-12:
+                    continue
+                q = float(dl.intensity(np.array([0.5 * (a + b_)]))[0]) * (b_ - a)
+                m_ext[i] -= (float(sl.y_top[i]) - py[i]) * q * ux
+    for ld in (loads or ()):
+        i = min(max(int(np.searchsorted(edges, ld.x, side="right")) - 1, 0), n - 1)
+        m_ext[i] -= (ld.y - py[i]) * ld.fx
+        if plain_circle and ld.fy != 0.0 and ld.role in EXACT_ARM_ROLES:
+            m_ext[i] += (ld.x - xm[i]) * ld.fy
+    # T_j = Gx_j * y_thrust_j, marched slice by slice
+    T = np.zeros(n + 1)
+    for i in range(n):
+        T[i + 1] = (Gx[i + 1] * py[i] + (xb[i + 1] - px[i]) * Gy[i + 1]
+                    - (xb[i] - px[i]) * Gy[i] + T[i] - Gx[i] * py[i] - m_ext[i])
+    try:
+        y_slip = np.interp(xb, np.concatenate([[xb[0]], xm, [xb[-1]]]),
+                           np.concatenate([[yb[0]], yb, [yb[-1]]]))
+        if sl.sides is not None and sl.sides[1].size == n - 1:
+            y_slip[1:-1] = sl.sides[2]
+            y_ground = np.concatenate([[np.nan], sl.sides[0].y_top(sl.sides[1]), [np.nan]])
+        else:
+            y_ground = np.interp(xb, xm, sl.y_top)
+    except Exception:  # noqa: BLE001 - diagnostic only
+        return None
+    scale = max(1e-9, float(np.sum(np.abs(W)))) * max(
+        1e-9, float(np.nanmax(sl.y_top) - np.nanmin(yb)))
+    eps = 1e-6 * max(1e-9, float(np.max(np.abs(Gx))))
+    y_t = np.full(n + 1, np.nan)
+    ok = np.abs(Gx) > eps
+    ok[0] = ok[-1] = False
+    y_t[ok] = T[ok] / Gx[ok]
+    return {"x": xb, "y_slip": y_slip, "y_ground": y_ground, "E": Gx, "X": X,
+            "y_thrust": y_t, "closure": float(T[-1] / scale), "lam": float(lam)}
+
+
+#: Warn when the line of thrust of an accepted Spencer/GLE root lies outside
+#: the sliding mass on every slice boundary where it is defined (decided by
+#: the project owner on 16 Dec 2026, closing GitHub issue #5).  Nothing is
+#: rejected: on the 409 critical Spencer/GLE solutions of the 15 Dec batch
+#: every candidate rejection rule (thrust outside on any core boundary, on
+#: most boundaries, median below the slip surface, on all boundaries) also
+#: rejected solutions that match published values (results/
+#: thrust_line_study.json; verification/thrust_line_rules.py).  The warning
+#: fires on 17 of the 409: four more than 5% below their published values
+#: (#015, #072 2b Spencer, #090-2 Spencer and GLE; non-circular), four
+#: flagged within 5% (#087-1 Spencer, #087-2 both, #094-2 Spencer), seven
+#: without a published value (#015 GLE, five #038 circles, #076 GLE) and two
+#: that match theirs: the infinite-slope GLE solutions #079 and #081, whose
+#: thrust heights range from -20 to +21 times the height of the mass.
+MP_THRUST_DIAGNOSTIC = True
+
+
+def thrust_inside(tl: dict | None) -> tuple[int, int] | None:
+    """(boundaries with the thrust inside the sliding mass, boundaries where
+    it is defined) for a :func:`thrust_line` result; interior boundaries in
+    compression with a positive mass height count as defined."""
+    if tl is None:
+        return None
+    ys, yg, yt, E = (np.asarray(tl[k], float) for k in ("y_slip", "y_ground", "y_thrust", "E"))
+    emax = float(np.max(np.abs(E))) if E.size else 0.0
+    h = yg - ys
+    j = np.arange(1, E.size - 1)
+    ok = j[np.isfinite(yt[j]) & np.isfinite(h[j]) & (h[j] > 1e-9)
+           & (E[j] > 1e-6 * max(emax, 1e-9))]
+    r = (yt[ok] - ys[ok]) / h[ok]
+    return int(np.sum((r >= 0.0) & (r <= 1.0))), int(ok.size)
+
+
 def _interslice_admissible(sl: "SliceSet", arrays, F, lam, f_slice) -> bool:
     """True unless the smallest ratio of mobilised boundary strength to
     interslice shear is below :data:`MP_INTERSLICE_MIN_RATIO` (see
@@ -2953,8 +3078,22 @@ def morgenstern_price_solve(
                     f"accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio "
                     f"well below 1) indicate a root that may not be physically "
                     f"admissible -- compare with the other methods on this surface",)
-        return Solution(root, SolveStatus.CONVERGED, it, warnings, normals=np.asarray(N_eff),
-                        mp_state=(arrays, f_slice, float(lam))), lam
+        sol_ = Solution(root, SolveStatus.CONVERGED, it, warnings, normals=np.asarray(N_eff),
+                        mp_state=(arrays, f_slice, float(lam)))
+        if MP_THRUST_DIAGNOSTIC:
+            try:
+                ti = thrust_inside(thrust_line(sl, sol_, loads, circle, kh, distributed))
+            except Exception:  # noqa: BLE001 - a diagnostic never fails a solve
+                ti = None
+            if ti is not None and ti[1] > 0 and ti[0] == 0:
+                from dataclasses import replace as _replace
+                sol_ = _replace(sol_, warnings=sol_.warnings + (
+                    f"the line of thrust lies outside the sliding mass on all {ti[1]} slice "
+                    f"boundaries where it is defined (lambda = {lam:.3g}); such roots were "
+                    f"far below the published values in the verification set (issue #5), "
+                    f"although some correct solutions also have their thrust partly outside: "
+                    f"compare with the other methods on this surface",))
+        return sol_, lam
 
     # Parallel bases (a planar surface): the lambda-for-each-F route is
     # ill-posed there (E(F, lambda) = 0 only at one F, for every lambda), and

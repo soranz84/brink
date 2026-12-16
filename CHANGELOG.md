@@ -5,6 +5,25 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Line-of-thrust warning for Spencer/GLE roots (closes issue #5)
+- `lem.thrust_line`: where the interslice normal force acts on every slice
+  boundary of an accepted Spencer/GLE root, from each slice's moment
+  balance with the forces where the solvers' moment equation puts them.
+  Its moment march closes on that equation to round-off (circles,
+  non-circular surfaces, loads and supports).
+- New warning (nothing rejected, no factor of safety changes): *the line of
+  thrust lies outside the sliding mass on all N slice boundaries where it
+  is defined*. Owner's decision of 16 Dec 2026 after a study of all 409
+  critical Spencer/GLE solutions of the 15 Dec batch
+  (`verification/thrust_line_study.py`, `thrust_line_rules.py`,
+  `results/thrust_line_study.json`): every rejection rule tried also
+  rejected solutions that match published values (thrust outside on any
+  core boundary: 36 of 139; on most boundaries: 9; on all: 2, the
+  infinite slopes #079 and #081). The warning fires on 17 of the 409,
+  among them #015, #072 case 2b Spencer and #090-2 (non-circular, 7-45%
+  below the published values).
+- Tests: `tests/test_thrust_line.py`.
+
 ### Default concave-angle limit of optimised surfaces (issue #5, format 0.6)
 - Format 0.6: the local optimisation of a non-circular search keeps every
   concave angle between adjacent segments at most 5 degrees unless the

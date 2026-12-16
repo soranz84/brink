@@ -44,7 +44,7 @@ from brink.geometry import Circle                               # noqa: E402
 from verification.seepage_native import VP007                   # noqa: E402
 from verification.slide_s01 import read_s01                     # noqa: E402
 
-DEFAULT = Path(__file__).resolve().parents[2] / "groundwater #007.slim"
+DEFAULT = Path(__file__).resolve().parents[2] / "slide_runs" / "2026-12-15" / "groundwater #007.slim"
 OUT = Path(__file__).resolve().parent.parent / "results" / "seepage_stability_007.json"
 #: Slide method key -> brink method
 METHODS = {"bishop": "bishop", "janbu": "janbu_corrected"}

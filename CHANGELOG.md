@@ -5,6 +5,27 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### #105 Bishop explained: bedding-surface ties and slicing (issue #2)
+- Slide (owner's run, `slide_runs/2026-12-16`) gives Bishop 0.98523 on
+  brink's #105 UMO Bishop surface, where brink gave 0.96448: brink's
+  surface is not lower, brink evaluated it 2.1% low. Slide's slice query
+  shows equal base angles on all 50 slices and a different strength on
+  two, both next to a bend of the bedding surface.
+- Engine change (owner's decision): the bedding direction ties only where
+  the shared vertex is the nearest point of both segments; otherwise the
+  strictly nearer segment wins (`geometry.anisotropy_direction`; before,
+  distances within 1e-9 x the coordinates' size counted as equal). With
+  it and Slide's slice edges brink reproduces Slide on brink's surface and
+  on Slide's two critical surfaces to 0.0004% or better.
+- The other slice differs because Slide distributes slices over the
+  segments by a rule that could not be determined. No criterion was found
+  to predict when this matters, so every result of a model with
+  `anisotropic_linear` and a `bedding_surface` carries a caveat (about 1%
+  between programs; `analysis.ANISO_SURFACE_CAVEAT`).
+- #105 rerun: UMO Bishop 0.9643 (still 1.2% below the manual), Spencer
+  1.0795, GLE 1.0138 (pass); no other model uses this strength model.
+- Tests: `tests/test_aniso_linear.py`, `tests/test_format_03.py`.
+
 ### Slide's Total Concave Angle: checked against Slide's own solutions (issue #6)
 - `verification/total_concave_check.py` measures every surface of the
   owner's solved #087-2, #090-2, #091-2 and #094-2 (Optimize Surfaces with
@@ -12,7 +33,7 @@ before 1.0 the input format and interfaces may still change.
   distributed). The Bishop, Spencer and GLE minima keep every concave
   angle at most 1.85 degrees, but in 10 of the 12 their concave angles sum
   to 2.4-12 degrees; 64-70% of the optimised surfaces exceed 2 degrees in
-  that sum. Slide does not apply the total as a sum, and no other reading
+  that sum. Slide does not apply the total as a sum; no other reading
   tried that would act is obeyed either.
 - No change to any result: the setting stays recorded and not applied
   (`APPLY_TOTAL_CONCAVE_ANGLE = False`), which is consistent with Slide on

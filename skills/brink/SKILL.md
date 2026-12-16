@@ -97,6 +97,11 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   solutions (infinite slopes) give it too. Do not present that method's
   value as reliable on its own: compare with Bishop and Janbu on the same
   surface and tell the user.
+- A model with `anisotropic_linear` and a `bedding_surface` carries the
+  warning *anisotropic strength with a bedding surface: ... can differ by
+  about 1%*. Pass it on. It means the result depends on where the slices
+  are cut next to a bend of the bedding surface; another program can give
+  about 1% more or less. Do not treat a margin of that size as decisive.
 - Every Spencer/GLE result carries `equilibrium_curves`: the factor of safety
   from moment equilibrium and from force equilibrium as functions of lambda,
   and how often they cross near the solution. A clear solution crosses once.

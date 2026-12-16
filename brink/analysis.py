@@ -941,6 +941,25 @@ def _refine(ground, c0: Circle, m, n_slices, limits, sup, min_area, maxfev):
     return best[1][0], best[1][1], info
 
 
+#: Caveat on every result of a model with an Anisotropic Linear material whose
+#: bedding direction follows a bedding surface (16 Dec 2026, GitHub issue #2).
+#: A slice takes the direction of the bedding-surface segment nearest to its
+#: base midpoint; next to a bend of the bedding surface a slice cut a little
+#: differently takes the other segment's direction and, at a different angle
+#: to the bedding, a different strength.  On Slide2's #105 brink and Slide
+#: agree on the same slices (0.0004%), but Slide divides a surface into
+#: slices by a rule that could not be determined; on 6% of its surfaces
+#: the factor of safety differs by up to 1.2% for this reason.  Three
+#: criteria for a targeted warning were tried and none predicted it.
+ANISO_SURFACE_CAVEAT = (
+    "anisotropic strength with a bedding surface: next to a bend of the bedding surface a "
+    "slice takes the bedding direction (and so the strength) of one segment or the other "
+    "depending on where the slices are cut. Programs that divide the surface into "
+    "slices differently can differ by about 1% for this reason (Slide2 verification "
+    "problem #105: up to 1.2%). brink's optimiser can settle on such places; compare the "
+    "critical surface with other surfaces and methods before relying on small margins.")
+
+
 def run(model, processes: int | None = 1) -> dict:
     """Analyse a validated model; returns a JSON-serialisable dict.
 
@@ -956,6 +975,11 @@ def run(model, processes: int | None = 1) -> dict:
     methods = list(a["methods"])
     s = a["surface"]
     warnings = list(model.warnings)
+    if any(r.material.aniso is not None and np.ndim(r.material.aniso[4]) > 0
+           for r in model.ground.regions):
+        # (16 Dec 2026, GitHub issue #2) no criterion found predicts when it
+        # matters, so the caveat goes with every such result
+        warnings.append(ANISO_SURFACE_CAVEAT)
     if s["type"] == "circle":
         c = Circle(float(s["center"][0]), float(s["center"][1]), float(s["radius"]))
         res, surf = solve_circle(model.ground, c, a["slices"], methods, supports=model.supports,

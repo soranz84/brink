@@ -87,6 +87,16 @@ def anisotropy_direction(direction, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     not documented: Slide's solved #105 (UMO, critical surface, slice 6,
     9.98 m from both segments at the vertex (170.4, 214.7)) uses the second
     segment; adopted by the project owner on 9 Dec 2026 (question 47).
+
+    A tie is geometric (16 Dec 2026, GitHub issue #2, adopted by the project
+    owner): the nearest point of both adjoining segments is their shared
+    vertex.  Otherwise the strictly nearer segment wins, however small the
+    difference.  Until then distances within 1e-9 times the coordinates'
+    size counted as equal; on brink's critical #105 surface a base midpoint
+    1.6e-10 m nearer to the earlier segment thus took the later one, where
+    Slide (owner's query of that surface) takes the earlier: Bishop 0.9645
+    against Slide's 0.98523 on the same surface; with this rule and Slide's
+    slice edges 0.985222.
     """
     x = np.atleast_1d(np.asarray(x, float))
     y = np.atleast_1d(np.asarray(y, float))
@@ -95,12 +105,22 @@ def anisotropy_direction(direction, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     P = np.asarray(direction, float)
     best = np.full(x.shape, np.inf)
     ang = np.zeros(x.shape)
+    at_end = np.zeros(x.shape, bool)          # best's nearest point is its end vertex
     for k in range(len(P) - 1):
-        d = _point_segment_dist(x, y, P[k, 0], P[k, 1], P[k + 1, 0], P[k + 1, 1])
-        tie = 1e-9 * max(1.0, float(np.max(np.abs(P))))
-        sel = d <= best + tie                         # a later segment wins a tie
-        best = np.where(sel, np.minimum(d, best), best)
-        ang = np.where(sel, np.degrees(np.arctan2(P[k + 1, 1] - P[k, 1], P[k + 1, 0] - P[k, 0])), ang)
+        ax, ay, bx, by = P[k, 0], P[k, 1], P[k + 1, 0], P[k + 1, 1]
+        abx, aby = bx - ax, by - ay
+        den = abx * abx + aby * aby
+        t = ((x - ax) * abx + (y - ay) * aby) / den if den > 0.0 else np.zeros(x.shape)
+        tc = np.clip(t, 0.0, 1.0)
+        d = np.hypot(x - (ax + tc * abx), y - (ay + tc * aby))
+        # a tie: the best so far is segment k-1 with its end vertex nearest,
+        # and this segment's start vertex (the same point) is nearest too
+        # (at_end is True only while the best is the previous segment)
+        tie = at_end & (t <= 0.0)
+        sel = (d < best) | tie
+        best = np.where(sel, d, best)
+        ang = np.where(sel, np.degrees(np.arctan2(aby, abx)), ang)
+        at_end = np.where(sel, t >= 1.0, False)
     return ang
 
 

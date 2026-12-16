@@ -174,7 +174,21 @@ def test_anisotropic_material_built_and_used():
     # bedding from a polyline
     d["materials"]["soil"]["anisotropic_linear"].pop("bedding_angle")
     d["materials"]["soil"]["anisotropic_linear"]["bedding_surface"] = [[20, 30], [70, 32]]
-    assert isinstance(model.load(d).ground.regions[0].material.aniso[4], tuple)
+    m = model.load(d)
+    assert isinstance(m.ground.regions[0].material.aniso[4], tuple)
+
+
+def test_bedding_surface_caveat_only_with_a_bedding_surface():
+    """(16 Dec 2026, issue #2) every result of a model with a bedding
+    surface carries the slicing caveat; a constant bedding angle does not."""
+    d = _model(dict(type="polyline", points=POLY))
+    assert analysis.ANISO_SURFACE_CAVEAT not in analysis.run(model.load(d))["warnings"]
+    d["materials"]["soil"]["anisotropic_linear"] = dict(cohesion_2=30, friction_angle_2=19.6,
+                                                       angle_a=10, angle_b=30, bedding_angle=5)
+    assert analysis.ANISO_SURFACE_CAVEAT not in analysis.run(model.load(d))["warnings"]
+    d["materials"]["soil"]["anisotropic_linear"].pop("bedding_angle")
+    d["materials"]["soil"]["anisotropic_linear"]["bedding_surface"] = [[20, 30], [70, 32]]
+    assert analysis.ANISO_SURFACE_CAVEAT in analysis.run(model.load(d))["warnings"]
 
 
 def test_figures_and_tables_of_a_noncircular_result(tmp_path):

@@ -1095,6 +1095,56 @@ programs split different segments to reach 50 slices (Slide's allocation
 is not documented) and this surface is that sensitive to it.  Five unit
 tests (\texttt{tests/test\_aniso\_linear.py}).
 
+\paragraph{brink's \#105 Bishop surface in Slide (16 December 2026, GitHub
+issue \#2).}\label{sec:aniso-slicing}  brink's UMO Bishop minimum (0.9645,
+1.2\% below the manual) was given to Slide~9.019 as a prescribed surface by
+the project owner (\texttt{slide\_runs/2026-12-16}).  With the search's
+Convex Surfaces Only on, Slide refuses it (error $-121$: it has concave
+kinks up to 1.98\textdegree); with it off, Slide gives Bishop 0.98523,
+Spencer 1.10487, GLE 1.02896, where brink gave 0.96448, 1.10053, 1.01532.
+So brink's surface is not lower in Slide: brink evaluated it 2.1\% low.
+The owner's query of Slide's slices on that surface shows the base angles
+of all 50 slices equal to brink's and the strength different on two: both
+take the cross-bedding strength in Slide and the bedding strength in brink.
+Both lie next to a bend of the bedding surface.  (1)~Slice~9: its base
+midpoint is $1.6\times10^{-10}$\,m nearer to the earlier segment, whose
+nearest point is just inside the segment; Slide takes that segment.
+brink counted distances within $10^{-9}$ times the coordinates' size as a
+tie and took the later one.  On Slide's two critical surfaces the tied
+slices lie where the vertex is the nearest point of both segments; there
+Slide takes the later one, as brink does (rule of 9~December).  A
+tie is now geometric (the shared vertex is the nearest point of both
+segments; otherwise the strictly nearer segment wins;
+\texttt{brink.geometry.anisotropy\_direction}; adopted by the project
+owner).  (2)~Slice~33: Slide cuts that segment of the slip surface into
+four slices, brink into three; Slide's slice midpoint lies 0.57\,m nearer
+to the earlier bedding segment, brink's 0.03\,m nearer to the later.  With
+the geometric tie and Slide's slice edges brink gives 0.985222 on its
+surface, 0.975651 and 0.974770 on Slide's two critical surfaces (against
+0.985225, 0.975655, 0.97477; at most 0.0004\%).
+
+Slide's rule for distributing slices over the segments was not found: on
+its critical surfaces equal segments get one or two slices and one segment
+fewer than its width suggests; proportional, largest-remainder and
+cumulative-rounding rules all leave segments different; on its 8-vertex
+swarm surfaces many different allocations reproduce Slide's value exactly,
+since only the side of a direction switch on which a midpoint lies
+matters.  On Slide's 400 lowest Bishop surfaces 94\% agree within 0.1\%
+and 6\% differ by up to 1.2\% for this reason.  Three criteria for a
+warning were tried (a slice whose strength changes along its base: all 400
+surfaces; a midpoint close to the switch: most differing surfaces missed;
+the spread of $F$ over 45 to 55 slices: zero on brink's surface); none
+predicts it.  Instead every result of a model with Anisotropic Linear
+strength and a bedding surface carries a caveat that a slice next to a bend
+can take either segment's strength depending on the slicing and that other
+programs may differ by about 1\% (\texttt{analysis.ANISO\_SURFACE\_CAVEAT};
+owner's decision).  Rerun of \#105 with the geometric tie: UMO Bishop
+0.9643, Spencer 1.0795, GLE 1.0138; MMO (not counted) 0.9672, 1.0845,
+1.0161.  UMO Bishop stays 1.2\% below the manual: brink's optimiser finds
+places where the slicing favours it, which is the caveat's case.  Tests:
+\texttt{tests/test\_aniso\_linear.py} (the geometric tie),
+\texttt{tests/test\_format\_03.py} (the caveat).
+
 \section{Particle swarm search (\#104, \#105)}\label{sec:pso}
 
 \#104 and \#105 use Slide's particle swarm search (file code~6, section
@@ -1214,12 +1264,10 @@ these files; question 29 to Rocscience now cites these numbers
 \paragraph{Result.}  With both, Spencer 1.0795 and GLE 1.0132 agree with the
 manual (1.084, 1.015) within the rule; Bishop 0.9647 is 1.2\% \emph{below}
 the manual's 0.976 and also below Slide 9.019's own critical surface
-(0.97477, which brink evaluates at 0.97494).  brink's Bishop surface is
-admissible under the model's stated limits (convex search, concave angles at
-most 2 degrees each; also in total while that limit was applied), so this is
-a lower minimum, not an
-evaluation difference; a stricter optimisation rule in Slide (question 48f)
-could explain it.  It stays a failure under the acceptance rule.  The full
+(0.97477, which brink evaluates at 0.97494).  Until 16 December 2026 this
+section called it a lower minimum, not an evaluation difference; Slide's
+own solution of brink's surface shows the opposite (Section~\ref{sec:aniso-slicing}).
+It stays a failure under the acceptance rule.  The full
 rerun of 11 December 2026 gives the same values (UMO: Bishop 0.9647,
 Spencer 1.0795, GLE 1.0132; MMO, not counted: 0.9760, 1.0883, 1.0182);
 without the Total Concave Angle (12 December 2026) UMO gives 0.9645,

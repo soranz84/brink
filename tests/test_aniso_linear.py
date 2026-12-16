@@ -55,6 +55,22 @@ def test_vertex_tie_takes_the_later_segment():
     assert anisotropy_direction(S, np.array([5.0]), np.array([1.0]))[0] == pytest.approx(0.0)
 
 
+def test_a_tie_is_geometric_not_a_tolerance():
+    """(16 Dec 2026, issue #2) A point on the normal to the first segment at
+    its end vertex, a hair inside the first segment's range, is nearer to
+    the first segment and takes it, however small the difference; only where
+    the vertex is the nearest point of both segments (the wedge beyond the
+    bend) does the later one win.  Slide's query of brink's #105 surface: a
+    base midpoint 1.6e-10 m nearer to the earlier segment took the earlier
+    one; until then brink's tolerance of 1e-9 x 20 m gave the later."""
+    S = ((0.0, 0.0), (10.0, 0.0), (20.0, -10.0))
+    # the point (10 - 1e-9, 5): projection inside the first segment
+    assert anisotropy_direction(S, np.array([10.0 - 1e-9]), np.array([5.0]))[0] == pytest.approx(0.0)
+    # in the wedge (nearest point of both = the vertex): the later segment
+    assert anisotropy_direction(S, np.array([10.0 + 1e-9]), np.array([5.0]))[0] == pytest.approx(-45.0)
+    assert anisotropy_direction(S, np.array([10.0]), np.array([5.0]))[0] == pytest.approx(-45.0)
+
+
 def test_a_not_below_b_is_refused():
     with pytest.raises(ValueError):
         _cp(0.0, Material("r", 26.0, 10.0, 15.0, aniso=(20.0, 25.0, 10.0, 5.0, 0.0)))

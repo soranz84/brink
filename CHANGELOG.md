@@ -5,6 +5,22 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: reliability on non-circular surfaces
+- `reliability` with a given polyline, block search, path search or
+  particle swarm: FORM on the critical surface at the means (a polyline
+  keeps the weak layers its search switched on); a search is run again at
+  the design point with the same settings and seed; FORM is repeated on
+  a surface that fails there (at most three times; the lowest beta
+  governs), as for the grid search.
+- New safeguard for every surface: the critical surface re-solved at the
+  means must reproduce the reported F (relative 1e-9), otherwise the
+  reliability result fails with a message.
+- Tests: on a planar surface (Spencer, Janbu corrected) the limit state is
+  linear in c and tan(phi) and FORM's beta equals the closed form to 1e-5;
+  a path search with its design-point check; the format version
+  (`tests/test_reliability_noncircular.py`). No benchmark with published
+  values exists for this case.
+
 ### Input format 0.6: Sarma's method
 - Method `sarma` with `analysis.sarma` (`boundary_angles`: bisector,
   vertical or per interior vertex; `optimize_angles`; `interslice_strength`:

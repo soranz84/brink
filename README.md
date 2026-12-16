@@ -108,7 +108,9 @@ several starts) with Ordinary, Bishop, Janbu corrected, Spencer and GLE
 F − 1 = 0: the critical surface is searched again at the design point and if
 another surface fails there FORM is repeated on it and the lowest β governs;
 Monte Carlo and importance sampling at the design point (an
-independent check of FORM around beta = 3-5) are optional. Format 0.3 adds
+independent check of FORM around beta = 3-5) are optional; since format 0.6
+also on non-circular surfaces (a given polyline or a non-circular search,
+run again at the design point with the same seed). Format 0.3 adds
 non-circular slip surfaces (a given polyline, block search, path search or
 particle swarm, each optionally optimised locally), weak layers, the
 Anisotropic Linear strength model, a moment axis for Bishop and Ordinary

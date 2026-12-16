@@ -562,8 +562,10 @@ batch, so it is current; its causes were reviewed one by one.
   seismic loading (16 December), rapid drawdown (16 December;
   Section~\ref{sec:drawdown-native}), undrained strength rising with depth
   (16 December; Section~\ref{sec:cu-native}), Sarma (16 December;
-  Section~\ref{sec:sarma-native}); next reliability on non-circular
-  surfaces.
+  Section~\ref{sec:sarma-native}) and reliability on non-circular surfaces
+  (16 December; Section~\ref{sec:rel-nc}).  Still outside the format: the
+  power-curve strength, Sarma with vertical slices or in a search, Slide's
+  ``tension crack for reverse curvature'' option, partial factors.
 \item A default concave-angle limit for optimised surfaces and the
   admissibility of steep Spencer/GLE roots (GitHub issue \#5).
 \item Verification against solved GeoStudio models supplied by the project
@@ -1478,6 +1480,32 @@ Hoek's closed-form $K_c$ vanishes at the reported $F$, mirror symmetry, the
 format against the engine called directly and the angle optimisation.
 
 \input{tables/sarma_native.tex}
+
+\section{Reliability on non-circular surfaces (format 0.6)}\label{sec:rel-nc}
+
+\emph{16 December 2026, roadmap step 4.}  FORM
+(\texttt{brink/reliability.py}, format 0.2) ran on circles only.
+It now also runs on a given polyline and on the critical surface of a block
+search, path search or particle swarm: the limit state $g = F - 1$ is
+evaluated on that fixed surface (a polyline keeps the weak layers its search
+switched on).  As for the grid search, the search is run again at the design
+point (same settings and seed); if another surface fails there, FORM is
+repeated on it (at most three times) and the lowest $\beta$ governs.  A new
+safeguard applies to every surface: the critical surface rebuilt from the
+result must reproduce the reported factor of safety at the means
+(relative $10^{-9}$), otherwise the reliability result is a failure with a
+message.  The cost is that of up to four searches.
+
+\emph{Verification.}  No published reliability result on a non-circular
+surface was available, so the check is exact instead: on a planar surface in
+a dry, uniform soil Spencer and Janbu corrected ($f_0=1$ on a straight
+surface) give the block formula $F = (cL + W\cos\alpha\tan\phi)/(W\sin\alpha)$,
+linear in $c$ and $\tan\phi$; with normal variables $g$ is linear and FORM's
+$\beta = (\mathrm{E}[F]-1)/\sigma_F$ exactly.  brink gives it to $10^{-5}$
+for both methods.  A path search with its design-point check (consistent;
+$F=1.000$ at the design point on the same surface) and the equality of
+$\beta$ on the search's surface and on that surface given as a polyline are
+tested as well (\texttt{tests/test\_reliability\_noncircular.py}).
 
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 

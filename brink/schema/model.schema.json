@@ -173,7 +173,7 @@
                           {"$ref": "#/$defs/geotextile"}, {"$ref": "#/$defs/pile"}]}
     },
     "reliability": {
-      "description": "Reliability analysis (format 0.2): FORM (Hasofer-Lind, HLRF iteration) on the limit state F - 1 = 0, F of 'method' on the critical circle found at the mean values (the representative-surface simplification; at the design point the critical surface is searched again as a check). The model's nominal values are the means. Optional crude Monte Carlo check on the same surface.",
+      "description": "Reliability analysis (format 0.2): FORM (Hasofer-Lind, HLRF iteration) on the limit state F - 1 = 0, F of 'method' on the critical slip surface found at the mean values (the representative-surface simplification; for a search, the search is run again at the design point as a check, with the same settings and seed, and FORM is repeated on a surface that fails there). Circular surfaces (format 0.2) and non-circular ones (format 0.6: a given polyline, block search, path search, particle swarm). The model's nominal values are the means. Optional crude Monte Carlo check on the same surface.",
       "type": "object",
       "additionalProperties": false,
       "required": ["variables"],

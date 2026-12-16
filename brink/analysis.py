@@ -636,11 +636,14 @@ def _grid(model, a, methods):
     return results, surfaces, search, warnings
 
 
-def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
+def _reliability(model, res, surfaces, max_updates: int = 3, processes=1) -> dict:
     """FORM on a representative slip surface, with a search at the design
     point as a check; when another surface fails there, FORM is repeated on
     that surface (at most ``max_updates`` times) and the lowest beta governs.
-    Optional Monte Carlo on the governing surface.  See brink.reliability."""
+    Optional Monte Carlo on the governing surface.  See brink.reliability.
+    Circles and (format 0.6) non-circular surfaces: a given surface has no
+    search check; a search (grid, block, path, particle swarm) is run again
+    at the design point, with the same settings and seed."""
     from scipy.stats import norm
     from .model import build_ground, build_supports, load
     from .reliability import (LimitStateError, form, importance_sampling, model_at,
@@ -666,6 +669,19 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
                 x[i] = min(max(x[i], 0.0), 0.99)   # physical range of r_u
         return x
 
+    circular = s["type"] in ("circle", "grid_search")
+    searched = s["type"] not in ("circle", "polyline")
+
+    def solve_on(ground, d, c):
+        """F of the method on the fixed surface ``c`` (a circle or, since 16 Dec
+        2026, a polyline: format 0.6) for the model ``d``."""
+        if isinstance(c, Circle):
+            r, _ = solve_circle(ground, c, a["slices"], (m,), limits, build_supports(d, ground))
+        else:
+            r, _ = solve_surface(ground, c, a["slices"], (m,), a.get("axis"),
+                                 build_supports(d, ground))
+        return r[m]
+
     def limit_state(c):
         cache = {}
 
@@ -678,24 +694,57 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
                 return v
             d = model_at(data, var, x_of(u))
             ground = build_ground(d)
-            r, _ = solve_circle(ground, c, a["slices"], (m,), limits, build_supports(d, ground))
-            if not r[m]["converged"]:
-                cache[key] = r[m]["status"]
-                raise LimitStateError(r[m]["status"])
-            cache[key] = r[m]["factor_of_safety"] - 1.0
+            r = solve_on(ground, d, c)
+            if not r["converged"]:
+                cache[key] = r["status"]
+                raise LimitStateError(r["status"])
+            cache[key] = r["factor_of_safety"] - 1.0
             return cache[key]
         return g
 
-    cs = surfaces[m]
-    circle = Circle(float(cs["center"][0]), float(cs["center"][1]), float(cs["radius"]))
+    def surface_of(desc):
+        """The fixed slip surface of a result's surface description; a
+        polyline keeps the weak layers its search switched on."""
+        if "center" in desc:
+            return Circle(float(desc["center"][0]), float(desc["center"][1]), float(desc["radius"]))
+        from .geometry import PolylineSurface
+        p = PolylineSurface(np.asarray(desc["points"], float))
+        if desc.get("weak_layers_on") is not None:
+            p.weak_active = tuple(int(k) for k in desc["weak_layers_on"])
+        return p
+
+    def key_of(c):
+        if isinstance(c, Circle):
+            return (round(c.xc, 6), round(c.yc, 6), round(c.R, 6))
+        return tuple(np.round(c.points, 6).ravel())
+
+    def record_of(c):
+        if isinstance(c, Circle):
+            return {"center": [c.xc, c.yc], "radius": c.R}
+        out_ = {"points": c.points.tolist()}
+        if getattr(c, "weak_active", None) is not None:
+            out_["weak_layers_on"] = list(c.weak_active)
+        return out_
+
+    circle = surface_of(surfaces[m])
+    # the rebuilt surface must give the reported result at the mean values
+    # (a polyline is rebuilt from its points: a check that nothing is lost)
+    r0 = solve_on(model.ground, data, circle)
+    if not (r0["converged"] and math.isclose(r0["factor_of_safety"], res[m]["factor_of_safety"],
+                                             rel_tol=1e-9)):
+        out.update(status="failed", message=f"the critical surface re-solved at the mean values gives "
+                                            f"{r0['factor_of_safety']} instead of "
+                                            f"{res[m]['factor_of_safety']}; the limit state is not "
+                                            "reproducible")
+        return out
     tried, rounds = set(), []
     for k in range(1 + max_updates):
-        key = (round(circle.xc, 6), round(circle.yc, 6), round(circle.R, 6))
+        key = key_of(circle)
         if key in tried:
             break
         tried.add(key)
         g = limit_state(circle)
-        rd = {"surface": {"center": [circle.xc, circle.yc], "radius": circle.R}}
+        rd = {"surface": record_of(circle)}
         try:
             f = form(g, len(var))
         except LimitStateError as e:
@@ -709,13 +758,17 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
                   form={"iterations": f["iterations"], "evaluations": f["evaluations"],
                         "converged": f["converged"]}, _g=g, _u=f["u_star"])
         rounds.append(rd)
-        if s["type"] != "grid_search":
+        if not searched:
             break
         try:
             d_star = model_at(data, var, xs)
             d_star.pop("reliability", None)
             ms = load(d_star)
-            r2, surf2, _, _ = _grid(ms, ms.data["analysis"], [m])
+            # the same search (same seed for a random one) at the design point
+            if circular:
+                r2, surf2, _, _ = _grid(ms, ms.data["analysis"], [m])
+            else:
+                r2, surf2, _, _ = _noncircular(ms, ms.data["analysis"], [m], processes)
             f2 = r2[m]["factor_of_safety"]
         except Exception as e:  # noqa: BLE001 - reported
             rd["design_point_search_check"] = {"error": f"{type(e).__name__}: {e}"}
@@ -725,8 +778,7 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
                                            "critical_surface": surf2.get(m)}
         if ok or not surf2.get(m):
             break
-        cs2 = surf2[m]
-        circle = Circle(float(cs2["center"][0]), float(cs2["center"][1]), float(cs2["radius"]))
+        circle = surface_of(surf2[m])
     good = [r for r in rounds if r.get("beta") is not None]
     if not good:
         out.update(status="failed", message=rounds[-1].get("message", "FORM failed"),
@@ -734,7 +786,7 @@ def _reliability(model, res, surfaces, max_updates: int = 3) -> dict:
         return out
     gov = min(good, key=lambda r: r["beta"])
     last_check = rounds[-1].get("design_point_search_check", {})
-    consistent = bool(last_check.get("consistent", s["type"] != "grid_search"))
+    consistent = bool(last_check.get("consistent", not searched))
     beta = gov["beta"]
     status = "ok" if all(r["status"] == "ok" for r in good) and consistent else "not_converged"
     out.update(
@@ -916,7 +968,7 @@ def run(model, processes: int | None = 1) -> dict:
                         "and message. Do not report a factor of safety for those methods.")
     rel = None
     if "reliability" in model.data:
-        rel = _reliability(model, res, surfaces)
+        rel = _reliability(model, res, surfaces, processes=processes)
         warnings += rel.pop("_warnings", [])
         if rel["status"] != "ok":
             status = "partial" if status == "ok" else status

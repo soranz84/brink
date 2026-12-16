@@ -177,7 +177,11 @@ a half-sine interslice force function. `spencer` uses a constant function.
 
 Reliability (format 0.2): the model's values are the means; list the random
 parameters with their coefficients of variation. brink runs FORM on the limit
-state F - 1 = 0 of one method on the critical circle found at the means.
+state F - 1 = 0 of one method on the critical surface found at the means:
+a circle or (format 0.6) a non-circular surface (a given polyline, block
+search, path search, particle swarm). With a non-circular search the check
+at the design point runs the whole search again (same settings and seed), up
+to four times: expect several times the run time of the search alone.
 
 ```yaml
 reliability:
@@ -510,8 +514,8 @@ Partial factors, tension cracks defined by a base angle, rapid drawdown on
 non-circular surfaces or with
 the Ordinary, Janbu or force-equilibrium (Corps of Engineers, Lowe-Karafiath)
 methods, non-linear strength,
-transient seepage, Sarma with vertical slices or in a search, reliability on
-non-circular surfaces.
+transient seepage, Sarma with vertical slices or in a search, reliability
+with Sarma.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate
 it silently (e.g. replacing a load by extra soil weight) unless the user agrees

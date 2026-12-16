@@ -734,8 +734,12 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
                                     "give analysis.axis: [x, y], e.g. above the middle of the slope, "
                                     f"or remove '{m}' (Spencer, GLE and Janbu corrected need no axis)"))
         if d.get("reliability") is not None:
-            issues.append(Issue("reliability", "reliability is implemented for circular surfaces only",
-                                "use a surface of type 'circle' or 'grid_search', or remove 'reliability'"))
+            # (format 0.6, 16 Dec 2026) reliability on non-circular surfaces;
+            # Bishop/Ordinary need analysis.axis (checked below for every
+            # method of analysis.methods, which includes reliability.method)
+            if d["brink"] != "0.6":
+                issues.append(Issue("reliability", "reliability on a non-circular surface needs "
+                                    "input format 0.6", f"set brink: \"{FORMAT_VERSION}\""))
     elif d.get("weak_layers"):
         issues.append(Issue("weak_layers", "weak layers clip non-circular surfaces only; with circles "
                             "they would have no effect on the slip surface",

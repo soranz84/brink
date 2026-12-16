@@ -10,6 +10,16 @@
 [![tests](https://github.com/soranz84/brink/actions/workflows/tests.yml/badge.svg)](https://github.com/soranz84/brink/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24822380.svg)](https://doi.org/10.5281/zenodo.24822380)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![input format 0.6](https://img.shields.io/badge/input%20format-0.6-257de0)
+![MCP server](https://img.shields.io/badge/agents-MCP%20server%20%2B%20skill-6a4ce2)
+![verification](https://img.shields.io/badge/Slide2%20manual-225%20of%20273%20within%200.5%25-00b894)
+
+**Slope stability you can hand to an AI agent and check afterwards.**
+brink computes factors of safety by limit equilibrium (Ordinary, Bishop,
+Janbu, Spencer, GLE, Sarma), searches for the critical slip surface and
+reports every result with its solver status, warnings, settings and input
+hash, so that an agent cannot quietly present a failed analysis as a number.
 
 (Called SlideVibes until 3 December 2026; the Python package is now `brink`,
 the distribution `brink-slope`.)
@@ -33,6 +43,69 @@ drawn from the re-encoded models): left, #58, a retaining wall in eight
 materials with a water table and grouted tiebacks (Bishop 1.149, published
 1.147); right, #91, a geotextile-reinforced wall (Bishop 0.983, published
 0.985).*
+
+## At a glance
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/readme_grid.png" alt="brink result: ACADS 1(a) grid search with the critical circle of each method"></td>
+<td width="50%"><img src="docs/img/readme_noncircular.png" alt="brink result: optimised non-circular path search on ACADS 1(a)"></td>
+</tr>
+<tr>
+<td><b>Circular search.</b> ACADS 1(a) with a centre grid: each method's own
+critical circle, the slices of the governing one, F in the legend (Bishop
+0.986; published 0.987).</td>
+<td><b>Non-circular search.</b> The same slope with an optimised path
+search. The one warning is the standard one for a random search: run it
+again with another seed.</td>
+</tr>
+<tr>
+<td><img src="docs/img/readme_nails.png" alt="brink result: slope with four rows of passive soil nails and the critical circle"></td>
+<td><img src="docs/img/readme_lambda.png" alt="Spencer and GLE equilibrium curves F(lambda) with a single crossing"></td>
+</tr>
+<tr>
+<td><b>Reinforcement.</b> Passive soil nails on the critical circle; the same
+model also runs a FORM reliability analysis.</td>
+<td><b>Every Spencer/GLE result carries its equilibrium curves.</b> A clear
+solution is a single crossing, as here; curves that touch or cross again
+are flagged.</td>
+</tr>
+</table>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme_verification_dark.png">
+    <img src="docs/img/readme_verification.png" alt="225 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
+  </picture>
+</p>
+
+*brink against every published factor of safety it is compared with in the
+Rocscience Slide2 Slope Stability Verification Manual (one dot per method
+and problem, computed by brink from the numerical inputs of each model
+file; the files themselves are not distributed). Every difference
+is listed in `report/overview.pdf` with its explanation where one was
+found; the open ones are GitHub issues.*
+
+## How an agent uses brink
+
+```mermaid
+flowchart LR
+    U(["You describe the slope"]) --> A["Agent with the brink skill"]
+    A -- "brink_validate" --> V{"valid?"}
+    V -- "no: each issue with where and how to fix it" --> A
+    V -- "yes" --> P["brink_plot_model<br/>you check the geometry"]
+    P --> R["brink_run<br/>F only where converged,<br/>warnings, input hash"]
+    R --> O(["Report with status,<br/>warnings and limits"])
+    O -. "anyone, later" .-> C["brink_verify<br/>same input, same numbers?"]
+```
+
+The skill (`skills/brink/SKILL.md`) tells the agent never to invent soil
+data, to show you the model before running it, to report a factor of
+safety only for methods that converged and to pass on every warning; the
+results make that possible, because they never contain a bare number. An
+agent benchmark (`experiments/agent_sessions`) checks this with scripted
+tasks, such as a method that does not converge, a result a colleague
+tampered with or a question that tempts the agent to call a slope safe.
 
 
 ## What is here
@@ -113,6 +186,9 @@ and the SHA-256 of the input file. Exit codes: 0 all methods converged
 (`verify`: reproduced), 1 invalid input, 2 some method did not converge,
 3 internal error, 4 (`verify`) not reproduced or another model.
 
+<details>
+<summary><b>What the input format covers, version by version (0.2 to 0.6)</b></summary>
+
 Format 0.2 covers SI units, a ground polyline, Mohr–Coulomb materials in
 polygonal regions, a water table or r_u, soil nails and circular slip
 surfaces (one circle or a grid search, optionally refined locally from
@@ -162,6 +238,8 @@ block search, weak band, Auto Hu, two loads),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
 (soil nails and reliability), `brink/examples/seepage_slope.yaml` (steady
 seepage, format 0.5; an illustrative model, not a benchmark).
+
+</details>
 
 ### MCP server
 
@@ -293,7 +371,7 @@ or compile them locally (`cd report && latexmk -pdf overview.tex`).
     python verification/make_reports.py
     cd report && for f in *.tex; do latexmk -pdf -interaction=nonstopmode $f; done && latexmk -c
 
-Status (batch of 12 Dec 2026, brink 0.2.0): 283 model files across 109 of
+Status (batch of 15 Dec 2026 with #105 rerun on 16 Dec, brink 0.3.0): 283 model files across 109 of
 the manual's 111 problems (#103–#109 as multi-scenario `.slmd` files; #110
 and #111 have no model file and are checked by hand calculation); 274 files
 analysed, 9 refused for a feature brink does not have (never approximated).
@@ -304,6 +382,9 @@ are flagged.  The open items are GitHub issues #1–#7; every comparison is in
 `report/overview.pdf` (with the problem-by-problem ledger) and
 `report/vpNNN.pdf`.  Separate tables cover the Sarma (non-vertical and
 vertical slices) and Groundwater verification manuals.
+
+<details>
+<summary><b>How the campaign treats searches, solvers, supports, water and the failure direction</b></summary>
 
 **Per-method search.** In a grid search each method reports its own minimum
 over the grid, as Slide does: Bishop, Fellenius and Janbu corrected on every
@@ -402,6 +483,8 @@ fallback.  The guess was wrong on 35 of the 250 models before 27 Nov 2026.  Befo
 
     python verification/compare_batches.py OLD.json results/slim/batch.json report/tables/admissibility_diff.tex
     python verification/coverage_stats.py      # writes report/tables/coverage.tex, passes.tex
+
+</details>
 
 ## Non-circular slip surfaces
 

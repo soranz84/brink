@@ -20,8 +20,8 @@ from . import __version__
 from . import lem
 from .geometry import Circle, circle_ground_interval
 from .gridsearch import GridSpec, grid_search, run_within_limits
-from .lem import (STATUS_MESSAGES, SolveStatus, bishop_solve, build_slices, crack_loads,
-                  fellenius_solve, in_crack_zone, janbu_corrected_solve,
+from .lem import (DRIVING_MIN, STATUS_MESSAGES, SolveStatus, bishop_solve, build_slices,
+                  crack_loads, driving_term, fellenius_solve, in_crack_zone, janbu_corrected_solve,
                   morgenstern_price_solve, ponded_loads, truncate_at_crack)
 
 #: input method name -> (name in the grid-search records, description)
@@ -51,6 +51,9 @@ DISCLAIMER = ("brink is a developing engineering tool under verification. It doe
 _EXTRA_MESSAGES = {
     "surface_misses_ground": "the circle does not cut the ground surface twice; there is no sliding mass",
     "no_slices": "no slices could be built for this surface (the sliding mass is degenerate)",
+    "driving_below_limit": "the sliding mass has (almost) no driving moment or force (below 0.1 "
+                           "kN m/m or kN/m), so a factor of safety would be meaningless; if the "
+                           "whole search gives this, check analysis.failure_direction",
     "inside_crack_zone": "the surface lies wholly inside the tension-crack zone: it would be all "
                          "crack and has no sliding base",
     "no_admissible_surface": "no surface of the search gave a converged factor of safety for this method",
@@ -193,6 +196,8 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
     # every external force: ponded water and supports (loads), surface loads
     # (distributed) and the pseudo-static seismic force (kh)
     kw = dict(loads=loads, distributed=ground.distributed or None, kh=ground.kh)
+    if abs(driving_term(sl, circle, **kw)) < DRIVING_MIN:
+        return {m: _fail("driving_below_limit") for m in methods}, surf
     out = {}
     b = bishop_solve(sl, circle=circle, **kw)
     seed = b.F if b.ok else None
@@ -395,6 +400,8 @@ def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
     loads = (loads + ponded_loads(ground, sl, surf)) or None
     kw = dict(loads=loads, distributed=ground.distributed or None, kh=ground.kh)
     ms = _moment_surface(surf, axis)
+    if abs(driving_term(sl, ms, **kw)) < DRIVING_MIN:
+        return {m: _fail("driving_below_limit") for m in methods}, desc
     js = janbu_simplified_solve(sl, circle=ms, **kw)
     out = {}
     for m in methods:

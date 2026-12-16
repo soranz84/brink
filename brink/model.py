@@ -1150,6 +1150,15 @@ def load(source) -> Model:
             and float(np.max(np.abs(np.diff(S_[:, 1])))) <= 1e-9):
         warns.append("the ground surface is flat, so the failure direction cannot be taken "
                      "from it; right_to_left is assumed. Give analysis.failure_direction")
+    elif (data["analysis"].get("failure_direction", "auto") != "auto"
+          and getattr(ground, "slide_sign_geometric", ground.slide_sign) != ground.slide_sign):
+        # (16 Dec 2026) issue #11's benchmark: an agent's reversed direction
+        # gave a meaningless search; right only for e.g. a passive wedge
+        downhill = "right_to_left" if ground.slide_sign_geometric < 0 else "left_to_right"
+        warns.append(f"analysis.failure_direction is {data['analysis']['failure_direction']}, but "
+                     f"the ground descends {downhill.replace('_', ' ')}: the mass is taken to move "
+                     f"uphill. That is right for a passive wedge or a mass pushed by a load; "
+                     f"otherwise set failure_direction: {downhill}")
     if (data.get("water") or {}).get("hu") == "auto" and data["brink"] == "0.4":
         warns.append("water.hu: 'auto' is the format-0.3 name of 'parallel_seepage' "
                      "(Hu = cos^2 of the water table's inclination); read as such")

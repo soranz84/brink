@@ -97,6 +97,12 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   solutions (infinite slopes) give it too. Do not present that method's
   value as reliable on its own: compare with Bishop and Janbu on the same
   surface and tell the user.
+- A warning that `failure_direction` is opposite to the way the ground
+  descends usually means the direction was set wrongly: correct it unless
+  the mass really moves uphill (a passive wedge, a mass pushed by a load).
+  The status `driving_below_limit` means a surface with (almost) no
+  driving force; if a whole search ends with no admissible surface for this
+  reason, check `failure_direction` before anything else.
 - A model with `anisotropic_linear` and a `bedding_surface` carries the
   warning *anisotropic strength with a bedding surface: ... can differ by
   about 1%*. Pass it on. It means the result depends on where the slices

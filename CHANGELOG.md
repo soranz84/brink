@@ -5,6 +5,24 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### No factor of safety without driving; reversed failure direction warned
+- Found by the agent benchmark (issue #11, task C5): an agent's model with
+  `failure_direction` reversed gave Bishop 7.2e15 and Spencer 7.0e15,
+  reported as converged, on a shallow circle in the level ground at the
+  toe that has almost no driving moment.
+- brink's own analyses (grid search, given circles and polylines, the
+  non-circular searches) now skip a surface whose total driving moment
+  (circles) or driving force (non-circular surfaces) is below 0.1 kN m/m or
+  kN/m: Slide's documented check -108, which the Slide verification batch
+  has applied since 3 Dec 2026 (`lem.DRIVING_MIN`, `lem.driving_term`).
+  Status `driving_below_limit`. Such surfaces had absurdly high factors of
+  safety, so no minimum changes (the benchmark's correct model: Bishop
+  1.26098 before and after); the Slide batch is unchanged.
+- A stated `failure_direction` opposite to the direction in which the
+  ground descends gives a warning naming the other setting (right for a
+  passive wedge or a mass pushed uphill, otherwise a mistake).
+- Tests: `tests/test_driving_check.py`.
+
 ### #105 Bishop explained: bedding-surface ties and slicing (issue #2)
 - Slide (owner's run, `slide_runs/2026-12-16`) gives Bishop 0.98523 on
   brink's #105 UMO Bishop surface, where brink gave 0.96448: brink's

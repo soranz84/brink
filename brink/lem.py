@@ -758,6 +758,31 @@ def _loads_by_slice(sl: SliceSet, loads, circle, kh: float = 0.0,
     return LoadSet(v_add, h_arr, q_sum, m_drive)
 
 
+#: A surface whose total driving moment (circles) or driving force
+#: (non-circular surfaces) is below this value, in kN m/m or kN/m, is not
+#: analysed (Slide2 help, "Summary of Error Codes", -108: "to stop extremely
+#: high safety factors from tiny driving forces").  The Slide verification
+#: batch has applied it since 3 Dec 2026 (run_slim_batch.DRIVING_MIN); brink's
+#: own analyses since 16 Dec 2026 (issue #11's benchmark: an agent's model with
+#: the failure direction reversed gave Bishop 7.2e15, reported as converged).
+DRIVING_MIN = 0.1
+
+
+def driving_term(sl: SliceSet, circle, loads=None, kh: float = 0.0, distributed=None) -> float:
+    """The total driving moment about the centre (circles and composite
+    surfaces) or the driving force of the horizontal balance (non-circular
+    surfaces) of a sliding mass, with every external load; the quantity of
+    Slide's check -108 (see :data:`DRIVING_MIN`), computed as the Slide batch
+    computes it."""
+    ld = (_loads_by_slice(sl, loads, circle, kh, distributed)
+          if (loads or kh or distributed) else None)
+    w = sl.weight + (ld.v_add if ld is not None else 0.0)
+    is_circ = isinstance(circle, Circle) or getattr(circle, "composite", False)
+    if is_circ:
+        return float(circle.R * np.sum(w * sl.drive_sin) + (ld.m_drive if ld is not None else 0.0))
+    return float(np.sum(w * sl.sin_a / sl.cos_a) + (ld.q_sum * sl.slide_sign if ld is not None else 0.0))
+
+
 def _column_weight(ground: Ground, x: np.ndarray, y_lo: np.ndarray, y_hi: np.ndarray):
     """Unit weight integrated over vertical columns, vectorised over slices.
 

@@ -405,6 +405,10 @@ def evaluate_circle(
     if sl is None:
         return {**{m: float("nan") for m in methods}, "bishop_status": "no_slices"}
     loads = (loads + ponded_loads(ground, sl, circle)) or None
+    from .lem import DRIVING_MIN, driving_term
+    if abs(driving_term(sl, circle, loads=loads)) < DRIVING_MIN:
+        # Slide's check -108 (lem.DRIVING_MIN; 16 Dec 2026)
+        return {**{m: float("nan") for m in methods}, "bishop_status": "driving_below_limit"}
     if "fellenius" in methods:
         out["fellenius"] = fellenius(sl, loads=loads, circle=circle)
     f_bishop = np.nan

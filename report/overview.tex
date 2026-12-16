@@ -1716,6 +1716,30 @@ slope (Bishop, Spencer) and ACADS 1(a) with the optimised path search
 (Spencer, GLE, Janbu corrected; the re-run took 288\,s) are reproduced
 exactly, factors of safety and critical surfaces alike.
 
+\section{No factor of safety without driving}\label{sec:driving}
+
+\emph{16 December 2026; found by the agent benchmark (GitHub issue
+\#11).}  In a smoke-test session the agent set the failure direction of a
+slope the wrong way round (left to right; the ground descends to the left).
+brink's grid search then returned Bishop $7.2\times10^{15}$ and Spencer
+$7.0\times10^{15}$, both reported as converged, on a shallow circle in the
+level ground at the toe whose driving moment is almost zero.  The agent
+noticed and corrected the model; a less careful one could have reported
+the number.  Slide's documented check $-108$ (a total driving moment or
+force below 0.1 in model units is not analysed, ``to stop extremely high
+safety factors from tiny driving forces'') had been applied in the Slide
+verification batch since 3 December 2026 but not in brink's own analyses.
+It now is, on every surface of a grid search, a given circle or polyline
+and the non-circular searches (\texttt{lem.DRIVING\_MIN},
+\texttt{lem.driving\_term}; status \texttt{driving\_below\_limit}).  A
+stated failure direction opposite to the descent of the ground now gives a
+warning that names the other setting (it is right only for a passive wedge
+or a mass pushed uphill).  On the reversed model the search now ends
+without an admissible surface and with that warning; on the corrected one
+the result is unchanged (Bishop 1.26098), as the skipped surfaces had
+factors of safety far above any minimum.  The Slide batch is unchanged.
+Tests: \texttt{tests/test\_driving\_check.py}.
+
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 
 \emph{15 December 2026; roadmap step 6, brought forward by the project

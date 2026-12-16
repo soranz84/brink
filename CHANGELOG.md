@@ -5,6 +5,70 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: Sarma's method
+- Method `sarma` with `analysis.sarma` (`boundary_angles`: bisector,
+  vertical or per interior vertex; `optimize_angles`; `interslice_strength`:
+  average, one value or per point): the engine's Sarma (1979) wedge solver
+  (`brink.sarma`, verified on Slide's Sarma models) on a given polyline,
+  alone or with the other methods on the same surface. Dry or with a water
+  table (Hu = 1, ponded water); refused with searches, loads, seismic,
+  tension cracks, supports, weak layers, Anisotropic Linear, r_u and
+  seepage. Results carry `sarma_wedges` (boundaries, weights, forces,
+  critical acceleration at F = 1, optimisation record); an inadmissible
+  wedge system (tension) is a warning. The figure draws the wedges.
+- `verification/sarma_native.py`: Slide's Sarma models #1 to #7 converted to
+  this format equal the engine (`sarma_check.py`) on all 15 runs (9 on
+  Slide's wedges, 6 with brink's angle optimisation); Slide within 0.09%.
+  Tests: validation, the planar block in closed form for four boundary
+  angles, Hoek's closed-form K_c = 0 at F, mirror symmetry, the format
+  against the engine, optimisation (`tests/test_sarma_native.py`).
+
+### Input format 0.6: cohesion varying with depth
+- `cohesion_profile` in a material: `rate` (kPa/m, may be negative) and
+  optional `datum`; c = cohesion + rate x depth, depth below the top of the
+  material's own layer or below the datum (above it, depth 0). The engine's
+  profile (`Material.cu_rate`/`cu_datum`, verified through the Slide batch).
+  Validation: c must stay >= 0 over the material's height; not with
+  `anisotropic_linear`, weak layers, undrained rapid-drawdown materials or a
+  random cohesion in `reliability`. Shown in the property table and the
+  figure legend.
+- `verification/cohesion_profile_native.py`: #023, #031-1, #031-2, #073
+  (imperial, converted to SI), #083 and #084 (cz-5, cz-10, cz-15) converted
+  to this format equal the batch on its critical circle of every method (31
+  values, relative differences below 1e-13). #031-1 can now be written in the format. #030 is
+  not compared: Slide's specified circle needs Slide's "tension crack for
+  reverse curvature" option, which the format does not have.
+- Tests: validation; phi = 0 moment equilibrium against an independent
+  integral (2e-5 to 4e-5 with 200 slices); a datum at a level layer top
+  equals the layer-top profile; grid search (`tests/test_cohesion_profile.py`).
+- The converter of the comparison scripts converts imperial models without
+  supports to SI, tension cracks and the cohesion profile; the tables shorten
+  the Duncan model names.
+
+### Input format 0.6: rapid drawdown
+- `rapid_drawdown`: `method` (army_corps_2stage, duncan_wright_wong,
+  lowe_karafiath, b_bar), `water_table_after` (the level after drawdown;
+  before: `water.water_table`) and `undrained_materials` (R envelope
+  `cohesion_r` and `friction_angle_r`, or `b_bar`). The engine's staged analysis
+  (`brink.drawdown.staged_analysis`, verified through the Slide batch) on
+  every circle of a given circle or grid search, for Bishop, Spencer and GLE;
+  saturated unit weights from the water table before drawdown. Refused with
+  non-circular surfaces, other methods, distributed loads, tension cracks,
+  supports, seismic loading, reliability and weak layers.
+- Each method's result carries `rapid_drawdown_stages` (F of each stage,
+  slices drained in stage 3); `settings.rapid_drawdown`; the stage of a
+  failed solve is named in the status and message. Model figure: the water
+  table after drawdown dashed; property and stage tables.
+- `verification/drawdown_native.py`: Slide's #95 to #101 (13 models)
+  converted to this format equal the batch on its critical circle of every
+  method (39 values); Bishop within 0.09% of the published values. Tests:
+  validation, B-bar without a level change equals the drained analysis, an
+  undrained material off the surface gives the drained analysis after
+  drawdown, the format equals the engine on hand-built grounds, grid search
+  (`tests/test_drawdown_native.py`).
+- `verification/geotextiles_native.compare` takes a converter, the methods
+  compared and the table's count column.
+
 ### Input format 0.6: vertical seismic coefficient
 - `seismic.kv`: a vertical force kv W at each slice's centroid, positive
   downward (as SLOPE/W's slice tables show for its positive coefficient);

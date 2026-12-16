@@ -153,6 +153,11 @@ def _fill_defaults(d: dict) -> None:
         s.setdefault("multimodal", False)
     if d.get("weak_layers"):
         a.setdefault("weak_layer_handling", "automatic")
+    if "sarma" in a["methods"]:
+        o = a.setdefault("sarma", {})
+        o.setdefault("boundary_angles", "bisector")
+        o.setdefault("optimize_angles", False)
+        o.setdefault("interslice_strength", "average")
     if "water" in d:
         d["water"].setdefault("unit_weight_water", 9.81)
         if "water_table" in d["water"]:
@@ -496,6 +501,175 @@ def _crack_issues(d: dict, S) -> list[Issue]:
     return issues
 
 
+#: the input's rapid-drawdown method -> brink.drawdown's code
+DRAWDOWN_METHODS = {"army_corps_2stage": "ace", "duncan_wright_wong": "dww",
+                    "lowe_karafiath": "lk", "b_bar": "bbar"}
+#: limit-equilibrium methods with rapid drawdown: the stages take the
+#: consolidation stresses from the base normals of the method's own stage-1
+#: solution (brink.drawdown.staged_analysis); Janbu corrected's base normals
+#: are those before its correction factor, and the Ordinary method is not
+#: run by the verification batch on drawdown models
+DRAWDOWN_LE_METHODS = ("bishop", "spencer", "gle")
+
+
+def _drawdown_issues(d: dict, S, names) -> list[Issue]:
+    """Checks of 'rapid_drawdown' (format 0.6) the schema cannot express:
+    what the staged analysis needs and the features it is not combined with
+    (as in the verification batch, run_slim_batch.unsupported_reasons)."""
+    issues: list[Issue] = []
+    rd = d["rapid_drawdown"]
+    p = "rapid_drawdown"
+    w = d.get("water") or {}
+    if "water_table" not in w:
+        issues.append(Issue("water", "rapid drawdown needs the water level before drawdown as "
+                            "water.water_table", "give water: {water_table: [[x, y], ...]} "
+                            "(ru and seepage are not used with rapid drawdown)"))
+    elif w.get("hu", 1) != 1:
+        issues.append(Issue("water/hu", "rapid drawdown uses hydrostatic pore pressures (hu = 1)",
+                            "remove water.hu"))
+    WA = np.asarray(rd["water_table_after"], float)
+    _increasing(WA, f"{p}/water_table_after", "water table after drawdown", issues)
+    if WA[0, 0] > S[0, 0] + 1e-9 or WA[-1, 0] < S[-1, 0] - 1e-9:
+        issues.append(Issue(f"{p}/water_table_after",
+                            f"the water table after drawdown spans x = {WA[0, 0]:g} to {WA[-1, 0]:g} m "
+                            f"but the ground spans {S[0, 0]:g} to {S[-1, 0]:g}",
+                            "extend it over the whole model width"))
+    meth = rd["method"]
+    for k, m in rd["undrained_materials"].items():
+        q = f"{p}/undrained_materials/{k}"
+        if k not in names:
+            issues.append(Issue(q, f"material '{k}' is not defined",
+                                f"use one of: {', '.join(sorted(names))}"))
+            continue
+        if "anisotropic_linear" in d["materials"][k]:
+            issues.append(Issue(q, "an undrained material in rapid drawdown takes a Mohr-Coulomb "
+                                "strength; this one is Anisotropic Linear",
+                                "remove it from undrained_materials or give it c' and phi' only"))
+        need = ("b_bar",) if meth == "b_bar" else ("cohesion_r", "friction_angle_r")
+        miss = [x for x in need if x not in m]
+        extra = [x for x in ("b_bar", "cohesion_r", "friction_angle_r") if x in m and x not in need]
+        if miss:
+            issues.append(Issue(q, f"method '{meth}' needs {', '.join(miss)}", f"give {', '.join(miss)}"))
+        if extra:
+            issues.append(Issue(q, f"{', '.join(extra)} do(es) not apply to method '{meth}'",
+                                "remove it or change rapid_drawdown.method"))
+    a = d["analysis"]
+    if a["surface"]["type"] not in CIRCULAR:
+        issues.append(Issue("analysis/surface/type", "rapid drawdown is implemented for circular "
+                            "surfaces only", "use a surface of type 'circle' or 'grid_search'"))
+    bad = [m for m in a["methods"] if m not in DRAWDOWN_LE_METHODS]
+    if bad:
+        issues.append(Issue("analysis/methods", f"{', '.join(bad)} is/are not available with rapid "
+                            "drawdown", f"use {', '.join(DRAWDOWN_LE_METHODS)}"))
+    other = [what for what, on in (
+        ("distributed loads", any(ld["type"] == "distributed" for ld in d.get("loads") or [])),
+        ("'tension_crack'", d.get("tension_crack") is not None),
+        ("'supports'", bool(d.get("supports"))),
+        ("'seismic'", d.get("seismic") is not None),
+        ("'reliability'", d.get("reliability") is not None),
+        ("'weak_layers'", bool(d.get("weak_layers")))) if on]
+    if other:
+        issues.append(Issue(p, f"rapid drawdown is not combined with {', '.join(other)} (not "
+                            "implemented)", f"remove {', '.join(other)} or 'rapid_drawdown'"))
+    return issues
+
+
+def _profile_issues(d: dict) -> list[Issue]:
+    """Checks of a material's 'cohesion_profile' (format 0.6): c must stay
+    >= 0 at every depth the material reaches (the engine stops with an error
+    otherwise), and the features it is not combined with."""
+    issues: list[Issue] = []
+    for k, m in d["materials"].items():
+        cp = m.get("cohesion_profile")
+        if cp is None:
+            continue
+        p = f"materials/{k}/cohesion_profile"
+        if "anisotropic_linear" in m:
+            issues.append(Issue(p, "a cohesion profile is not combined with 'anisotropic_linear'",
+                                "remove one of the two"))
+        ys = [y for r in d["regions"] if r["material"] == k for _, y in r["polygon"]]
+        if not ys or cp["rate"] >= 0:
+            continue
+        # the deepest point below the reference: the layer's own height (depth
+        # from the layer top) or the depth of its lowest point below the datum
+        depth = (max(ys) - min(ys)) if "datum" not in cp else max(0.0, cp["datum"] - min(ys))
+        c_min = m["cohesion"] + cp["rate"] * depth
+        if c_min < 0:
+            issues.append(Issue(p, f"c falls to {c_min:.4g} kPa at {depth:.4g} m depth (rate "
+                                f"{cp['rate']:g} kPa/m from {m['cohesion']:g} kPa); c must not "
+                                "become negative", "check the rate and its sign, or split the "
+                                "material into layers"))
+    for i, wl in enumerate(d.get("weak_layers") or []):
+        if "cohesion_profile" in d["materials"].get(wl["material"], {}):
+            issues.append(Issue(f"weak_layers/{i}/material", "a weak layer takes a constant "
+                                "cohesion; this material has a cohesion_profile",
+                                "give the layer a material without 'cohesion_profile'"))
+    for k in ((d.get("rapid_drawdown") or {}).get("undrained_materials") or {}):
+        if "cohesion_profile" in d["materials"].get(k, {}):
+            issues.append(Issue(f"rapid_drawdown/undrained_materials/{k}",
+                                "an undrained material in rapid drawdown takes a constant c'; "
+                                "this one has a cohesion_profile", "remove one of the two"))
+    for i, v in enumerate((d.get("reliability") or {}).get("variables") or []):
+        if v["parameter"] == "cohesion" and "cohesion_profile" in d["materials"].get(
+                v.get("material"), {}):
+            issues.append(Issue(f"reliability/variables/{i}", "a random cohesion of a material "
+                                "with a cohesion_profile is not defined (the top value only, or "
+                                "the whole profile?)", "remove the variable"))
+    return issues
+
+
+def _sarma_issues(d: dict) -> list[Issue]:
+    """Checks of the method 'sarma' (format 0.6) the schema cannot express:
+    a given polyline, per-vertex lists of the right length, and the features
+    the wedge solver (brink.sarma) does not take: it has the weight,
+    pore water from a water table (with ponded water) and the strengths only
+    (verified on Slide's Sarma models #1-#7 with those)."""
+    issues: list[Issue] = []
+    a = d["analysis"]
+    if "sarma" not in a["methods"]:
+        issues.append(Issue("analysis/sarma", "settings for 'sarma' but the method is not in "
+                            "analysis.methods", "add 'sarma' to analysis.methods or remove analysis.sarma"))
+        return issues
+    s = a["surface"]
+    if s["type"] != "polyline":
+        issues.append(Issue("analysis/surface/type", "'sarma' is implemented on a given polyline "
+                            "surface only (no search)", "use a surface of type 'polyline'"))
+        return issues
+    npts = len(s["points"])
+    if npts < 3:
+        issues.append(Issue("analysis/surface/points", "Sarma's wedges need at least one interior "
+                            "vertex (3 points)", "give the slip surface with at least 3 points"))
+    o = a.get("sarma") or {}
+    ang = o.get("boundary_angles")
+    if isinstance(ang, list) and len(ang) != npts - 2:
+        issues.append(Issue("analysis/sarma/boundary_angles", f"{len(ang)} angles for {npts - 2} "
+                            "interior vertices", "give one angle (or null) per interior vertex of "
+                            "the surface"))
+    st = o.get("interslice_strength")
+    if isinstance(st, list):
+        if len(st) != npts:
+            issues.append(Issue("analysis/sarma/interslice_strength", f"{len(st)} entries for "
+                                f"{npts} surface points", "give one [cohesion, friction_angle] per "
+                                "point of the surface (the two end entries are not used)"))
+        if any(p >= 90 for _, p in st):
+            issues.append(Issue("analysis/sarma/interslice_strength",
+                                "a friction angle must be below 90 degrees", "check the values"))
+    w = d.get("water") or {}
+    other = [what for what, on in (
+        ("water.ru", "ru" in w), ("water.seepage", "seepage" in w),
+        ("water.hu", w.get("hu", 1) != 1),
+        ("'loads'", bool(d.get("loads"))), ("'seismic'", d.get("seismic") is not None),
+        ("'tension_crack'", d.get("tension_crack") is not None),
+        ("'supports'", bool(d.get("supports"))), ("'weak_layers'", bool(d.get("weak_layers"))),
+        ("'anisotropic_linear'", any("anisotropic_linear" in m for m in d["materials"].values())))
+        if on]
+    if other:
+        issues.append(Issue("analysis/methods", f"'sarma' is not combined with {', '.join(other)} "
+                            "(not implemented in the wedge solver)",
+                            f"remove {', '.join(other)} or the method 'sarma'"))
+    return issues
+
+
 def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     """Checks of the format-0.3 inputs: non-circular surfaces, weak layers,
     Anisotropic Linear materials and the moment axis."""
@@ -538,6 +712,15 @@ def _format_03_issues(d: dict, S, base, names) -> list[Issue]:
     if d.get("tension_crack") is not None:
         used6.append("'tension_crack'")
         issues += _crack_issues(d, S)
+    if d.get("rapid_drawdown") is not None:
+        used6.append("'rapid_drawdown'")
+        issues += _drawdown_issues(d, S, names)
+    if any("cohesion_profile" in m for m in d["materials"].values()):
+        used6.append("'cohesion_profile'")
+        issues += _profile_issues(d)
+    if "sarma" in a["methods"] or "sarma" in a:
+        used6.append("the method 'sarma'")
+        issues += _sarma_issues(d)
     if used6 and d["brink"] != "0.6":
         issues.append(Issue("brink", f"{', '.join(used6)} needs input format 0.6",
                             f"set brink: \"{FORMAT_VERSION}\""))
@@ -765,11 +948,16 @@ def build_ground(d: dict):
                          else tuple((float(x), float(y)) for x, y in al["bedding_surface"]))
             aniso = (float(al["cohesion_2"]), float(al["friction_angle_2"]),
                      float(al["angle_a"]), float(al["angle_b"]), direction)
+        # (format 0.6) cohesion varying with depth: the engine's linear
+        # profile (Material.cu_rate / cu_datum; verified through the Slide
+        # batch on #023, #083, #084 and others)
+        cp = m.get("cohesion_profile") or {}
         mats[k] = Material(k, float(m["unit_weight"]), float(m["cohesion"]),
                            float(m["friction_angle"]),
                            gamma_sat=(float(m["unit_weight_saturated"])
                                       if "unit_weight_saturated" in m else None),
-                           aniso=aniso)
+                           aniso=aniso, cu_rate=float(cp.get("rate", 0.0)),
+                           cu_datum=float(cp["datum"]) if "datum" in cp else None)
     regions = [Region(mats[r["material"]], np.asarray(r["polygon"], float)) for r in d["regions"]]
     wls = [WeakLayer(np.asarray(w["polyline"], float),
                      Material(w["material"], mats[w["material"]].gamma, mats[w["material"]].c,
@@ -841,7 +1029,37 @@ def build_ground(d: dict):
     if fd != "auto":
         g.slide_sign = 1.0 if fd == "left_to_right" else -1.0
     g.direction_source = "geometry" if fd == "auto" else "model"
+    if d.get("rapid_drawdown"):
+        g.drawdown = build_drawdown(d, g)
     return g
+
+
+def build_drawdown(d: dict, g) -> tuple:
+    """(format 0.6) The rapid drawdown of the input for the staged analysis
+    (brink.drawdown, verified through the Slide batch on Slide2 Verification
+    #95-#101): its :class:`~brink.drawdown.DrawdownSpec` and the ground after
+    drawdown, the same ground with ``water_table_after`` as its water table.
+    The unit weights of both stages follow the water table before drawdown
+    (``weight_table``; as the batch, from the Slide2 help and #099_2's slice
+    weights)."""
+    import dataclasses
+
+    from .drawdown import DrawdownMaterial, DrawdownSpec
+    rd = d["rapid_drawdown"]
+    und = rd["undrained_materials"]
+    mats = {}
+    for k, m in d["materials"].items():
+        u = und.get(k)
+        mats[k] = DrawdownMaterial(undrained=u is not None, c=float(m["cohesion"]),
+                                   phi=float(m["friction_angle"]),
+                                   cR=float((u or {}).get("cohesion_r", 0.0)),
+                                   phiR=float((u or {}).get("friction_angle_r", 0.0)),
+                                   bbar=float((u or {}).get("b_bar", 0.0)))
+    spec = DrawdownSpec(DRAWDOWN_METHODS[rd["method"]], 0, [], mats)
+    after = dataclasses.replace(g, phreatic=np.asarray(rd["water_table_after"], float),
+                                weight_table=g.weight_table, drawdown=None)
+    after.slide_sign = g.slide_sign           # (__post_init__ guesses it again)
+    return spec, after
 
 
 def build_loads(d: dict) -> list:

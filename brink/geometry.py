@@ -314,6 +314,11 @@ class Ground:
     #: for a positive coefficient); brink.analysis applies it as point loads.
     #: The horizontal force stays kh * W with the unfactored weight.
     kv: float = 0.0
+    #: Rapid drawdown of a native model (format 0.6, 16 Dec 2026):
+    #: (brink.drawdown.DrawdownSpec, Ground after drawdown); brink.analysis
+    #: then runs the staged analysis on every circle.  The verification batch
+    #: runs the stages itself and leaves None.
+    drawdown: tuple | None = None
 
     def __post_init__(self) -> None:
         self.surface = np.asarray(self.surface, dtype=float)

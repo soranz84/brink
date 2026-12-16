@@ -1,0 +1,184 @@
+{
+ "source": "Slide2 Sarma verification models (Rocscience); converted, not redistributed",
+ "rows": [
+  {
+   "file": "slope stability sarma #001 part 1.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.381566525870504,
+   "status": "converged",
+   "engine": 1.381566525870504,
+   "slide": 1.38151,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": 4.091600531608286e-05
+  },
+  {
+   "file": "slope stability sarma #001 part 1.slim",
+   "wedges": "optimised",
+   "brink_native": 1.381439023164029,
+   "status": "converged",
+   "engine": 1.381439023164029,
+   "slide": 1.38151,
+   "warnings": [
+    "sarma: the boundary angles come from a local search; it finds a low factor of safety, not a proven minimum"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": -5.137627376639031e-05
+  },
+  {
+   "file": "slope stability sarma #001 part 2.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.3235765286278172,
+   "status": "converged",
+   "engine": 1.3235765286278172,
+   "slide": 1.32362,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": -3.2842788853959526e-05
+  },
+  {
+   "file": "slope stability sarma #001 part 2.slim",
+   "wedges": "optimised",
+   "brink_native": 1.322865909653956,
+   "status": "converged",
+   "engine": 1.322865909653956,
+   "slide": 1.32362,
+   "warnings": [
+    "sarma: the boundary angles come from a local search; it finds a low factor of safety, not a proven minimum"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": -0.0005697181563018017
+  },
+  {
+   "file": "slope stability sarma #002.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.1158494261860592,
+   "status": "converged",
+   "engine": 1.1158494261860592,
+   "slide": 1.11585,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": -5.142393160184611e-07
+  },
+  {
+   "file": "slope stability sarma #002.slim",
+   "wedges": "optimised",
+   "brink_native": 1.115831673472107,
+   "status": "converged",
+   "engine": 1.115831673472107,
+   "slide": 1.11585,
+   "warnings": [
+    "sarma: the boundary angles come from a local search; it finds a low factor of safety, not a proven minimum"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": -1.6423827479572495e-05
+  },
+  {
+   "file": "slope stability sarma #003.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.5076598485607535,
+   "status": "converged",
+   "engine": 1.5076598485607535,
+   "slide": 1.50765,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": 6.532391970015539e-06
+  },
+  {
+   "file": "slope stability sarma #003.slim",
+   "wedges": "optimised",
+   "brink_native": 1.5080354640787688,
+   "status": "converged",
+   "engine": 1.5080354640787688,
+   "slide": 1.50765,
+   "warnings": [
+    "sarma: the boundary angles come from a local search; it finds a low factor of safety, not a proven minimum"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": 0.000255672124676698
+  },
+  {
+   "file": "slope stability sarma #004 with watertable.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 0.43392559578005946,
+   "status": "converged",
+   "engine": 0.43392559578005946,
+   "slide": 0.433927,
+   "warnings": [
+    "sarma: negative effective base normal force on wedge(s) 2 (an inadmissible wedge system)"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": -3.236074133550204e-06
+  },
+  {
+   "file": "slope stability sarma #004.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.1969732608915926,
+   "status": "converged",
+   "engine": 1.1969732608915926,
+   "slide": 1.19667,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": 0.00025342065196976016
+  },
+  {
+   "file": "slope stability sarma #004.slim",
+   "wedges": "optimised",
+   "brink_native": 1.1977436357445062,
+   "status": "converged",
+   "engine": 1.1977436357445062,
+   "slide": 1.19667,
+   "warnings": [
+    "sarma: the boundary angles come from a local search; it finds a low factor of safety, not a proven minimum"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": 0.0008971861453084262
+  },
+  {
+   "file": "slope stability sarma #005.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.0906221612538438,
+   "status": "converged",
+   "engine": 1.0906221612538438,
+   "slide": 1.09062,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": 1.98167450071729e-06
+  },
+  {
+   "file": "slope stability sarma #006.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 2.1635159851252226,
+   "status": "converged",
+   "engine": 2.1635159851252226,
+   "slide": 2.16352,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": -1.8557141960862111e-06
+  },
+  {
+   "file": "slope stability sarma #007.slim",
+   "wedges": "Slide's wedges",
+   "brink_native": 1.1659010888025565,
+   "status": "converged",
+   "engine": 1.1659010888025565,
+   "slide": 1.1659,
+   "warnings": [],
+   "vs_engine": 0.0,
+   "vs_slide": 9.338730222463454e-07
+  },
+  {
+   "file": "slope stability sarma #007.slim",
+   "wedges": "optimised",
+   "brink_native": 1.1658779000257822,
+   "status": "converged",
+   "engine": 1.1658779000257822,
+   "slide": 1.1659,
+   "warnings": [
+    "sarma: the boundary angles come from a local search; it finds a low factor of safety, not a proven minimum"
+   ],
+   "vs_engine": 0.0,
+   "vs_slide": -1.89552913780755e-05
+  }
+ ]
+}

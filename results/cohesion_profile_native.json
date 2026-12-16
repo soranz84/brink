@@ -1,0 +1,393 @@
+{
+ "source": "Slide2 Slope Stability Verification (Rocscience); converted, not redistributed",
+ "rows": [
+  {
+   "file": "slope stability #023.slim",
+   "method": "bishop",
+   "brink_native": 1.1917455926673872,
+   "status": "converged",
+   "batch": 1.1917455926673872,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #023.slim",
+   "method": "gle",
+   "brink_native": 1.1727712103735384,
+   "status": "converged",
+   "batch": 1.1727712103735384,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #023.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.581296468437178,
+   "status": "converged",
+   "batch": 1.581296468437178,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #031-1.slim",
+   "method": "bishop",
+   "brink_native": 1.1773671897564408,
+   "status": "converged",
+   "batch": 1.1773671897564408,
+   "published": 1.18,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": -0.0022311951216602566
+  },
+  {
+   "file": "slope stability #031-1.slim",
+   "method": "spencer",
+   "brink_native": 1.186047824883554,
+   "status": "converged",
+   "batch": 1.186047824883554,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #031-1.slim",
+   "method": "gle",
+   "brink_native": 1.189603924213732,
+   "status": "converged",
+   "batch": 1.189603924213732,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #031-1.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.3132799061055396,
+   "status": "converged",
+   "batch": 1.3132799061055396,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #031-2.slim",
+   "method": "bishop",
+   "brink_native": 1.1623142931505959,
+   "status": "converged",
+   "batch": 1.1623142931505959,
+   "published": 1.16,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": 0.0019950803022379393
+  },
+  {
+   "file": "slope stability #031-2.slim",
+   "method": "spencer",
+   "brink_native": 1.17566906563319,
+   "status": "converged",
+   "batch": 1.17566906563319,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #031-2.slim",
+   "method": "gle",
+   "brink_native": 1.1767271076505261,
+   "status": "converged",
+   "batch": 1.1767271076505261,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #031-2.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.2745663741064752,
+   "status": "converged",
+   "batch": 1.2745663741064752,
+   "published": null,
+   "elements_crossing": 1,
+   "forces_kN_per_m": [
+    200.0
+   ],
+   "vs_batch": 0.0,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
+   "method": "bishop",
+   "brink_native": 1.7537529260106708,
+   "status": "converged",
+   "batch": 1.7537529260106686,
+   "published": 1.762,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.3322676295501878e-15,
+   "vs_published": -0.0046805187226612865
+  },
+  {
+   "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
+   "method": "spencer",
+   "brink_native": 1.7537529260106708,
+   "status": "converged",
+   "batch": 1.7537529260106686,
+   "published": 1.758,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.3322676295501878e-15,
+   "vs_published": -0.002415855511563869
+  },
+  {
+   "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
+   "method": "gle",
+   "brink_native": 1.7537529260106708,
+   "status": "converged",
+   "batch": 1.7537529260106686,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.3322676295501878e-15,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #073_-_duncan_page118_figure_7-9.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.720961696985284,
+   "status": "converged",
+   "batch": 1.7209616969852821,
+   "published": 1.736,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.1102230246251565e-15,
+   "vs_published": -0.008662616943960866
+  },
+  {
+   "file": "slope stability #083_-_duncan_page230_figure_14-20b_profile-I.slim",
+   "method": "bishop",
+   "brink_native": 1.3087928142333425,
+   "status": "converged",
+   "batch": 1.3087928142333445,
+   "published": 1.313,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -1.5543122344752192e-15,
+   "vs_published": -0.003204254201567003
+  },
+  {
+   "file": "slope stability #083_-_duncan_page230_figure_14-20b_profile-I.slim",
+   "method": "spencer",
+   "brink_native": 1.2820159228578223,
+   "status": "converged",
+   "batch": 1.2820159228578345,
+   "published": 1.285,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -9.547918011776346e-15,
+   "vs_published": -0.002322239021149919
+  },
+  {
+   "file": "slope stability #083_-_duncan_page230_figure_14-20b_profile-I.slim",
+   "method": "gle",
+   "brink_native": 1.2907275550615076,
+   "status": "converged",
+   "batch": 1.2907275550615198,
+   "published": 1.294,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -9.43689570931383e-15,
+   "vs_published": -0.0025289373558674555
+  },
+  {
+   "file": "slope stability #083_-_duncan_page230_figure_14-20b_profile-I.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.2260724659556879,
+   "status": "converged",
+   "batch": 1.2260724659556892,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -1.1102230246251565e-15,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-5.slim",
+   "method": "bishop",
+   "brink_native": 0.9074980405376468,
+   "status": "converged",
+   "batch": 0.9074980405376463,
+   "published": 0.909,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 6.661338147750939e-16,
+   "vs_published": -0.0016523206406525714
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-5.slim",
+   "method": "spencer",
+   "brink_native": 0.9001992728794336,
+   "status": "converged",
+   "batch": 0.9001992728794326,
+   "published": 0.898,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.1102230246251565e-15,
+   "vs_published": 0.0024490789303268645
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-5.slim",
+   "method": "gle",
+   "brink_native": 0.9042366545204686,
+   "status": "converged",
+   "batch": 0.9042366545204673,
+   "published": 0.908,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.5543122344752192e-15,
+   "vs_published": -0.004144653611818705
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-5.slim",
+   "method": "janbu_corrected",
+   "brink_native": 0.8667521769926935,
+   "status": "converged",
+   "batch": 0.8667521769926936,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -1.1102230246251565e-16,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-10.slim",
+   "method": "bishop",
+   "brink_native": 1.0438992421236508,
+   "status": "converged",
+   "batch": 1.04389924212365,
+   "published": 1.045,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 8.881784197001252e-16,
+   "vs_published": -0.0010533568194728282
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-10.slim",
+   "method": "spencer",
+   "brink_native": 1.0307733023613748,
+   "status": "converged",
+   "batch": 1.030773302361374,
+   "published": 1.032,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 6.661338147750939e-16,
+   "vs_published": -0.001188660502543848
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-10.slim",
+   "method": "gle",
+   "brink_native": 1.0370839844694284,
+   "status": "converged",
+   "batch": 1.0370839844694275,
+   "published": 1.034,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 8.881784197001252e-16,
+   "vs_published": 0.0029825768563136457
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-10.slim",
+   "method": "janbu_corrected",
+   "brink_native": 0.9870956117709109,
+   "status": "converged",
+   "batch": 0.9870956117709115,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -6.661338147750939e-16,
+   "vs_published": null
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-15.slim",
+   "method": "bishop",
+   "brink_native": 1.1532698193657007,
+   "status": "converged",
+   "batch": 1.153269819365702,
+   "published": 1.154,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -1.1102230246251565e-15,
+   "vs_published": -0.0006327388512125109
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-15.slim",
+   "method": "spencer",
+   "brink_native": 1.1331154571592277,
+   "status": "converged",
+   "batch": 1.1331154571592257,
+   "published": 1.134,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": 1.7763568394002505e-15,
+   "vs_published": -0.0007800201417744734
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-15.slim",
+   "method": "gle",
+   "brink_native": 1.141320816259864,
+   "status": "converged",
+   "batch": 1.1413208162598647,
+   "published": 1.138,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -5.551115123125783e-16,
+   "vs_published": 0.002918116221321654
+  },
+  {
+   "file": "slope stability #084_-_duncan_page244_figure_15-9_cz-15.slim",
+   "method": "janbu_corrected",
+   "brink_native": 1.0856905692587029,
+   "status": "converged",
+   "batch": 1.0856905692587187,
+   "published": null,
+   "elements_crossing": 0,
+   "forces_kN_per_m": [],
+   "vs_batch": -1.454392162258955e-14,
+   "vs_published": null
+  }
+ ]
+}

@@ -381,6 +381,79 @@ user (a crack full of water can lower F a lot). A surface lying wholly inside th
 `inside_crack_zone`. Each critical surface reports `tension_crack` (x,
 depth, water force); pass it on.
 
+## Cohesion varying with depth (format 0.6)
+
+```yaml
+materials:
+  soft_clay:
+    unit_weight: 17
+    cohesion: 12               # kPa at the top of the layer (or at the datum)
+    friction_angle: 0          # undrained: s_u = cohesion + rate x depth
+    cohesion_profile: {rate: 1.5}            # kPa per m of depth below the top of the layer
+    # cohesion_profile: {rate: 1.5, datum: 10}   # depth below the elevation 10 m instead
+```
+
+c = cohesion + rate x depth at each slice base, the depth measured
+vertically: below the top of the material's own layer above the base or
+below `datum` (above the datum, c = cohesion). A negative rate (c falling
+with depth) is allowed as long as c stays >= 0 in the material. Ask the user
+where the depth is measured from; the two references differ wherever the top
+of the layer is not level. Not with `anisotropic_linear`, weak layers, an
+undrained rapid-drawdown material or a random cohesion in `reliability`.
+
+## Sarma's method, non-vertical slices (format 0.6)
+
+```yaml
+analysis:
+  methods: [sarma]                 # may be listed with spencer etc. on the same surface
+  surface: {type: polyline, points: [[14, 2], [24, 3.5], [40, 10]]}   # ends on the ground
+  sarma:
+    boundary_angles: bisector      # vertical; or per interior vertex an angle (deg from +x) or null
+    optimize_angles: false         # true: search the angles giving the lowest F (given numbers stay fixed)
+    interslice_strength: average   # {cohesion: 10, friction_angle: 30}; or [[c, phi], ...] per point
+```
+
+The mass is cut into wedges by straight boundaries from each interior
+vertex up to the ground; bases and boundaries are all at limiting
+equilibrium with the same F (force equilibrium only). Only on a given
+polyline (no search), dry or with a water table (Hu = 1, ponded water
+included); not with loads, seismic, tension cracks, supports, weak layers,
+r_u or seepage. Each result has `sarma_wedges` (boundaries, wedge weights,
+forces, the critical acceleration at F = 1). A warning about a negative
+normal or a tensile interslice force means the wedge system is not
+admissible: say so and try other angles or `optimize_angles`. Optimised
+angles come from a local search. On Slide2's Sarma problems #1 to #7 the
+format gives Slide's F within 0.09%.
+
+## Rapid drawdown (format 0.6)
+
+```yaml
+water:
+  water_table: [[0, 18], [60, 18]]          # BEFORE drawdown (reservoir level)
+rapid_drawdown:
+  method: duncan_wright_wong                # army_corps_2stage | duncan_wright_wong | lowe_karafiath | b_bar
+  water_table_after: [[0, 11], [60, 14]]    # after drawdown, over the whole model width
+  undrained_materials:                      # materials that do not drain; others keep c', phi'
+    core: {cohesion_r: 8, friction_angle_r: 16}   # total-stress (R) envelope, kPa and deg
+    # with b_bar: core: {b_bar: 1.0}
+```
+
+Each circle is analysed in stages for each method: before drawdown
+(effective stresses, gives each base its consolidation stresses), after
+drawdown (an undrained material gets s_u from them, with phi = 0) and for
+`duncan_wright_wong` a third stage where a base takes its drained strength
+if that is lower. `b_bar` is one effective-stress analysis with the pore
+pressure of the undrained materials reduced by b_bar x the removed water.
+Saturated unit weights follow the water table before drawdown. Only
+circles (`circle`, `grid_search`) and Bishop, Spencer and GLE; not with
+distributed loads, tension cracks, supports, seismic or reliability. Ask the
+user for the method, the two water levels, which materials are undrained and
+their R envelope (from consolidated-undrained tests); never assume them.
+Each result has `rapid_drawdown_stages` (F of each stage, slices drained in
+stage 3); report the final F and say it is the after-drawdown value. The
+format reproduces the engine's results on Slide2's drawdown problems #95 to
+#101 (Bishop within 0.1% of the published values).
+
 ## Finite-element seepage (format 0.5)
 
 Pore pressures from a steady seepage calculation instead of a drawn water
@@ -433,9 +506,12 @@ water:
 
 ## Not available in format 0.6
 
-Partial factors, tension cracks defined by a base angle, undrained
-strength rising with depth, rapid drawdown, non-linear strength,
-transient seepage, Sarma's method, reliability on non-circular surfaces.
+Partial factors, tension cracks defined by a base angle, rapid drawdown on
+non-circular surfaces or with
+the Ordinary, Janbu or force-equilibrium (Corps of Engineers, Lowe-Karafiath)
+methods, non-linear strength,
+transient seepage, Sarma with vertical slices or in a search, reliability on
+non-circular surfaces.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate
 it silently (e.g. replacing a load by extra soil weight) unless the user agrees

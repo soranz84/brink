@@ -288,7 +288,7 @@ def staged_analysis(spec: DrawdownSpec, ground_before, ground_after, surface, in
         u = bbar_pore_pressure(spec, ground_before, ground_after, sl2, sl1.pore)
         s = solve_after(replace(sl2, pore=u), ld2)
         out.update(F=s.F, status="converged" if s.ok else s.status.value,
-                   warnings=list(s.warnings), n_slices=sl2.n_slices)
+                   warnings=list(s.warnings), n_slices=sl2.n_slices, solution=s)
         return out
     s1 = solve(sl1, ld1)
     out["F1"] = s1.F
@@ -327,5 +327,5 @@ def staged_analysis(spec: DrawdownSpec, ground_before, ground_after, surface, in
                 out.update(F=float("nan"), status=f"stage3_{final.status.value}")
                 return out
     out.update(F=final.F, status="converged", warnings=list(final.warnings),
-               n_slices=sl2.n_slices)
+               n_slices=sl2.n_slices, solution=final)
     return out

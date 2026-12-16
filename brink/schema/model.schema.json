@@ -8,7 +8,7 @@
   "required": ["brink", "units", "geometry", "materials", "regions", "analysis"],
   "properties": {
     "brink": {
-      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point'), 'analysis.failure_direction', 'tension_crack', anchors, geotextiles and piles ('supports' of type 'anchor', 'geotextile' and 'pile') and the vertical seismic coefficient 'seismic.kv'. Older models are read unchanged.",
+      "description": "Version of this input format. 0.2 adds 'supports' (soil nails) and 'reliability'; 0.3 adds non-circular slip surfaces (a given polyline, block search, path search, particle swarm), 'weak_layers', the Anisotropic Linear strength ('anisotropic_linear' in a material), 'analysis.axis', distributed surface 'loads' and 'water.hu'; 0.4 adds 'seismic' (pseudo-static) and names the Hu option 'parallel_seepage' (0.3's 'auto' is still read); 0.5 adds pore pressures from a steady finite-element seepage analysis ('water.seepage', 'hydraulic' in a material); 0.6 adds point loads ('loads' of type 'point'), 'analysis.failure_direction', 'tension_crack', anchors, geotextiles and piles ('supports' of type 'anchor', 'geotextile' and 'pile'), the vertical seismic coefficient 'seismic.kv', 'rapid_drawdown', a cohesion varying with depth ('cohesion_profile' in a material) and Sarma's method with non-vertical slices (method 'sarma', 'analysis.sarma'). Older models are read unchanged.",
       "enum": ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6"]
     },
     "title": {"type": "string", "description": "Free text shown in the results."},
@@ -126,6 +126,32 @@
         }
       }
     },
+    "rapid_drawdown": {
+      "description": "Rapid drawdown (format 0.6): the water in front of the slope falls from the level of water.water_table (before drawdown) to 'water_table_after' faster than the 'undrained_materials' can drain. Staged analysis on every circle and for each method: stage 1, an effective-stress analysis before drawdown, gives each slice base its consolidation stresses (sigma'_fc = N'/l, tau_fc); stage 2, after drawdown, gives a base in an undrained material an undrained strength from them (cohesion s_u, friction 0) while the other materials keep (c', phi') with the pore pressures and ponded water of 'water_table_after'; 'duncan_wright_wong' adds stage 3: a base whose drained strength at its stage-2 normal stress is lower than s_u takes the drained strength and the analysis is run again. 'army_corps_2stage': s_u = min(cohesion_r + sigma'_fc tan(friction_angle_r), c' + sigma'_fc tan(phi')) (US Army Corps of Engineers 1970). 'duncan_wright_wong' (Duncan, Wright and Wong 1990, 3 stages) and 'lowe_karafiath' (Lowe and Karafiath 1960, stages 1 and 2): s_u interpolated in the consolidation stress ratio K_c between the isotropic-consolidation envelope (from the R envelope) and the effective envelope. 'b_bar': one effective-stress analysis after drawdown in which the pore pressure of an undrained material falls by b_bar times the weight of the removed water per unit area (Skempton's B-bar). The saturated unit weights follow water.water_table in both stages. Circular surfaces only ('circle', 'grid_search'); methods bishop, spencer and gle; not combined with distributed loads, tension cracks, supports, seismic loading or reliability.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "water_table_after", "undrained_materials"],
+      "properties": {
+        "method": {"enum": ["army_corps_2stage", "duncan_wright_wong", "lowe_karafiath", "b_bar"],
+                   "description": "How the strength (or pore pressure) of the undrained materials after drawdown is found; see above."},
+        "water_table_after": {"$ref": "#/$defs/polyline",
+                              "description": "Water table after drawdown as [x, y] points (m), x strictly increasing, over the whole model width. Before drawdown: water.water_table."},
+        "undrained_materials": {
+          "description": "The materials that do not drain during drawdown, by name (others keep their drained strength). For army_corps_2stage, duncan_wright_wong and lowe_karafiath give the total-stress (R) envelope, cohesion_r (kPa) and friction_angle_r (degrees); for b_bar give b_bar (0 to 1).",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cohesion_r": {"type": "number", "minimum": 0, "description": "Cohesion intercept of the total-stress (R) envelope (kPa)."},
+              "friction_angle_r": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Friction angle of the total-stress (R) envelope (degrees)."},
+              "b_bar": {"type": "number", "minimum": 0, "maximum": 1, "description": "Skempton's pore-pressure coefficient B-bar (b_bar method)."}
+            }
+          }
+        }
+      }
+    },
     "weak_layers": {
       "description": "Weak layers (format 0.3): zero-thickness seams with their own strength, given as polylines. A slip surface that reaches a layer follows it (it is clipped to the layer) and a slice base lying on the layer takes the layer's material. How several layers are combined: analysis.weak_layer_handling. Only the non-circular searches clip surfaces to the layers; a given polyline is not clipped.",
       "type": "array",
@@ -181,9 +207,33 @@
       "required": ["methods", "surface"],
       "properties": {
         "methods": {
-          "description": "Limit-equilibrium methods. 'gle' is the general limit equilibrium (Morgenstern-Price) method with a half-sine interslice force function.",
+          "description": "Limit-equilibrium methods. 'gle' is the general limit equilibrium (Morgenstern-Price) method with a half-sine interslice force function. 'sarma' (format 0.6) is Sarma's method with non-vertical slices (Sarma 1979) on a given polyline surface; see analysis.sarma.",
           "type": "array", "minItems": 1, "uniqueItems": true,
-          "items": {"enum": ["ordinary", "bishop", "janbu_corrected", "spencer", "gle"]}
+          "items": {"enum": ["ordinary", "bishop", "janbu_corrected", "spencer", "gle", "sarma"]}
+        },
+        "sarma": {
+          "description": "Settings of the method 'sarma' (format 0.6): Sarma (1979) with non-vertical slices, on a surface of type 'polyline' only. The sliding mass is cut into wedges by straight boundaries from each interior vertex of the slip surface up to the ground; every wedge base and every boundary is at limiting equilibrium with the same factor of safety (force equilibrium of each wedge; moment equilibrium is not imposed). F is the factor by which c and tan(phi) of bases and boundaries are divided so that the critical horizontal acceleration is zero. The ends of the surface must lie on the ground.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "boundary_angles": {
+              "description": "Inclination of the boundaries: 'bisector' (default: each boundary bisects the angle between the two bases meeting at its vertex; crossing boundaries are resolved by sorting their tops), 'vertical' or a list with one entry per interior vertex of the surface (in the order of the points): an angle in degrees counter-clockwise from +x (90 = vertical; 0 < angle < 180) or null for the bisector.",
+              "oneOf": [{"enum": ["bisector", "vertical"]},
+                        {"type": "array", "items": {"oneOf": [{"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 180}, {"type": "null"}]}}]
+            },
+            "optimize_angles": {
+              "type": "boolean", "default": false,
+              "description": "Search the boundary inclinations that give the lowest factor of safety (one boundary at a time, by the x of its top on the ground, in sweeps until F changes by less than 1e-7), keeping only sets without tension on any base or boundary. Angles given as numbers in 'boundary_angles' stay fixed; the others start from the bisector. A local search: it finds a low F, not a proven minimum."
+            },
+            "interslice_strength": {
+              "description": "Strength on the boundaries: 'average' (default: the length-weighted average of the c and tan(phi) of the materials each boundary crosses), {cohesion, friction_angle} for every boundary or a list of [cohesion, friction_angle] with one entry per point of the surface (the entries of the two end points are not used: the end boundaries have zero length).",
+              "oneOf": [{"const": "average"},
+                        {"type": "object", "additionalProperties": false, "required": ["cohesion", "friction_angle"],
+                         "properties": {"cohesion": {"type": "number", "minimum": 0},
+                                        "friction_angle": {"type": "number", "minimum": 0, "exclusiveMaximum": 90}}},
+                        {"type": "array", "items": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2}}]
+            }
+          }
         },
         "slices": {
           "type": "integer", "minimum": 5, "maximum": 1000, "default": 50,
@@ -228,7 +278,18 @@
         "cohesion": {"type": "number", "minimum": 0, "description": "kPa."},
         "friction_angle": {"type": "number", "minimum": 0, "exclusiveMaximum": 90, "description": "Degrees."},
         "anisotropic_linear": {"$ref": "#/$defs/anisotropic_linear"},
+        "cohesion_profile": {"$ref": "#/$defs/cohesion_profile"},
         "hydraulic": {"$ref": "#/$defs/hydraulic"}
+      }
+    },
+    "cohesion_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rate"],
+      "description": "Cohesion varying linearly with depth (format 0.6), typically an undrained strength s_u rising with depth (friction_angle 0): c = cohesion + rate * depth at each slice base, depth measured vertically. Without 'datum' the depth is measured from the top of the material's own layer above the point: the first boundary of this material's regions met going straight up from the base (so 'cohesion' is the value at the top of the layer). With 'datum' it is measured below that elevation; above the datum the depth is 0 and c = cohesion. c must not become negative anywhere in the material.",
+      "properties": {
+        "rate": {"type": "number", "description": "Change of cohesion per metre of depth, kPa/m; positive: c rises with depth, negative: c falls with depth."},
+        "datum": {"type": "number", "description": "Elevation (m) from which the depth is measured; default: the top of the material's layer."}
       }
     },
     "hydraulic": {

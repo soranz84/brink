@@ -130,9 +130,15 @@ of the guess from the steepest ground segment) and tension cracks
 partly filled), anchors (`supports` of type `anchor`: grouted or
 end-anchored, active or passive), geotextiles (`supports` of type
 `geotextile`) and piles (`supports` of type `pile`: shear, equivalent fluid
-weight or Ito & Matsui) and a vertical seismic coefficient (`seismic.kv`,
-positive downward). Partial factors and the other features of the engine
-are not in the format yet.
+weight or Ito & Matsui), a vertical seismic coefficient (`seismic.kv`,
+positive downward) and rapid drawdown on circles (`rapid_drawdown`: Army
+Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath or B-bar, with
+Bishop, Spencer and GLE) and a cohesion varying linearly with depth
+(`cohesion_profile` in a material: below the top of its layer or below a
+datum) and Sarma's method with non-vertical slices on a given polyline
+(method `sarma`: bisecting, vertical, given or optimised boundary angles).
+Partial factors and the other features of the engine are not in the
+format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
 `brink/examples/acads_1a_noncircular.yaml` (a path search),
 `verification/models/vp009.yaml` (Slide2 Verification Problem #9 re-encoded:
@@ -188,6 +194,7 @@ every intermediate sum is not guaranteed on every platform.
 | Spencer (Morgenstern–Price, constant λ) | implemented, verified | |
 | GLE / Morgenstern–Price (half-sine λ) | implemented, verified | |
 | Janbu simplified + corrected (f₀) | implemented, verified | d = arc-to-chord perpendicular, L = chord length |
+| Sarma (1979), non-vertical slices (`sarma.py`) | implemented, verified on Slide's Sarma models; in the input format since 0.6 (given polyline) | #1–#7 on Slide's wedges within 0.025%, own angle optimisation within 0.09%; vertical slices (Sarma 1973, #8, #9) within 0.4%, not in the format |
 | Tension crack (depth or polyline, dry or water-filled) | implemented, verified; in the input format since 0.6 | VP2 / #2, #56; GeoStudio SLOPE/W crack line dry and full −0.01% |
 | Reinforcement (tieback, nail, geosynthetic, pile) | implemented; active/passive verified against the block closed form; nails (0.2), anchors, geotextiles and piles (0.6) in the input format | #54 pile 1.1932 vs 1.193 (force along the slip surface, as Slide's solved #049 shows); #106 Ito & Matsui within 0.62% |
 | Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3%); #48 0.8869 vs Slide 0.922 (−3.8%) but vs the original reference (Sheahan 2003) 0.887 |
@@ -200,8 +207,8 @@ every intermediate sum is not guaranteed on every platform.
 | Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |
 | Pseudo-static seismic (k_h) | implemented, verified | VP4: 1.0156/0.9911/0.9867 vs 1.016/0.991/0.989 |
 | Non-circular surfaces (specified polyline) | implemented, validated | all methods (Bishop and Ordinary about an axis); see below |
-| Undrained strength increasing with depth (below the layer top or below a datum) | implemented, verified | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
-| Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0% except #99_3 (−1.4%); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7%) |
+| Undrained strength increasing with depth (below the layer top or below a datum) | implemented, verified; in the input format since 0.6 (`cohesion_profile`; #23, #31, #73, #83, #84 converted equal the batch) | #23 1.1944 vs 1.192; #84 cz-5/10/15; #83 profile I; φ = 0 quadrature test |
+| Rapid drawdown: Army Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath (`drawdown.py`) | implemented, verified on Slide's solved models; in the input format since 0.6 (circles; Bishop, Spencer, GLE; #95–#101 converted equal the batch) | #95, #96, #97, #98 pass; on Slide's circles −0.25…−0.0% except #99_3 (−1.4%); a Corps #1 angle given in the model (`corpeng_val`) is used; B-bar (#101 pass, #100 −0.7%) |
 | Force-equilibrium methods Corps of Engineers #1/#2, Lowe–Karafiath | implemented (drawdown models) | #99_1/#99_2 inclinations equal Slide's |
 | Saturated unit weight below the water table | implemented, verified | Slide2 help, Unit Weight; #27 1.3960 vs 1.396 |
 | Discrete strength functions, SHANSEP, Hoek–Brown | **not implemented** | models using them are refused |

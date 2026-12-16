@@ -31,6 +31,8 @@ METHODS = {
     "janbu_corrected": ("janbu", "Janbu simplified with Janbu's correction factor f0, force equilibrium"),
     "spencer": ("spencer", "Spencer: Morgenstern-Price with a constant interslice force function"),
     "gle": ("gle", "GLE / Morgenstern-Price with a half-sine interslice force function"),
+    "sarma": ("sarma", "Sarma (1979), non-vertical slices: force equilibrium of wedges, "
+                       "limiting equilibrium on every base and boundary"),
 }
 
 DISCLAIMER = ("brink is a developing engineering tool under verification. It does not "
@@ -43,6 +45,8 @@ _EXTRA_MESSAGES = {
                          "crack and has no sliding base",
     "no_admissible_surface": "no surface of the search gave a converged factor of safety for this method",
     "needs_axis": "on a non-circular surface this method needs a moment point (analysis.axis)",
+    "sarma_end_not_on_ground": "an end of the surface is not on the ground surface",
+    "sarma_invalid_boundaries": "the wedge boundaries are not admissible",
 }
 
 
@@ -155,6 +159,8 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
     surf = {"type": "circle", "center": [circle.xc, circle.yc], "radius": circle.R}
     if iv is None:
         return {m: _fail("surface_misses_ground") for m in methods}, surf
+    if getattr(ground, "drawdown", None) is not None:
+        return _drawdown_circle(ground, circle, n_slices, methods, iv, surf, crossover)
     iv, crack = truncate_at_crack(ground, circle, iv)
     if in_crack_zone(ground, circle, iv):
         return {m: _fail("inside_crack_zone") for m in methods}, surf
@@ -196,6 +202,51 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
     return out, surf
 
 
+_STAGE_NAMES = {"stage1": "stage 1 (before drawdown)", "stage2": "stage 2 (after drawdown)",
+                "stage3": "stage 3 (drained limit)"}
+
+
+def _drawdown_circle(ground, circle, n_slices, methods, iv, surf, crossover=False):
+    """Each method on one circle by the staged rapid-drawdown analysis
+    (format 0.6; brink.drawdown.staged_analysis, the routine of the
+    verification batch).  Ponded water is added per stage from that stage's
+    water table; point loads act in every stage.  The per-method result
+    carries the stage factors of safety."""
+    from .drawdown import staged_analysis
+    spec, after = ground.drawdown
+    pts = _point_loads_on(ground, circle, iv)
+    out = {}
+    for m in methods:
+        r = staged_analysis(spec, ground, after, circle, iv, m, n_slices, loads=pts or None)
+        st = r.get("status", "")
+        stages = {k: (float(r[k]) if np.isfinite(r[k]) else None)
+                  for k in ("F1", "F2", "F3") if k in r}
+        if "stage3_drained_slices" in r:
+            stages["stage3_drained_slices"] = int(r["stage3_drained_slices"])
+        sol = r.get("solution")
+        if st == "converged" and sol is not None:
+            res = _status(sol, crossover)
+        elif st == "no_slices":
+            res = _fail("no_slices")
+        else:
+            stage, _, code = st.partition("_") if st[:6] in ("stage1", "stage2", "stage3") \
+                else ("", "", st)
+            try:
+                msg = STATUS_MESSAGES[SolveStatus(code)]
+            except ValueError:
+                msg = ("the slices before and after drawdown differ (the stages cannot be "
+                       "combined)" if st == "stage_slices_differ" else st)
+            if stage:
+                msg = f"{_STAGE_NAMES.get(stage, stage)}: {msg}"
+            res = {"factor_of_safety": None, "converged": False, "status": st, "message": msg,
+                   "iterations": int(getattr(sol, "iterations", 0) or 0), "warnings": []}
+        res["rapid_drawdown_stages"] = stages
+        out[m] = res
+        if r.get("n_slices") is not None:
+            surf.update(x_left=float(iv[0]), x_right=float(iv[1]), slices=int(r["n_slices"]))
+    return out, surf
+
+
 #: input method name -> key of the non-circular search (brink.ncsearch)
 _NC_KEY = {"ordinary": "fellenius", "bishop": "bishop", "janbu_corrected": "janbu",
            "spencer": "spencer", "gle": "gle"}
@@ -215,13 +266,96 @@ def _moment_surface(surf, axis):
     return GeneralSurface(surf, float(P[:, 0].mean()), float(P[:, 1].max()) + 0.5 * L, L)
 
 
+def _sarma(ground, surf, opts: dict) -> dict:
+    """Sarma (1979) with non-vertical slices on the polyline ``surf``
+    (format 0.6; brink.sarma, verified on Slide's Sarma models #1-#7 on
+    Slide's own wedges, and with brink's own angle optimisation).  The
+    wedge boundaries start at the interior vertices; their tops follow
+    ``opts['boundary_angles']`` (and the optimisation if asked)."""
+    from . import sarma as sm
+    base = np.asarray(surf.points, float)
+    n = base.shape[0] - 1
+    S = ground.surface
+    tol = 1e-6 * max(1.0, float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])))
+    for p in (base[0], base[-1]):
+        d = min(_seg_dist(p, S[k], S[k + 1]) for k in range(len(S) - 1))
+        if d > tol:
+            return {**_fail("sarma_end_not_on_ground"),
+                    "message": f"an end of the surface ({p[0]:.4g}, {p[1]:.4g}) is not on the ground "
+                               "surface (Sarma's end boundaries have zero length)"}
+    st = opts.get("interslice_strength", "average")
+    ss = (None if st == "average" else [(float(st["cohesion"]), float(st["friction_angle"]))] * (n + 1)
+          if isinstance(st, dict) else [(float(c), float(p)) for c, p in st])
+    ang = opts.get("boundary_angles", "bisector")
+    fixed = [False] * (n + 1)
+    try:
+        tops = sm.bisector_tops(ground, base) if ang != "vertical" else sm._tops(ground, base)
+        if isinstance(ang, list):
+            for j, v in enumerate(ang, start=1):
+                if v is not None:
+                    a_ = np.radians(float(v))
+                    tops[j] = base[j] + 1000.0 * np.array([np.cos(a_), np.sin(a_)])
+                    fixed[j] = True
+        if opts.get("optimize_angles"):
+            wd, r, info = sm.optimise_angles(ground, base, tops=tops, side_strength=ss, fixed=fixed)
+        else:
+            wd = sm.build_wedges(ground, base, tops=tops, side_strength=ss)
+            r, info = sm.factor_of_safety(ground, wd), None
+    except ValueError as e:
+        return {**_fail("sarma_invalid_boundaries"),
+                "message": f"the wedge boundaries are not admissible: {e}"}
+    ok = r.status == "converged" and r.factor_of_safety is not None
+    out = {"factor_of_safety": float(r.factor_of_safety) if ok else None, "converged": ok,
+           "status": r.status, "message": STATUS_MESSAGES[SolveStatus.CONVERGED] if ok else
+           (r.message or "no factor of safety found"), "iterations": int(r.iterations),
+           "warnings": [f"sarma: {w} (an inadmissible wedge system)" for w in r.warnings]}
+    rec = {"boundary_angles": ang if isinstance(ang, str) else "given",
+           "interslice_strength": st if isinstance(st, str) else "given",
+           "critical_acceleration_at_F_1": r.kc_at_1,
+           "boundaries": [{"base": [float(b[0]), float(b[1])], "top": [float(t[0]), float(t[1])]}
+                          for b, t in zip(wd.B, wd.A)],
+           "wedge_weights_kN_per_m": [float(v) for v in wd.W]}
+    if ok and r.forces is not None:
+        fo = r.forces
+        rev = ground.slide_sign > 0           # solved mirrored: arrays in reverse order
+        f = {k: (np.asarray(v)[::-1] if rev else np.asarray(v)) for k, v in fo.items()}
+        rec["boundary_forces"] = [{"E_eff": float(e), "X": float(x)} for e, x in zip(f["E_eff"], f["X"])]
+        rec["base_forces"] = [{"N_eff": float(nn), "T": float(t)} for nn, t in zip(f["N_eff"], f["T"])]
+    if info is not None:
+        rec["optimization"] = {"sweeps": info["sweeps"], "evaluations": info["evaluations"],
+                               "fixed_boundaries": [j for j in range(1, n) if fixed[j]],
+                               "admissible_only": True}
+        if ok:
+            out["warnings"].append("sarma: the boundary angles come from a local search; it "
+                                   "finds a low factor of safety, not a proven minimum")
+    out["sarma_wedges"] = rec
+    return out
+
+
+def _seg_dist(p, a, b) -> float:
+    d = b - a
+    L2 = float(d @ d)
+    t = 0.0 if L2 == 0.0 else min(1.0, max(0.0, float((p - a) @ d) / L2))
+    return float(np.hypot(*(p - a - t * d)))
+
+
 def solve_surface(ground, surf, n_slices: int, methods, axis=None, supports=(),
-                  interval=None, crossover: bool = False) -> tuple[dict, dict]:
+                  interval=None, crossover: bool = False, sarma=None) -> tuple[dict, dict]:
     """Each method on one non-circular surface (brink.geometry.
     PolylineSurface), with status.  Returns (per-method results, surface
     description).  Bishop and Ordinary need ``axis`` (moment point).
     ``crossover``: equilibrium-curve check of the Spencer/GLE solutions
-    (:func:`_status`)."""
+    (:func:`_status`).  ``sarma``: the settings of the method 'sarma'
+    (analysis.sarma), which needs no slices."""
+    if "sarma" in methods:
+        rest = [m for m in methods if m != "sarma"]
+        P = np.asarray(surf.points, float)
+        out, desc = (solve_surface(ground, surf, n_slices, rest, axis, supports, interval,
+                                   crossover) if rest else
+                     ({}, {"type": "polyline", "points": P.tolist(),
+                           "x_left": float(P[0, 0]), "x_right": float(P[-1, 0])}))
+        out["sarma"] = _sarma(ground, surf, sarma or {})
+        return out, desc
     from .lem import janbu_simplified_solve, surface_ground_interval
     from .reinforcement import apply_supports, resolve
     iv = interval if interval is not None else surface_ground_interval(ground, surf)
@@ -340,7 +474,8 @@ def _noncircular(model, a, methods, processes=1):
     warnings = []
     if s["type"] == "polyline":
         surf = PolylineSurface(np.asarray(s["points"], float)).with_ends_on_ground(ground)
-        res, desc = solve_surface(ground, surf, n, methods, axis, sup, crossover=True)
+        res, desc = solve_surface(ground, surf, n, methods, axis, sup, crossover=True,
+                                  sarma=a.get("sarma"))
         return res, {m: desc for m in methods}, {"type": "polyline"}, warnings
     limits = _nc_limits(s, ground)
     spec, generate = _nc_spec(s, ground, limits, n)
@@ -434,7 +569,8 @@ def _grid(model, a, methods):
     gm = tuple(dict.fromkeys(["bishop"] + [METHODS[m][0] for m in methods if m not in mp]))
     sup = list(model.supports or [])
     evaluator = None
-    if sup or ground.distributed or ground.point_loads or ground.kh or ground.kv:
+    if (sup or ground.distributed or ground.point_loads or ground.kh or ground.kv
+            or ground.drawdown is not None):
         # the search minimises the reported problem: every circle with the
         # nails, the surface loads and the seismic force (the built-in
         # evaluator has none of them)
@@ -757,8 +893,18 @@ def run(model, processes: int | None = 1) -> dict:
     else:
         res, surfaces, search, w = _noncircular(model, a, methods, processes)
         warnings += w
+    rd = model.data.get("rapid_drawdown")
+    rd_settings = None
+    if rd:
+        from .drawdown import RDD_NAMES
+        from .model import DRAWDOWN_METHODS
+        rd_settings = {"method": rd["method"], "description": RDD_NAMES[DRAWDOWN_METHODS[rd["method"]]],
+                       "undrained_materials": sorted(rd["undrained_materials"]),
+                       "unit_weights_from": "water.water_table (before drawdown)"}
     for m in methods:
         res[m]["method"] = METHODS[m][1]
+        if rd_settings:
+            res[m]["method"] += f"; rapid drawdown: {rd_settings['description']}"
         if s["type"] not in ("circle", "grid_search") and m in ("bishop", "ordinary") and a.get("axis"):
             res[m]["method"] += (f"; non-circular surface: moments about the axis "
                                  f"({a['axis'][0]:g}, {a['axis'][1]:g})")
@@ -788,6 +934,7 @@ def run(model, processes: int | None = 1) -> dict:
                      "unit_weight_water": (model.data.get("water") or {}).get("unit_weight_water", 9.81),
                      "seismic_kh": float(model.ground.kh),
                      "seismic_kv": float(model.ground.kv),
+                     "rapid_drawdown": rd_settings,
                      "failure_direction": {
                          "used": "left_to_right" if model.ground.slide_sign > 0 else "right_to_left",
                          "source": getattr(model.ground, "direction_source", "geometry")},

@@ -43,7 +43,7 @@ def test_example_is_valid_and_defaults_are_filled():
 def test_schema_errors_name_the_place_and_a_fix():
     d = _base()
     del d["units"]
-    d["analysis"]["methods"] = ["bishop", "sarma"]
+    d["analysis"]["methods"] = ["bishop", "taylor"]      # not a method (was "sarma" before format 0.6)
     iss = {i.path: i for i in _issues(d)}
     assert "" in iss and "units" in iss[""].message and iss[""].hint
     assert "analysis/methods/1" in iss and "one of" in iss["analysis/methods/1"].hint

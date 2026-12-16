@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 
 _LABEL = {"ordinary": "Ordinary", "bishop": "Bishop simplified", "janbu_corrected": "Janbu corrected",
-          "spencer": "Spencer", "gle": "GLE (half-sine)"}
+          "spencer": "Spencer", "gle": "GLE (half-sine)", "sarma": "Sarma (non-vertical slices)"}
 
 
 def _row(cells) -> str:
@@ -36,6 +36,13 @@ def materials_table(data: dict) -> str:
             out += (f"\n\n{name} is Anisotropic Linear: c' and φ' above apply along the bedding "
                     f"(angle to the base ≤ {al['angle_a']:g}°), c' = {al['cohesion_2']:g} kPa and "
                     f"φ' = {al['friction_angle_2']:g}° across it (≥ {al['angle_b']:g}°); {how}.")
+    for name, m in data["materials"].items():
+        cp = m.get("cohesion_profile")
+        if cp:
+            ref = (f"below the elevation {cp['datum']:g} m" if "datum" in cp
+                   else "below the top of its layer")
+            out += (f"\n\n{name}: c' = {m['cohesion']:g} kPa {'+' if cp['rate'] >= 0 else '−'} "
+                    f"{abs(cp['rate']):g} kPa/m × depth {ref}.")
     for i, wl in enumerate(data.get("weak_layers") or []):
         out += (f"\n\nWeak layer {wl.get('name', i + 1)}: material {wl['material']}, "
                 f"{len(wl['polyline'])} points.")
@@ -67,6 +74,16 @@ def materials_table(data: dict) -> str:
         wtxt = w_ if isinstance(w_, str) else ", ".join(
             f"{k} {v:g}" if not isinstance(v, list) else f"{k} line" for k, v in w_.items())
         out += f"\n\nTension crack: {where}; water: {wtxt}."
+    rd = data.get("rapid_drawdown")
+    if rd:
+        from .drawdown import RDD_NAMES
+        from .model import DRAWDOWN_METHODS
+        und = "; ".join(
+            f"{k}: " + ", ".join(f"{p} {v:g}" for p, v in u.items())
+            for k, u in sorted(rd["undrained_materials"].items()))
+        out += (f"\n\nRapid drawdown ({RDD_NAMES[DRAWDOWN_METHODS[rd['method']]]}): from the water "
+                f"table above to one through {len(rd['water_table_after'])} points; undrained "
+                f"materials: {und}.")
     if data.get("seismic"):
         out += (f"\n\nSeismic (pseudo-static): k_h = {data['seismic']['kh']:g}, a horizontal "
                 "force k_h·W on each slice in the direction of sliding.")
@@ -86,7 +103,17 @@ def results_table(result: dict) -> str:
         ends = (f"{cs['x_left']:.2f} – {cs['x_right']:.2f}" if "x_left" in cs else "–")
         rows.append([_LABEL.get(m, m), fs, centre, _f(cs.get("radius"), 2), ends,
                      len([w for w in r.get("warnings", [])])])
-    return _table(["Method", "F", "Centre (m)", "Radius (m)", "Surface from – to x (m)", "Warnings"], rows)
+    out = _table(["Method", "F", "Centre (m)", "Radius (m)", "Surface from – to x (m)", "Warnings"], rows)
+    st = {m: r["rapid_drawdown_stages"] for m, r in result["results"].items()
+          if r.get("rapid_drawdown_stages")}
+    if st:
+        rows = [[_LABEL.get(m, m), _f(s.get("F1")), _f(s.get("F2")), _f(s.get("F3")),
+                 s.get("stage3_drained_slices", "–")] for m, s in st.items()]
+        out += ("\n\nRapid-drawdown stages on each critical circle (the reported F is the last "
+                "stage's):\n\n"
+                + _table(["Method", "F stage 1 (before)", "F stage 2 (after)", "F stage 3",
+                          "Slices drained in stage 3"], rows))
+    return out
 
 
 def nails_table(result: dict, method: str | None = None) -> str | None:

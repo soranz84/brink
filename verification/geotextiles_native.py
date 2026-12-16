@@ -23,6 +23,8 @@ import os
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from brink import analysis, model                     # noqa: E402
@@ -44,14 +46,37 @@ def native_from_slim(path: str) -> dict:
     from brink.slimmodel import build_ground
     m = read_slim(path)
     g = build_ground(m)
+    # units: an imperial model (ft, psf, pcf) is converted to SI; F does not
+    # depend on a consistent change of units.  Only without supports (their
+    # forces would need their own conversions).
+    L, S = (1.0, 1.0) if m.metric else (0.3048, 0.047880258980)   # ft -> m, psf -> kPa
+    G = S / L                                                       # pcf -> kN/m3
+    if not m.metric:
+        assert not m.supports(), "imperial model with supports: not converted"
+
+    def pts(P):
+        return (np.asarray(P, float) * L).tolist()
     # pore water: none (or one water table for every material, Hu = 1)
     assert g.pwp_ratio is None and g.pore_grid is None and g.water_lines is None
     water = None
     if g.phreatic is not None:
         assert g.weight_table is None or g.weight_table is g.phreatic or \
             (g.weight_table.shape == g.phreatic.shape and (g.weight_table == g.phreatic).all())
-        water = {"water_table": g.phreatic.tolist(), "unit_weight_water": float(g.gamma_w)}
-    assert not g.kh and not g.distributed and g.crack_depth is None and g.crack_line is None
+        water = {"water_table": pts(g.phreatic), "unit_weight_water": float(g.gamma_w) * G}
+    assert not g.kh and not g.distributed
+    crack = None
+    if g.crack_depth is not None or g.crack_line is not None:
+        # (format 0.6 tension_crack) the zone's depth or bottom line, and its water
+        lv = g.crack_water_level
+        wat = ("full" if g.crack_water else "dry") if lv is None else \
+            "pore_pressure" if lv[0] == "intersect" else \
+            {"fraction": float(lv[1])} if lv[0] == "fraction" else \
+            {"depth": float(lv[1]) * L} if lv[0] == "depth" else {"level": pts(lv[1])}
+        crack = ({"depth": float(g.crack_depth) * L} if g.crack_line is None
+                 else {"line": pts(g.crack_line)})
+        crack["water"] = wat
+        if wat != "dry":
+            crack["unit_weight_water"] = float(g.gamma_w) * G
     # Slide's "tension crack for reverse curvature" option is not in the
     # format; it acts only on a circle still below the ground at the end of
     # its lower half, so where it is set (#087, #092, #094) a difference from
@@ -61,15 +86,19 @@ def native_from_slim(path: str) -> dict:
     mats, regions = {}, []
     for r in g.regions:
         mt = r.material
-        # constant strength only: undrained strength rising with depth
-        # (cu_rate; #031-1, soil4 and soil5) and power curves are not in the
-        # format (15 Dec 2026: #031-1 converted without them gave -4.3%)
-        assert mt.aniso is None and not mt.cu_rate and mt.power_curve is None and not mt.phi_b, \
+        # power curves are not in the format; a cohesion rising with depth
+        # (cu_rate) is since 16 Dec 2026 ('cohesion_profile'; until then
+        # #031-1 could not be converted: without it, -4.3%)
+        assert mt.aniso is None and mt.power_curve is None and not mt.phi_b, \
             f"material {mt.name}: strength not expressible in brink's format"
-        mats[mt.name] = {"unit_weight": mt.gamma, "cohesion": mt.c, "friction_angle": mt.phi}
+        mats[mt.name] = {"unit_weight": mt.gamma * G, "cohesion": mt.c * S, "friction_angle": mt.phi}
+        if mt.cu_rate:
+            mats[mt.name]["cohesion_profile"] = {"rate": mt.cu_rate * S / L}
+            if mt.cu_datum is not None:
+                mats[mt.name]["cohesion_profile"]["datum"] = mt.cu_datum * L
         if mt.gamma_sat is not None:
-            mats[mt.name]["unit_weight_saturated"] = mt.gamma_sat
-        regions.append({"material": mt.name, "polygon": r.polygon.tolist()})
+            mats[mt.name]["unit_weight_saturated"] = mt.gamma_sat * G
+        regions.append({"material": mt.name, "polygon": pts(r.polygon)})
     sups = []
     for k, s in enumerate(m.supports()):
         if s.kind == "pile":
@@ -100,14 +129,23 @@ def native_from_slim(path: str) -> dict:
         if s.plate != float("inf") and s.anchorage in ("face", "both"):
             d["connection_strength"] = s.plate
         sups.append(d)
+    # a ground surface reaching the model's base: the format needs the base
+    # below every ground point, so it is lowered by 1e-6 m (as for #085)
+    base = float(g.base_y) * L
+    if float(g.surface[:, 1].min()) * L <= base:
+        base -= 1e-6
     out = {"brink": "0.6", "units": "SI", "title": Path(path).stem + " (converted)",
-            "geometry": {"ground_surface": g.surface.tolist(), "base_y": float(g.base_y)},
+            "geometry": {"ground_surface": pts(g.surface), "base_y": base},
             "materials": mats, "regions": regions, "supports": sups,
             "analysis": {"methods": ["bishop"], "slices": int(m.slices or 25),
                          "failure_direction": "left_to_right" if g.slide_sign > 0 else "right_to_left",
                          "surface": {"type": "circle", "center": [0, 0], "radius": 1}}}
     if water:
         out["water"] = water
+    if crack:
+        out["tension_crack"] = crack
+    # (not part of the model: compare() scales the batch's circles with it)
+    out["_length_scale"] = L
     return out
 
 
@@ -124,35 +162,43 @@ def _find(fname: str, dirs) -> str:
 
 
 def compare(files, dirs, out_json: Path, table: Path, caption: str, label: str,
-            count_label: str) -> list[dict]:
-    """Each file converted to brink's format, on the batch's critical circle
-    of every method, against the batch and the published value; writes the
-    JSON record and a LaTeX table."""
+            count_label: str, convert=None, methods=None, count=None) -> list[dict]:
+    """Each file converted to brink's format (``convert``, default
+    :func:`native_from_slim`), on the batch's critical circle of every
+    method (``methods``: batch key -> brink method, default METHODS),
+    against the batch and the published value; writes the JSON record and a
+    LaTeX table.  ``count(result)``: the table's count column (default: the
+    supports crossing the circle)."""
+    convert = convert or native_from_slim
+    methods = methods or METHODS
     batch = {r["file"]: r for r in json.loads((ROOT / "results" / "slim" / "batch.json").read_text())}
     pub = {k: v for k, v in json.loads((ROOT / "results" / "published_by_file.json").read_text()).items()
            if not k.startswith("_")}
     rows = []
     for fname in files:
-        base = native_from_slim(_find(fname, dirs))
+        base = convert(_find(fname, dirs))
+        Ls = float(base.pop("_length_scale", 1.0))       # file units -> m
         best = batch[fname]["best"]
         # a grid search records each method's critical circle; a specified
         # circle has one circle for every method
         crit = best.get("critical_by_method") or {
             k: {"center": best["center"], "radius": best["radius"], "F": best["values"][k]}
-            for k in METHODS if best["values"].get(k) == best["values"].get(k)}
+            for k in methods if isinstance(best["values"].get(k), float)
+            and best["values"][k] == best["values"][k]}
         p = pub.get(fname.replace("slope stability ", ""), {})
-        for key, m in METHODS.items():
+        for key, m in methods.items():
             if key not in crit:
                 continue
             c = crit[key]
             mdl = json.loads(json.dumps(base))
             mdl["analysis"]["methods"] = [m]
-            mdl["analysis"]["surface"] = {"type": "circle", "center": c["center"], "radius": c["radius"]}
+            mdl["analysis"]["surface"] = {"type": "circle", "center": [v * Ls for v in c["center"]],
+                                          "radius": c["radius"] * Ls}
             r = analysis.run(model.load(mdl))["results"][m]
             sf = (r.get("critical_surface") or {}).get("support_forces") or []
             row = {"file": fname, "method": m, "brink_native": r["factor_of_safety"],
                    "status": r["status"], "batch": c["F"], "published": p.get(key),
-                   "elements_crossing": len(sf),
+                   "elements_crossing": count(r) if count else len(sf),
                    "forces_kN_per_m": [s["force_kN_per_m"] for s in sf]}
             ok = row["brink_native"] is not None
             row["vs_batch"] = row["brink_native"] / row["batch"] - 1 if ok else None
@@ -172,7 +218,10 @@ def compare(files, dirs, out_json: Path, table: Path, caption: str, label: str,
     for r in rows:
         pubs = (f"{r['published']:.3f} & {100 * r['vs_published']:+.2f}\\%"
                 if r["vs_published"] is not None else "-- & --")
-        mod = r["file"][16:].replace("#", "\\#").replace(".slim", "").replace(".slmd", "")
+        import re
+        short = re.sub(r"_-_duncan_page\d+_figure_[\dA-Za-z-]+?(?=_|\.sl)", "", r["file"][16:])
+        mod = (short.replace("#", "\\#").replace("_", "\\_")
+               .replace(".slim", "").replace(".slmd", ""))
         lines.append(f"{mod} & {name[r['method']]} & {r['elements_crossing']} & "
                      f"{r['brink_native']:.4f} & {r['batch']:.4f} & {100 * r['vs_batch']:+.1e}\\% & "
                      f"{pubs} \\\\")

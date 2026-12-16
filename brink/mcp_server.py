@@ -28,10 +28,12 @@ except ImportError:  # pragma: no cover - the mcp extra is optional
     Context = None
 
 INSTRUCTIONS = f"""brink {__version__}: two-dimensional limit-equilibrium slope stability
-(Ordinary, Bishop, Janbu corrected, Spencer, GLE; circular slip surfaces, and
+(Ordinary, Bishop, Janbu corrected, Spencer, GLE, Sarma with non-vertical slices
+on a given polyline; circular slip surfaces, and
 non-circular ones by block search, path search or particle swarm; weak layers;
-anisotropic strength; distributed and point loads; tension cracks; soil nails,
-anchors, geotextiles and piles; pseudo-static seismic kh;
+anisotropic strength; cohesion varying with depth; distributed and point loads; tension cracks; soil nails,
+anchors, geotextiles and piles; pseudo-static seismic kh and kv; rapid drawdown
+on circles;
 pore pressures from finite-element seepage).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);

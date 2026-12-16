@@ -559,8 +559,11 @@ batch, so it is current; its causes were reviewed one by one.
   (done 15 December 2026, format 0.6, with the failure direction;
   Section~\ref{sec:geostudio}), tension cracks, anchors and geotextiles
   (done the same day; Section~\ref{sec:anchors}), piles and vertical
-  seismic loading (16 December); next rapid drawdown, non-linear strength,
-  Sarma and reliability on non-circular surfaces.
+  seismic loading (16 December), rapid drawdown (16 December;
+  Section~\ref{sec:drawdown-native}), undrained strength rising with depth
+  (16 December; Section~\ref{sec:cu-native}), Sarma (16 December;
+  Section~\ref{sec:sarma-native}); next reliability on non-circular
+  surfaces.
 \item A default concave-angle limit for optimised surfaces and the
   admissibility of steep Spencer/GLE roots (GitHub issue \#5).
 \item Verification against solved GeoStudio models supplied by the project
@@ -1337,9 +1340,10 @@ problems \#087-1, \#092-1 and \#094-1 (15 layers anchored at the face, force
 on the bisector; \#092-1 with a water table), converted from Slide's model
 files to this format, reproduce the batch on the same circles exactly (all
 12 values); the differences from the published Spencer and GLE values are
-the batch's own (Section~\ref{sec:ledger}).  \#031-1 (one sheet) cannot be
-written in this format: two of its clays have an undrained strength rising
-with depth.
+the batch's own (Section~\ref{sec:ledger}).  \#031-1 (one sheet) could not be
+written in this format until 16 December 2026: two of its clays have an
+undrained strength rising with depth (now \texttt{cohesion\_profile},
+Section~\ref{sec:cu-native}).
 
 \input{tables/geotextiles_native.tex}
 
@@ -1359,6 +1363,121 @@ equations only (no verification file uses it).  Slide's \#54 and the four
 and Ito \& Matsui forces against hand calculations):
 
 \input{tables/piles_native.tex}
+
+\section{Rapid drawdown in brink's own input (format 0.6)}\label{sec:drawdown-native}
+
+\emph{16 December 2026, roadmap step 4.}  The engine's staged rapid-drawdown
+analysis (\texttt{brink/drawdown.py}, 30 November 2026) was reachable only
+through Slide's files.  Format 0.6 adds \texttt{rapid\_drawdown}: the
+\texttt{method} (\texttt{army\_corps\_2stage}, \texttt{duncan\_wright\_wong},
+\texttt{lowe\_karafiath} or \texttt{b\_bar}), the water table after drawdown
+(\texttt{water\_table\_after}; the one before is \texttt{water.water\_table})
+and the \texttt{undrained\_materials} with their total-stress (R) envelope
+($c_R$, $\phi_R$) or their $\bar{B}$.  On every circle (a given one or each
+circle of a grid search) each method runs its own stages: before drawdown,
+an effective-stress analysis gives each slice base its consolidation
+stresses $\sigma'_{fc}=N'/l$ and $\tau_{fc}$; after drawdown, a base in an
+undrained material takes an undrained strength from them ($\phi=0$) and the
+other materials keep $(c',\phi')$ with the pore pressures and ponded water
+of the lower level; Duncan, Wright and Wong add a third stage in which a
+base whose drained strength is lower takes it.  $\bar{B}$ is a single
+effective-stress analysis in which the pore pressure of an undrained
+material falls by $\bar{B}$ times the weight of the removed water.  The
+saturated unit weights follow the level before drawdown in both stages (as
+the batch; Slide2 help and \#099\_2's slice weights).
+
+Scope (refused otherwise, with a message): circles only; Bishop, Spencer and
+GLE (Janbu corrected's base normals are those before its correction and the
+batch does not run the Ordinary method on drawdown models); not with
+distributed loads, tension cracks, supports, seismic loading, reliability or
+weak layers.  Point loads act in every stage.  The force-equilibrium methods
+of Slide's drawdown problems (Corps of Engineers \#1 and \#2,
+Lowe--Karafiath) are in the engine but not in the format, so the published
+values of \#95 and \#99 cannot be compared in it.  Each result reports the
+factor of safety of every stage (\texttt{rapid\_drawdown\_stages}) and the
+slices drained in stage~3; a failed stage is named in the status.
+
+\emph{Verification.}  \texttt{verification/drawdown\_native.py} converts
+Slide's thirteen drawdown models (\#95 to \#101) to this format and solves
+each on the batch's critical circle of every method: all 39 values equal the
+batch's to the printed digits (the same engine through Slide's file) and
+Bishop is within 0.09\% of the nine published Bishop values.  Tests
+(\texttt{tests/test\_drawdown\_native.py}) check the validation, two exact
+reductions ($\bar{B}$ without a change of level equals the drained analysis;
+an undrained material that the circle does not cut gives the drained
+analysis with the lower water table, for all three undrained methods), the
+format against \texttt{staged\_analysis} called on grounds built by hand
+(to $10^{-12}$) and a grid search.
+
+\input{tables/drawdown_native.tex}
+
+\section{Cohesion varying with depth in brink's own input (format 0.6)}\label{sec:cu-native}
+
+\emph{16 December 2026, roadmap step 4.}  A material may now carry a
+\texttt{cohesion\_profile}: $c = c_0 + k\,z$ at each slice base, with the
+\texttt{rate} $k$ in kPa/m (negative: $c$ falls with depth) and the depth $z$
+measured vertically below the top of the material's own layer above the base
+(the first boundary of its regions met going straight up) or below a given
+\texttt{datum} elevation (above it $z=0$).  It is the engine's profile of
+Slide's undrained strength types (Slide2 help, Undrained strength), verified
+through the batch.  Validation refuses a profile whose $c$ would fall below
+zero within the material's height, and its combination with the Anisotropic
+Linear strength, weak layers, an undrained rapid-drawdown material and a
+random cohesion in a reliability analysis (whether the top value or the
+whole profile is random is not defined).
+
+\emph{Verification.}  \texttt{verification/cohesion\_profile\_native.py}
+converts the circular Slide models with such materials (\#023, \#031-1,
+\#031-2, \#073, \#083 and the three \#084 variants; \#073 from imperial
+units to SI) and solves each on the batch's critical circle of every method:
+all 31 values equal the batch's to round-off (relative differences below
+$10^{-13}$).  \#030 (a
+cohesion falling with depth) is not compared: Slide's specified circle ends
+at the bottom of its lower half below the ground, which only Slide's
+``tension crack for reverse curvature'' option admits; the format does not
+have that option and refuses the circle.  The tests
+(\texttt{tests/test\_cohesion\_profile.py}) check the validation, Bishop
+and the Ordinary method with $\phi=0$ against an independent integral of
+moment equilibrium ($F = R\int c\,ds / M_{\mathrm{drive}}$, within
+$4\times10^{-5}$ with 200 slices for rates 0, 2.5 and 6\,kPa/m), a datum at a
+level layer top against the layer-top reference (equal to $10^{-12}$ in all
+five methods) and a grid search.
+
+\input{tables/cohesion_profile_native.tex}
+
+\section{Sarma's method in brink's own input (format 0.6)}\label{sec:sarma-native}
+
+\emph{16 December 2026, roadmap step 4.}  The method \texttt{sarma} runs the
+engine's Sarma (1979) wedge solver (\texttt{brink/sarma.py},
+Section~\ref{sec:further}) on a given polyline, alone or beside the other
+methods on the same surface.  The boundaries start at the interior vertices
+of the surface; \texttt{analysis.sarma} sets their inclination (bisecting
+the angle between the two bases, vertical or an angle per vertex),
+whether the angles giving the lowest $F$ are searched (given angles stay
+fixed; only sets without tension on any base or boundary are accepted; a
+local search) and the interslice strength (the length-weighted average of
+the materials crossed, one value or one per vertex).  Scope: no searches;
+dry or with a water table (Hu $=1$, ponded water included); not with loads,
+seismic loading, tension cracks, supports, weak layers, the Anisotropic
+Linear strength, $r_u$ or seepage, which the wedge solver does not take.
+Each result reports the boundaries, the wedge weights, the base and
+interslice forces and the critical acceleration at $F=1$; a tensile force
+is a warning that the wedge system is not admissible.  Sarma's vertical
+slices (1973; \#8, \#9) are not in the format.
+
+\emph{Verification.}  \texttt{verification/sarma\_native.py} converts
+Slide's Sarma models \#1 to \#7 (\#3's sloping lower boundary filled down to
+the format's level base, below every wedge) and solves each on Slide's
+critical wedges (boundary angles given) and, where Slide optimised the
+angles, with brink's own optimisation: all 15 values equal the engine's
+(\texttt{sarma\_check.py}) exactly and Slide's within 0.09\%.  The tests
+(\texttt{tests/test\_sarma\_native.py}) check the validation, a planar
+block against its closed form ($F = (cL + W\cos\alpha\tan\phi)/(W\sin\alpha)$
+with frictionless boundaries, four boundary angles, to $10^{-6}$), that
+Hoek's closed-form $K_c$ vanishes at the reported $F$, mirror symmetry, the
+format against the engine called directly and the angle optimisation.
+
+\input{tables/sarma_native.tex}
 
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 

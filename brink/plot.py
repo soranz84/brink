@@ -15,9 +15,10 @@ import numpy as np
 
 _COLOURS = ["#c9b28f", "#a3b18a", "#d4a373", "#b7b7a4", "#cdb4db", "#e9c46a", "#94b0b3", "#ddbea9"]
 _METHOD_STYLE = {"bishop": ("#1b4965", "-"), "spencer": ("#c1121f", "--"), "gle": ("#6a4c93", "-."),
-                 "janbu_corrected": ("#2a9d8f", ":"), "ordinary": ("#6c757d", (0, (5, 1, 1, 1)))}
+                 "janbu_corrected": ("#2a9d8f", ":"), "ordinary": ("#6c757d", (0, (5, 1, 1, 1))),
+                 "sarma": ("#bc6c25", (0, (3, 1)))}
 _LABEL = {"bishop": "Bishop", "spencer": "Spencer", "gle": "GLE", "janbu_corrected": "Janbu corr.",
-          "ordinary": "Ordinary"}
+          "ordinary": "Ordinary", "sarma": "Sarma"}
 
 
 def _plt():
@@ -171,20 +172,36 @@ def _draw_model(ax, model):
     for n in names:
         m = d["materials"][n]
         gs = f", $\\gamma_{{sat}}$ {m['unit_weight_saturated']:g}" if "unit_weight_saturated" in m else ""
+        cp = m.get("cohesion_profile")
+        ctxt = f"c {m['cohesion']:g} kPa"
+        if cp:
+            ref = f"below y = {cp['datum']:g} m" if "datum" in cp else "below layer top"
+            ctxt += f" {'+' if cp['rate'] >= 0 else '−'} {abs(cp['rate']):g} kPa/m × depth {ref}"
         handles.append(Patch(facecolor=col[n], edgecolor="#555555",
                              label=f"{n}: $\\gamma$ {m['unit_weight']:g}{gs} kN/m$^3$, "
-                                   f"c {m['cohesion']:g} kPa, $\\phi$ {m['friction_angle']:g}°"))
+                                   f"{ctxt}, $\\phi$ {m['friction_angle']:g}°"))
     S = np.asarray(d["geometry"]["ground_surface"], float)
     ax.plot(S[:, 0], S[:, 1], color="black", lw=1.4, zorder=4)
     w = d.get("water") or {}
     if "water_table" in w:
         W = np.asarray(w["water_table"], float)
-        (h,) = ax.plot(W[:, 0], W[:, 1], color="#1d70b8", lw=1.3, zorder=5, label="water table")
+        rd = d.get("rapid_drawdown")
+        (h,) = ax.plot(W[:, 0], W[:, 1], color="#1d70b8", lw=1.3, zorder=5,
+                       label="water table before drawdown" if rd else "water table")
         handles.append(h)
         xs = np.linspace(S[0, 0], S[-1, 0], 800)
         wt, gt = np.interp(xs, W[:, 0], W[:, 1]), np.interp(xs, S[:, 0], S[:, 1])
         ax.fill_between(xs, gt, wt, where=wt > gt + 1e-9, color="#9ecae1", alpha=0.7, zorder=2,
                         lw=0)
+        if rd:
+            from .drawdown import RDD_NAMES
+            from .model import DRAWDOWN_METHODS
+            A = np.asarray(rd["water_table_after"], float)
+            (h,) = ax.plot(A[:, 0], A[:, 1], color="#1d70b8", lw=1.3, ls="--", zorder=5,
+                           label=f"water table after drawdown "
+                                 f"({RDD_NAMES[DRAWDOWN_METHODS[rd['method']]]}; "
+                                 f"undrained: {', '.join(sorted(rd['undrained_materials']))})")
+            handles.append(h)
     if "ru" in w:
         handles.append(Patch(facecolor="none", edgecolor="none", label=f"pore pressure: $r_u$ = {w['ru']:g}"))
     if "seepage" in w:
@@ -385,7 +402,15 @@ def result_figure(model, result: dict, path, title: str | None = None):
         if what == "circle":
             ax.plot(*cs["center"], "+", color=colour, ms=8, zorder=7)
         handles.append(h)
-        if m == gov:
+        sw = r.get("sarma_wedges")
+        if sw:
+            # Sarma's wedge boundaries (inclined), drawn whether or not it governs
+            for b in sw["boundaries"][1:-1]:
+                ax.plot([b["base"][0], b["top"][0]], [b["base"][1], b["top"][1]], color=colour,
+                        lw=0.8, zorder=6)
+            handles.append(ax.plot([], [], color=colour, lw=0.8,
+                                   label=f"{len(sw['boundaries']) - 1} Sarma wedges")[0])
+        elif m == gov:
             sl = build_slices(model.ground, c, n_slices=cs.get("slices", 50),
                               interval=(cs["x_left"], cs["x_right"]))
             if sl is not None:

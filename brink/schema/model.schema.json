@@ -442,8 +442,8 @@
       "description": "After the search, optimise each method's critical surface locally: a random walk of its vertices from the best five surfaces, vertex refinement (midpoints inserted, three rounds) and BOBYQA. Lowers the factor of safety by up to several per cent; takes most of the run time (minutes)."
     },
     "max_concave_angle": {
-      "type": "number", "minimum": 0, "maximum": 180,
-      "description": "Largest concave angle (degrees) between adjacent segments of an optimised surface. Default: 0 with convex_only (optimised surfaces stay convex), otherwise no limit."
+      "oneOf": [{"type": "number", "minimum": 0, "maximum": 180}, {"type": "null"}],
+      "description": "Largest concave angle (degrees) between adjacent segments of an optimised surface; null: no limit. Default: 0 with convex_only (optimised surfaces stay convex); otherwise 5 in format 0.6 (the value Slide2 stores with its Maximum Concave Angle option and, as read from SLOPE/W's files, GeoStudio's driving-side tolerance: strongly concave optimised surfaces can give spurious Spencer/GLE minima) and no limit in formats 0.3 to 0.5 (unchanged)."
     },
     "seed": {"type": "integer", "minimum": 0, "default": 20261129, "description": "Seed of the random numbers; the same seed gives the same result."},
     "block_object": {

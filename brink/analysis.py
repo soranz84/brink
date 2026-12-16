@@ -35,6 +35,16 @@ METHODS = {
                        "limiting equilibrium on every base and boundary"),
 }
 
+#: default largest concave angle (degrees) of an optimised non-circular
+#: surface in format 0.6 (owner's decision 16 Dec 2026, issue #5: "the same"
+#: as the commercial programs): the value Slide2 stores with its Maximum
+#: Concave Angle option (5 in 307 of the 385 verification files; the option
+#: itself is off by default there) and GeoStudio's driving-side tolerance
+#: (5 as read from SLOPE/W's files, which store only other values; the 2025
+#: manual gives the rule, Eq. 37, but not the default).  One angle for both
+#: sides; GeoStudio's separate resisting-side tolerance is not used.
+DEFAULT_MAX_CONCAVE_ANGLE = 5.0
+
 DISCLAIMER = ("brink is a developing engineering tool under verification. It does not "
               "replace qualified engineering judgement or independent review.")
 
@@ -479,7 +489,18 @@ def _noncircular(model, a, methods, processes=1):
         return res, {m: desc for m in methods}, {"type": "polyline"}, warnings
     limits = _nc_limits(s, ground)
     spec, generate = _nc_spec(s, ground, limits, n)
-    cmax = s.get("max_concave_angle", 0.0 if s["convex_only"] else None)
+    # concave-angle limit of optimised surfaces: the model's value (null: no
+    # limit); else 0 with convex_only; else, in format 0.6, the default
+    # DEFAULT_MAX_CONCAVE_ANGLE (16 Dec 2026, issue #5; older formats keep
+    # no limit, so their results do not change)
+    if "max_concave_angle" in s:
+        cmax, csrc = s["max_concave_angle"], "model"
+    elif s["convex_only"]:
+        cmax, csrc = 0.0, "convex_only"
+    elif model.data["brink"] == "0.6":
+        cmax, csrc = DEFAULT_MAX_CONCAVE_ANGLE, "default (format 0.6)"
+    else:
+        cmax, csrc = None, f"none (format {model.data['brink']})"
     want = [m for m in methods]
     keys = tuple(dict.fromkeys(["janbu"] + [_NC_KEY[m] for m in want]))
 
@@ -498,6 +519,7 @@ def _noncircular(model, a, methods, processes=1):
     info = {"type": s["type"], "seed": int(s["seed"]),
             "slope_limits": [list(r) for r in limits] or None,
             "convex_only": bool(s["convex_only"]),
+            "max_concave_angle": cmax, "max_concave_angle_source": csrc,
             "spencer_gle_screen": st.mp_screen,
             "ranking_method": "janbu_corrected"}
     if ground.weak_layers:
@@ -522,6 +544,7 @@ def _noncircular(model, a, methods, processes=1):
     info["optimize"] = ({"local_optimiser": st.local_optimiser, "starts": NC_STARTS[st.local_optimiser],
                          "vertex_refine_rounds": st.refine_rounds,
                          "bobyqa_maxfun": st.bobyqa_maxfun, "max_concave_angle": cmax,
+                         "max_concave_angle_source": csrc,
                          "processes": st.workers}
                         if spec.optimize else False)
     res, surfaces = {}, {}

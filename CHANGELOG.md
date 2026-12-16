@@ -5,6 +5,25 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Default concave-angle limit of optimised surfaces (issue #5, format 0.6)
+- Format 0.6: the local optimisation of a non-circular search keeps every
+  concave angle between adjacent segments at most 5 degrees unless the
+  model sets `max_concave_angle` (`null`: no limit) or `convex_only` (0).
+  5 degrees is the value Slide2 stores with its Maximum Concave Angle option
+  and, as read from SLOPE/W's files, GeoStudio's driving-side tolerance
+  (owner's decision: the same as the commercial programs). Formats 0.3 to
+  0.5 keep no limit (results unchanged). Every non-circular result records
+  the limit and its source (`search.max_concave_angle`,
+  `max_concave_angle_source`).
+- ACADS 1(a) path-search example as format 0.6: Spencer 0.9811 instead of
+  0.9795 (+0.16%), GLE and Janbu corrected within 0.01%; with
+  `max_concave_angle: null` identical to format 0.3. The limit acts on the
+  optimiser's intermediate surfaces, so it can change a result even where
+  the final surface is nearly convex.
+- The Slide verification batch is unchanged: it follows each model file's
+  own setting (off in most files, as Slide's default).
+- Tests: `tests/test_concave_default.py`.
+
 ### Input format 0.6: reliability on non-circular surfaces
 - `reliability` with a given polyline, block search, path search or
   particle swarm: FORM on the critical surface at the means (a polyline

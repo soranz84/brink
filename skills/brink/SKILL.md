@@ -228,7 +228,12 @@ Instead of a circle or a grid, `analysis.surface` can be:
 
 Options of every search: `slope_limits` ([a, b] or [[a, b], [c, d]] with
 one range per end), `convex_only`, `optimize` (default true),
-`max_concave_angle`, `seed`. Bishop and Ordinary on a non-circular surface
+`max_concave_angle`, `seed`. `max_concave_angle` limits the kinks of the
+optimised surfaces: default 5 degrees in format 0.6 (as the commercial
+programs; strongly concave surfaces can give spurious Spencer/GLE minima),
+`null` for no limit, 0 with `convex_only`; formats 0.3 to 0.5 have no limit.
+The result records the limit used (`search.max_concave_angle` and its
+`source`): report it. Bishop and Ordinary on a non-circular surface
 need a moment point, `analysis.axis: [x, y]`; Spencer, GLE and Janbu corrected
 do not (prefer them). The searches rank surfaces by Janbu corrected and solve
 Spencer and GLE on the best ones.

@@ -566,8 +566,9 @@ batch, so it is current; its causes were reviewed one by one.
   (16 December; Section~\ref{sec:rel-nc}).  Still outside the format: the
   power-curve strength, Sarma with vertical slices or in a search, Slide's
   ``tension crack for reverse curvature'' option, partial factors.
-\item A default concave-angle limit for optimised surfaces and the
-  admissibility of steep Spencer/GLE roots (GitHub issue \#5).
+\item A default concave-angle limit for optimised surfaces (done
+  16 December 2026, Section~\ref{sec:concave-default}) and the
+  admissibility of steep Spencer/GLE roots (GitHub issue \#5; open).
 \item Verification against solved GeoStudio models supplied by the project
   owner (brought forward on 15 December 2026; first results in
   Section~\ref{sec:geostudio}).
@@ -1506,6 +1507,36 @@ for both methods.  A path search with its design-point check (consistent;
 $F=1.000$ at the design point on the same surface) and the equality of
 $\beta$ on the search's surface and on that surface given as a polyline are
 tested as well (\texttt{tests/test\_reliability\_noncircular.py}).
+
+\section{Default concave-angle limit of optimised surfaces}\label{sec:concave-default}
+
+\emph{16 December 2026, roadmap step 5 (first half of GitHub issue \#5).}
+On models without a convexity setting the non-circular optimiser can reach
+strongly concave surfaces on which Spencer and GLE give minima far below
+Bishop and Janbu (Slide's \#015, \#083 profile II, \#085 active).  The
+project owner decided to use the same default as the commercial programs.
+Slide2 stores 5\textdegree{} with its Maximum Concave Angle option (in 307
+of the 385 verification files; the option is switched off in 265 of them,
+so Slide's own default is no limit); GeoStudio applies separate
+driving-side and resisting-side tolerances by default, which its 2025
+manual describes (Eq.~37) without giving their values; SLOPE/W's files store
+only values other than the default (driving side 2, 1 or 0.1\textdegree,
+resisting side 0.1\textdegree), consistent with 5\textdegree{} on the
+driving side.  brink therefore applies one limit of 5\textdegree{} to every
+concave angle of an optimised surface in format 0.6, unless the model sets
+\texttt{max\_concave\_angle} (\texttt{null}: no limit) or
+\texttt{convex\_only}.  Formats 0.3 to 0.5 keep no limit, so their results
+do not change; every result records the limit and its source.
+
+Effect on the ACADS 1(a) path-search example run as format 0.6: Spencer
+0.9811 instead of 0.9795 ($+0.16\%$), GLE and Janbu corrected within
+0.01\%; with \texttt{max\_concave\_angle: null} the format-0.3 result is
+reproduced exactly.  The limit acts on the optimiser's intermediate surfaces
+(the final surfaces are nearly convex either way, at most 0.4\textdegree),
+so it can change a result even where the minimum itself is convex.  The
+Slide verification batch is unchanged: it follows each model file's own
+setting.  The second half of issue \#5, the admissibility of steep
+Spencer/GLE roots, is open.
 
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 

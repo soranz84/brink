@@ -6,7 +6,8 @@
 Tools: ``brink_schema``, ``brink_validate``, ``brink_plot_model``,
 ``brink_run``, and for long analyses ``brink_job_status``, ``brink_job_result``,
 ``brink_job_cancel``: an analysis runs as a job in a worker process; brink_run
-waits at most ``wait_seconds`` and otherwise returns the job id.  Results are the same JSON-shaped dicts as the command line;
+waits at most ``wait_seconds`` and otherwise returns the job id.
+``brink_verify`` re-checks a result from its input (brink.verify).  Results are the same JSON-shaped dicts as the command line;
 figures come back as PNG images the agent can show the user.  Resources:
 ``brink://skill`` (how to use brink and report honestly) and
 ``brink://examples/acads_1a`` (an example model).
@@ -50,7 +51,9 @@ otherwise give the status and message. Pass on every warning (a critical centre 
 the edge of the search grid means: extend the grid and run again; a non-circular
 search is random: for a design check run it again with another seed). Give the
 critical surface, the search settings, brink_version and input.sha256 (and kh if
-the model has seismic loading). Never call a
+the model has seismic loading). To check a result someone gives you, call
+brink_verify with the result and its model: "reproduced" means brink computes
+the same numbers from that input, not that they are right. Never call a
 result verified, safe or compliant. brink is a developing engineering tool under
 verification; it does not replace qualified engineering judgement or independent
 review. The full guidance is the resource brink://skill."""
@@ -156,6 +159,35 @@ def build_server():
         st = await _wait(st["job_id"], wait_seconds, ctx)
         if st["status"] == "done":
             return await _answer(model, jobs.result(st["job_id"]), figure)
+        if st["status"] in ("queued", "running"):
+            return _pending(st)
+        return [json.dumps(st, indent=1)]
+
+    @srv.tool(annotations=ro)
+    async def brink_verify(result: dict | str, model: dict | str, surfaces_only: bool = False,
+                           wait_seconds: float = 240, ctx: Context = None) -> list:
+        """Re-check a brink result from its input: is `model` the input the
+        result records (SHA-256), does every method give the recorded factor
+        of safety on its recorded critical surface, and (unless
+        `surfaces_only`) does the whole analysis run again give the same
+        results, surfaces, reliability and settings? `result` is the result
+        JSON (object or text). Returns a report with status "reproduced",
+        "not_reproduced", "input_mismatch" or "invalid_result". It checks
+        provenance and determinism, not whether the method is right. Runs as
+        a job like brink_run (never answered from the cache); if not finished
+        within `wait_seconds`, call brink_job_result with the job id."""
+        if isinstance(result, str):
+            try:
+                result = json.loads(result)
+            except ValueError as e:
+                return [json.dumps({"brink_version": __version__, "status": "invalid_result",
+                                    "message": f"result is not JSON: {e}"}, indent=1)]
+        st = jobs.submit_verify(result, model, surfaces_only)
+        if st.get("status") == "invalid_input":
+            return [json.dumps(st, indent=1)]
+        st = await _wait(st["job_id"], wait_seconds, ctx)
+        if st["status"] == "done":
+            return [json.dumps(jobs.result(st["job_id"]), indent=1, allow_nan=False)]
         if st["status"] in ("queued", "running"):
             return _pending(st)
         return [json.dumps(st, indent=1)]

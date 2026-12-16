@@ -42,6 +42,19 @@ b.validate(model); result = b.run(model); b.plot(model, result, "result.png")
 
 `model` may be a dict, YAML text or a file path.
 
+**Checking a result you did not compute in this session** (a colleague's
+`result.json`, an earlier session's): `brink verify result.json model.yaml`
+(MCP: `brink_verify`; Python: `b.verify(result, model)`). It checks that
+the model is the result's input (SHA-256), solves every method again on the
+recorded critical surface and runs the whole analysis again
+(`--surfaces-only` skips the re-run of the search). Report the status:
+`reproduced` means this installation of brink computes the same numbers from
+that input; it does not mean the numbers are right or the slope is safe.
+On `not_reproduced` say which entries differ and do not use the recorded
+values; on `input_mismatch` the model is not the one the result came from.
+A warning about another brink version means differences may come from
+changes between versions.
+
 If the brink MCP server is connected, use its tools instead of the shell:
 `brink_validate`, `brink_plot_model` (returns the input figure),
 `brink_run` (returns the result JSON and the result figure) and

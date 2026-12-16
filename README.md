@@ -44,7 +44,8 @@ brink/           the package
   gridsearch.py      Slide-style centre-grid + radius search for the critical circle
   model.py           YAML input: loading and validation (schema/model.schema.json)
   analysis.py        runs a model; results with status, settings, warnings, hash
-  cli.py             `brink validate | run | schema`
+  cli.py             `brink validate | run | plot | verify | schema | mcp`
+  verify.py          re-checks a result from the input it records
   examples/          models in brink's input format (our own re-encodings)
 verification/
   run_vp01.py        reproduces Slide Verification Problem #1 end-to-end
@@ -76,7 +77,17 @@ brink validate brink/examples/acads_1a.yaml     # every problem found, with wher
 brink plot brink/examples/acads_1a.yaml -o model.png                     # the input
 brink run brink/examples/acads_1a.yaml -o result.json --figure result.png --tables result.md
 cat model.json | brink run -              # the model from stdin (YAML or JSON)
+brink verify result.json brink/examples/acads_1a.yaml   # same input, same numbers?
 ```
+
+`brink verify` re-checks a result without trusting the session that made
+it: the model must have the SHA-256 the result records; every method is
+solved again on its recorded critical surface (relative tolerance 1e-8);
+the whole analysis, search included, is run again and compared (status,
+factors of safety and surfaces to 1e-6, reliability index, settings;
+`--surfaces-only` skips this part). The answer is `reproduced` (exit 0) or
+`not_reproduced` / `input_mismatch` (exit 4), with every comparison. It
+checks provenance and determinism, not the correctness of the method.
 
 The same operations as a library, with the same JSON-shaped answers and no
 exceptions on invalid input:
@@ -85,6 +96,7 @@ exceptions on invalid input:
 import brink.api as b
 report = b.validate(model)               # model: dict, YAML text or a path
 result = b.run(model)                    # {"status": ..., "results": {...}, ...}
+check = b.verify(result, model)          # {"status": "reproduced" | "not_reproduced" | ...}
 b.plot(model, result, "result.png")      # figure of the model and the result
 ```
 
@@ -97,8 +109,9 @@ A result gives, for each method, the factor of safety **only if the solver
 converged** (otherwise `null` with the status and a plain-language message),
 the critical surface, the search statistics, the settings used, warnings
 (e.g. a critical centre on the edge of the search grid), the brink version
-and the SHA-256 of the input file. Exit codes: 0 all methods converged,
-1 invalid input, 2 some method did not converge, 3 internal error.
+and the SHA-256 of the input file. Exit codes: 0 all methods converged
+(`verify`: reproduced), 1 invalid input, 2 some method did not converge,
+3 internal error, 4 (`verify`) not reproduced or another model.
 
 Format 0.2 covers SI units, a ground polyline, Mohr–Coulomb materials in
 polygonal regions, a water table or r_u, soil nails and circular slip
@@ -154,8 +167,9 @@ seepage, format 0.5; an illustrative model, not a benchmark).
 
 `brink mcp` serves the same operations over the Model Context Protocol
 (stdio), so an agent calls brink as tools: `brink_schema`, `brink_validate`,
-`brink_plot_model` (PNG of the input) and `brink_run` (result JSON and a PNG
-of the result). Analyses run as jobs: `brink_run` answers within
+`brink_plot_model` (PNG of the input), `brink_run` (result JSON and a PNG
+of the result) and `brink_verify` (re-checks a result from its input;
+never answered from the server's result cache). Analyses run as jobs: `brink_run` answers within
 `wait_seconds` or returns a job id for `brink_job_result` and sends progress
 notifications meanwhile, so a long reliability analysis never exceeds an agent
 client's time limit. The server's instructions and the resource `brink://skill`

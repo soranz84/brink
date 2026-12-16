@@ -5,6 +5,29 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### `brink verify`: re-check a result from its input (closes issue #10)
+- `brink verify RESULT.json MODEL.yaml [--surfaces-only] [-o OUT.json]`,
+  `brink.api.verify(result, model)` and the MCP tool `brink_verify`.
+  Checks that the model is the result's input (its SHA-256, as file bytes
+  or as content), solves every converged method again on its recorded
+  critical surface by the code path the analysis used (relative tolerance
+  1e-8). Unless `--surfaces-only` is given, it runs the whole analysis again:
+  status, factor of safety and critical surface of every method (1e-6, the
+  surface to 1e-6 of the model width), reliability index, settings;
+  warnings that differ are listed. Status `reproduced` (exit 0),
+  `not_reproduced` or `input_mismatch` (exit 4), `invalid_result` or
+  `invalid_input` (exit 1). A different brink version is a warning. It
+  checks provenance and determinism, not the correctness of the method.
+- MCP: verifications run as jobs like `brink_run` but never from the
+  result cache, and their reports are not cached; job status gives `kind`.
+- On the examples (ACADS 1(a) grid search, nailed slope, ACADS 1(a) path
+  search) every factor of safety is reproduced exactly.
+- Tests: `tests/test_verify.py` (circle, grid search with slope limits,
+  tension crack, block search and FORM beta reproduced exactly; a changed
+  factor of safety, a moved surface or a changed beta not reproduced;
+  another model; exit codes),
+  `tests/test_mcp_server.py`.
+
 ### Line-of-thrust warning for Spencer/GLE roots (closes issue #5)
 - `lem.thrust_line`: where the interslice normal force acts on every slice
   boundary of an accepted Spencer/GLE root, from each slice's moment

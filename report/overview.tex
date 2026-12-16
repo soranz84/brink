@@ -575,6 +575,9 @@ batch, so it is current; its causes were reviewed one by one.
   owner (brought forward on 15 December 2026; first results in
   Section~\ref{sec:geostudio}).
 \end{enumerate}
+With all six steps done, the first item after the roadmap was
+\texttt{brink verify}, re-checking a result from the input it records
+(GitHub issue \#10; 16 December 2026, Section~\ref{sec:verify}).
 
 \section{Capabilities added for this campaign}
 
@@ -1603,9 +1606,52 @@ concave optimised surfaces (\#072 case 2a, \#074, \#085) stay known open
 items; for brink's own models the 5\textdegree{} concave limit
 (Section~\ref{sec:concave-default}) keeps the optimiser away from strongly
 concave surfaces.  Tests: \texttt{tests/test\_thrust\_line.py} (closure on
-a circle with both interior functions and on a polyline with a point load;
-the counting; the warning on \#072 case 2b's root where the model file is
-available).
+a circle with both interslice functions and on a polyline with a point
+load; the counting; the warning on \#072 case 2b's root where the model
+file is available).
+
+\section{Re-checking a result: \texttt{brink verify}}\label{sec:verify}
+
+\emph{16 December 2026 (GitHub issue \#10, closed).}  Every result records
+the brink version, the SHA-256 of its input and every search and solver
+setting.  \texttt{brink verify RESULT.json MODEL.yaml} (library:
+\texttt{brink.api.verify}; MCP: \texttt{brink\_verify}) uses that record so
+that an agent or a reviewer can check a result without trusting the session
+that produced it:
+\begin{enumerate}[leftmargin=1.4em]
+\item the model must be the result's input: its SHA-256 as file bytes (what
+  \texttt{brink run FILE} records) or as content (sorted JSON of the
+  mapping, what the library and the MCP server record) must equal the
+  recorded one; otherwise the answer is \texttt{input\_mismatch} and nothing
+  is compared;
+\item every converged method is solved again on its recorded critical
+  surface by the code path the analysis used (slope limits, cracks,
+  supports, weak layers, axis); the factor of safety must agree to a
+  relative $10^{-8}$;
+\item unless \texttt{--surfaces-only}, the whole analysis is run again,
+  search included: status, factor of safety ($10^{-6}$) and critical surface
+  ($10^{-6}$ of the model width) of every method, the reliability index and
+  the settings must agree; warnings that differ are listed.
+\end{enumerate}
+The answer is \texttt{reproduced} (exit code 0) only if every check
+passes, otherwise \texttt{not\_reproduced} with every comparison (exit
+code 4).  A result of another brink version gives a warning.  The check
+establishes provenance and determinism, not the correctness of the method:
+that is what the verification in this report is for.  On the MCP server a
+verification runs as a job like an analysis but never comes from the
+server's result cache, which holds results by input hash.
+
+\emph{Tests.}  Results of this installation are reproduced exactly
+(relative difference 0) on a circle, a grid search with slope limits, a
+circle with a water-filled tension crack, a block search and a FORM
+reliability analysis ($\beta$); a factor of safety changed by $10^{-5}$, a
+radius moved by 1\,cm, a $\beta$ changed by 0.1\%, another model and a
+file that is not a result are each detected (\texttt{tests/test\_verify.py},
+\texttt{tests/test\_mcp\_server.py}).  \emph{Examples} (full check from the
+command line): ACADS 1(a) with its grid search (five methods), the nailed
+slope (Bishop, Spencer) and ACADS 1(a) with the optimised path search
+(Spencer, GLE, Janbu corrected; the re-run took 288\,s) are reproduced
+exactly, factors of safety and critical surfaces alike.
 
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 

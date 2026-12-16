@@ -30,7 +30,8 @@ def test_mcp_tools_end_to_end():
         async with create_connected_server_and_client_session(srv._mcp_server) as s:
             tools = {t.name: t for t in (await s.list_tools()).tools}
             assert set(tools) == {"brink_schema", "brink_validate", "brink_plot_model", "brink_run",
-                                  "brink_job_status", "brink_job_result", "brink_job_cancel"}
+                                  "brink_verify", "brink_job_status", "brink_job_result",
+                                  "brink_job_cancel"}
             assert tools["brink_run"].annotations.readOnlyHint
 
             r = await s.call_tool("brink_validate", {"model": {"brink": "0.1"}})
@@ -45,6 +46,16 @@ def test_mcp_tools_end_to_end():
             # result JSON, Markdown tables, figure
             assert r.content[1].type == "text" and "### Results" in r.content[1].text
             assert r.content[2].type == "image" and r.content[2].mimeType == "image/png"
+
+            # verify that result (as text), computed again, not from the cache
+            v = await s.call_tool("brink_verify", {"result": r.content[0].text, "model": _model()})
+            rep = json.loads(v.content[0].text)
+            assert rep["status"] == "reproduced" and rep["rerun"]["done"]
+            bad = dict(res, results={**res["results"], "bishop": {
+                **res["results"]["bishop"], "factor_of_safety": 1.2}})
+            v = await s.call_tool("brink_verify", {"result": bad, "model": _model(),
+                                                   "surfaces_only": True})
+            assert json.loads(v.content[0].text)["status"] == "not_reproduced"
 
             r = await s.call_tool("brink_plot_model", {"model": yaml.safe_dump(_model())})
             assert r.content[0].type == "image"

@@ -4,14 +4,18 @@
     brink run MODEL.yaml [-o OUT.json] [--figure OUT.png] [--tables OUT.md]
                                               analyse; JSON result on stdout or to OUT
     brink plot MODEL.yaml -o OUT.png          figure of the model (input)
+    brink verify RESULT.json MODEL.yaml [--surfaces-only] [-o OUT.json]
+                                              re-check a result from its input
     brink schema                              print the input JSON Schema
     brink mcp                                 serve the tools over MCP (stdio)
 
 MODEL may be ``-``: the model (YAML or JSON) is read from stdin.
 
 Every command writes JSON.  Exit codes: 0 success (``run``: every requested
-method converged), 1 invalid input, 2 analysis done but some method did not
-converge (``status`` "partial" or "failed"), 3 internal error.
+method converged; ``verify``: reproduced), 1 invalid input, 2 analysis done
+but some method did not converge (``status`` "partial" or "failed"), 3
+internal error, 4 ``verify``: not reproduced, or the model is not the
+result's input.
 """
 from __future__ import annotations
 
@@ -54,6 +58,13 @@ def main(argv=None) -> int:
     p = sub.add_parser("plot", help="figure of the model")
     p.add_argument("model", help="model file, or - for stdin")
     p.add_argument("-o", "--output", required=True, help="figure file (png, pdf, svg)")
+    vf = sub.add_parser("verify", help="re-check a result: same input, same numbers?")
+    vf.add_argument("result", help="result JSON written by brink run")
+    vf.add_argument("model", help="the model file the result was computed from")
+    vf.add_argument("--surfaces-only", action="store_true",
+                    help="only re-solve the recorded critical surfaces (fast); do not repeat "
+                         "the search")
+    vf.add_argument("-o", "--output", help="write the report JSON here instead of stdout")
     sub.add_parser("schema", help="print the input JSON Schema")
     sub.add_parser("mcp", help="run the MCP server on stdio (for agent clients)")
     args = ap.parse_args(argv)
@@ -61,6 +72,24 @@ def main(argv=None) -> int:
         from .mcp_server import main as mcp_main
         mcp_main()
         return 0
+    if args.cmd == "verify":
+        try:
+            try:
+                result = json.loads(Path(args.result).read_text(encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                _dump({"brink_version": __version__, "status": "invalid_result",
+                       "message": f"cannot read the result JSON: {e}"})
+                return 1
+            from .verify import verify
+            rep = verify(result, args.model, surfaces_only=args.surfaces_only, processes=None)
+            _dump(rep, args.output)
+            if args.output:
+                _dump({"status": rep["status"], "output": str(args.output)})
+            return {"reproduced": 0, "invalid_result": 1, "invalid_input": 1}.get(rep["status"], 4)
+        except Exception as e:  # noqa: BLE001 - reported, never hidden
+            _dump({"brink_version": __version__, "status": "internal_error",
+                   "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()})
+            return 3
 
     from .model import ModelError, load, schema
     try:

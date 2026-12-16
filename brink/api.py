@@ -4,6 +4,7 @@ same JSON-shaped answers as the command line, without files or processes.
     import brink.api as b
     report = b.validate(model)            # {"status": "valid"|"invalid_input", ...}
     result = b.run(model)                 # the result dict of `brink run`
+    b.verify(result, model)               # re-check a result from its input
     b.plot(model, result, "result.png")   # figure of the model (and result)
     print(b.tables(model, result))        # Markdown tables of the result
 
@@ -71,6 +72,14 @@ def run(model, processes: int | None = 1) -> dict:
     except ModelError as e:
         return _invalid(e)
     return _run(m, processes=processes)
+
+
+def verify(result: dict, model, surfaces_only: bool = False, processes: int | None = 1) -> dict:
+    """Re-check ``result`` against ``model`` (brink.verify): status
+    "reproduced", "not_reproduced", "input_mismatch", "invalid_result" or
+    "invalid_input", with every comparison."""
+    from .verify import verify as _verify
+    return _verify(result, model, surfaces_only=surfaces_only, processes=processes)
 
 
 def tables(model, result: dict) -> str:

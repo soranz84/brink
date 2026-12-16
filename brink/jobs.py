@@ -27,6 +27,12 @@ def _run(model):
     return api.run(model, processes=None)
 
 
+def _verify(result, model, surfaces_only):
+    """Worker entry point of a verification (brink.verify)."""
+    from .verify import verify
+    return verify(result, model, surfaces_only=surfaces_only, processes=None)
+
+
 def estimate(model) -> dict:
     """Rough size of an analysis, for the caller to decide how long to wait:
     the number of trial circles of the grid, the refinement evaluations and
@@ -73,6 +79,7 @@ class Job:
     cancelled: bool = False
     finished: float | None = None
     estimate: dict = field(default_factory=dict)
+    kind: str = "run"             # "run" | "verify"
 
 
 class JobManager:
@@ -114,6 +121,24 @@ class JobManager:
         self.jobs[jid] = job
         return self.status(jid)
 
+    def submit_verify(self, result: dict, model, surfaces_only: bool = False) -> dict:
+        """Queue a verification of ``result`` against ``model``
+        (brink.verify).  Never answered from the cache: a verification must
+        compute again.  Its report is not cached either."""
+        rep = api.validate(model)
+        if rep["status"] != "valid":
+            return rep
+        jid = uuid.uuid4().hex[:12]
+        job = Job(jid, rep["input"]["sha256"], time.time(), kind="verify")
+        if not surfaces_only:
+            try:
+                job.estimate = estimate(model)
+            except Exception:  # noqa: BLE001 - only informative
+                job.estimate = {}
+        job.future = self._executor().submit(_verify, result, model, surfaces_only)
+        self.jobs[jid] = job
+        return self.status(jid)
+
     def _collect(self, job: Job) -> None:
         f = job.future
         if job.result is not None or job.error is not None or f is None or not f.done():
@@ -127,7 +152,7 @@ class JobManager:
             job.error = f"{type(e).__name__}: {e}"
             return
         job.result = f.result()
-        if job.result.get("status") in ("ok", "partial", "failed"):
+        if job.kind == "run" and job.result.get("status") in ("ok", "partial", "failed"):
             self.cache[job.sha256] = job.result
 
     def status(self, job_id: str) -> dict:
@@ -147,7 +172,7 @@ class JobManager:
         else:
             state = "queued"
         end = job.finished or time.time()
-        out = {"job_id": job_id, "status": state, "input_sha256": job.sha256,
+        out = {"job_id": job_id, "kind": job.kind, "status": state, "input_sha256": job.sha256,
                "elapsed_s": round(end - job.submitted, 1)}
         if job.estimate and state in ("queued", "running"):
             out["estimate"] = job.estimate

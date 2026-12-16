@@ -1,0 +1,266 @@
+[
+ {
+  "file": "slope stability #087-2 (non-circular).slim",
+  "settings": {
+   "use_checks": "1",
+   "max_concave_angle": "2",
+   "use_max_concave_angle": "1",
+   "total_concave_angle": "2",
+   "use_total_concave_angle": "1"
+  },
+  "surfaces": 5032,
+  "optimised": 32,
+  "optimised_readings": {
+   "max": {
+    "max": 3.5230641603431394,
+    "share_above_2": 0.28125
+   },
+   "sum": {
+    "max": 11.503289054478424,
+    "share_above_2": 0.6875
+   },
+   "run": {
+    "max": 9.12272854040775,
+    "share_above_2": 0.6875
+   },
+   "any_pair": {
+    "max": 9.12272854040775,
+    "share_above_2": 0.6875
+   },
+   "net": {
+    "max": 0.0,
+    "share_above_2": 0.0
+   }
+  },
+  "minima": {
+   "bishop simplified": {
+    "surface": 5007,
+    "F": 0.982977,
+    "vertices": 20,
+    "max": 1.2936414721407417,
+    "sum": 9.61659454786934,
+    "run": 5.381294879250618,
+    "any_pair": 5.381294879250618,
+    "net": 0.0
+   },
+   "spencer": {
+    "surface": 5006,
+    "F": 1.07484,
+    "vertices": 20,
+    "max": 1.0410711734303177,
+    "sum": 8.641230965028235,
+    "run": 6.470407738431739,
+    "any_pair": 6.653975627223069,
+    "net": 0.0
+   },
+   "gle/morgenstern-price": {
+    "surface": 5007,
+    "F": 1.07506,
+    "vertices": 20,
+    "max": 1.0410711734303177,
+    "sum": 8.641230965028235,
+    "run": 6.470407738431739,
+    "any_pair": 6.653975627223069,
+    "net": 0.0
+   }
+  }
+ },
+ {
+  "file": "slope stability #090-2 (non-circular) solved.slim",
+  "settings": {
+   "use_checks": "1",
+   "max_concave_angle": "2",
+   "use_max_concave_angle": "1",
+   "total_concave_angle": "2",
+   "use_total_concave_angle": "1"
+  },
+  "surfaces": 5030,
+  "optimised": 30,
+  "optimised_readings": {
+   "max": {
+    "max": 3.260934183823103,
+    "share_above_2": 0.06666666666666667
+   },
+   "sum": {
+    "max": 10.878880338261787,
+    "share_above_2": 0.7
+   },
+   "run": {
+    "max": 9.017660541045451,
+    "share_above_2": 0.7
+   },
+   "any_pair": {
+    "max": 9.017660541045451,
+    "share_above_2": 0.7
+   },
+   "net": {
+    "max": 0.0,
+    "share_above_2": 0.0
+   }
+  },
+  "minima": {
+   "bishop simplified": {
+    "surface": 5004,
+    "F": 0.970968,
+    "vertices": 16,
+    "max": 1.8493951661234718,
+    "sum": 5.828872504132725,
+    "run": 2.288519297926001,
+    "any_pair": 2.298126568072604,
+    "net": 0.0
+   },
+   "spencer": {
+    "surface": 5004,
+    "F": 1.00275,
+    "vertices": 16,
+    "max": 1.8493951661234718,
+    "sum": 5.828872504132725,
+    "run": 2.288519297926001,
+    "any_pair": 2.298126568072604,
+    "net": 0.0
+   },
+   "gle/morgenstern-price": {
+    "surface": 5005,
+    "F": 1.02947,
+    "vertices": 18,
+    "max": 1.0403938702922062,
+    "sum": 9.208752741267894,
+    "run": 8.168358870975688,
+    "any_pair": 8.168358870975688,
+    "net": 0.0
+   }
+  }
+ },
+ {
+  "file": "slope stability #091-2 (non-circular).slim",
+  "settings": {
+   "use_checks": "1",
+   "max_concave_angle": "2",
+   "use_max_concave_angle": "1",
+   "total_concave_angle": "2",
+   "use_total_concave_angle": "1"
+  },
+  "surfaces": 5028,
+  "optimised": 28,
+  "optimised_readings": {
+   "max": {
+    "max": 2.239690442540308,
+    "share_above_2": 0.03571428571428571
+   },
+   "sum": {
+    "max": 6.624230746983407,
+    "share_above_2": 0.6428571428571429
+   },
+   "run": {
+    "max": 3.02125684702753,
+    "share_above_2": 0.35714285714285715
+   },
+   "any_pair": {
+    "max": 3.02125684702753,
+    "share_above_2": 0.35714285714285715
+   },
+   "net": {
+    "max": 0.0,
+    "share_above_2": 0.0
+   }
+  },
+  "minima": {
+   "bishop simplified": {
+    "surface": 5005,
+    "F": 0.774608,
+    "vertices": 18,
+    "max": 1.2583716563546261,
+    "sum": 6.624230746983407,
+    "run": 2.76147416257038,
+    "any_pair": 2.76147416257038,
+    "net": 0.0
+   },
+   "spencer": {
+    "surface": 5007,
+    "F": 0.797319,
+    "vertices": 15,
+    "max": 0.6421341158727145,
+    "sum": 2.448746969673124,
+    "run": 2.448746969673124,
+    "any_pair": 2.448746969673124,
+    "net": 0.0
+   },
+   "gle/morgenstern-price": {
+    "surface": 5014,
+    "F": 0.857913,
+    "vertices": 15,
+    "max": 2.9771740628348198e-12,
+    "sum": 2.9771740628348198e-12,
+    "run": 2.9771740628348198e-12,
+    "any_pair": 2.9771740628348198e-12,
+    "net": 0.0
+   }
+  }
+ },
+ {
+  "file": "slope stability #094-2 (non-circular).slim",
+  "settings": {
+   "use_checks": "1",
+   "max_concave_angle": "2",
+   "use_max_concave_angle": "1",
+   "total_concave_angle": "2",
+   "use_total_concave_angle": "1"
+  },
+  "surfaces": 5033,
+  "optimised": 33,
+  "optimised_readings": {
+   "max": {
+    "max": 1.8145680946590232,
+    "share_above_2": 0.0
+   },
+   "sum": {
+    "max": 12.010166048099137,
+    "share_above_2": 0.6363636363636364
+   },
+   "run": {
+    "max": 10.827622064056527,
+    "share_above_2": 0.6060606060606061
+   },
+   "any_pair": {
+    "max": 10.827622064056527,
+    "share_above_2": 0.6060606060606061
+   },
+   "net": {
+    "max": 0.0,
+    "share_above_2": 0.0
+   }
+  },
+  "minima": {
+   "bishop simplified": {
+    "surface": 5003,
+    "F": 0.987634,
+    "vertices": 14,
+    "max": 1.8145680946590232,
+    "sum": 5.785902110998187,
+    "run": 3.9713340163391635,
+    "any_pair": 3.9713340163391635,
+    "net": 0.0
+   },
+   "spencer": {
+    "surface": 5005,
+    "F": 1.06581,
+    "vertices": 16,
+    "max": 1.3712599002468266,
+    "sum": 12.010166048099137,
+    "run": 10.827622064056527,
+    "any_pair": 10.827622064056527,
+    "net": 0.0
+   },
+   "gle/morgenstern-price": {
+    "surface": 5012,
+    "F": 1.05109,
+    "vertices": 15,
+    "max": 2.5437429940211587e-12,
+    "sum": 3.126388037344441e-12,
+    "run": 3.126388037344441e-12,
+    "any_pair": 3.126388037344441e-12,
+    "net": 0.0
+   }
+  }
+ }
+]

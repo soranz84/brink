@@ -331,6 +331,11 @@ LOCAL_OPTIMISER = "walk+bobyqa"
 #: #087-2 Bishop worse (-0.4% -> +2.8%), so it is read and recorded but NOT
 #: applied until Rocscience confirms the definition (owner's decision,
 #: 12 Dec 2026).  The documented Maximum Concave Angle stays applied.
+#: Slide's own solved files contradict the sum (16 Dec 2026, issue #6,
+#: verification/total_concave_check.py): 10 of the 12 Bishop/Spencer/GLE
+#: minima of #087-2, #090-2, #091-2 and #094-2 have concave sums of 2.4-12
+#: degrees with the total set to 2; no tested reading that would bind is
+#: obeyed, so not applying it matches Slide on these files.
 APPLY_TOTAL_CONCAVE_ANGLE = False
 #: start surfaces per method for the local optimiser.  "bobyqa" alone from
 #: 10 starts was tried on #105 on 10 Dec 2026 and gave higher minima than the

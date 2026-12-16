@@ -70,16 +70,17 @@ def total_concave_angle(pts: np.ndarray) -> float:
 
 
 def optimize_total_concave_limit(model, search_convex: bool) -> float | None:
-    """Limit of the total concave angle of an optimised surface, or None
-    (10 Dec 2026).  The model keys ``total_concave_angle`` and
-    ``use_total_concave_angle`` (Optimize Surfaces) are not described in the
-    help text read; brink reads the total as the sum of the concave angles
-    over all vertices (support question 29) and applies it under the same
-    conditions as the Maximum Concave Angle (Convex Surfaces Only and Use
-    checks).  On #105, without it, the optimisation turned the convex swarm
-    surfaces into surfaces with several concave kinks of almost 2 degrees
-    each (Bishop 0.9645, below Slide's critical surface 0.97477, which is
-    convex)."""
+    """The model's Total Concave Angle of optimised surfaces (None if not
+    set; 10 Dec 2026), read under the same conditions as the Maximum Concave
+    Angle (Convex Surfaces Only and Use checks).  The model keys
+    ``total_concave_angle`` and ``use_total_concave_angle`` (Optimize
+    Surfaces) are not described in the help text read (support question
+    29).  Read as the sum of the concave angles it was applied from 10 to
+    11 Dec 2026; since 12 Dec 2026 it is only recorded.  Slide's own solved
+    files contradict that reading (16 Dec 2026, GitHub issue #6,
+    verification/total_concave_check.py): with a total of 2 degrees, 10 of
+    the 12 Bishop/Spencer/GLE minima of #087-2, #090-2, #091-2 and #094-2
+    have concave angles summing to 2.4-12 degrees (each angle at most 1.85)."""
     kv = {}
     for l in model.raw_sections.get("optimize surfaces", []):
         if ":" in l:
@@ -102,7 +103,7 @@ def optimize_concave_limit(model, search_convex: bool) -> float | None:
     Applied here when the search's Convex Surfaces Only option is set
     (project reading, 2 Dec 2026; support question 29).  The model's
     "Total Concave Angle" is not documented in the help text read; see
-    :func:`optimize_total_concave_limit` (applied since 10 Dec 2026)."""
+    :func:`optimize_total_concave_limit` (recorded, not applied)."""
     kv = {}
     for l in model.raw_sections.get("optimize surfaces", []):
         if ":" in l:

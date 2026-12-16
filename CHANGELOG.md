@@ -5,6 +5,21 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Slide's Total Concave Angle: checked against Slide's own solutions (issue #6)
+- `verification/total_concave_check.py` measures every surface of the
+  owner's solved #087-2, #090-2, #091-2 and #094-2 (Optimize Surfaces with
+  total and maximum concave angle 2 degrees; read at run time, not
+  distributed). The Bishop, Spencer and GLE minima keep every concave
+  angle at most 1.85 degrees, but in 10 of the 12 their concave angles sum
+  to 2.4-12 degrees; 64-70% of the optimised surfaces exceed 2 degrees in
+  that sum. Slide does not apply the total as a sum, and no other reading
+  tried that would act is obeyed either.
+- No change to any result: the setting stays recorded and not applied
+  (`APPLY_TOTAL_CONCAVE_ANGLE = False`), which is consistent with Slide on
+  these files. Comments and the Rocscience question 29 updated.
+- Tests: `tests/test_total_concave.py`; results:
+  `results/total_concave_check.json`.
+
 ### `brink verify`: re-check a result from its input (closes issue #10)
 - `brink verify RESULT.json MODEL.yaml [--surfaces-only] [-o OUT.json]`,
   `brink.api.verify(result, model)` and the MCP tool `brink_verify`.

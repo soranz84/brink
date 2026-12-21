@@ -5,6 +5,26 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Bishop on non-circular surfaces: a slice without base shear (issue #1, Bishop part)
+- On a general surface a slice whose base strength is floored at zero now
+  takes its normal force from vertical equilibrium without base shear,
+  N' = (W - u l cos a) / cos a, as Slide does (observed on the owner's
+  slice query of Slide's surface #3565 of #087-2; adopted 21 Dec 2026;
+  `lem.GENERAL_FLOOR_VERTICAL_N`, Python and compiled paths). On a circle
+  the normal force has no moment about the centre; on a general surface it
+  has, so Bishop's F changes.
+- On Slide's own surfaces of the walls #087-2 to #094-2 brink's Bishop was
+  0.3-1.1% high (up to 9.5%) except on #091-2; now 0.001-0.020% (max
+  0.83%). Slide's #3565: 1.10999 against 1.10994 (before 1.17556).
+- Of the batch's 332 non-circular critical surfaces only four wall files'
+  Bishop values change; the eight wall files were searched again. Bishop
+  minima: #090-2 0.9713 -> 0.9691, #092-2 1.0388 -> 1.0320, #093-2
+  0.9764 -> 0.9759, #094-2 0.9975 -> 0.9819; #087-2 0.9847 -> 0.9864 (the
+  search misses the old surface, 0.9843 with the rule, by 0.17%). Other
+  methods and the coverage counts (225 passing) unchanged.
+- Spencer and GLE on these walls still scatter by about 2% (issue #1 open).
+- Test: `tests/test_floor_vertical_n.py` (needs the #087-2 model file).
+
 ### A material boundary ending on a slip surface is a slice edge (closes #4)
 - The crossing test of a polyline slip surface with a material boundary
   counted a polygon edge starting on the surface but not one ending on it,

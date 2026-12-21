@@ -1324,6 +1324,12 @@ def _general_solve(sl: SliceSet, circle, method: str, tol: float, max_iter: int,
         return Solution(f, SolveStatus.CONVERGED, 1, normals=n_eff)
     f = 1.0
     w_eff = w - sl.pore * l * ca
+    def _final_normals(f_):
+        n_ = (w_eff - c_l * sa / f_) / (ca + sa * t / f_)
+        if GENERAL_FLOOR_VERTICAL_N:
+            n_ = np.where(c_l + n_ * t < 0.0, w_eff / ca, n_)
+        return n_
+
     if _kernels.HAVE_NUMBA:
         # compiled iteration: same operations, numpy's summation (2 Dec 2026)
         swa = np.sum(w * a)
@@ -1331,10 +1337,9 @@ def _general_solve(sl: SliceSet, circle, method: str, tol: float, max_iter: int,
             *(np.ascontiguousarray(np.broadcast_to(v, ca.shape), dtype=np.float64)
               for v in (ca, sa, t, w_eff, c_l, ul, r, g)),
             float(swa), float(m_d), float(pm), float(f), float(tol), int(max_iter),
-            float(F_TRIVIAL))
+            float(F_TRIVIAL), bool(GENERAL_FLOOR_VERTICAL_N))
         if code == 0:
-            n_fin = (w_eff - c_l * sa / fk) / (ca + sa * t / fk)
-            return Solution(fk, SolveStatus.CONVERGED, itk, normals=n_fin)
+            return Solution(fk, SolveStatus.CONVERGED, itk, normals=_final_normals(fk))
         if code == 5:
             return Solution.fail(SolveStatus.NO_DRIVING_MASS, itk)
         return Solution.fail(_ITER_FAIL[code], itk)
@@ -1346,6 +1351,10 @@ def _general_solve(sl: SliceSet, circle, method: str, tol: float, max_iter: int,
                 return Solution.fail(SolveStatus.M_ALPHA, it)
             continue
         n_eff = (w_eff - c_l * sa / f) / m_a
+        if GENERAL_FLOOR_VERTICAL_N:
+            # a base whose strength is floored carries no shear: its normal
+            # force follows from vertical equilibrium alone (under test)
+            n_eff = np.where(c_l + n_eff * t < 0.0, w_eff / ca, n_eff)
         d = driving(n_eff)
         if d <= 0:
             return Solution.fail(SolveStatus.NO_DRIVING_MASS, it)
@@ -1356,8 +1365,7 @@ def _general_solve(sl: SliceSet, circle, method: str, tol: float, max_iter: int,
         if abs(f_new - f) <= tol * max(1.0, abs(f_new)):
             if f_new < F_TRIVIAL:
                 return Solution.fail(SolveStatus.TRIVIAL_ROOT, it)
-            n_fin = (w_eff - c_l * sa / f_new) / (ca + sa * t / f_new)
-            return Solution(f_new, SolveStatus.CONVERGED, it, normals=n_fin)
+            return Solution(f_new, SolveStatus.CONVERGED, it, normals=_final_normals(f_new))
         f = 0.5 * (f + f_new)
     return Solution.fail(SolveStatus.NOT_CONVERGED, max_iter)
 
@@ -1633,6 +1641,22 @@ M_ALPHA_MIN: float | None = 0.2
 #: (no evidence; see the report).
 STRENGTH_FLOOR = True
 NO_TENSION_FRICTION = STRENGTH_FLOOR     # former name, kept for references
+
+#: Bishop on a general (non-circular) surface: a slice whose base strength
+#: is floored at zero (STRENGTH_FLOOR) carries no base shear, and its normal
+#: force follows from vertical equilibrium alone, N' = (W - u l cos a) / cos a,
+#: instead of Bishop's m_alpha form.  On a circle the normal force has no
+#: moment about the centre; on a general surface it has (lem.general_arms,
+#: arm g), so this changes F.  OBSERVED in Slide (21 Dec 2026, GitHub issue
+#: #1): on Slide's surface #3565 of #087-2 the owner's slice query gives
+#: N' = -10.49 / -18.19 / -25.88 kN on the three top slices (base 77.8 deg,
+#: a geotextile on each), brink's m_alpha form gave -2.87 / -4.98 / -7.08;
+#: with this rule Bishop 1.10999 against Slide's 1.10994 (before 1.17556).
+#: On Slide's 60 lowest Bishop surfaces of #087-2, #090-2, #093-2, #094-2
+#: the median difference fell from +0.25..+1.13% to +0.001..+0.020% (max
+#: 0.83%); #091-2, which has no such slices, is unchanged.  Adopted by the
+#: project owner on 21 Dec 2026 as an observed rule.
+GENERAL_FLOOR_VERTICAL_N = True
 
 
 def _check_m_alpha(s: "Solution", sl: SliceSet) -> "Solution":

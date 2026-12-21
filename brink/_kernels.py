@@ -438,11 +438,13 @@ def janbu_iter(cos2, tan_a, tphi, num, num_c, cl, ul, driving, f, tol, max_iter,
 
 @njit(cache=True, nogil=True)
 def general_bishop_iter(ca, sa, t, w_eff, c_l, ul, r, g, swa, m_d, pm, f, tol, max_iter,
-                        f_trivial):
+                        f_trivial, floor_vertical):
     """Bishop on a general (non-circular or composite) surface about a point
     (lem._general_solve): same operations and order, numpy's summation.
     ``swa`` = np.sum(w a) (constant), ``m_d`` the load moment, ``pm`` the
-    passive moment.  Codes as bishop_iter, plus 5: no driving mass."""
+    passive moment.  ``floor_vertical``: a base whose strength is floored
+    takes N' = w_eff / cos a (lem.GENERAL_FLOOR_VERTICAL_N).  Codes as
+    bishop_iter, plus 5: no driving mass."""
     n = ca.shape[0]
     m_a = np.empty(n)
     tmp = np.empty(n)
@@ -460,6 +462,8 @@ def general_bishop_iter(ca, sa, t, w_eff, c_l, ul, r, g, swa, m_d, pm, f, tol, m
             continue
         for i in range(n):
             n_eff = (w_eff[i] - c_l[i] * sa[i] / f) / m_a[i]
+            if floor_vertical and c_l[i] + n_eff * t[i] < 0.0:
+                n_eff = w_eff[i] / ca[i]
             tmp2[i] = (n_eff + ul[i]) * g[i]
             s_i = c_l[i] + n_eff * t[i]
             # np.maximum(s, 0): NaN propagates

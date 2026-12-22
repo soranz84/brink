@@ -1773,17 +1773,17 @@ Slide's own surfaces (the owner's solved files, 60 lowest Bishop surfaces
 each) was typically 0.3--1.1\% higher than Slide's, up to 9.5\%, except on
 \#091-2, where it agreed to 0.06\%.  Checked and ruled out: the support
 forces (on Slide's \#087-2 minimum the same 14 geotextiles cross at the
-same points with the same force, 10\,kN/m, and direction as in Slide's
+same points with the same force (10\,kN/m) and direction as in Slide's
 bolt data), the moment point (Slide's stored point equals brink's
 automatic axis on every surface), the passive-support formulation (the
 $T_N/T_S$ decomposition is worse) and the strength floor itself.  The
 differences come from surfaces that leave the wall on a vertical gabion
 face above the toe: there the top slices are steep and pulled by a
-geotextile, and their base is in tension.  The owner's slice query of
+geotextile; their base is in tension.  The owner's slice query of
 Slide's surface \#3565 of \#087-2 (Bishop 1.10994; brink 1.17556) shows
 all 25 slices with the same edges, weights, strengths and base angles as
-brink's, and the same normal forces within the effect of the different
-$F$, except on the three top slices: Slide $N'=-10.49$, $-18.19$,
+brink's; the normal forces are the same within the effect of the different
+$F$ except on the three top slices: Slide $N'=-10.49$, $-18.19$,
 $-25.88$\,kN, brink $-2.87$, $-4.98$, $-7.08$.  Their ratio is that of
 $m_\alpha$ to $\cos\alpha$: where the base strength is floored at zero,
 Slide takes the normal force from vertical equilibrium without base shear,
@@ -1792,7 +1792,7 @@ $m_\alpha$ form.  On a circle the base normal passes through the centre
 and this has no effect; on a general surface it has a moment about the
 axis.  With that rule (\texttt{lem.GENERAL\_FLOOR\_VERTICAL\_N}; observed,
 adopted by the project owner on 21 December 2026) brink gives 1.10999 on
-\#3565, and on Slide's surfaces the median difference falls to
+\#3565; on Slide's surfaces the median difference falls to
 0.001--0.020\% (largest 0.83\%) on \#087-2, \#090-2, \#093-2 and \#094-2;
 \#091-2, whose surfaces have no such slices, is unchanged.  Of the batch's
 332 non-circular critical surfaces only the Bishop values of four wall
@@ -1807,6 +1807,42 @@ and GLE are unchanged on all eight files and the counts of the coverage
 table (225 passing comparisons) are unchanged.  Spencer and GLE on
 these walls still scatter by about $\pm2\%$ on Slide's surfaces (issue \#1
 stays open for them).  Test: \texttt{tests/test\_floor\_vertical\_n.py}.
+
+\section{Smaller flagged comparisons (GitHub issue \#7)}\label{sec:issue7}
+
+\emph{22 December 2026.}  The state of the four comparisons collected in
+issue \#7:
+\begin{itemize}
+\item \textbf{\#072 case 1(b), circular: explained.}  The published values
+  (Bishop 1.306, Spencer 1.301, GLE 1.303) are the minima of one draw of
+  Slide's random Slope Search; with five seeds Slide's own Bishop minimum
+  is 1.287--1.347, always on a small toe circle.  brink gives Slide's
+  value on Slide's critical circle (1.3058 against 1.30615).  brink's Slope
+  Search with eight seeds gives Bishop 1.4075 (the default seed, radius
+  45\,ft), 1.2790, 1.2600, 1.2638, 1.3769, 1.3288, 1.3651 and 1.2938; the
+  lowest values are on toe circles of radius 7--26\,ft.  The result of this
+  model depends on how many small toe circles a draw contains, for Slide and
+  for brink alike; the comparison with brink's default seed (+7.7\%) stays
+  flagged in the tables and is not tuned by choosing a seed.  An engineer
+  analysing such a slope should refine the search at the toe.
+\item \textbf{\#009 Janbu and GLE: explained against Slide, open against the
+  manual.}  brink agrees with the solved files shipped with Slide; the
+  manual's values differ on short steep surfaces in a thin weak layer
+  (question 14).
+\item \textbf{\#051 Corps of Engineers \#2: open.}  One specified circle
+  with a seismic coefficient of 0.1; every other method agrees with the
+  manual, Corps \#2 gives 1.3988 against 1.422 ($-1.6\%$) with tensile base
+  normals on three slices; the interslice-angle variants move it by at most
+  0.1\%.  Slide's slice data on this circle are needed.
+\item \textbf{\#058 Lowe--Karafiath: open.}  brink's Lowe--Karafiath
+  minimum, 1.1369, lies on a different circle from the Bishop minimum
+  (radius 128 against 116\,ft); on the Bishop circle it is 1.1427, with an
+  anchor-loaded slice whose base normal is strongly tensile ($-6324$\,kN/m),
+  against the published 1.175.  On the specified circle of 2 December Slide
+  returned no Lowe--Karafiath result ($-111$) where brink converged with
+  tensile base normals (question 28); Slide may reject such circles.
+  Slide's critical Lowe--Karafiath circle and its slice data are needed.
+\end{itemize}
 
 \section{Agent benchmark}\label{sec:benchmark}
 

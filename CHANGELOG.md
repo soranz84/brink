@@ -5,6 +5,20 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Transient seepage verification (rift.transient) in the groundwater table
+- rift now solves transient seepage (`rift.transient`: backward Euler,
+  mass-conservative modified Picard, lumped storage; rift 4832f5a). The
+  11 transient files of the Groundwater manual (#15-#21) are compared with
+  Slide node by node at every stage end: #015 and #016 (5 files) match to
+  1e-4, #020 agrees within 1%, #018/#019/#021_2 differ by 2-3%, #017
+  (Simple water content) and #021_1 (time function) not run.
+- What Slide does was read from its results: the deck's step count per
+  stage, lumped storage, water-content tables against pressure (slope x
+  gamma_w = m_v), edge inflows as increments. Rocscience question 49.
+- `verification/groundwater_table.py` reads rift's `results_transient.json`:
+  20 of 27 comparable files pass (before 14 of 18). Transient pore pressures
+  are not yet in brink's input format.
+
 ### Rejection rule for steep Spencer/GLE roots: tested, not adopted (issue #5)
 - `lem.MP_THRUST_LAMBDA_REJECT` (default None, off): on a non-circular
   surface, reject a root with |lambda| above the value whose line of thrust

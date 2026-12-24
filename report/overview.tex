@@ -973,6 +973,22 @@ safety with transient pore pressures has been reproduced yet.  Time
 functions on the boundaries (heads varying within a stage) are not in the
 format; a stage boundary with a sudden change is.
 
+\subsection*{rift's strength reduction with seepage pore pressures (24 December 2026)}
+
+rift's input now takes \texttt{water.seepage} with brink's keys (steady or
+transient).  rift solves the seepage on each strength-reduction mesh and
+applies $u=\gamma_w(h-y)$ (where positive) at the Gauss points as a load on
+the soil skeleton.  Below the water the soil weighs the saturated unit
+weight; ponded water acts as a normal load on the ground.  The pore-pressure
+load is integrated with the unmodified strain matrix, so a fully submerged
+slope gives exactly the bisection trace of the dry slope with the buoyant
+unit weight ($F=1.9526$ on both).  On rift's 2:1 example slope (dry, still
+water at 5 and 15\,m, steady seepage from a 10\,m head) rift's strength
+reduction is within 0.8\% of brink's Spencer with the same seepage (rift
+1.511, 1.491, 1.892, 1.189; Spencer 1.523, 1.495, 1.893, 1.194).  This is a
+cross-check between two methods, not a benchmark (rift
+\texttt{verification/srm\_seepage}, commit d678639).
+
 \subsection*{Seepage in brink's own input format (15 December 2026)}
 
 \emph{Roadmap step 3.}  Format 0.5 adds \texttt{water.seepage}: each

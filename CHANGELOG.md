@@ -5,6 +5,27 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: transient seepage
+- `water.seepage.transient: {stages: [{duration (s), steps, boundaries?}]}`:
+  pore pressures from staged transient seepage on the terrain mesh
+  (`rift.terrain_seepage.solve_terrain_transient`). The initial state is the
+  steady solution with `water.seepage.boundaries`; each stage gives its
+  complete boundary conditions (or keeps those before); the stability
+  analysis uses the heads at the end of the last stage. Backward Euler,
+  lumped storage (the setting that reproduces Slide2's transient models).
+- `hydraulic.water_content` per material: `mv`, `van_genuchten` or `table`
+  (required with transient, refused without).
+- A warning states the time, the stages and the steps; the mesh check now
+  also doubles the time steps.
+- Example `brink/examples/transient_seepage_slope.yaml` (MCP resource
+  `brink://examples/transient_seepage_slope`), skill section, 11 tests in
+  `tests/test_transient_seepage_native.py`: unchanged boundaries keep the
+  steady pore pressures, a long stage reaches the new steady state, F lies
+  between the two steady states, validation messages. rift: 3 tests of the
+  terrain transient, among them a sudden head rise against the erfc solution
+  (within 2% of the rise). No factor-of-safety benchmark exists for
+  transient pore pressures yet.
+
 ### Transient seepage verification (rift.transient) in the groundwater table
 - rift now solves transient seepage (`rift.transient`: backward Euler,
   mass-conservative modified Picard, lumped storage; rift 4832f5a). The
@@ -16,8 +37,7 @@ before 1.0 the input format and interfaces may still change.
   stage, lumped storage, water-content tables against pressure (slope x
   gamma_w = m_v), edge inflows as increments. Rocscience question 49.
 - `verification/groundwater_table.py` reads rift's `results_transient.json`:
-  20 of 27 comparable files pass (before 14 of 18). Transient pore pressures
-  are not yet in brink's input format.
+  20 of 27 comparable files pass (before 14 of 18).
 
 ### Rejection rule for steep Spencer/GLE roots: tested, not adopted (issue #5)
 - `lem.MP_THRUST_LAMBDA_REJECT` (default None, off): on a non-circular

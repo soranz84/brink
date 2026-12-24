@@ -544,13 +544,71 @@ water:
   0.3%). That is a first check, not a verification of seepage cases in
   general: say so when reporting.
 
+### Transient seepage (format 0.6)
+
+Pore pressures at a given time after the boundary conditions change, for
+example some days after a reservoir rises. The initial state is the steady
+solution with `water.seepage.boundaries`; the stages follow one after the
+other; the stability analysis uses the pore pressures at the end of the
+last stage. Every material of a region needs a `water_content` (its storage).
+
+```yaml
+brink: "0.6"
+materials:
+  fill:
+    # ... strength as usual
+    hydraulic:
+      ks: 1.0e-5                                   # m/s
+      model: van_genuchten
+      alpha: 1.0
+      n: 2.0
+      water_content: {model: van_genuchten, theta_s: 0.35, theta_r: 0.05,
+                      alpha: 1.0, n: 2.0, mv: 1.0e-4}   # mv: 1/kPa, below the water table
+  found:
+    hydraulic: {ks: 1.0e-7, water_content: {model: mv, mv: 5.0e-5}}
+water:
+  seepage:
+    boundaries:                                    # initial (steady) state
+      - {where: left, total_head: 12}
+      - {where: ground, x: [20, 60], seepage_face: true}
+    transient:
+      stages:
+        - duration: 864000                         # seconds (10 days)
+          steps: 20                                # equal time steps
+          boundaries:                              # the complete set during this stage
+            - {where: left, total_head: 18}
+            - {where: ground, x: [20, 60], seepage_face: true}
+```
+
+- `water_content` models: `mv` (saturated compressibility only, 1/kPa),
+  `van_genuchten` (`theta_s`, `theta_r`, `alpha`, `n`, optional `m` and `mv`
+  for the saturated part) or `table` (`[[pressure head m, theta], ...]`).
+  With `mv` alone the soil above the water table stores almost no water, so
+  the water table moves almost at once: use `van_genuchten` or `table` where
+  the water table rises or falls through a soil.
+- A stage's `boundaries` replace the earlier ones (they are not increments);
+  a stage without `boundaries` keeps those of the stage before. Durations
+  are in seconds because the conductivity is in m/s. Unlike steady seepage,
+  the absolute conductivities and storage matter here.
+- To get the factor of safety at several times, run one model per time
+  (stages ending at each time).
+- brink repeats the analysis on a mesh of half the element size with twice
+  the time steps and reports the change of pore pressure: pass it on;
+  refine `mesh` or `steps` if it matters.
+- rift's transient solver is checked against analytical solutions (Terzaghi,
+  Ferris, erfc) and Slide2's transient Groundwater Verification models on
+  Slide's meshes (6 of 9 files within tolerance). On brink's terrain mesh it is
+  checked only against those limits (unchanged boundaries keep the steady
+  state; a long stage reaches the new steady state). There is no
+  factor-of-safety benchmark for transient pore pressures yet: say so when reporting.
+
 ## Not available in format 0.6
 
 Partial factors, tension cracks defined by a base angle, rapid drawdown on
 non-circular surfaces or with
 the Ordinary, Janbu or force-equilibrium (Corps of Engineers, Lowe-Karafiath)
 methods, non-linear strength,
-transient seepage, Sarma with vertical slices or in a search, reliability
+transient seepage with time functions on the boundaries, Sarma with vertical slices or in a search, reliability
 with Sarma.
 The engine has some of these, but the input format does not expose them yet.
 If the user needs one, say that brink cannot model it yet; do not approximate

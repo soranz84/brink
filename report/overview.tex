@@ -928,8 +928,36 @@ first stage (assumed) it differs by 2.2\% (question~49).  \#017 uses the
 undocumented ``Simple'' water-content function and \#021\_1 a boundary time
 function, which is not read yet.  Slide's coarse steps are themselves a
 large time-discretisation error: on \#015 50 steps per stage instead of
-Slide's 5 change the heads by up to 13\% of the range.  Transient pore
-pressures are not yet in brink's input format.
+Slide's 5 change the heads by up to 13\% of the range.
+
+\subsection*{Transient seepage in brink's own input format (24 December 2026)}
+
+Format 0.6 adds \texttt{water.seepage.transient}: a list of stages, each
+with a duration (s), a number of equal time steps and optionally its
+complete boundary conditions (they replace those before; a stage without
+them keeps them).  The initial state is the steady solution with
+\texttt{water.seepage.boundaries}; the stability analysis uses the pore
+pressures at the end of the last stage.  Every material of a region needs a
+\texttt{hydraulic.water\_content} ($m_v$, van Genuchten or a table of
+$\theta$ against the pressure head).  rift solves it on the terrain mesh
+(\texttt{rift.terrain\_seepage.solve\_terrain\_transient}, new) with
+lumped storage, the setting that reproduces Slide's transient models.  The
+mesh check of format 0.5 now repeats the analysis on a mesh of half the
+element size with twice the time steps.
+
+Checks (tests in brink and rift): a sudden rise of the head at one end of a
+saturated strip agrees with the erfc solution within 2\% of the rise; a stage
+with unchanged boundaries keeps the steady pore pressures ($10^{-6}$\,kPa); a
+long stage ($10^{10}$\,s) reaches the steady pore pressures of the new
+boundaries ($10^{-3}$\,kPa); the factor of safety lies between those of the
+two steady states.  On the example \texttt{transient\_seepage\_slope.yaml}
+(water level against the left side raised from 12 to 18\,m, van Genuchten
+fill, 10 days in 20 steps) Bishop gives 1.658 for the steady state at 12\,m,
+1.475 after 10 days and 1.371 for the steady state at 18\,m (Spencer 1.661,
+1.480, 1.379); the mesh check changes the pore pressure by up to 1.2\,kPa
+(largest 171\,kPa).  These are consistency checks: no published factor of
+safety with transient pore pressures has been reproduced yet.  Time
+functions on the boundaries (Slide's \#021\_1) are not in the format.
 
 \subsection*{Seepage in brink's own input format (15 December 2026)}
 

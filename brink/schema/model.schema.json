@@ -309,14 +309,54 @@
         "alpha": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten alpha, 1/m."},
         "n": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten n (> 1) or Gardner n."},
         "m": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten m; default 1 - 1/n."},
-        "a": {"type": "number", "exclusiveMinimum": 0, "description": "Gardner a."}
+        "a": {"type": "number", "exclusiveMinimum": 0, "description": "Gardner a."},
+        "water_content": {"$ref": "#/$defs/water_content"}
+      }
+    },
+    "water_content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model"],
+      "description": "Volumetric water content theta against the pressure head psi = h - y (m), for 'water.seepage.transient' (format 0.6); only its changes matter (storage). 'mv': theta changes by mv * unit_weight_water per metre of pressure head (saturated compressibility, consolidation theory). 'van_genuchten': theta_r + (theta_s - theta_r) [1 + (alpha s)^n]^-m for suction s = -psi > 0, plus mv storage for psi >= 0. 'table': theta at given pressure heads, linear between them; the end slopes continue beyond the ends.",
+      "properties": {
+        "model": {"enum": ["mv", "van_genuchten", "table"]},
+        "mv": {"type": "number", "minimum": 0, "description": "Coefficient of volume compressibility, 1/kPa; required for 'mv', optional (default 0) for 'van_genuchten'."},
+        "theta_s": {"type": "number", "minimum": 0, "maximum": 1, "description": "Saturated water content (van_genuchten)."},
+        "theta_r": {"type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "Residual water content (van_genuchten)."},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten alpha, 1/m."},
+        "n": {"type": "number", "exclusiveMinimum": 1, "description": "van Genuchten n."},
+        "m": {"type": "number", "exclusiveMinimum": 0, "description": "van Genuchten m; default 1 - 1/n."},
+        "table": {"type": "array", "minItems": 2,
+                  "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                  "description": "For model 'table': [[pressure head (m), theta], ...], distinct pressure heads."}
+      }
+    },
+    "seepage_transient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stages"],
+      "description": "Transient seepage (format 0.6; needs rift). The initial state is the steady solution with water.seepage.boundaries; the stages follow one after another. The pore pressures used in the stability analysis are those at the end of the last stage. Time unit: seconds (the conductivity is in m/s). Backward Euler with lumped storage; every material of a region needs hydraulic.water_content.",
+      "properties": {
+        "stages": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["duration", "steps"],
+            "properties": {
+              "duration": {"type": "number", "exclusiveMinimum": 0, "description": "Duration of the stage, s."},
+              "steps": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Number of equal time steps in the stage."},
+              "boundaries": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/seepage_boundary"},
+                             "description": "The complete boundary conditions during this stage (they replace the earlier ones; they are not increments). Omitted: those of the stage before."}
+            }
+          }
+        }
       }
     },
     "seepage": {
       "type": "object",
       "additionalProperties": false,
       "required": ["boundaries"],
-      "description": "Steady saturated-unsaturated finite-element seepage (format 0.5; needs the rift package). The mesh follows the ground surface in columns from base_y (4-node quadrilaterals); each element takes the material at its centre, so material boundaries are approximated by a staircase whose effect the result reports by a check on a mesh of half the size. Pore pressure u = unit_weight_water * (h - y) where positive, 0 above (no suction). Boundaries not named are no-flow.",
+      "description": "Saturated-unsaturated finite-element seepage, steady (format 0.5) or staged transient with 'transient' (format 0.6); needs the rift package. The mesh follows the ground surface in columns from base_y (4-node quadrilaterals); each element takes the material at its centre, so material boundaries are approximated by a staircase whose effect the result reports by a check on a mesh of half the size. Pore pressure u = unit_weight_water * (h - y) where positive, 0 above (no suction). Boundaries not named are no-flow.",
       "properties": {
         "boundaries": {
           "type": "array", "minItems": 1,
@@ -328,7 +368,8 @@
             "columns": {"type": "integer", "minimum": 4, "maximum": 2000, "default": 80},
             "rows": {"type": "integer", "minimum": 2, "maximum": 500, "default": 20}
           }
-        }
+        },
+        "transient": {"$ref": "#/$defs/seepage_transient"}
       }
     },
     "seepage_boundary": {

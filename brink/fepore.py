@@ -86,8 +86,26 @@ def _conductivity(name: str, h: dict):
     return Conductivity(**kw)
 
 
-def _solve_terrain(d: dict, ground, columns: int, rows: int):
-    from rift.terrain_seepage import solve_terrain
+def _water_content(h: dict, gamma_w: float):
+    from rift.transient import WaterContent
+    w = h["water_content"]
+    model = w["model"]
+    if model == "mv":
+        return WaterContent(model="mv", mv=float(w["mv"]), gamma_w=gamma_w)
+    if model == "van_genuchten":
+        return WaterContent(model="van_genuchten", mv=float(w.get("mv", 0.0)), gamma_w=gamma_w,
+                            theta_s=float(w["theta_s"]), theta_r=float(w.get("theta_r", 0.0)),
+                            a=float(w["alpha"]), n=float(w["n"]),
+                            m=float(w["m"]) if "m" in w else None)
+    return WaterContent(model="table", table=[(float(p), float(t)) for p, t in w["table"]])
+
+
+def _solve_terrain(d: dict, ground, columns: int, rows: int, step_factor: int = 1):
+    """Total heads of the seepage solution on a columns x rows mesh: the
+    steady solution, or with ``water.seepage.transient`` the heads at the
+    end of the last stage (``step_factor`` times the given steps per stage,
+    for the refinement check).  Returns ``(head, TerrainMesh, info)``."""
+    from rift.terrain_seepage import solve_terrain, solve_terrain_transient
     names = list(d["materials"])
     conds = [_conductivity(k, d["materials"][k]["hydraulic"]) for k in names]
     reg_mat = np.array([names.index(r.material.name) for r in ground.regions])
@@ -97,11 +115,32 @@ def _solve_terrain(d: dict, ground, columns: int, rows: int):
         return np.where(idx >= 0, reg_mat[np.clip(idx, 0, None)], -1)
 
     sp = d["water"]["seepage"]
-    res, tm, mesh = solve_terrain(d["geometry"]["ground_surface"], float(d["geometry"]["base_y"]),
-                                  material_at, conds, sp["boundaries"], nx=columns, ny=rows)
-    if not res.converged:
-        raise SeepageUnavailable(f"the seepage solution did not converge: {res.message}")
-    return res, tm, mesh
+    S, yb = d["geometry"]["ground_surface"], float(d["geometry"]["base_y"])
+    if "transient" not in sp:
+        res, tm, _ = solve_terrain(S, yb, material_at, conds, sp["boundaries"],
+                                   nx=columns, ny=rows)
+        if not res.converged:
+            raise SeepageUnavailable(f"the seepage solution did not converge: {res.message}")
+        return res.head, tm, {"iterations": res.iterations, "message": res.message}
+    gw = float(d["water"].get("unit_weight_water", 9.81))
+    # materials without a region need no water content (they are not meshed)
+    used = {r.material.name for r in ground.regions}
+    from rift.transient import WaterContent
+    wcs = [_water_content(d["materials"][k]["hydraulic"], gw) if k in used
+           else WaterContent(mv=0.0) for k in names]
+    stages = [dict(st, steps=int(st["steps"]) * step_factor) for st in sp["transient"]["stages"]]
+    steady, tr, tm, _ = solve_terrain_transient(S, yb, material_at, conds, wcs, sp["boundaries"],
+                                                stages, nx=columns, ny=rows)
+    if not steady.converged:
+        raise SeepageUnavailable(f"the steady seepage solution of the initial boundary "
+                                 f"conditions did not converge: {steady.message}")
+    if not tr.converged:
+        raise SeepageUnavailable(f"the transient seepage solution did not converge: "
+                                 f"{tr.message}")
+    return tr.heads[-1], tm, {"iterations": steady.iterations, "message": steady.message,
+                              "stage_end_times_s": [float(t) for t in tr.times],
+                              "steps": [int(s["steps"]) for s in stages],
+                              "max_picard_iterations": int(max(tr.iterations, default=0))}
 
 
 def _water_table(tm, head) -> np.ndarray:
@@ -133,9 +172,12 @@ def _water_table(tm, head) -> np.ndarray:
 def from_model(d: dict, ground) -> tuple["FEPoreField", np.ndarray]:
     """Pore pressures of a native model with ``water.seepage`` (format 0.5):
     a steady seepage solution by rift on a terrain-following mesh
-    (``rift.terrain_seepage``), and a water table derived from it
-    (:func:`_water_table`).  The same problem is solved on a mesh of half
-    the element size; ``info['refinement']`` gives the largest change of the
+    (``rift.terrain_seepage``), or with ``water.seepage.transient`` (format
+    0.6) the transient solution at the end of the last stage (initial state:
+    the steady solution of ``boundaries``; backward Euler, lumped storage),
+    and a water table derived from it (:func:`_water_table`).  The same
+    problem is solved on a mesh of half the element size (and, transient,
+    with twice the time steps); ``info['refinement']`` gives the largest change of the
     pore pressure at the coarse mesh's element centres (kPa).  Raises
     :class:`SeepageUnavailable` without rift or without convergence."""
     try:
@@ -146,20 +188,21 @@ def from_model(d: dict, ground) -> tuple["FEPoreField", np.ndarray]:
     gw = float(d["water"].get("unit_weight_water", 9.81))
     mesh_d = d["water"]["seepage"].get("mesh") or {}
     nx, ny = int(mesh_d.get("columns", 80)), int(mesh_d.get("rows", 20))
-    res, tm, mesh = _solve_terrain(d, ground, nx, ny)
+    head, tm, info = _solve_terrain(d, ground, nx, ny)
     tris = np.array([t for c in tm.elements for t in ([c[0], c[1], c[2]], [c[0], c[2], c[3]])])
-    field = FEPoreField(tm.nodes.copy(), tris, res.head.copy(), gw,
-                        info={"mesh": [nx, ny], "iterations": res.iterations,
-                              "message": res.message})
-    res2, tm2, _ = _solve_terrain(d, ground, 2 * nx, 2 * ny)
+    field = FEPoreField(tm.nodes.copy(), tris, head.copy(), gw, info=dict(info, mesh=[nx, ny]))
+    transient = "transient" in d["water"]["seepage"]
+    head2, tm2, _ = _solve_terrain(d, ground, 2 * nx, 2 * ny, step_factor=2 if transient else 1)
     tris2 = np.array([t for c in tm2.elements for t in ([c[0], c[1], c[2]], [c[0], c[2], c[3]])])
-    fine = FEPoreField(tm2.nodes.copy(), tris2, res2.head.copy(), gw)
+    fine = FEPoreField(tm2.nodes.copy(), tris2, head2.copy(), gw)
     cx, cy = tm.centroids[:, 0], tm.centroids[:, 1]
     du = np.abs(fine.pore_pressure(cx, cy) - field.pore_pressure(cx, cy))
     field.info["refinement"] = {"mesh": [2 * nx, 2 * ny], "max_pore_pressure_change_kpa":
                                 float(du.max()), "max_pore_pressure_kpa":
                                 float(field.pore_pressure(cx, cy).max())}
-    return field, _water_table(tm, res.head)
+    if transient:
+        field.info["refinement"]["time_steps"] = "twice the given steps per stage"
+    return field, _water_table(tm, head)
 
 
 def _triangles(mesh) -> np.ndarray:

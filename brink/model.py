@@ -415,6 +415,62 @@ def _seepage_issues(d: dict) -> list[Issue]:
                             "no fixed total head and no seepage face: the heads are not "
                             "determined",
                             "give at least one boundary with total_head or seepage_face"))
+    issues += _transient_issues(d, sp)
+    return issues
+
+
+def _transient_issues(d: dict, sp: dict) -> list[Issue]:
+    """Checks of 'water.seepage.transient' and 'hydraulic.water_content'
+    (format 0.6)."""
+    issues: list[Issue] = []
+    wc = [k for k, m in d["materials"].items() if "water_content" in (m.get("hydraulic") or {})]
+    if "transient" not in sp:
+        if wc:
+            issues.append(Issue(f"materials/{wc[0]}/hydraulic/water_content",
+                                "'water_content' is used only with water.seepage.transient",
+                                "remove it or give water.seepage.transient"))
+        return issues
+    if d["brink"] != "0.6":
+        issues.append(Issue("brink", "water.seepage.transient needs input format 0.6",
+                            f"set brink: \"{FORMAT_VERSION}\""))
+    for name in dict.fromkeys(r_["material"] for r_ in d["regions"]):
+        h = (d["materials"].get(name) or {}).get("hydraulic")
+        if h is not None and "water_content" not in h:
+            issues.append(Issue(f"materials/{name}/hydraulic",
+                                "the material of a region has no 'water_content', which "
+                                "water.seepage.transient needs (storage)",
+                                "give water_content: {model: mv, mv: <1/kPa>} (or "
+                                "van_genuchten or table)"))
+    for k in wc:
+        w = d["materials"][k]["hydraulic"]["water_content"]
+        need = {"mv": ("mv",), "van_genuchten": ("theta_s", "alpha", "n"),
+                "table": ("table",)}[w["model"]]
+        miss = [p for p in need if p not in w]
+        if miss:
+            issues.append(Issue(f"materials/{k}/hydraulic/water_content",
+                                f"model '{w['model']}' needs {', '.join(miss)}",
+                                f"give {', '.join(miss)}"))
+        if w["model"] == "van_genuchten" and "theta_s" in w and w.get("theta_r", 0) >= w["theta_s"]:
+            issues.append(Issue(f"materials/{k}/hydraulic/water_content",
+                                "theta_r must be below theta_s", "check the water contents"))
+        if w["model"] == "table" and "table" in w:
+            p = [q[0] for q in w["table"]]
+            if len(set(p)) != len(p):
+                issues.append(Issue(f"materials/{k}/hydraulic/water_content/table",
+                                    "the pressure heads of the table must be distinct",
+                                    "remove the repeated points"))
+    for i, st in enumerate(sp["transient"]["stages"]):
+        for j, b in enumerate(st.get("boundaries", [])):
+            p = f"water/seepage/transient/stages/{i}/boundaries/{j}"
+            if "x" in b and b["where"] in ("left", "right"):
+                issues.append(Issue(p + "/x", "'x' selects nodes on the ground or the base",
+                                    "use 'y' to select part of a side"))
+            if "y" in b and b["where"] in ("ground", "base"):
+                issues.append(Issue(p + "/y", "'y' selects nodes on the left or right side",
+                                    "use 'x' to select part of the ground or the base"))
+            if "infiltration" in b and b["where"] != "ground":
+                issues.append(Issue(p, "infiltration acts on the ground surface only",
+                                    "set where: ground"))
     return issues
 
 
@@ -1137,14 +1193,26 @@ def load(source) -> Model:
     warns = []
     if "seepage" in (data.get("water") or {}):
         ref = ground.pore_grid.info.get("refinement", {})
+        tinfo = ground.pore_grid.info
+        if "stage_end_times_s" in tinfo:
+            warns.append(
+                f"pore pressures from a TRANSIENT seepage solution at t = "
+                f"{tinfo['stage_end_times_s'][-1]:.6g} s, the end of the last of "
+                f"{len(tinfo['stage_end_times_s'])} stage(s) (initial state: steady solution "
+                f"of water.seepage.boundaries; backward Euler, {tinfo['steps']} steps per "
+                f"stage, lumped storage). rift's transient solver is checked against analytical "
+                f"solutions and Slide2's transient groundwater models on Slide's meshes, not on "
+                f"brink's terrain mesh")
         warns.append(
             f"pore pressures from a finite-element seepage solution (rift; mesh "
             f"{ground.pore_grid.info['mesh'][0]} x {ground.pore_grid.info['mesh'][1]}, "
             f"elements take the material at their centre). Mesh check: on a mesh of half "
-            f"the element size the pore pressure changes by up to "
+            f"the element size{' and twice the time steps' if 'time_steps' in ref else ''} "
+            f"the pore pressure changes by up to "
             f"{ref.get('max_pore_pressure_change_kpa', float('nan')):.3g} kPa (largest pore "
             f"pressure {ref.get('max_pore_pressure_kpa', float('nan')):.3g} kPa); refine "
-            f"water.seepage.mesh if that matters")
+            f"water.seepage.mesh{' or the steps' if 'time_steps' in ref else ''} "
+            f"if that matters")
     S_ = np.asarray(data["geometry"]["ground_surface"], float)
     if (data["analysis"].get("failure_direction", "auto") == "auto"
             and float(np.max(np.abs(np.diff(S_[:, 1])))) <= 1e-9):

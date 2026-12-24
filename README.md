@@ -227,7 +227,11 @@ Corps 2-stage, Duncan–Wright–Wong 3-stage, Lowe–Karafiath or B-bar, with
 Bishop, Spencer and GLE) and a cohesion varying linearly with depth
 (`cohesion_profile` in a material: below the top of its layer or below a
 datum) and Sarma's method with non-vertical slices on a given polyline
-(method `sarma`: bisecting, vertical, given or optimised boundary angles).
+(method `sarma`: bisecting, vertical, given or optimised boundary angles)
+and transient seepage (`water.seepage.transient`: stages with their own
+boundary conditions after the steady initial state, a `water_content` per
+material; the stability analysis uses the pore pressures at the end of the
+last stage).
 Partial factors and the other features of the engine are not in the
 format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
@@ -237,7 +241,8 @@ block search, weak band, Auto Hu, two loads),
 `verification/models/vp004.yaml` (Problem #4: three materials, kh = 0.15),
 `brink/examples/nailed_slope.yaml` and `brink/examples/nail_design_case.yaml`
 (soil nails and reliability), `brink/examples/seepage_slope.yaml` (steady
-seepage, format 0.5; an illustrative model, not a benchmark).
+seepage, format 0.5) and `brink/examples/transient_seepage_slope.yaml`
+(transient seepage, format 0.6), both illustrative models, not benchmarks.
 
 </details>
 
@@ -296,7 +301,7 @@ every intermediate sum is not guaranteed on every platform.
 | Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3%, #27 +0.3% |
 | Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #13 pass; #12 open (see progress-2026-11-29e) |
 | Finite-element seepage, steady (rift), from Slide's decks or brink's own input (format 0.5) | implemented; solver verified on Slide's meshes, own-format meshes checked | Groundwater manual: 14 of 18 comparable steady files on Slide's meshes; #002/#007 in format 0.5, mean head difference 6e-4 / 2.4e-3 of the range; #007 with strength added: F within 0.3% of Slide2 |
-| Finite-element seepage, transient (rift.transient), on Slide's decks | solver implemented and verified on Slide's meshes; not yet in brink's input format | Terzaghi and Ferris analytical solutions; Groundwater manual #15–#21: 6 of 9 transient files pass at every stage end (#15, #16: 5 match Slide to 1e-4) |
+| Finite-element seepage, transient (rift.transient), on Slide's decks or brink's own input (format 0.6) | solver implemented and verified on Slide's meshes; own-format meshes checked against limits only | Terzaghi, Ferris and erfc analytical solutions; Groundwater manual #15–#21: 6 of 9 transient files pass at every stage end (#15, #16: 5 match Slide to 1e-4); format 0.6: unchanged boundaries keep the steady state, a long stage reaches the new one, F lies between the two steady states; no factor-of-safety benchmark |
 | Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2% |
 | Non-circular surfaces: Spencer/GLE (any moment point), block search, path search, Monte-Carlo optimisation | implemented, verified on Slide's solved models | #7, #9, #18, #19, #46, #63 pass; Bishop only with a model axis |
 | Composite surfaces (circle conforming to the lower boundary) | implemented, verified | general moment equilibrium about the circle centre; #22, #33 pass, #57 +0.27% |

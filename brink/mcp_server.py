@@ -35,7 +35,7 @@ non-circular ones by block search, path search or particle swarm; weak layers;
 anisotropic strength; cohesion varying with depth; distributed and point loads; tension cracks; soil nails,
 anchors, geotextiles and piles; pseudo-static seismic kh and kv; rapid drawdown
 on circles;
-pore pressures from finite-element seepage).
+pore pressures from steady or transient finite-element seepage).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);
 write a model in brink's input format (brink_schema; example: resource
@@ -243,6 +243,14 @@ def build_server():
         (format 0.5; illustrative, needs rift)."""
         return resources.files("brink").joinpath("examples/seepage_slope.yaml").read_text(
             encoding="utf-8")
+
+    @srv.resource("brink://examples/transient_seepage_slope", mime_type="application/yaml")
+    def example_transient_seepage() -> str:
+        """A slope with pore pressures from transient finite-element seepage,
+        10 days after a rise of the water level (format 0.6; illustrative,
+        needs rift)."""
+        return resources.files("brink").joinpath(
+            "examples/transient_seepage_slope.yaml").read_text(encoding="utf-8")
 
     return srv
 

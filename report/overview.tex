@@ -295,10 +295,10 @@ table; only the first is counted in the ledger of this overview.
 \begin{center}\small
 \begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
 \toprule
-Manual & Engine & Status (12 December 2026) \\
+Manual & Engine & Status (24 December 2026) \\
 \midrule
 Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
-  100 problems pass (first batch, 26 November: 22); 225 method comparisons
+  101 problems pass (first batch, 26 November: 22); 227 method comparisons
   pass (first batch: 47), of 273 with a published value; 109 problems have a
   readable model file (\#103--\#109 since 8 December); 9 of 283 model files
   are refused (Section~\ref{sec:lacks}).
@@ -1807,6 +1807,101 @@ and GLE are unchanged on all eight files and the counts of the coverage
 table (225 passing comparisons) are unchanged.  Spencer and GLE on
 these walls still scatter by about $\pm2\%$ on Slide's surfaces (issue \#1
 stays open for them).  Test: \texttt{tests/test\_floor\_vertical\_n.py}.
+
+\section{Spencer and GLE on the walls: the strength floor (parked)}\label{sec:mp-floor}
+
+\emph{22--23 December 2026 (GitHub issue \#1, Spencer/GLE part).}  On
+\#091-2 brink's Spencer factor on Slide's surfaces was up to 18.6\% higher
+than Slide's (median $+0.60\%$).  The owner's Spencer query of surface
+\#3364 (Slide 0.98127, brink 1.1642) shows two slices with negative base
+normal force ($-56.73$ and $-5.42$\,kN) that carry no base shear: Slide
+floors the base strength $cl+N'\tan\phi$ at zero in Spencer and GLE as
+well.  With that floor in brink's slice march the equations get a second
+root, born at a fold of $E(F,\lambda)=0$: Spencer 0.98065 (Slide 0.98127),
+GLE 1.11426 (Slide 1.10929); on \#4260 0.96275 (Slide 0.96089) and on
+\#1952 0.97412 (Slide 0.97297), where brink had 13.5\% and more.  Finding
+that root needs a search over all branches of $E=0$
+(\texttt{lem.\_mp\_branch\_roots}), 5--15 times slower than the solve.
+
+On the 60 lowest Spencer and GLE surfaces of the five wall files the floor
+improved \#091-2 (Spencer median $+0.60\%$ to $-0.08\%$, largest 18.6\% to
+12.5\%) and the largest difference on \#087-2 and \#094-2, but it moved the
+medians of \#090-2 and \#093-2 down by about 0.1\% and left more surfaces
+without a Spencer root (\#090-2 10 to 17).  Two further queries showed why:
+\begin{itemize}
+\item \#091-2 \#2346 (Slide Spencer 0.98046): every base normal force is
+  positive, the floor is inactive and brink's own root (0.9927) is the one
+  Slide finds; the floor mode had chosen another root with a smaller
+  $|\lambda|$ (0.858).  At Slide's $\lambda$ brink's force balance closes at
+  $F=0.98096$; the remaining 1.2\% is a moment of 1.6\,kN\,m against
+  2255\,kN\,m of the supports, within the residual Slide's own state
+  leaves (about 0.4\% of each base shear).  Slide applies every
+  geotextile's full force vector and in total the horizontal correction
+  $-(1-1/F)\sum H$ of brink's passive rule (2.1929 against 2.1935\,kN).
+\item \#093-2 \#2140 (Slide 1.21352, brink 1.2103): the same supports and
+  the same correction ($-23.10$\,kN) on the crest-end slice as brink.  The
+  difference is the slicing: Slide's crest-end slice is 0.60\,m wide and its
+  normal force stays positive (3.75\,kN); brink cut that segment into two
+  slices, the narrower one gets the whole correction, its normal force
+  becomes $-0.82$\,kN and the floor drops $F$ to 1.149.
+\end{itemize}
+Whether the floor acts therefore hinges on borderline tension on single
+slices.  Rule kept in the code: a root of the scan without the floor that
+has no tension slice is kept; the floored roots are searched only when
+every root has one.  Still open: on \#3364 the passive-support fixed point
+then alternates between the two cases and finds no Spencer root.  Decision
+of the project owner (23 December 2026): the floor is parked
+(\texttt{lem.MP\_STRENGTH\_FLOOR = False}, results unchanged) and brink's
+slicing of non-circular surfaces is made to follow Slide's first
+(section~\ref{sec:slice-alloc}).  Tests: \texttt{tests/test\_mp\_floor.py}.
+
+\section{Slices per segment on non-circular surfaces}\label{sec:slice-alloc}
+
+\emph{23 December 2026.}  brink and Slide put slice edges at the same
+places on a non-circular surface (its vertices and its crossings with
+material boundaries) with equal widths in between, but they could share
+the slices among those segments differently (\#2140 above: 5 and 2 slices
+in brink where Slide has 6 and 1).  Of 86 Slide slicings (five query files
+of specified surfaces and the critical surfaces of the solved files) the
+Webster divisor method (each segment one slice, then each further slice to
+the segment with the largest width/(slices${}+0.5$)) reproduces the count
+of every segment on 60, brink's rounding rule on 49 and the largest
+remainder on 55; 22 fit no rule in proportion to the widths (mostly the
+critical surfaces of non-circular searches; on \#105 Slide puts no edge at
+some vertices).  On the specified surfaces \#2346 and \#2140 only
+Webster matches.  Adopted for non-circular surfaces
+(\texttt{lem.NONCIRC\_SLICE\_ALLOCATION = "webster"}); circles keep the
+rounding rule.  Test: \texttt{tests/test\_slice\_allocation.py}.
+
+Effect (23--24 December 2026): the 84 model files with a non-circular
+critical surface were searched again with the new rule (one process, 5.9
+hours) and replace their earlier results.  The coverage table now counts
+227 passing comparisons of 273 (before 225) and 101 problems (before 100);
+246 comparisons are within 1\% (before 243).  Among all files the largest
+gains are \#074 Spencer ($-9.7\%$ to $-1.5\%$), \#108/\#109 Spencer and GLE
+($-3.4\%$ to $+0.2\%$, $-5.0\%$ to $+0.6\%$) and \#073 Spencer ($+1.2\%$ to
+$-0.1\%$).  Most losses are small (\#072 case 2b GLE $-0.3\%$ to $-0.75\%$,
+\#084 cz-10, \#082, \#088-2, \#089-2: all within 0.8\%); the large ones are
+\#083 profile~II GLE ($-24\%$ to $-44\%$), \#078 case 3b Spencer ($-33\%$
+to $-49\%$) and \#062 dry Spencer (0.9986 to 0.6193, published 0.999).  On
+the walls of issue \#1 the changes are within about one percentage point
+(\#087-2 and \#094-2 Bishop now pass; \#094-2 GLE $+2.6\%$ to $+5.0\%$).
+
+The \#062 value is a spurious root, not a slicing effect: the surface has
+concave kinks of up to 78.5$^\circ$ (the model's path search allows concave
+surfaces) and its Spencer root has $\lambda=5.5$, tension on three slices
+($-236$\,kN/m), interslice shear above the boundary strength on 17 of 29
+boundaries and the thrust outside the mass on all 10 where it is defined;
+both allocation rules give 0.6193 on it.  A rejection rule for such roots
+(non-circular surface, $|\lambda|>1$ and thrust outside on every boundary;
+\texttt{lem.MP\_THRUST\_LAMBDA\_REJECT}) was tested and not adopted: with it
+the search moved to a neighbouring surface with $\lambda=5.95$ and the
+thrust inside on one boundary (0.6043); \#072 case 2b Spencer rose only
+from 0.890 to 1.162 (published 1.632).  The sign of $\lambda$ relative to
+the sliding direction does not separate spurious from correct roots either
+(spurious \#072 and correct \#089-2 and \#093-2 roots are all positive).
+The switch stays off; such roots remain a known limitation (issue \#5).
+Test: \texttt{tests/test\_thrust\_lambda\_reject.py}.
 
 \section{Smaller flagged comparisons (GitHub issue \#7)}\label{sec:issue7}
 

@@ -276,7 +276,9 @@ def test_problem_9_model_on_its_critical_surface():
     """verification/models/vp009.yaml (Slide2 Verification Problem #9 in
     brink's input) on the critical block-search surface that both the
     verification batch and brink's own input find (12 Dec 2026, 5000
-    surfaces, seed 20261129, not optimised): the values of both runs."""
+    surfaces, seed 20261129, not optimised): the values of both runs.
+    Since 24 Dec 2026 with Webster slice allocation (lem.NONCIRC_SLICE_ALLOCATION;
+    with the earlier rounding: Spencer 0.7616862, GLE 0.7279854, Janbu 0.7433940)."""
     from pathlib import Path
     import yaml
     p = Path(__file__).resolve().parents[1] / "verification" / "models" / "vp009.yaml"
@@ -285,6 +287,6 @@ def test_problem_9_model_on_its_critical_surface():
         [42.98462339819925, 27.75], [46.37618599509836, 25.816468018104054],
         [78.78961441897603, 34.903129617837315], [83.36182967645784, 40.0]])
     r = analysis.run(model.load(d))["results"]
-    assert r["spencer"]["factor_of_safety"] == pytest.approx(0.7616862499727255, rel=1e-12)
-    assert r["gle"]["factor_of_safety"] == pytest.approx(0.7279853773361971, rel=1e-12)
-    assert r["janbu_corrected"]["factor_of_safety"] == pytest.approx(0.7433940421466912, rel=1e-12)
+    assert r["spencer"]["factor_of_safety"] == pytest.approx(0.7624000438236281, rel=1e-12)
+    assert r["gle"]["factor_of_safety"] == pytest.approx(0.7284795578105256, rel=1e-12)
+    assert r["janbu_corrected"]["factor_of_safety"] == pytest.approx(0.743787594408852, rel=1e-12)

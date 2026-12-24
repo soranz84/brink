@@ -187,8 +187,10 @@ def test_one_layer_surface_A_091_2(name, bishop, spencer):
         # percentile on its random surfaces from 18 % to 2 %) Spencer here is
         # 2.66898, +0.45 % above Slide (support effect +0.043 against Slide's
         # +0.031); the T_N / T_S split gave +0.0320.  Regression value of the
-        # adopted rule, and the split checked with the flag off:
-        assert v["spencer"] == pytest.approx(2.66898, rel=1e-4)
+        # adopted rule, and the split checked with the flag off.  Since 24 Dec
+        # 2026 with Webster slice allocation: 2.66815 (+0.42 %; 2.66898 with
+        # the earlier rounding).
+        assert v["spencer"] == pytest.approx(2.66815, rel=1e-4)
         old = lem.MP_PASSIVE_HORIZONTAL
         try:
             lem.MP_PASSIVE_HORIZONTAL = False

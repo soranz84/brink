@@ -16,6 +16,24 @@ before 1.0 the input format and interfaces may still change.
   relative to the sliding direction does not separate the cases either.
   Kept off for diagnosis. Test: `tests/test_thrust_lambda_reject.py`.
 
+### Slices per segment on non-circular surfaces follow Slide's rule (issue #1)
+- Slices are shared among the segments of a non-circular surface by the
+  Webster divisor method (each segment one slice, each further slice to the
+  segment with the largest width / (slices + 0.5));
+  `lem.NONCIRC_SLICE_ALLOCATION = "webster"`. It reproduces Slide's count on
+  every segment of 60 of 86 Slide slicings (the rounding rule before: 49),
+  among them the owner's queries #2346 (#091-2) and #2140 (#093-2). Circles
+  keep the rounding rule.
+- The 84 files with a non-circular critical surface were searched again:
+  227 passing comparisons of 273 (before 225), 101 problems (before 100),
+  246 within 1% (before 243). Large gains: #074, #108/#109, #073 Spencer.
+  Large losses: #083 profile II GLE, #078 case 3b Spencer and #062 dry
+  Spencer (0.6193, published 0.999: a spurious root with lambda 5.5 on a
+  surface with 78.5 deg concave kinks, issue #5; both rules give it).
+- Three regression values updated (vp009 on its critical surface, #091-2
+  surface A Spencer 2.66815, the #072 case 2b thrust test pins the earlier
+  rule). Test: `tests/test_slice_allocation.py`.
+
 ### Strength floor in Spencer and GLE: implemented and parked (issue #1)
 - `lem.MP_STRENGTH_FLOOR` (default False): the base strength c l + N' tan
   phi floored at zero in the Spencer/GLE slice march, as Slide's slice

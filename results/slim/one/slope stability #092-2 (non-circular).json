@@ -48,7 +48,7 @@
   "values": {
    "janbu": 1.1226534638181613,
    "spencer": 1.125619784157737,
-   "gle": 1.131436589863378,
+   "gle": 1.132582570833494,
    "bishop": 1.0319523058834723
   },
   "critical_by_method": {
@@ -137,7 +137,7 @@
       15.0
      ]
     ],
-    "F": 1.131436589863378
+    "F": 1.132582570833494
    },
    "bishop": {
     "surface": [
@@ -175,7 +175,7 @@
   "surfaces": 5000,
   "attempted": 7751,
   "mp_screen": 0.25,
-  "mp_surfaces": 356,
+  "mp_surfaces": 355,
   "samples": 5000,
   "optimize_in_model": false,
   "scan_check": true,
@@ -190,5 +190,5 @@
   "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 245.70603346824646
+ "seconds": 182.504576921463
 }

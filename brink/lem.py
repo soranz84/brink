@@ -1027,8 +1027,34 @@ def _boundary_breaks(ground: Ground, circle: Circle, x0: float, x1: float) -> li
     return out
 
 
-def _edges_with_breaks(x0: float, x1: float, n_slices: int, breaks) -> np.ndarray:
-    """Distribute ``n_slices`` slices over [x0, x1], honouring the break points."""
+#: How the slices of a NON-CIRCULAR surface are shared among the segments
+#: between break points (surface vertices, material crossings): "webster"
+#: (one slice per segment, then each further slice to the segment with the
+#: largest width / (slices + 0.5), the Sainte-Lague / Webster divisor method)
+#: or "round" (the rule used for circles, below).  Observed, not documented:
+#: of 86 Slide slicings (5 query files of specified surfaces, the critical
+#: surfaces of the solved files in slide_runs) Webster reproduces the count
+#: of every segment on 60, "round" on 49, largest remainder on 55; 22 fit no
+#: proportional rule (mostly critical surfaces of non-circular searches, and
+#: #105, where Slide puts no edge at some vertices).  On the specified
+#: surfaces #091-2 #2346 and #093-2 #2140 only Webster matches (23 Dec 2026).
+NONCIRC_SLICE_ALLOCATION = "webster"
+
+
+def _webster_alloc(width: np.ndarray, n_slices: int) -> np.ndarray:
+    """Slices per segment by the Webster divisor method, at least one each."""
+    alloc = np.ones(width.size, dtype=int)
+    while alloc.sum() < n_slices:
+        alloc[int(np.argmax(width / (alloc + 0.5)))] += 1
+    return alloc
+
+
+def _edges_with_breaks(x0: float, x1: float, n_slices: int, breaks,
+                       allocation: str = "round") -> np.ndarray:
+    """Distribute ``n_slices`` slices over [x0, x1], honouring the break points.
+    ``allocation``: "round" (each segment's share rounded, at least one, the
+    total fixed on the largest / the widest per slice) or "webster"
+    (:data:`NONCIRC_SLICE_ALLOCATION`)."""
     # a break within round-off of an end would make a zero-width slice (#065:
     # the water table meets the arc at the end of the mass, 1 Dec 2026)
     tol = 1e-9 * max(1.0, x1 - x0)
@@ -1038,7 +1064,12 @@ def _edges_with_breaks(x0: float, x1: float, n_slices: int, breaks) -> np.ndarra
     pts = np.array([x0] + inner + [x1])
     n_gaps = pts.size - 1
     width = np.diff(pts)
-    alloc = np.maximum(1, np.round(width / width.sum() * n_slices).astype(int))
+    if allocation == "webster":
+        alloc = _webster_alloc(width, n_slices)
+    elif allocation == "round":
+        alloc = np.maximum(1, np.round(width / width.sum() * n_slices).astype(int))
+    else:
+        raise ValueError(f"unknown slice allocation {allocation!r}")
     while alloc.sum() > n_slices:
         i = int(np.argmax(alloc))
         if alloc[i] <= 1:
@@ -1115,7 +1146,10 @@ def build_slices(
                         1.0, float(np.ptp(ground.surface[:, 0])))
                 vx += [float(v) for v in P[on, 0] if x0 + 1e-9 < v < x1 - 1e-9]
             brk = sorted(set(brk) | set(vx))
-        edges = _edges_with_breaks(x0, x1, n_slices, brk)
+        alloc_rule = "round"
+        if pts is not None and not getattr(circle, "composite", False):
+            alloc_rule = NONCIRC_SLICE_ALLOCATION
+        edges = _edges_with_breaks(x0, x1, n_slices, brk, alloc_rule)
     else:
         edges = np.linspace(x0, x1, n_slices + 1)
     b = np.diff(edges)

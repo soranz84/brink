@@ -38,10 +38,10 @@ def _run_on_edges(model: dict, edges: list[float]) -> dict:
     orig = lem._edges_with_breaks
     lo, hi = edges[0], edges[-1]
 
-    def patched(x0, x1, n_slices, breaks):
+    def patched(x0, x1, n_slices, breaks, *a):
         if abs(x0 - lo) <= 1e-6 and abs(x1 - hi) <= 1e-6:
             return np.array([x0] + edges[1:-1] + [x1])
-        return orig(x0, x1, n_slices, breaks)
+        return orig(x0, x1, n_slices, breaks, *a)
 
     lem._edges_with_breaks = patched
     try:

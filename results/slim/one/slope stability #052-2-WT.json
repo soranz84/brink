@@ -155,7 +155,7 @@
   "surfaces": 5000,
   "attempted": 5000,
   "mp_screen": 0.25,
-  "mp_surfaces": 4179,
+  "mp_surfaces": 4178,
   "samples": 5000,
   "optimize_in_model": false,
   "scan_check": true,
@@ -170,5 +170,5 @@
   "optimize_total_concave_applied": null,
   "vertex_refine_rounds": 0
  },
- "seconds": 598.2023522853851
+ "seconds": 209.4224407672882
 }

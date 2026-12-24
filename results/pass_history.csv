@@ -52,5 +52,5 @@ time,batch,problems_passing,comparisons_passing
 2026-12-11T12:00,batch_2026-12-11a_bobyqa-freex.json,100,225
 2026-12-12T12:00,batch_2026-12-12a_total-concave-off.json,100,225
 2026-12-15T06:00,batch_2026-12-15a_lambda-from-zero.json,100,225
-2026-12-15T16:51,batch.json,100,225
 2026-12-15T18:00,batch_2026-12-15b_branch-early-stop.json,100,225
+2026-12-24T14:18,batch.json,101,227

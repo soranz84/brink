@@ -13,7 +13,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![input format 0.6](https://img.shields.io/badge/input%20format-0.6-257de0)
 ![MCP server](https://img.shields.io/badge/agents-MCP%20server%20%2B%20skill-6a4ce2)
-![verification](https://img.shields.io/badge/Slide2%20manual-225%20of%20273%20within%200.5%25-00b894)
+![verification](https://img.shields.io/badge/Slide2%20manual-227%20of%20273%20within%200.5%25-00b894)
 
 **Slope stability you can hand to an AI agent and check afterwards.**
 brink computes factors of safety by limit equilibrium (Ordinary, Bishop,
@@ -75,7 +75,7 @@ are flagged.</td>
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme_verification_dark.png">
-    <img src="docs/img/readme_verification.png" alt="225 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
+    <img src="docs/img/readme_verification.png" alt="227 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
   </picture>
 </p>
 
@@ -371,13 +371,14 @@ or compile them locally (`cd report && latexmk -pdf overview.tex`).
     python verification/make_reports.py
     cd report && for f in *.tex; do latexmk -pdf -interaction=nonstopmode $f; done && latexmk -c
 
-Status (batch of 15 Dec 2026 with #105 rerun on 16 Dec, brink 0.3.0): 283 model files across 109 of
+Status (batch of 15 Dec 2026; #105 rerun on 16 Dec and the 84 files with a
+non-circular critical surface searched again on 23–24 Dec; brink 0.3.0): 283 model files across 109 of
 the manual's 111 problems (#103–#109 as multi-scenario `.slmd` files; #110
 and #111 have no model file and are checked by hand calculation); 274 files
 analysed, 9 refused for a feature brink does not have (never approximated).
 With the ledger's rules (one primary model file per problem, the same surface
-type as the published value, acceptance |Δ| ≤ max(0.005, 0.5%)) **100
-problems pass** and **225 of 273 method-level comparisons** pass; 6 problems
+type as the published value, acceptance |Δ| ≤ max(0.005, 0.5%)) **101
+problems pass** and **227 of 273 method-level comparisons** pass; 5 problems
 are flagged.  The open items are GitHub issues #1–#7; every comparison is in
 `report/overview.pdf` (with the problem-by-problem ledger) and
 `report/vpNNN.pdf`.  Separate tables cover the Sarma (non-vertical and

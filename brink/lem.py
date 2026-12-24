@@ -2080,14 +2080,18 @@ def _kernel_arrays(arrays) -> tuple:
     return k
 
 
-def _general_residual(arrays, F, N):
+def _general_residual(arrays, F, N, S=None):
     """Moment residual about the circle centre on a composite surface, divided
     by R: (sum S r - sum W a - sum (N' + u l) g - M_loads) / R, with
-    S = (c l + N' tan phi) / F from the march."""
+    S = (c l + N' tan phi) / F from the march (``S`` given: the march's own
+    base shear, as with the strength floor)."""
     gen = arrays["gen"]
     N = np.asarray(N, dtype=float)
     l = arrays["l"]
-    S = (arrays["c"] * l + arrays["t"] * N) / F
+    if S is None:
+        S = (arrays["c"] * l + arrays["t"] * N) / F
+    else:
+        S = np.asarray(S, dtype=float)
     m = (float(np.sum(S * gen["r"])) - float(np.sum(arrays["W"] * gen["a"]))
          - float(np.sum((N + arrays["u"] * l) * gen["g"])) - arrays.get("m_drive", 0.0))
     return m / arrays.get("radius", 1.0)
@@ -2096,6 +2100,8 @@ def _general_residual(arrays, F, N):
 def _march_flat(arrays, F, lam, f_bounds, want_normals: bool = False):
     """Slice march; compiled kernel when numba is available (29 Nov 2026),
     otherwise :func:`_march_flat_py`.  Same operations, same order."""
+    if _floor_active():
+        return _march_flat_floor(arrays, F, lam, f_bounds, want_normals)
     if "gen" in arrays:
         out = (_march_flat_py(arrays, F, lam, f_bounds, True) if not _kernels.HAVE_NUMBA
                else _march_flat_kernel(arrays, F, lam, f_bounds))
@@ -2128,6 +2134,13 @@ def _march_flat_kernel(arrays, F, lam, f_bounds):
 def _E_vec(arrays, F, lams: np.ndarray, f_bounds) -> np.ndarray:
     """Closing force for many lambda; compiled kernel when numba is available,
     otherwise :func:`_E_vec_py`."""
+    if _floor_active():
+        if _kernels.HAVE_NUMBA:
+            return _kernels.e_scan_floor(*_kernel_arrays(arrays),
+                                         np.ascontiguousarray(f_bounds, dtype=np.float64),
+                                         float(F), np.ascontiguousarray(lams, dtype=np.float64))
+        vals = [_march_floor_py(arrays, F, float(lm), f_bounds) for lm in np.asarray(lams, float)]
+        return np.array([np.nan if v is None else v[1] for v in vals])
     if not _kernels.HAVE_NUMBA:
         return _E_vec_py(arrays, F, lams, f_bounds)
     k = _kernel_arrays(arrays)
@@ -2136,6 +2149,9 @@ def _E_vec(arrays, F, lams: np.ndarray, f_bounds) -> np.ndarray:
 
 
 def _E_of(arrays, F, lam, f_bounds):
+    if _floor_active():
+        out = _march_floor(arrays, F, lam, f_bounds)
+        return None if out is None else out[1]
     if _kernels.HAVE_NUMBA:
         ok, E = _kernels.e_one(*_kernel_arrays(arrays),
                                np.ascontiguousarray(f_bounds, dtype=np.float64),
@@ -2221,7 +2237,10 @@ def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
     """
     if MP_LAMBDA_FROM_ZERO:
         lam_hint = 0.0
-    if _kernels.HAVE_NUMBA:
+    # compiled calls below have no strength floor: with the floor active the
+    # Python scan runs, its marches dispatched to the floor kernels
+    numba_ok = _kernels.HAVE_NUMBA and not _floor_active()
+    if numba_ok:
         # the whole solve in one compiled call (30 Nov 2026; same operations,
         # tests/test_kernels.py); the Python below is the reference
         return float(_kernels.solve_lambda(
@@ -2234,7 +2253,7 @@ def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
         if e0 is None:
             return brackets, None
         for direction in (1.0, -1.0):
-            if _kernels.HAVE_NUMBA:
+            if numba_ok:
                 # compiled scan: same sequence, same rule (29 Nov 2026)
                 found_k, a_k, b_k = _kernels.bracket_scan(
                     *_kernel_arrays(arrays), np.ascontiguousarray(f_bounds, dtype=np.float64),
@@ -2290,7 +2309,7 @@ def _solve_lambda(arrays, F, f_bounds, lam_hint=0.0, lam_max=6.0):
     # if the warm start yielded nothing at all, try 0 (already covered) - kept as written
     scale = _w_scale(arrays)
     def bisect(a, b):
-        if _kernels.HAVE_NUMBA:
+        if numba_ok:
             # compiled: the same Brent iteration (SciPy's algorithm) and the
             # same bisection fallback (29 Nov 2026; tests/test_kernels.py)
             code, root_k, res_k = _kernels.lambda_root(
@@ -2357,7 +2376,7 @@ def _w_scale(arrays) -> float:
 def _moment_at(arrays, F: float, f_slice: np.ndarray, lam_hint: float = 0.0) -> tuple[float, float]:
     if MP_LAMBDA_FROM_ZERO:
         lam_hint = 0.0
-    if _kernels.HAVE_NUMBA and "gen" in arrays:
+    if _kernels.HAVE_NUMBA and "gen" in arrays and not _floor_active():
         k = _kernel_arrays(arrays)
         gk = arrays.get("_gk")
         if gk is None:
@@ -2371,7 +2390,7 @@ def _moment_at(arrays, F: float, f_slice: np.ndarray, lam_hint: float = 0.0) -> 
         if not np.isfinite(lam) or not ok:
             return float("nan"), float(lam)
         return float(r), float(lam)
-    if _kernels.HAVE_NUMBA and "gen" not in arrays:
+    if _kernels.HAVE_NUMBA and "gen" not in arrays and not _floor_active():
         # lambda and the moment residual in one compiled call (30 Nov 2026)
         k = _kernel_arrays(arrays)
         lam, ok, r0 = _kernels.moment_at(
@@ -2388,6 +2407,304 @@ def _moment_at(arrays, F: float, f_slice: np.ndarray, lam_hint: float = 0.0) -> 
     if out is None:
         return float("nan"), lam
     return out[0], lam
+
+
+# ---------------------------------------------------------------------------
+# Morgenstern--Price (Spencer, GLE) with the base shear strength floored at
+# zero (MP_STRENGTH_FLOOR; 22 Dec 2026, GitHub issue #1)
+# ---------------------------------------------------------------------------
+#: Spencer / GLE: a slice base whose shear strength c l + N' tan(phi) would be
+#: negative carries no base shear (as STRENGTH_FLOOR in Bishop, Janbu and
+#: Ordinary).  OBSERVED in Slide (owner's Spencer slice query of Slide's
+#: surface #3364 of #091-2, 22 Dec 2026): on the two crest slices, whose bases
+#: are in tension (N' = -56.73 and -5.42 kN), Slide's base shear is exactly
+#: zero; brink's march with the floor reproduces all 25 slices at Slide's
+#: F = 0.98127 and lambda (slices 1-23 within 0.4%, the two tension slices
+#: -57.5 and -4.7 kN).  The floor makes E(lambda) piecewise smooth and can
+#: create roots that the march without it does not have (on #3364 a second
+#: Spencer root, F = 0.981 with lambda = +0.057, next to F = 1.154 with
+#: lambda = -0.195; without the floor brink's only root is 1.164), born at a
+#: fold of the curve E(F, lambda) = 0 that the lambda-nearest-zero scan of
+#: the moment residual cannot follow.  With the floor the roots are therefore
+#: found by following every branch of E = 0 (_mp_branch_roots).  Off: brink's
+#: behaviour until now (under test).
+MP_STRENGTH_FLOOR = False
+#: set while morgenstern_price_solve runs the scan without the floor (see
+#: there); restored by its wrapper on every return.  brink runs solves in
+#: processes, never in threads.
+_FLOOR_SUSPENDED = [False]
+
+
+def _floor_active() -> bool:
+    """True where the march applies the strength floor."""
+    return MP_STRENGTH_FLOOR and not _FLOOR_SUSPENDED[0]
+
+
+#: lambda range and step of the branch search (_mp_branch_roots); F values:
+#: MP_BRANCH_F_POINTS between 0.5 and 2 times the seed (as the scan grid)
+MP_BRANCH_LAM_MAX = 6.0         # as the scan of _solve_lambda
+MP_BRANCH_LAM_STEP = 0.05        # as the scan of _solve_lambda
+MP_BRANCH_F_POINTS = 41
+#: largest lambda difference of two linked roots when the root counts of
+#: neighbouring F values differ
+MP_BRANCH_LINK = 1.0
+
+
+def _march_floor_py(arrays, F, lam, f_bounds):
+    """The slice march with the strength floor (Python reference of
+    _kernels.march_floor, same operations): ``(sum S - sum W sin a, E, N', S)``
+    or None where a slice degenerates."""
+    ca_, sa_, W_, u_, c_, t_, l_, H_ = (arrays[k] for k in
+                                        ("cos_a", "sin_a", "W", "u", "c", "t", "l", "H"))
+    n = ca_.size
+    N_out = np.empty(n)
+    S_out = np.empty(n)
+    E_prev = 0.0
+    X_prev = 0.0
+    invF = 1.0 / F
+    for i in range(n):
+        ca, sa = float(ca_[i]), float(sa_[i])
+        if ca + sa * float(t_[i]) * invF <= 1e-9:
+            return None
+        for floored in (0, 1):
+            ti = float(t_[i]) if floored == 0 else 0.0
+            ci = float(c_[i]) if floored == 0 else 0.0
+            A = ca + sa * ti * invF
+            B = ci * float(l_[i]) * invF
+            R0 = float(W_[i]) + X_prev - float(u_[i]) * ca * float(l_[i]) - B * sa
+            P = (ca * ti * invF - sa) / A
+            k = lam * float(f_bounds[i])
+            C = E_prev + B * ca - float(u_[i]) * sa * float(l_[i]) + P * R0 + float(H_[i])
+            den = 1.0 + k * P
+            if abs(den) <= 1e-12:
+                return None
+            X_i = k * C / den
+            N_i = (R0 - X_i) / A
+            S_i = B + ti * N_i * invF
+            if floored == 1 or float(c_[i]) * float(l_[i]) + float(t_[i]) * N_i >= 0.0:
+                break
+        E_prev = E_prev + S_i * ca - (N_i + float(u_[i]) * float(l_[i])) * sa + float(H_[i])
+        X_prev = X_i
+        N_out[i] = N_i
+        S_out[i] = S_i
+    s_sum = 0.0
+    w_sin = 0.0
+    for i in range(n):
+        s_sum += S_out[i]
+        w_sin += float(W_[i]) * float(sa_[i])
+    return s_sum - w_sin, E_prev, N_out, S_out
+
+
+def _march_floor(arrays, F, lam, f_bounds):
+    """(r0, E, N', S) of the march with the strength floor, or None."""
+    if not _kernels.HAVE_NUMBA:
+        return _march_floor_py(arrays, F, lam, f_bounds)
+    k = _kernel_arrays(arrays)
+    N = np.empty(k[0].shape[0])
+    S = np.empty(k[0].shape[0])
+    ok, r0, E = _kernels.march_floor(*k, np.ascontiguousarray(f_bounds, dtype=np.float64),
+                                     float(F), float(lam), N, S)
+    return (r0, E, N, S) if ok else None
+
+
+def _march_flat_floor(arrays, F, lam, f_bounds, want_normals=False):
+    """_march_flat with the strength floor: (moment residual, E[, N'])."""
+    out = _march_floor(arrays, F, lam, f_bounds)
+    if out is None:
+        return None
+    r0, E, N, S = out
+    if "gen" in arrays:
+        r = _general_residual(arrays, F, N, S)
+    else:
+        r = r0 - arrays.get("m_drive", 0.0) / arrays.get("radius", 1.0) - arrays.get("w_arm_corr", 0.0)
+    return (r, E, list(N)) if want_normals else (r, E)
+
+
+def _lam_root_floor(arrays, F, f_slice, a, b, scale):
+    """lambda root of E(F, .) in [a, b] (a bracket), or None if the sign
+    change is a pole or a jump of the floor rather than a root."""
+    def e(lm):
+        v = _E_of(arrays, F, lm, f_slice)
+        if v is None:
+            raise ValueError("degenerate march")
+        return v
+    try:
+        r = brentq(e, a, b, xtol=1e-13, rtol=4 * np.finfo(float).eps, maxiter=200)
+        res = e(r)
+    except (ValueError, RuntimeError):
+        return None
+    return float(r) if abs(res) < 1e-6 * scale else None
+
+
+#: points of the floor-aware moment scan around a root with a tension slice
+MP_FLOOR_SCAN_POINTS = 61
+
+
+def _mp_floor_scan(arrays, f_slice, F_lo, F_hi) -> list[tuple[float, float]]:
+    """(F, lambda) roots of the moment residual with the strength floor in
+    [F_lo, F_hi] (MP_FLOOR_SCAN_POINTS values; lambda nearest zero at each F,
+    as the scan of morgenstern_price_solve; sign changes refined by Brent).
+    Used around a root of the scan without the floor that has a tension
+    slice (MP_STRENGTH_FLOOR)."""
+    out = []
+    Fs = np.linspace(F_lo, F_hi, MP_FLOOR_SCAN_POINTS)
+    vals = [_moment_at(arrays, float(F), f_slice)[0] for F in Fs]
+
+    def r_or_raise(F_):
+        v = _moment_at(arrays, float(F_), f_slice)[0]
+        if not np.isfinite(v):
+            raise ValueError("non-finite residual")
+        return v
+    for a, b, ra, rb in zip(Fs[:-1], Fs[1:], vals[:-1], vals[1:]):
+        if not (np.isfinite(ra) and np.isfinite(rb)) or ra * rb > 0.0:
+            continue
+        try:
+            root = brentq(r_or_raise, float(a), float(b), xtol=1e-12,
+                          rtol=4 * np.finfo(float).eps, maxiter=100)
+        except (ValueError, RuntimeError):
+            continue
+        lam = _solve_lambda(arrays, root, f_slice)
+        if np.isfinite(lam):
+            out.append((float(root), float(lam)))
+    return out
+
+
+def _mp_branch_roots(arrays, f_slice, grid) -> list[tuple[float, float]]:
+    """All (F, lambda) with E = 0 and moment residual 0 found by following
+    the branches of E(F, lambda) = 0 over the F values ``grid`` and lambda in
+    +-MP_BRANCH_LAM_MAX (MP_STRENGTH_FLOOR).  At each F every lambda root is
+    found (sign changes of E on a lambda grid, refined, poles and jumps
+    rejected) with its moment residual M.  Roots of neighbouring F values are
+    linked into branches (nearest lambda, one to one); a sign change of M
+    along a branch is refined by Brent in F with lambda followed locally.
+    Two roots that appear (or vanish) together between neighbouring F values
+    lie on one curve through a fold; a sign change of M between them is
+    refined by Brent in lambda along that curve, F(lambda) from E = 0 between
+    the two F values."""
+    scale = _w_scale(arrays)
+    lams = np.arange(-MP_BRANCH_LAM_MAX, MP_BRANCH_LAM_MAX + 0.5 * MP_BRANCH_LAM_STEP,
+                     MP_BRANCH_LAM_STEP)
+
+    def M_at(F, lm):
+        o = _march_flat_floor(arrays, F, lm, f_slice)
+        return float("nan") if o is None else float(o[0])
+
+    cols = []
+    for F in grid:
+        F = float(F)
+        E = np.asarray(_E_vec(arrays, F, lams, f_slice), dtype=float)
+        roots = []
+        for j in range(lams.size - 1):
+            e0, e1 = E[j], E[j + 1]
+            if not (np.isfinite(e0) and np.isfinite(e1)) or e0 * e1 > 0.0:
+                continue
+            lr = _lam_root_floor(arrays, F, f_slice, float(lams[j]), float(lams[j + 1]), scale)
+            if lr is not None:
+                m = M_at(F, lr)
+                if np.isfinite(m):
+                    roots.append((lr, m))
+        cols.append((F, roots))
+
+    def lam_near(F, lm0, w0):
+        """the root of E(F, .) nearest lm0, searched in widening windows"""
+        w = w0
+        for _ in range(6):
+            a, b = lm0 - w, lm0 + w
+            xs = np.linspace(a, b, 9)
+            es = np.asarray(_E_vec(arrays, F, xs, f_slice), dtype=float)
+            best = None
+            for j in range(8):
+                if np.isfinite(es[j]) and np.isfinite(es[j + 1]) and es[j] * es[j + 1] <= 0.0:
+                    r = _lam_root_floor(arrays, F, f_slice, float(xs[j]), float(xs[j + 1]), scale)
+                    if r is not None and (best is None or abs(r - lm0) < abs(best - lm0)):
+                        best = r
+            if best is not None:
+                return best
+            w *= 2.0
+        return None
+
+    out = []
+    for (Fa, ra), (Fb, rb) in zip(cols[:-1], cols[1:]):
+        # link roots one to one: in lambda order when both F values have the
+        # same number of roots (lambda can move fast with F: -10 per unit F
+        # on #087-2 #5006, 0.4 between grid values), otherwise by nearest
+        # lambda within MP_BRANCH_LINK
+        used_a, used_b, links = set(), set(), []
+        if len(ra) == len(rb):
+            for i, (x, y) in enumerate(zip(sorted(ra), sorted(rb))):
+                used_a.add(ra.index(x))
+                used_b.add(rb.index(y))
+                links.append((x, y))
+        else:
+            pairs = sorted(((abs(x[0] - y[0]), i, j) for i, x in enumerate(ra)
+                            for j, y in enumerate(rb)))
+            for d, i, j in pairs:
+                if i in used_a or j in used_b or d > MP_BRANCH_LINK:
+                    continue
+                used_a.add(i)
+                used_b.add(j)
+                links.append((ra[i], rb[j]))
+        for (la, ma), (lb, mb) in links:
+            if ma * mb > 0.0:
+                continue
+            state = {"lam": la}
+
+            def g(F_):
+                lp = state["lam"]
+                lm = lam_near(F_, lp, max(0.01, abs(lb - la)))
+                if lm is None:
+                    raise ValueError("branch lost")
+                state["lam"] = lm
+                return M_at(F_, lm)
+            try:
+                Fr = brentq(g, Fa, Fb, xtol=1e-12, rtol=4 * np.finfo(float).eps, maxiter=100)
+                lr = lam_near(Fr, state["lam"], 0.005)
+            except (ValueError, RuntimeError):
+                continue
+            if lr is not None:
+                out.append((float(Fr), float(lr)))
+        # roots appearing or vanishing in pairs (a fold between Fa and Fb)
+        for roots, used, F_in, F_out in ((rb, used_b, Fb, Fa), (ra, used_a, Fa, Fb)):
+            free = sorted(r for k_, r in enumerate(roots) if k_ not in used)
+            for (l1, m1), (l2, m2) in zip(free[:-1], free[1:]):
+                if m1 * m2 > 0.0:
+                    continue
+
+                def F_of(lm):
+                    e_in = _E_of(arrays, F_in, lm, f_slice)
+                    e_out = _E_of(arrays, F_out, lm, f_slice)
+                    if e_in is None or e_out is None or e_in * e_out > 0.0:
+                        return None
+                    try:
+                        return brentq(lambda F_: _E_of(arrays, F_, lm, f_slice) or 0.0,
+                                      min(F_in, F_out), max(F_in, F_out), xtol=1e-13,
+                                      rtol=4 * np.finfo(float).eps, maxiter=200)
+                    except (ValueError, RuntimeError):
+                        return None
+
+                def h(lm):
+                    if abs(lm - l1) < 1e-12:
+                        return m1
+                    if abs(lm - l2) < 1e-12:
+                        return m2
+                    F_ = F_of(lm)
+                    if F_ is None:
+                        raise ValueError("no fold curve")
+                    return M_at(F_, lm)
+                try:
+                    lr = brentq(h, l1, l2, xtol=1e-12, rtol=4 * np.finfo(float).eps, maxiter=100)
+                    Fr = F_of(lr)
+                except (ValueError, RuntimeError):
+                    continue
+                if Fr is not None:
+                    lr2 = lam_near(Fr, lr, 0.005)
+                    if lr2 is not None:
+                        out.append((float(Fr), float(lr2)))
+    uniq = []
+    for F_, l_ in out:
+        if not any(abs(F_ - a) < 1e-7 and abs(l_ - b) < 1e-6 for a, b in uniq):
+            uniq.append((F_, l_))
+    return uniq
 
 
 def morgenstern_price(sl: SliceSet, f_kind: str = "constant", tol: float = 1e-10,
@@ -2922,6 +3239,15 @@ def morgenstern_price_solve(
     warm-started from the previous iterate, which is what makes repeated
     evaluations over a search grid affordable.
     """
+    prev = _FLOOR_SUSPENDED[0]
+    try:
+        return _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed)
+    finally:
+        _FLOOR_SUSPENDED[0] = prev
+
+
+def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed) -> Solution:
+    """The body of :func:`morgenstern_price_solve`."""
     if sl.envelope is not None:
         return _with_envelope(sl, lambda s_: morgenstern_price_solve(
             s_, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed))
@@ -3000,6 +3326,11 @@ def morgenstern_price_solve(
     prev_F = prev_r = None
     prev_lam = float("nan")
     last_nan = None
+    if MP_STRENGTH_FLOOR:
+        # the scan and its roots without the floor (compiled, fast); a root
+        # with no tension slice is a root with the floor too (the floor is
+        # inactive there) and joins the candidates below
+        _FLOOR_SUSPENDED[0] = True
     for F in grid:
         r = residual(float(F))
         lam_F = last_lam[0]
@@ -3103,8 +3434,12 @@ def morgenstern_price_solve(
         # results with m_alpha < 0.2 as unreliable; the same limit is applied to D.
         # Measured on physical solutions that match published values (#024, #036,
         # #044, #052, #078, #082 Spencer): min D >= 0.35.  Bishop is unchanged.
+        # with MP_STRENGTH_FLOOR the check keeps the friction form on floored
+        # slices too, as Bishop's m_alpha check does (STRENGTH_FLOOR): with
+        # tan(phi) = 0 a steep floored base (cos a = 0.17-0.19 on the crest
+        # slices of #091-2 #3364) would reject Slide's solution (D = 0.11)
         _ca, _sa, _t = arrays["cos_a"], arrays["sin_a"], arrays["t"]
-        _D = (_ca + _sa * _t / root) + lam * f_slice * (_ca * _t / root - _sa)
+        _D =(_ca + _sa * _t / root) + lam * f_slice * (_ca * _t / root - _sa)
         if float(np.min(_D)) < MP_D_MIN:
             return Solution.fail(SolveStatus.MP_DENOMINATOR, it), float('nan')
         if MP_INTERSLICE_STRENGTH and not _interslice_admissible(sl, arrays, root, lam, f_slice):
@@ -3159,7 +3494,7 @@ def morgenstern_price_solve(
     # 'not converged'), so F and lambda are solved the other way round.
     planar = (_mp_parallel_bases(arrays, f_slice, grid)
               if float(np.ptp(arrays["sin_a"])) <= MP_PARALLEL_SIN_TOL else None)
-    if not brackets and planar is None:
+    if not brackets and planar is None and not MP_STRENGTH_FLOOR:
         return Solution.fail(SolveStatus.NO_ROOT_IN_RANGE)
     if planar is not None:
         sol_p, _ = _accept(planar[0], planar[1], 0)
@@ -3225,7 +3560,47 @@ def morgenstern_price_solve(
         lam = _solve_lambda(arrays, root, f_slice, lam_hint=lam_hint)
         return _accept(root, lam, it)
     results = [_root_in(lo_, hi_) for lo_, hi_ in brackets]
-    good = [(sol_, lam_) for sol_, lam_ in results if sol_.ok]
+    if MP_STRENGTH_FLOOR:
+        # A root of the scan without the floor that has no tension slice is
+        # a root with the floor too (the floor is inactive there): it is kept
+        # and the floored roots are not searched.  Slide does the same on
+        # #091-2 #2346 (all its base normals positive, F 0.9805; brink 0.9927,
+        # the 1.2% left is the moment balance, 1.6 kN m at Slide's state).
+        # Picking the floored root with the smaller |lambda| there gave 0.858.
+        # Only when every such root has a tension slice: the floored roots,
+        # by a scan of the moment residual around each of them and on every
+        # branch of E = 0 (_mp_branch_roots: the floor can create roots the
+        # scan does not follow, a fold on #091-2 #3364).  All are checked
+        # again with the floor active.
+        _FLOOR_SUSPENDED[0] = False
+        cands, tense = [], []
+        for sol_, lam_ in results:
+            if sol_.ok and sol_.normals is not None:
+                strength = arrays["c"] * arrays["l"] + arrays["t"] * np.asarray(sol_.normals)
+                if bool(np.all(strength >= 0.0)):
+                    cands.append((sol_.F, lam_))
+                else:
+                    tense.append(sol_.F)
+        kept = [r_ for r_ in (_accept(F_, l_, 0) for F_, l_ in cands) if r_[0].ok]
+        if kept:
+            results = kept
+        else:
+            cands = []
+            for F_ in tense:
+                # a root with a tension slice is not a root with the floor:
+                # scan the moment residual with the floor around it (the
+                # floored root moves; on #087-2 / #090-2 the branch search
+                # alone missed it on 7 and 11 of 60 Slide surfaces)
+                cands += _mp_floor_scan(arrays, f_slice, 0.85 * F_, 1.15 * F_)
+            if f_seed is not None and np.isfinite(f_seed) and f_seed > 0.05:
+                fgrid = np.linspace(0.5 * f_seed, 2.0 * f_seed, MP_BRANCH_F_POINTS)
+            else:
+                fgrid = np.linspace(0.3, 4.0, 2 * MP_BRANCH_F_POINTS)
+            cands += _mp_branch_roots(arrays, f_slice, fgrid)
+            results = [_accept(F_, l_, 0) for F_, l_ in cands]
+        if not results:
+            return Solution.fail(SolveStatus.NO_ROOT_IN_RANGE)
+    good =[(sol_, lam_) for sol_, lam_ in results if sol_.ok]
     if not good:
         return results[0][0]
     return min(good, key=lambda t_: abs(t_[1]))[0]

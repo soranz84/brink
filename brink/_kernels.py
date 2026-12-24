@@ -106,6 +106,69 @@ def e_scan(ca, sa, W, u, c, t, l, H, fb, F, lams):
 
 
 @njit(cache=True, nogil=True)
+def march_floor(ca, sa, W, u, c, t, l, H, fb, F, lam, N_out, S_out):
+    """:func:`march` with the base shear strength floored at zero
+    (lem.MP_STRENGTH_FLOOR): a slice whose strength c l + N' tan(phi) comes
+    out negative is solved again with no base strength (c = tan(phi) = 0),
+    so it carries no base shear.  Returns ``(ok, sum(S) - sum(W sin a),
+    E_closure)``; N' and S are written to ``N_out`` and ``S_out``.  The same
+    operations as lem._march_floor_py."""
+    n = ca.shape[0]
+    E_prev = 0.0
+    X_prev = 0.0
+    invF = 1.0 / F
+    for i in range(n):
+        A = ca[i] + sa[i] * t[i] * invF
+        if A <= 1e-9:
+            return False, 0.0, 0.0
+        X_i = 0.0
+        N_i = 0.0
+        S_i = 0.0
+        for floored in range(2):
+            ti = t[i] if floored == 0 else 0.0
+            ci = c[i] if floored == 0 else 0.0
+            A = ca[i] + sa[i] * ti * invF
+            B = ci * l[i] * invF
+            R0 = W[i] + X_prev - u[i] * ca[i] * l[i] - B * sa[i]
+            P = (ca[i] * ti * invF - sa[i]) / A
+            k = lam * fb[i]
+            C = E_prev + B * ca[i] - u[i] * sa[i] * l[i] + P * R0 + H[i]
+            den = 1.0 + k * P
+            if abs(den) <= 1e-12:
+                return False, 0.0, 0.0
+            X_i = k * C / den
+            N_i = (R0 - X_i) / A
+            S_i = B + ti * N_i * invF
+            if floored == 1 or c[i] * l[i] + t[i] * N_i >= 0.0:
+                break
+        E_prev = E_prev + S_i * ca[i] - (N_i + u[i] * l[i]) * sa[i] + H[i]
+        X_prev = X_i
+        N_out[i] = N_i
+        S_out[i] = S_i
+    s_sum = 0.0
+    w_sin = 0.0
+    for i in range(n):
+        s_sum += S_out[i]
+        w_sin += W[i] * sa[i]
+    return True, s_sum - w_sin, E_prev
+
+
+@njit(cache=True, nogil=True)
+def e_scan_floor(ca, sa, W, u, c, t, l, H, fb, F, lams):
+    """Closing force E for each lambda with the strength floor
+    (:func:`march_floor`); NaN where the march degenerates."""
+    n = ca.shape[0]
+    m = lams.shape[0]
+    out = np.empty(m)
+    N = np.empty(n)
+    S = np.empty(n)
+    for j in range(m):
+        ok, r, E = march_floor(ca, sa, W, u, c, t, l, H, fb, F, lams[j], N, S)
+        out[j] = E if ok else np.nan
+    return out
+
+
+@njit(cache=True, nogil=True)
 def e_one(ca, sa, W, u, c, t, l, H, fb, F, lam):
     """(ok, E): closing force at one lambda; ok False where the march
     degenerates.  Same operations as :func:`march` (and :func:`e_scan`)."""

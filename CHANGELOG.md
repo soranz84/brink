@@ -5,6 +5,16 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Strength floor in Spencer and GLE: implemented and parked (issue #1)
+- `lem.MP_STRENGTH_FLOOR` (default False): the base strength c l + N' tan
+  phi floored at zero in the Spencer/GLE slice march, as Slide's slice
+  query of #091-2 surface #3364 shows (compiled kernels `march_floor`,
+  `e_scan_floor`; branch search `lem._mp_branch_roots`). It reproduces
+  Slide on #3364, #4260 and #1952 but makes other wall surfaces worse;
+  on #2346 and #2140 Slide's root is brink's unfloored one. Parked by the
+  owner on 23 Dec 2026; results unchanged. Test: `tests/test_mp_floor.py`
+  (the #3364 case is an expected failure while parked).
+
 ### Bishop on non-circular surfaces: a slice without base shear (issue #1, Bishop part)
 - On a general surface a slice whose base strength is floored at zero now
   takes its normal force from vertical equilibrium without base shear,

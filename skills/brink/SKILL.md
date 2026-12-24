@@ -597,7 +597,7 @@ water:
   refine `mesh` or `steps` if it matters.
 - rift's transient solver is checked against analytical solutions (Terzaghi,
   Ferris, erfc) and Slide2's transient Groundwater Verification models on
-  Slide's meshes (6 of 9 files within tolerance). On brink's terrain mesh it is
+  Slide's meshes (8 of 10 files within tolerance). On brink's terrain mesh it is
   checked only against those limits (unchanged boundaries keep the steady
   state; a long stage reaches the new steady state). There is no
   factor-of-safety benchmark for transient pore pressures yet: say so when reporting.

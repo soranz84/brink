@@ -79,7 +79,9 @@ def main() -> None:
         k = klass(r)
         if "stages" in r:
             km = ", ".join(KMODEL.get(m, m) for m in r.get("models", []))
-            notes = ("$^3$" if r.get("message_stage1") else "") + ("$^4$" if r.get("step_rule") else "")
+            notes = (("$^3$" if r.get("message_stage1") else "")
+                     + ("$^4$" if r.get("step_rule") else "")
+                     + ("$^5$" if r.get("time_function") else ""))
             mean = max(s["mean_rel_dh"] for s in r["stages"][1:])
             rows.append(f"{name} & {km}, transient ({len(r['stages'])} stages) & & & "
                         f"{r['worst_transient_max_rel_dh']:.1e} & {mean:.1e} & {MARK[k]}{notes} \\\\")
@@ -135,7 +137,11 @@ def main() -> None:
            r"``Simple'' water-content function).  $^2$\,A boundary condition with a time "
            r"function, not read yet.  $^3$\,rift's steady stage 1 did not converge (the "
            r"transient stages start from its last iterate).  $^4$\,The deck gives 0 time "
-           r"steps; a fixed step equal to the first transient stage is assumed.}", ""]
+           r"steps; rift takes Slide's own step times from its solver log.  $^5$\,Boundary "
+           r"heads with a time function whose definition is not in the file, taken as "
+           r"constant because Slide's heads at those nodes equal the deck's values at every "
+           r"stage end; stage 1 is not solved, the initial heads are the deck's pore "
+           r"pressures.}", ""]
     OUT.write_text("\n".join(tex), encoding="utf-8")
     print(f"wrote {OUT}: {summ}")
 

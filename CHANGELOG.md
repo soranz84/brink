@@ -5,6 +5,21 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Groundwater #021: Slide's logged time steps, #021_1 compared
+- The #021 decks give 0 time steps: rift now takes Slide's own step times
+  from the solver log in the model archive (.low; a short first step, then
+  thirds of the stage). #021_2: 0.45% at worst (before 2.2% with an assumed
+  fixed step).
+- #021_1 is no longer skipped: its stage 1 is not solved (analysis "none"),
+  so the initial heads are the deck's pore pressures; its boundary time
+  function (not defined in the file) is taken as constant because Slide's
+  heads at those nodes stay at the deck's value (checked, the file is
+  refused otherwise). 0.43% at worst.
+- Groundwater: 22 of 28 comparable files pass (before 20 of 27); transient
+  8 of 10. Question 49 updated. rift: `slide_io.step_times`,
+  `initial_pore_pressures`, `stage1_analysis`; README section on steady and
+  transient seepage.
+
 ### Input format 0.6: transient seepage
 - `water.seepage.transient: {stages: [{duration (s), steps, boundaries?}]}`:
   pore pressures from staged transient seepage on the terrain mesh

@@ -2,3 +2,4 @@ date,files_passing,files_comparable,event,source
 2026-12-07T22:00,14,18,"rift steady seepage on Slide's meshes, first full run (2 match, 12 agree within 1%)",report/progress-2026-12-07.tex; rift verification/slide_groundwater/comparison.md
 2026-12-08T22:00,14,18,"verdicts in the overview (unchanged)",report/progress-2026-12-08.tex
 2026-12-24T18:00,20,27,"rift transient seepage (rift.transient): 9 transient files compared stage by stage, 6 pass (5 match Slide)",report/overview.tex; rift verification/slide_groundwater/comparison.md
+2026-12-24T23:30,22,28,"#021: Slide's logged time steps and the initial pore pressures of #021_1; 10 transient files compared, 8 pass",report/overview.tex; rift verification/slide_groundwater/comparison.md

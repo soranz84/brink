@@ -310,10 +310,10 @@ Sarma Method (9 problems, 11 files) & brink (\texttt{brink.sarma}, 7 Dec;
   Section~\ref{sec:further}. \\
 Groundwater (21 problems, 36 files) & rift (\texttt{rift.seepage}, steady;
   \texttt{rift.transient}, since 24 Dec) &
-  20 of 27 comparable files pass (7 match Slide to $10^{-4}$, 13 within 1\%);
-  6 differ by 1--3\%, 1 not converged; 8 not comparable (undocumented
-  ``Simple'' functions), 1 transient file not run (time function).  Transient:
-  9 files compared at every stage end, 6 pass.  Used by brink for Slide's
+  22 of 28 comparable files pass (7 match Slide to $10^{-4}$, 15 within 1\%);
+  5 differ by 1--3\%, 1 not converged; 8 not comparable (undocumented
+  ``Simple'' functions).  Transient: 10 files compared at every stage end,
+  8 pass.  Used by brink for Slide's
   seepage files and, since 15 December, for its own input format 0.5
   (\#002 and \#007 re-encoded: mean head difference $6\times10^{-4}$ and
   $2.4\times10^{-3}$ of the range); \#007 with strength added: factor of
@@ -923,10 +923,23 @@ that stay in force in later stages.  With these readings rift matches \#015
 at every stage end and agrees on \#020 ($1.4\times10^{-4}$).  \#018 and
 \#019 (unsaturated, steady stage~1 already about 1\% apart, as on the
 steady unsaturated files) differ by 2.7\% and 2.9\% at most (mean below
-0.4\%).  \#021\_2 gives 0 steps in its deck; with a fixed step equal to the
-first stage (assumed) it differs by 2.2\% (question~49).  \#017 uses the
-undocumented ``Simple'' water-content function and \#021\_1 a boundary time
-function, which is not read yet.  Slide's coarse steps are themselves a
+0.4\%).  \#017 uses the undocumented ``Simple'' water-content function.
+
+\#021 (both files) gives 0 steps in its decks: Slide then chooses the steps
+itself and records them in its solver log (\texttt{.low} in the model
+archive).  The log shows a short first step (1.04\,hr in stages 3 and 4,
+5\% of the stage later) followed by steps of a third of the stage, the last
+one cut at the stage end; rift now takes these logged steps.  \#021\_1 also
+differs from \#021\_2 in its first stage: analysis ``none'' without boundary
+conditions, so Slide's first result is the deck's initial pore pressures
+($u=0$, $h=y$), which rift takes as its initial state.  Its boundary nodes
+carry time function~1, whose definition is not in the file; Slide's heads at
+those nodes equal the deck's value (5\,ft) at every stage end and the log's
+maximum total head is 5\,ft in every step, so rift takes the function as constant (the checker
+refuses the file otherwise).  With this \#021\_1 agrees within 0.43\% and
+\#021\_2 within 0.45\% (before, with an assumed fixed step: 2.2\%), largest
+at the first hour after the sudden rise and below $3.4\times10^{-4}$ from
+12\,hr on (question~49).  Slide's coarse steps are themselves a
 large time-discretisation error: on \#015 50 steps per stage instead of
 Slide's 5 change the heads by up to 13\% of the range.
 
@@ -957,7 +970,8 @@ fill, 10 days in 20 steps) Bishop gives 1.658 for the steady state at 12\,m,
 1.480, 1.379); the mesh check changes the pore pressure by up to 1.2\,kPa
 (largest 171\,kPa).  These are consistency checks: no published factor of
 safety with transient pore pressures has been reproduced yet.  Time
-functions on the boundaries (Slide's \#021\_1) are not in the format.
+functions on the boundaries (heads varying within a stage) are not in the
+format; a stage boundary with a sudden change is.
 
 \subsection*{Seepage in brink's own input format (15 December 2026)}
 

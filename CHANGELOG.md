@@ -5,6 +5,17 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Rejection rule for steep Spencer/GLE roots: tested, not adopted (issue #5)
+- `lem.MP_THRUST_LAMBDA_REJECT` (default None, off): on a non-circular
+  surface, reject a root with |lambda| above the value whose line of thrust
+  lies outside the sliding mass on every boundary (new status
+  `steep_lambda_thrust_outside`). It rejects the spurious #062 dry and #072
+  case 2b Spencer roots on their surfaces, but with it on the search moved
+  to a neighbouring #062 surface (lambda 5.95, 0.6043 against 0.999) and
+  #072 case 2b rose only to 1.162 (published 1.632). The sign of lambda
+  relative to the sliding direction does not separate the cases either.
+  Kept off for diagnosis. Test: `tests/test_thrust_lambda_reject.py`.
+
 ### Strength floor in Spencer and GLE: implemented and parked (issue #1)
 - `lem.MP_STRENGTH_FLOOR` (default False): the base strength c l + N' tan
   phi floored at zero in the Spencer/GLE slice march, as Slide's slice

@@ -65,6 +65,7 @@ class SolveStatus(str, Enum):
     M_ALPHA_BELOW = "m_alpha_below_0.2"
     MP_INTERSLICE_SHEAR = "interslice_shear_exceeds_strength"
     MP_LAMBDA_RANGE = "lambda_outside_range"
+    MP_THRUST_STEEP = "steep_lambda_thrust_outside"
 
 
 #: Plain-language explanation of each status, for reports and the GUI.
@@ -113,6 +114,12 @@ STATUS_MESSAGES = {
         "admitted range (brink.lem.MP_LAMBDA_MAX, set by the user; no limit "
         "by default): the interslice forces would be inclined more steeply "
         "than the limit admits"),
+    SolveStatus.MP_THRUST_STEEP: (
+        "on this non-circular surface the root has a steep interslice scaling "
+        "(|lambda| above brink.lem.MP_THRUST_LAMBDA_REJECT) and its line of thrust "
+        "lies outside the sliding mass on every slice boundary where it is "
+        "defined; such roots were far below the published values in the "
+        "verification set, so the root is not accepted (off by default)"),
 }
 
 
@@ -2981,6 +2988,28 @@ def thrust_line(sl: "SliceSet", sol: "Solution", loads=None, circle=None,
 #: thrust heights range from -20 to +21 times the height of the mass.
 MP_THRUST_DIAGNOSTIC = True
 
+#: Reject a Spencer/GLE root on a NON-CIRCULAR surface when |lambda| exceeds
+#: this value AND the line of thrust lies outside the sliding mass on every
+#: boundary where it is defined (status MP_THRUST_STEEP).  None: off (the
+#: default).  Tested 23-24 Dec 2026 and NOT adopted (owner's decision): with
+#: it on, the re-search of #062-dry-noncirc moved to a neighbouring surface
+#: whose Spencer root has lambda 5.95 and the thrust inside on one boundary
+#: (0.6043 vs published 0.999), and #072 case 2b Spencer rose only to 1.162
+#: (lambda 0.81; published 1.632).  The sign of lambda relative to the
+#: sliding direction does not separate spurious from correct roots either
+#: (#072 spurious and #089-2 / #093-2 correct are both positive).  Kept for
+#: diagnosis; the spurious roots stay a known limitation (issue #5).  Each condition alone
+#: rejects solutions that match published values (|lambda| > 1: the circles
+#: #090-1, #043-circ, #093-2 Spencer; thrust outside everywhere: the
+#: infinite-slope GLE circles #079 and #081, see MP_THRUST_DIAGNOSTIC).  Both
+#: together, on non-circular surfaces, match only #072 case 2b Spencer
+#: (lambda +5.33, 0.906 vs 1.632) and #015 Spencer (+1.13, 0.304 vs 0.414)
+#: among the 409 critical solutions of results/thrust_line_study.json, and
+#: the #062-dry-noncirc Spencer minimum of the Webster re-search (lambda 5.5,
+#: 0.619 vs 0.999, on a surface with 78.5 deg concave kinks).  Requires
+#: MP_THRUST_DIAGNOSTIC (the thrust line is computed there).
+MP_THRUST_LAMBDA_REJECT: float | None = None
+
 
 def thrust_inside(tl: dict | None) -> tuple[int, int] | None:
     """(boundaries with the thrust inside the sliding mass, boundaries where
@@ -3478,6 +3507,10 @@ def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed)
             except Exception:  # noqa: BLE001 - a diagnostic never fails a solve
                 ti = None
             if ti is not None and ti[1] > 0 and ti[0] == 0:
+                if (MP_THRUST_LAMBDA_REJECT is not None and abs(lam) > MP_THRUST_LAMBDA_REJECT
+                        and not isinstance(circle, Circle)
+                        and not getattr(circle, "composite", False)):
+                    return Solution.fail(SolveStatus.MP_THRUST_STEEP, it), float('nan')
                 from dataclasses import replace as _replace
                 sol_ = _replace(sol_, warnings=sol_.warnings + (
                     f"the line of thrust lies outside the sliding mass on all {ti[1]} slice "

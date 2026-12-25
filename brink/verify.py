@@ -211,6 +211,16 @@ def verify(result: dict, model, surfaces_only: bool = False, processes: int | No
             ok = (b1 is None) == (b2 is None) and (b1 is None or _rel(b1, b2) <= RERUN_RTOL)
             rr["reliability_beta"] = {"recorded": b1, "recomputed": b2, "ok": bool(ok)}
             ok_all &= bool(ok)
+            s1 = ((rel1 or {}).get("sampling") or {})
+            s2 = ((rel2 or {}).get("sampling") or {})
+            if s1 or s2:
+                # sampling (format 0.6): the same seed gives the same samples
+                m1, m2 = s1.get("mean_factor_of_safety"), s2.get("mean_factor_of_safety")
+                ok = (s1.get("failures") == s2.get("failures")
+                      and (m1 is None) == (m2 is None) and (m1 is None or _rel(m1, m2) <= RERUN_RTOL))
+                rr["reliability_sampling"] = {"recorded": [s1.get("failures"), m1],
+                                              "recomputed": [s2.get("failures"), m2], "ok": bool(ok)}
+                ok_all &= bool(ok)
         diff = sorted(k for k in set(result.get("settings", {})) | set(new.get("settings", {}))
                       if result.get("settings", {}).get(k) != new.get("settings", {}).get(k))
         rr["settings_differ"] = diff

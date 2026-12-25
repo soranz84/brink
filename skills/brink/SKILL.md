@@ -238,6 +238,55 @@ target is met otherwise. For a design decision at beta around 3-5, add
 `importance_samples` (e.g. 1000) and report its beta and 95% interval next to
 FORM's; both are computed on the governing surface.
 
+### Probabilistic sampling (format 0.6)
+
+Format 0.6 adds variables as other programs define them, correlations and
+sampling with a search of the critical surface for each sample (an "overall
+slope" probabilistic analysis):
+
+```yaml
+reliability:
+  method: bishop
+  form: false                # sampling only (default true: FORM as above)
+  seed: 1
+  variables:
+    - {parameter: cohesion, material: soil, distribution: lognormal,
+       standard_deviation: 3, minimum: 1, maximum: 19}     # truncated
+    - {parameter: friction_angle, material: soil, distribution: normal,
+       standard_deviation: 3}                               # phi' in degrees
+    - {parameter: unit_weight, material: soil, distribution: uniform,
+       minimum: 18, maximum: 20}
+  correlations:
+    - {variables: [soil.cohesion, soil.friction_angle], coefficient: -0.5}
+  sampling: {samples: 1000, scheme: latin_hypercube, surface: search}
+```
+
+- `friction_angle` samples phi' itself; `tan_friction_angle` samples tan phi'.
+  A material takes one of the two.
+- Normal and lognormal take `cov` or `standard_deviation`. With `minimum` and
+  `maximum` they are truncated: the distribution is conditioned on the interval;
+  the mean and standard deviation are those of the untruncated distribution.
+  Slide2's "relative minimum/maximum" r gives minimum = mean − r and
+  maximum = mean + r. `uniform` needs `minimum` and `maximum`. The model's
+  nominal value must lie inside the bounds.
+- Correlations act on the underlying standard normal variables (Nataf without
+  adjustment). Say so when the user compares with another program, whose
+  method may differ.
+- `sampling.surface: search` runs the model's whole search for every sample:
+  `samples` times the run time of one analysis. Use a coarse grid with
+  `refine: true` (seconds per sample). Tell the user the expected time before
+  starting; use brink_job_result to wait.
+- Report `reliability.sampling`: `probability_of_failure` with
+  `pf_95_interval`, `mean_factor_of_safety`, `sd_factor_of_safety`, `samples`
+  and `evaluated`. Pass on `not_evaluated` and `search_warnings`. A few hundred
+  samples resolve P_f of about 0.05–0.5. They do not resolve a small P_f: say
+  that and use FORM or importance sampling for those.
+- Checked against two of Rocscience's Response Surface examples (1 and 5,
+  Tutorial 1 slope, Bishop, 1000 samples): P_f and mean F lie within the
+  sampling scatter of Slide's 100-sample results (README). The other examples
+  have no published model, so other cases (non-circular surfaces, loads, water)
+  are not checked against an independent reference.
+
 ## Non-circular slip surfaces, weak layers, anisotropic strength (format 0.3)
 
 Instead of a circle or a grid, `analysis.surface` can be:

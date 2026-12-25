@@ -1677,6 +1677,55 @@ $F=1.000$ at the design point on the same surface) and the equality of
 $\beta$ on the search's surface and on that surface given as a polyline are
 tested as well (\texttt{tests/test\_reliability\_noncircular.py}).
 
+\section{Probabilistic sampling and Rocscience's Response Surface examples (format 0.6, issue \#12)}\label{sec:sampling}
+
+\emph{25 December 2026.}  Format 0.6 adds to \texttt{reliability}: the
+friction angle $\varphi'$ itself as a random variable (besides
+$\tan\varphi'$), a standard deviation instead of the coefficient of
+variation, uniform distributions, truncation of normal and lognormal
+variables to $[\min,\max]$ (the parent distribution conditioned on the
+interval), correlation coefficients between variables (applied to the
+underlying standard normal variables by a Cholesky factor, Nataf without
+adjustment of the coefficients; Liu \& Der Kiureghian 1986) and
+\texttt{sampling}: Latin hypercube (McKay et al.\ 1979) or random samples,
+each evaluated on the critical surface searched again for that sample (as
+Slide's ``Overall Slope'') or on the critical surface at the nominal values.
+brink reports $P_f$ (the fraction of evaluated samples with $F<1$) with its
+Wilson 95\% interval, the mean and standard deviation of $F$, every sampled
+$F$, the samples without a converged result and the search warnings.
+Variables given with a coefficient of variation keep the transforms of format
+0.2 exactly; FORM can be switched off (\texttt{form: false}).
+
+\emph{Reference.}  Rocscience's Stochastic Response Surface Verification
+Examples give six models without coordinates; Rocscience does not distribute
+the model files.  Examples 1 and 5 use the slope of Slide's Quick Start
+tutorial, whose coordinates are in the tutorial manual; brink's circular
+Bishop factors on it (1.140 with $c=5$\,kPa, 1.304 with $c=10$\,kPa) agree
+with the tutorial (1.141) and with the example (1.294, non-circular) within
+0.8\%.  Examples 2, 3, 4 and 6 are not comparable.  How Slide truncates,
+bounds a uniform variable and correlates variables is not documented
+(question 50); brink's choices are stated above.
+
+\emph{Settings.}  Bishop; circles from a $10\times10$ grid with 6 radii and
+refinement (150 evaluations), which matches the full $20\times20\times11$ grid
+within 0.015\% on seven strength pairs; 1000 Latin hypercube samples, seed
+20261225 (\texttt{verification/response\_surface.py}).
+
+\emph{Acceptance rule.}  Slide's results come from 100 samples, so they
+scatter: brink's $P_f$ must lie inside the 95\% (Wilson) interval of Slide's
+100-sample Latin hypercube estimate; brink's mean $F$, scaled by the ratio
+of the deterministic factors, must lie within two standard errors of Slide's mean
+($\mathrm{SE}^2=s^2/100+s^2/1000$ with brink's standard deviation $s$).
+
+\input{tables/response_surface}
+
+\emph{Result.}  All three cases pass; every sample converged and no search
+warning was raised.  The mean $F$ of Example 1 lies 1.1 standard errors above
+Slide's (its uniform $c$ up to 95\,kPa gives a wide spread of $F$, standard
+deviation 0.96).  This check covers circles in a dry homogeneous slope with
+two variables; sampling with water, loads or non-circular surfaces has no
+independent reference yet.
+
 \section{Default concave-angle limit of optimised surfaces}\label{sec:concave-default}
 
 \emph{16 December 2026, roadmap step 5 (first half of GitHub issue \#5).}

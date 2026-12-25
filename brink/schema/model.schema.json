@@ -173,7 +173,7 @@
                           {"$ref": "#/$defs/geotextile"}, {"$ref": "#/$defs/pile"}]}
     },
     "reliability": {
-      "description": "Reliability analysis (format 0.2): FORM (Hasofer-Lind, HLRF iteration) on the limit state F - 1 = 0, F of 'method' on the critical slip surface found at the mean values (the representative-surface simplification; for a search, the search is run again at the design point as a check, with the same settings and seed, and FORM is repeated on a surface that fails there). Circular surfaces (format 0.2) and non-circular ones (format 0.6: a given polyline, block search, path search, particle swarm). The model's nominal values are the means. Optional crude Monte Carlo check on the same surface.",
+      "description": "Reliability analysis (format 0.2): FORM (Hasofer-Lind, HLRF iteration) on the limit state F - 1 = 0, F of 'method' on the critical slip surface found at the mean values (the representative-surface simplification; for a search, the search is run again at the design point as a check, with the same settings and seed, and FORM is repeated on a surface that fails there). Circular surfaces (format 0.2) and non-circular ones (format 0.6: a given polyline, block search, path search, particle swarm). The model's nominal values are the means (except for a uniform variable). Optional crude Monte Carlo check on the same surface. Format 0.6 adds: phi itself as a variable, standard deviations, uniform and truncated distributions, correlations as well as sampling with a search of the critical surface for each sample ('sampling'; FORM can be switched off with form: false).",
       "type": "object",
       "additionalProperties": false,
       "required": ["variables"],
@@ -185,13 +185,43 @@
           "type": "array", "minItems": 1,
           "items": {
             "type": "object", "additionalProperties": false,
-            "required": ["parameter", "cov"],
+            "required": ["parameter"],
             "properties": {
-              "parameter": {"enum": ["cohesion", "tan_friction_angle", "unit_weight", "ru"]},
+              "parameter": {"enum": ["cohesion", "friction_angle", "tan_friction_angle", "unit_weight", "ru"],
+                            "description": "'friction_angle' (format 0.6): phi' in degrees (kept within 0-89 degrees); 'tan_friction_angle': tan phi'. A material takes one of the two."},
               "material": {"type": "string", "description": "A name from 'materials' (not for ru)."},
-              "distribution": {"enum": ["normal", "lognormal"], "default": "lognormal"},
-              "cov": {"type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Coefficient of variation (standard deviation / mean)."}
+              "distribution": {"enum": ["normal", "lognormal", "uniform"], "default": "lognormal",
+                               "description": "'uniform' (format 0.6): between minimum and maximum (both required; the model's nominal value is used only for the analysis at the nominal values)."},
+              "cov": {"type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Coefficient of variation (standard deviation / mean). Normal and lognormal: give cov or standard_deviation."},
+              "standard_deviation": {"type": "number", "exclusiveMinimum": 0, "description": "Format 0.6: standard deviation, in the parameter's unit (kPa, degrees, kN/m3, - for tan phi' and ru)."},
+              "minimum": {"type": "number", "description": "Format 0.6: lowest value. Normal/lognormal: truncation (the distribution conditioned on [minimum, maximum]; mean and standard deviation are those of the untruncated distribution). Slide2's 'relative minimum' r corresponds to minimum = mean - r."},
+              "maximum": {"type": "number", "description": "Format 0.6: highest value (see minimum). Slide2's 'relative maximum' r corresponds to maximum = mean + r."}
             }
+          }
+        },
+        "correlations": {
+          "type": "array",
+          "description": "Format 0.6: correlation coefficients between pairs of random variables, named 'material.parameter' (or 'ru'). They are applied to the underlying standard normal variables (Nataf model without adjustment), so for non-normal variables the correlation of the values themselves differs slightly. Pairs not listed are uncorrelated; the matrix must be positive definite.",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["variables", "coefficient"],
+            "properties": {
+              "variables": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+              "coefficient": {"type": "number", "exclusiveMinimum": -1, "exclusiveMaximum": 1}
+            }
+          }
+        },
+        "form": {"type": "boolean", "default": true,
+                 "description": "Format 0.6: run FORM (default). false: sampling only (needs 'sampling')."},
+        "sampling": {
+          "type": "object", "additionalProperties": false,
+          "required": ["samples"],
+          "description": "Format 0.6: sampling of the random variables. For each sample the factor of safety of 'method' is computed; with surface 'search' the critical surface is searched again for each sample with the model's search (an 'overall slope' analysis: each sample takes one full search, so this takes samples times the run time of the model). Reported: P_f = fraction of evaluated samples with F < 1 (Wilson 95% interval), mean and standard deviation of F as well as every sampled F.",
+          "properties": {
+            "samples": {"type": "integer", "minimum": 2, "maximum": 100000},
+            "scheme": {"enum": ["latin_hypercube", "random"], "default": "latin_hypercube"},
+            "surface": {"enum": ["search", "fixed"], "default": "search",
+                        "description": "'search': the critical surface of each sample (a given circle or polyline stays fixed); 'fixed': the critical surface at the nominal values."}
           }
         },
         "monte_carlo_samples": {"type": "integer", "minimum": 0, "maximum": 1000000, "default": 0,

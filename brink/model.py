@@ -178,6 +178,9 @@ def _fill_defaults(d: dict) -> None:
         r.setdefault("seed", 0)
         for v in r["variables"]:
             v.setdefault("distribution", "lognormal")
+        if "sampling" in r:
+            r["sampling"].setdefault("scheme", "latin_hypercube")
+            r["sampling"].setdefault("surface", "search")
 
 
 def _increasing(P, path, what, issues):
@@ -272,11 +275,14 @@ def _semantic_issues(d: dict) -> list[Issue]:
                         and v.get("distribution", "lognormal") == "lognormal":
                     issues.append(Issue(f"reliability/variables/{i}", "a lognormal variable needs a positive mean "
                                         "(the material's cohesion is 0)", "remove the variable or use a normal one"))
-                key = (v["parameter"], v["material"])
+                key = ("phi" if v["parameter"] in ("friction_angle", "tan_friction_angle")
+                       else v["parameter"], v["material"])
             if key in seen:
-                issues.append(Issue(f"reliability/variables/{i}", "the same parameter is random twice",
+                issues.append(Issue(f"reliability/variables/{i}", "the same parameter is random twice "
+                                    "(friction_angle and tan_friction_angle are the same parameter)",
                                     "list each parameter once"))
             seen.add(key)
+        issues += _reliability_06_issues(d, rel, names)
     sup = d.get("supports") or []
     if sup and d["brink"] == "0.1":
         issues.append(Issue("brink", "'supports' needs input format 0.2",
@@ -627,6 +633,117 @@ def _drawdown_issues(d: dict, S, names) -> list[Issue]:
     if other:
         issues.append(Issue(p, f"rapid drawdown is not combined with {', '.join(other)} (not "
                             "implemented)", f"remove {', '.join(other)} or 'rapid_drawdown'"))
+    return issues
+
+
+def _reliability_06_issues(d: dict, rel: dict, names) -> list[Issue]:
+    """Checks of the format-0.6 reliability features (phi as a variable,
+    standard deviations, uniform and truncated distributions, correlations,
+    sampling) that the schema cannot express."""
+    from .reliability import Variable, nominal
+    issues: list[Issue] = []
+    p6 = d["brink"] == "0.6"
+    new = []
+    for i, v in enumerate(rel["variables"]):
+        q = f"reliability/variables/{i}"
+        dist = v.get("distribution", "lognormal")
+        used = [k for k in ("standard_deviation", "minimum", "maximum") if k in v]
+        if v["parameter"] == "friction_angle":
+            used.append("parameter 'friction_angle'")
+        if dist == "uniform":
+            used.append("distribution 'uniform'")
+        new += used
+        if v["parameter"] != "ru" and v.get("material") not in names:
+            continue          # reported above
+        if v["parameter"] == "ru" and "ru" not in (d.get("water") or {}):
+            continue          # reported above
+        mean = nominal(d, v["parameter"], v.get("material"))
+        lo, hi = v.get("minimum"), v.get("maximum")
+        if dist == "uniform":
+            if lo is None or hi is None:
+                issues.append(Issue(q, "a uniform variable needs minimum and maximum",
+                                    "give minimum and maximum"))
+            if "cov" in v or "standard_deviation" in v:
+                issues.append(Issue(q, "a uniform variable is defined by minimum and maximum only",
+                                    "remove cov / standard_deviation"))
+        else:
+            n_sd = ("cov" in v) + ("standard_deviation" in v)
+            if n_sd != 1:
+                issues.append(Issue(q, f"a {dist} variable needs exactly one of cov and "
+                                    "standard_deviation" if p6 else f"a {dist} variable needs cov",
+                                    "give cov (standard deviation / mean) or standard_deviation"
+                                    if p6 else "give cov"))
+            if dist == "lognormal" and mean <= 0 and v["parameter"] != "cohesion":
+                issues.append(Issue(q, f"a lognormal variable needs a positive mean (the model's "
+                                    f"{v['parameter']} is {mean:g})",
+                                    "remove the variable or use a normal one"))
+        if lo is not None and hi is not None and lo >= hi:
+            issues.append(Issue(q, f"minimum {lo:g} is not below maximum {hi:g}",
+                                "give minimum < maximum"))
+            continue
+        if (lo is not None and mean < lo) or (hi is not None and mean > hi):
+            issues.append(Issue(q, f"the model's nominal {v['parameter']} ({mean:g}) lies outside "
+                                f"[{lo if lo is not None else '-inf'}, {hi if hi is not None else 'inf'}]",
+                                "the analysis at the nominal values must be a possible state: "
+                                "change the model's value or the bounds"))
+            continue
+        truncated = dist != "uniform" and (lo is not None or hi is not None)
+        has_sd = "cov" in v or "standard_deviation" in v
+        if truncated and has_sd and (dist == "normal" or mean > 0):
+            sd = float(v["standard_deviation"]) if "standard_deviation" in v else float(v["cov"]) * mean
+            if sd > 0:
+                var = Variable(v["parameter"], mean, None, dist, v.get("material"), lo, hi, sd)
+                pa = 0.0 if lo is None else var._cdf(lo)
+                pb = 1.0 if hi is None else var._cdf(hi)
+                if pb - pa < 1e-9:
+                    issues.append(Issue(q, "the interval [minimum, maximum] has (almost) no "
+                                        "probability under the distribution",
+                                        "check the bounds, the mean and the standard deviation"))
+    cor = rel.get("correlations") or []
+    if cor:
+        new.append("'correlations'")
+        vnames = []
+        for v in rel["variables"]:
+            vnames.append("ru" if v["parameter"] == "ru" else f"{v.get('material')}.{v['parameter']}")
+        pairs = set()
+        for k, c in enumerate(cor):
+            q = f"reliability/correlations/{k}"
+            a_, b_ = c["variables"]
+            bad = [x for x in (a_, b_) if x not in vnames]
+            if bad:
+                issues.append(Issue(q, f"{', '.join(bad)} is not a random variable",
+                                    f"use names of reliability.variables: {', '.join(vnames)}"))
+                continue
+            if a_ == b_:
+                issues.append(Issue(q, "a variable is correlated with itself",
+                                    "give two different variables"))
+                continue
+            pr = frozenset((a_, b_))
+            if pr in pairs:
+                issues.append(Issue(q, "this pair is listed twice", "list each pair once"))
+            pairs.add(pr)
+        if not any(i.path.startswith("reliability/correlations") for i in issues):
+            import numpy as _np
+            idx = {n_: i for i, n_ in enumerate(vnames)}
+            R = _np.eye(len(vnames))
+            for c in cor:
+                i, j = idx[c["variables"][0]], idx[c["variables"][1]]
+                R[i, j] = R[j, i] = float(c["coefficient"])
+            if _np.linalg.eigvalsh(R).min() <= 1e-10:
+                issues.append(Issue("reliability/correlations", "the correlation coefficients are "
+                                    "inconsistent (their matrix is not positive definite)",
+                                    "reduce the coefficients; e.g. if A-B and B-C are strongly "
+                                    "positive, A-C cannot be strongly negative"))
+    if "form" in rel:
+        new.append("'form'")
+    if "sampling" in rel:
+        new.append("'sampling'")
+    if rel.get("form", True) is False and "sampling" not in rel:
+        issues.append(Issue("reliability/form", "form: false leaves nothing to compute",
+                            "add reliability.sampling or remove form: false"))
+    if new and not p6:
+        issues.append(Issue("reliability", f"{', '.join(dict.fromkeys(new))} need(s) input format 0.6",
+                            f"set brink: \"{FORMAT_VERSION}\""))
     return issues
 
 

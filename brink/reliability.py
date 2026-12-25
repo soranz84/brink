@@ -15,15 +15,37 @@ reported beta is too high).
 
 Random variables
 ----------------
-Independent; each scales one model parameter whose nominal value in the model
-is its mean: ``cohesion``, ``tan_friction_angle`` (tan phi'), ``unit_weight``
-of a material, or ``ru`` (the model's pore-pressure ratio).  Normal or
-lognormal marginals with the given coefficient of variation; for lognormal
-zeta^2 = ln(1 + cov^2), lambda = ln(mean) - zeta^2 / 2.
+Each sets one model parameter whose nominal value in the model is its mean:
+``cohesion``, ``friction_angle`` (phi' in degrees; format 0.6),
+``tan_friction_angle`` (tan phi'), ``unit_weight`` of a material, or ``ru``
+(the model's pore-pressure ratio).  Marginals:
+
+* normal or lognormal with the given coefficient of variation or (format 0.6)
+  standard deviation; for lognormal zeta^2 = ln(1 + (sd/mean)^2),
+  lambda = ln(mean) - zeta^2 / 2;
+* (format 0.6) optionally truncated to [minimum, maximum]: the parent
+  distribution conditioned on the interval, x = F^-1(F(lo) + Phi(u) (F(hi) - F(lo)));
+  mean and standard deviation are those of the parent, not of the truncated
+  distribution;
+* (format 0.6) uniform on [minimum, maximum]; the model's nominal value is
+  used only for the analysis at the nominal values (it need not be the mean).
+
+Every variable is a function of one standard normal z_i, x_i = T_i(z_i).
+Correlations (format 0.6) are coefficients between the z_i (z = L u, L the
+Cholesky factor of their matrix, u independent standard normals): the
+Nataf model without the adjustment of the coefficients, so the correlation
+of the x_i themselves differs slightly when a marginal is not normal.  FORM
+and every sampling method work in u.
+
+Sampling with a search (format 0.6, ``reliability.sampling``): for each
+sample of the variables (Latin hypercube in u by default) the critical slip
+surface is searched again, as in an "overall slope" probabilistic analysis;
+P_f is the fraction of evaluated samples with F < 1.
 
 References: Hasofer & Lind (1974); Rackwitz & Fiessler (1978); the FORM
 formulation as in Baecher & Christian (2003), Reliability and Statistics in
-Geotechnical Engineering.
+Geotechnical Engineering; Liu & Der Kiureghian (1986) for the Nataf model;
+McKay, Beckman & Conover (1979) for Latin hypercube sampling.
 """
 from __future__ import annotations
 
@@ -34,27 +56,95 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.stats import norm
 
-PARAMETERS = ("cohesion", "tan_friction_angle", "unit_weight", "ru")
+PARAMETERS = ("cohesion", "friction_angle", "tan_friction_angle", "unit_weight", "ru")
+
+#: friction angles are kept in [0, PHI_MAX] degrees (a normal phi can fall outside)
+PHI_MAX = 89.0
 
 
 @dataclass(frozen=True)
 class Variable:
     parameter: str
     mean: float
-    cov: float
+    cov: float | None = None
     distribution: str = "lognormal"
     material: str | None = None
+    minimum: float | None = None
+    maximum: float | None = None
+    standard_deviation: float | None = None     # format 0.6; overrides cov
 
     @property
     def name(self) -> str:
         return self.parameter if self.material is None else f"{self.material}.{self.parameter}"
 
-    def to_x(self, u: float) -> float:
+    @property
+    def sd(self) -> float | None:
+        if self.standard_deviation is not None:
+            return self.standard_deviation
+        return None if self.cov is None else self.cov * self.mean
+
+    def _lognormal(self):
+        c = self.cov if self.standard_deviation is None else self.standard_deviation / self.mean
+        zeta = math.sqrt(math.log(1.0 + c ** 2))
+        return math.log(self.mean) - 0.5 * zeta ** 2, zeta
+
+    def _cdf(self, x: float) -> float:
         if self.distribution == "normal":
-            return self.mean * (1.0 + self.cov * u)
-        zeta = math.sqrt(math.log(1.0 + self.cov ** 2))
-        lam = math.log(self.mean) - 0.5 * zeta ** 2
-        return math.exp(lam + zeta * u)
+            return float(norm.cdf((x - self.mean) / self.sd))
+        if x <= 0.0:
+            return 0.0
+        lam, zeta = self._lognormal()
+        return float(norm.cdf((math.log(x) - lam) / zeta))
+
+    def _ppf(self, p: float) -> float:
+        p = min(max(p, 1e-300), 1.0 - 1e-16)
+        if self.distribution == "normal":
+            return self.mean + self.sd * float(norm.ppf(p))
+        lam, zeta = self._lognormal()
+        return math.exp(lam + zeta * float(norm.ppf(p)))
+
+    def to_x(self, u: float) -> float:
+        """The value of the variable for the standard normal value u."""
+        if self.distribution == "uniform":
+            return self.minimum + float(norm.cdf(u)) * (self.maximum - self.minimum)
+        if self.minimum is None and self.maximum is None:
+            # closed forms (unchanged since format 0.2)
+            if self.distribution == "normal":
+                if self.standard_deviation is None:
+                    return self.mean * (1.0 + self.cov * u)
+                return self.mean + self.sd * u
+            lam, zeta = self._lognormal()
+            return math.exp(lam + zeta * u)
+        lo = 0.0 if self.minimum is None else self._cdf(self.minimum)
+        hi = 1.0 if self.maximum is None else self._cdf(self.maximum)
+        x = self._ppf(lo + float(norm.cdf(u)) * (hi - lo))
+        if self.minimum is not None:
+            x = max(x, self.minimum)
+        if self.maximum is not None:
+            x = min(x, self.maximum)
+        return x
+
+    def record(self) -> dict:
+        out = {"name": self.name, "distribution": self.distribution, "mean": self.mean}
+        if self.distribution != "uniform":
+            out.update(standard_deviation=self.sd,
+                       cov=self.cov if self.standard_deviation is None
+                       else (self.sd / self.mean if self.mean else None))
+        if self.minimum is not None:
+            out["minimum"] = self.minimum
+        if self.maximum is not None:
+            out["maximum"] = self.maximum
+        return out
+
+
+def nominal(data: dict, parameter: str, material: str | None) -> float:
+    """The model's nominal value of a random parameter."""
+    if parameter == "ru":
+        return float(data["water"]["ru"])
+    m = data["materials"][material]
+    return float({"cohesion": m["cohesion"], "unit_weight": m["unit_weight"],
+                  "friction_angle": m["friction_angle"],
+                  "tan_friction_angle": math.tan(math.radians(m["friction_angle"]))}[parameter])
 
 
 def variables_of(data: dict) -> list[Variable]:
@@ -62,15 +152,76 @@ def variables_of(data: dict) -> list[Variable]:
     out = []
     for v in data["reliability"]["variables"]:
         p = v["parameter"]
-        if p == "ru":
-            mean = float(data["water"]["ru"])
-            mat = None
-        else:
-            m = data["materials"][v["material"]]
-            mean = {"cohesion": m["cohesion"], "unit_weight": m["unit_weight"],
-                    "tan_friction_angle": math.tan(math.radians(m["friction_angle"]))}[p]
-            mat = v["material"]
-        out.append(Variable(p, float(mean), float(v["cov"]), v.get("distribution", "lognormal"), mat))
+        mat = None if p == "ru" else v["material"]
+        mean = nominal(data, p, mat)
+        dist = v.get("distribution", "lognormal")
+        cov = float(v["cov"]) if "cov" in v else None
+        sd = float(v["standard_deviation"]) if "standard_deviation" in v else None
+        out.append(Variable(p, mean, cov, dist, mat, v.get("minimum"), v.get("maximum"), sd))
+    return out
+
+
+def correlation_factor(data: dict, variables: list[Variable]) -> np.ndarray | None:
+    """Lower Cholesky factor L of the correlation matrix of the underlying
+    standard normals (None without correlations).  Raises ValueError when
+    the matrix is not positive definite."""
+    cor = (data.get("reliability") or {}).get("correlations") or []
+    if not cor:
+        return None
+    idx = {v.name: i for i, v in enumerate(variables)}
+    R = np.eye(len(variables))
+    for c in cor:
+        i, j = idx[c["variables"][0]], idx[c["variables"][1]]
+        R[i, j] = R[j, i] = float(c["coefficient"])
+    try:
+        return np.linalg.cholesky(R)
+    except np.linalg.LinAlgError:
+        raise ValueError("the correlation matrix is not positive definite") from None
+
+
+def latin_hypercube(n_samples: int, n_var: int, seed: int) -> np.ndarray:
+    """Latin hypercube sample of independent standard normals, shape
+    (n_samples, n_var): each variable takes one value from each of the
+    n_samples equally probable strata (random point in the stratum), the
+    strata paired at random (McKay et al. 1979)."""
+    rng = np.random.default_rng(seed)
+    p = np.empty((n_samples, n_var))
+    for j in range(n_var):
+        p[:, j] = (rng.permutation(n_samples) + rng.random(n_samples)) / n_samples
+    return norm.ppf(np.clip(p, 1e-16, 1.0 - 1e-16))
+
+
+def wilson(failures: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """Wilson score interval (95% by default) of a binomial proportion."""
+    if n <= 0:
+        return (0.0, 1.0)
+    p = failures / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def sampling_summary(fs: list, scheme: str, seed: int) -> dict:
+    """Summary of sampled factors of safety (None = not evaluated)."""
+    ok = np.array([f for f in fs if f is not None], float)
+    n = ok.size
+    out = {"scheme": scheme, "samples": len(fs), "evaluated": int(n),
+           "not_evaluated": len(fs) - int(n), "seed": seed}
+    if n == 0:
+        return out
+    fails = int(np.count_nonzero(ok < 1.0))
+    p = fails / n
+    lo, hi = wilson(fails, n)
+    out.update(failures=fails, probability_of_failure=p, pf_95_interval=[lo, hi],
+               mean_factor_of_safety=float(ok.mean()),
+               sd_factor_of_safety=float(ok.std(ddof=1)) if n > 1 else None,
+               min_factor_of_safety=float(ok.min()), max_factor_of_safety=float(ok.max()))
+    if n > 1:
+        out["mean_95_interval"] = [float(ok.mean() - 1.96 * ok.std(ddof=1) / math.sqrt(n)),
+                                   float(ok.mean() + 1.96 * ok.std(ddof=1) / math.sqrt(n))]
+    if 0.0 < p < 1.0:
+        out["beta"] = float(-norm.ppf(p))
     return out
 
 
@@ -82,6 +233,8 @@ def model_at(data: dict, variables: list[Variable], x: np.ndarray) -> dict:
             d["water"]["ru"] = float(xi)
         elif v.parameter == "tan_friction_angle":
             d["materials"][v.material]["friction_angle"] = math.degrees(math.atan(max(xi, 0.0)))
+        elif v.parameter == "friction_angle":
+            d["materials"][v.material]["friction_angle"] = min(max(float(xi), 0.0), PHI_MAX)
         else:
             d["materials"][v.material][v.parameter] = float(xi)
             if v.parameter == "unit_weight" and "unit_weight_saturated" in d["materials"][v.material]:

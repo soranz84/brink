@@ -65,6 +65,14 @@ def estimate(model) -> dict:
             "design_point_searches": "1 to 4 (each one full search of the model)",
             "importance_samples": d["reliability"].get("importance_samples", 0),
             "monte_carlo_samples": d["reliability"].get("monte_carlo_samples", 0)}
+        sp = d["reliability"].get("sampling")
+        if sp:
+            out["reliability"]["sampling_samples"] = sp["samples"]
+            out["reliability"]["sampling_searches"] = (
+                sp["samples"] if sp.get("surface", "search") == "search"
+                and s["type"] not in ("circle", "polyline") else 0)
+            out["note"] = ("sampling with a search runs one full search per sample: "
+                           "samples x the run time of the model; wait with brink_job_result")
     return out
 
 

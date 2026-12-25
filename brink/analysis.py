@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import os
 import platform
+import re
 import time
 
 import numpy as np
@@ -676,23 +677,34 @@ def _reliability(model, res, surfaces, max_updates: int = 3, processes=1) -> dic
     at the design point, with the same settings and seed."""
     from scipy.stats import norm
     from .model import build_ground, build_supports, load
-    from .reliability import (LimitStateError, form, importance_sampling, model_at,
-                              monte_carlo, variables_of)
+    from .reliability import (LimitStateError, correlation_factor, form, importance_sampling,
+                              model_at, monte_carlo, variables_of)
     data = model.data
     rel = data["reliability"]
     m = rel["method"]
     a = data["analysis"]
     s = a["surface"]
     limits = (tuple(s["slope_limits"]),) if s.get("slope_limits") else ()
-    out = {"method": m, "limit_state": f"g = F_{m} - 1 on a representative slip surface",
+    do_form = rel.get("form", True)
+    out = {"method": m, "limit_state": f"g = F_{m} - 1 on a representative slip surface"
+           if do_form else f"F_{m} < 1 on the critical surface of each sample",
            "target_beta": rel.get("target_beta"), "_warnings": []}
     if not res[m]["converged"] or not surfaces.get(m):
         out.update(status="failed", message=f"no converged {m} result at the mean values; "
                                             "the limit state is not defined")
         return out
     var = variables_of(data)
+    L = correlation_factor(data, var)
+    if L is not None:
+        out["correlations"] = {
+            "coefficients": [dict(c) for c in rel["correlations"]],
+            "model": "coefficients between the underlying standard normal variables (Nataf "
+                     "model without adjustment of the coefficients)"}
 
     def x_of(u):
+        u = np.asarray(u, float)
+        if L is not None:
+            u = L @ u
         x = np.array([v.to_x(float(ui)) for v, ui in zip(var, u)])
         for i, v in enumerate(var):
             if v.parameter == "ru":
@@ -756,7 +768,7 @@ def _reliability(model, res, surfaces, max_updates: int = 3, processes=1) -> dic
             out_["weak_layers_on"] = list(c.weak_active)
         return out_
 
-    circle = surface_of(surfaces[m])
+    circle = circle0 = surface_of(surfaces[m])
     # the rebuilt surface must give the reported result at the mean values
     # (a polyline is rebuilt from its points: a check that nothing is lost)
     r0 = solve_on(model.ground, data, circle)
@@ -766,6 +778,88 @@ def _reliability(model, res, surfaces, max_updates: int = 3, processes=1) -> dic
                                             f"{r0['factor_of_safety']} instead of "
                                             f"{res[m]['factor_of_safety']}; the limit state is not "
                                             "reproducible")
+        return out
+
+    def run_sampling():
+        """reliability.sampling (format 0.6): F of the method for each sample,
+        on the critical surface searched again for that sample ('search') or
+        on the critical surface at the nominal values ('fixed')."""
+        from .reliability import latin_hypercube, sampling_summary
+        sp = rel["sampling"]
+        n, seed = int(sp["samples"]), int(rel["seed"])
+        if sp["scheme"] == "latin_hypercube":
+            U = latin_hypercube(n, len(var), seed)
+        else:
+            U = np.random.default_rng(seed).standard_normal((n, len(var)))
+        on_search = sp["surface"] == "search" and searched
+        g_fixed = None if on_search else limit_state(circle0)
+        fs, xs_all, errors, search_w = [], [], {}, {}
+        for u in U:
+            x = x_of(u)
+            xs_all.append(x)
+            f = None
+            try:
+                if on_search:
+                    d_k = model_at(data, var, x)
+                    d_k.pop("reliability", None)
+                    mk = load(d_k)
+                    if circular:
+                        rk, _, _, wk = _grid(mk, mk.data["analysis"], [m])
+                    else:
+                        rk, _, _, wk = _noncircular(mk, mk.data["analysis"], [m], processes)
+                    for w in wk:
+                        # grouped by their text without the numbers of the sample
+                        k = re.sub(r"-?\d+(\.\d+)?(e-?\d+)?", "#", w)[:160]
+                        search_w[k] = search_w.get(k, 0) + 1
+                    if rk[m]["converged"]:
+                        f = float(rk[m]["factor_of_safety"])
+                    else:
+                        errors[rk[m]["status"]] = errors.get(rk[m]["status"], 0) + 1
+                else:
+                    f = float(g_fixed(u) + 1.0)
+            except LimitStateError as e:
+                errors[str(e)] = errors.get(str(e), 0) + 1
+            except Exception as e:  # noqa: BLE001 - counted and reported
+                k = f"{type(e).__name__}: {e}"
+                errors[k] = errors.get(k, 0) + 1
+            fs.append(f)
+        summ = sampling_summary(fs, sp["scheme"], seed)
+        summ["surface"] = ("critical surface searched again for each sample (same search "
+                           "settings and seed)" if on_search else
+                           "critical surface at the nominal values (fixed)")
+        if errors:
+            summ["not_evaluated_reasons"] = errors
+        if search_w:
+            summ["search_warnings"] = search_w
+            out["_warnings"].append(
+                "reliability sampling: the searches of some samples gave warnings (see "
+                "reliability.sampling.search_warnings, counted per message); e.g. a critical "
+                "centre on the edge of the grid means that sample's F may be too high")
+        X = np.array(xs_all)
+        summ["sampled_variables"] = {v.name: {"mean": float(X[:, i].mean()),
+                                              "sd": float(X[:, i].std(ddof=1)) if n > 1 else None,
+                                              "min": float(X[:, i].min()), "max": float(X[:, i].max())}
+                                     for i, v in enumerate(var)}
+        summ["factors_of_safety"] = fs
+        if summ["not_evaluated"]:
+            out["_warnings"].append(
+                f"reliability sampling: {summ['not_evaluated']} of {n} samples gave no converged "
+                f"{m} result and are left out of P_f and the mean factor of safety")
+        if sp["scheme"] == "latin_hypercube":
+            summ["interval_note"] = ("the 95% intervals assume independent samples; for a Latin "
+                                     "hypercube they are conservative (too wide)")
+        out["sampling"] = summ
+        return summ
+
+    if not do_form:
+        summ = run_sampling()
+        ok = summ.get("evaluated", 0) > 0
+        out.update(status="ok" if ok else "failed",
+                   probability_of_failure=summ.get("probability_of_failure"),
+                   factor_of_safety_at_means=res[m]["factor_of_safety"],
+                   variables=[v.record() for v in var])
+        if not ok:
+            out["message"] = "no sample gave a converged result"
         return out
     tried, rounds = set(), []
     for k in range(1 + max_updates):
@@ -826,8 +920,7 @@ def _reliability(model, res, surfaces, max_updates: int = 3, processes=1) -> dic
         factor_of_safety_at_means=res[m]["factor_of_safety"],
         governing_surface=gov["surface"], design_point=gov["design_point"], alpha=gov["alpha"],
         surface_updates=len(rounds) - 1, search_check_consistent=consistent,
-        variables=[{"name": v.name, "mean": v.mean, "cov": v.cov, "distribution": v.distribution}
-                   for v in var],
+        variables=[v.record() for v in var],
         rounds=[{k: v for k, v in r.items() if k not in ("_g", "_u")} for r in rounds])
     if len(rounds) > 1:
         out["_warnings"].append(
@@ -847,6 +940,8 @@ def _reliability(model, res, surfaces, max_updates: int = 3, processes=1) -> dic
         out["monte_carlo"] = monte_carlo(gov["_g"], len(var), int(rel["monte_carlo_samples"]),
                                          int(rel["seed"]))
         out["monte_carlo"]["surface"] = "governing surface"
+    if rel.get("sampling"):
+        run_sampling()
     return out
 
 

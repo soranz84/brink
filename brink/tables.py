@@ -138,7 +138,10 @@ def reliability_table(result: dict) -> str | None:
     rel = result.get("reliability")
     if not rel:
         return None
+    smp = _sampling_text(rel.get("sampling"))
     if rel.get("beta") is None:
+        if smp:
+            return smp
         return f"Reliability: {rel.get('status')} — {rel.get('message', '')}"
     rows = [["β", _f(rel["beta"], 3)], ["P_f", f"{rel['probability_of_failure']:.3g}"],
             ["Target β", _f(rel.get("target_beta"), 2)],
@@ -157,7 +160,25 @@ def reliability_table(result: dict) -> str | None:
             out += (f"\n\nImportance sampling at the design point ({isr['samples']} samples): "
                     f"β = {isr['beta']:.3f}, P_f = {isr['probability_of_failure']:.3g} "
                     f"(coefficient of variation {isr['cov']:.2f}).")
+    if smp:
+        out += "\n\n" + smp
     return out
+
+
+def _sampling_text(s: dict | None) -> str | None:
+    """Table of a sampling result (reliability.sampling, format 0.6)."""
+    if not s:
+        return None
+    if not s.get("evaluated"):
+        return f"Sampling: no sample of {s.get('samples')} gave a converged result."
+    lo, hi = s["pf_95_interval"]
+    rows = [["Scheme", s["scheme"].replace("_", " ")], ["Surface", s["surface"]],
+            ["Samples (evaluated)", f"{s['samples']} ({s['evaluated']})"],
+            ["Samples with F < 1", s["failures"]],
+            ["P_f (95% interval)", f"{s['probability_of_failure']:.4g} ({lo:.3g}–{hi:.3g})"],
+            ["Mean F", _f(s["mean_factor_of_safety"], 4)],
+            ["Standard deviation of F", _f(s.get("sd_factor_of_safety"), 4)]]
+    return "Sampling:\n\n" + _table(["Quantity", "Value"], rows)
 
 
 def markdown(model, result: dict) -> str:

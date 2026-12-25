@@ -231,7 +231,11 @@ datum) and Sarma's method with non-vertical slices on a given polyline
 and transient seepage (`water.seepage.transient`: stages with their own
 boundary conditions after the steady initial state, a `water_content` per
 material; the stability analysis uses the pore pressures at the end of the
-last stage).
+last stage) and probabilistic sampling (`reliability`: φ′ itself as a
+variable, standard deviations, uniform and truncated distributions,
+correlations between variables and Latin hypercube or random sampling with
+the critical surface searched again for each sample; FORM can be switched
+off).
 Partial factors and the other features of the engine are not in the
 format yet.
 Examples: `brink/examples/acads_1a.yaml` (a benchmark),
@@ -316,6 +320,7 @@ every intermediate sum is not guaranteed on every platform.
 | Mirror symmetry of horizontal forces | verified | seismic, point load, ponded water; all methods |
 | Infinite-strength (slip-surface exclusion) zones | implemented | surfaces through them are not candidates |
 | Search focus (point / tangent line) | implemented | #028 Example 1: 1.1275 vs 1.128 |
+| Probabilistic sampling (Latin hypercube or random; uniform, truncated normal/lognormal, correlated c–φ; critical surface searched again per sample), format 0.6 | implemented; checked on Rocscience's Response Surface Examples 1 and 5 | 1000 samples, Bishop, circles: P_f 9.4% / 22.8% / 19.6% vs Slide's 100-sample 9% / 25% / 21% (inside their 95% intervals); mean F within two standard errors. Examples 2, 3, 4 and 6: no model published (`verification/response_surface.py`) |
 
 ## Verification so far
 

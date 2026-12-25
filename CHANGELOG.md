@@ -5,6 +5,30 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Input format 0.6: probabilistic sampling, Response Surface verification (issue #12)
+- Random variables: `friction_angle` (φ′ in degrees, besides tan φ′),
+  `standard_deviation` (instead of `cov`), `uniform` distributions and
+  truncation of normal and lognormal ones to `[minimum, maximum]` (the parent
+  distribution conditioned on the interval). Variables given with `cov` keep
+  the transforms of format 0.2 exactly.
+- `reliability.correlations`: coefficients between the underlying standard
+  normal variables (Nataf without adjustment); validated for consistency.
+- `reliability.sampling: {samples, scheme: latin_hypercube | random, surface:
+  search | fixed}`: the factor of safety of each sample, on the critical
+  surface searched again for that sample ("overall slope") or on the critical
+  surface at the nominal values. Reported: P_f with its Wilson 95% interval,
+  mean and standard deviation of F, every sampled F, the samples without a
+  converged result and the search warnings counted per message.
+  `reliability.form: false` runs the sampling alone.
+- `verification/response_surface.py`: Rocscience's Stochastic Response
+  Surface Verification Examples 1 and 5 (Tutorial 1 slope); Examples 2, 3, 4
+  and 6 are not comparable (no model published). Table
+  `report/tables/response_surface.tex`. With 1000 Latin hypercube samples and
+  Bishop all three cases pass (P_f inside the 95% interval of Slide's 100
+  samples, mean F within two standard errors): Example 1 P_f 9.4% (Slide
+  9.0%), Example 5 22.8% (25.0%) uncorrelated and 19.6% (21.0%) with
+  ρ = −0.5.
+
 ### Groundwater #021: Slide's logged time steps, #021_1 compared
 - The #021 decks give 0 time steps: rift now takes Slide's own step times
   from the solver log in the model archive (.low; a short first step, then

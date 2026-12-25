@@ -989,6 +989,14 @@ reduction is within 0.8\% of brink's Spencer with the same seepage (rift
 cross-check between two methods, not a benchmark (rift
 \texttt{verification/srm\_seepage}, commit d678639).
 
+On 25 December the $r_u$ pore-pressure load was switched to the same
+unmodified strain matrix.  The two RS2 cases with $r_u$ were run again on
+their three meshes: five of the six factors stay in the same bisection
+bracket (width 0.0026); RS2 \#18 ($r_u=0.5$) on the finest mesh moves from
+1.156 to 1.158.  The gap of \#18 to RS2 (0.98) and to limit equilibrium
+(1.01) is therefore not caused by the integration of the $r_u$ load and
+remains open.
+
 \subsection*{Seepage in brink's own input format (15 December 2026)}
 
 \emph{Roadmap step 3.}  Format 0.5 adds \texttt{water.seepage}: each

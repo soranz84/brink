@@ -1726,6 +1726,36 @@ deviation 0.96).  This check covers circles in a dry homogeneous slope with
 two variables; sampling with water, loads or non-circular surfaces has no
 independent reference yet.
 
+\subsection*{Published probabilistic analyses (26 December 2026)}
+
+\emph{Reference.}  The open-source program cSlope (MIT licence) collects
+published probabilistic results in its verification set; brink takes only
+the published values and re-encodes the geometry from it in its own format
+(\texttt{verification/probabilistic\_literature.py}).  Chowdhury \& Xu
+(1995), examples 1 (Congress Street cut, two circles) and 5 (embankment on
+clay, two circles): Bishop on the given circle; the paper takes $F$ as normal,
+$P_f=\Phi((1-\bar F)/s_F)$.  Li \& Lumb (1987) slope with $r_u=0.2$, surface
+A of Hassan \& Wolff (1999): reliability index $\beta$ by the Taylor series.
+Not used: Duncan's LASH example (its undrained strength gradient is random,
+which brink's format cannot express) and Hassan \& Wolff's Cannon Dam (the
+correlated Taylor series is not defined unambiguously in the paper).
+
+\emph{Settings and acceptance.}  10000 Latin hypercube samples on the fixed
+surface, seed 20261226; cohesions normal and truncated at zero.  The sand of
+example 1 has $c=0$; brink refuses a material without strength at zero
+stress, so it gets $c=0.001$\,kPa.  Pass: $P_f$ within 0.02 of the paper's,
+$\beta$ within 0.03 (cSlope's tolerances, kept unchanged).
+
+\input{tables/probabilistic_literature}
+
+\emph{Result.}  Three of the four Chowdhury \& Xu cases and the Li \& Lumb
+case pass.  Example 1a fails by 2.3 points (24.3\% against 26.6\%).  The paper
+gives no $F$ for that circle, the geometry is a reconstruction and $P_f$
+moves by about two points per 1\% in $F$, so a small geometric difference
+suffices; the failure is recorded, the tolerance is not widened.  Where the
+paper gives $F$ brink's factor at the mean values differs by $+0.4\%$ (1b)
+and $+2.7\%$ (5b).
+
 \section{Default concave-angle limit of optimised surfaces}\label{sec:concave-default}
 
 \emph{16 December 2026, roadmap step 5 (first half of GitHub issue \#5).}
@@ -2004,6 +2034,49 @@ of the project owner (23 December 2026): the floor is parked
 (\texttt{lem.MP\_STRENGTH\_FLOOR = False}, results unchanged) and brink's
 slicing of non-circular surfaces is made to follow Slide's first
 (section~\ref{sec:slice-alloc}).  Tests: \texttt{tests/test\_mp\_floor.py}.
+
+\section{The strength floor in the force-equilibrium methods}\label{sec:force-floor}
+
+\emph{26 December 2026.}  Bishop, Janbu and Ordinary floor the base strength
+at zero; the force-equilibrium methods (Corps of Engineers \#1 and \#2,
+Lowe--Karafiath) did not.  The open-source OGR-Slip2D project reports, from
+Slide's result files, that Slide uses $\tau=\max(0,\,c'+\sigma'\tan\phi')$ in
+these methods as well (fact taken over, no code).  brink now applies the
+floor in their slice march (\texttt{lem.FORCE\_STRENGTH\_FLOOR}); unlike
+Spencer and GLE, the force methods have a fixed interslice inclination, so
+the floor creates no competing roots.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+\#051, Slide's circle, 100 slices & without floor & with floor & Slide \\\midrule
+Corps of Engineers \#2 & 1.3988 & 1.4244 & 1.422 \\
+Lowe--Karafiath & 1.2872 & 1.2897 & 1.288 \\
+Corps of Engineers \#1 & 1.2700 & 1.2700 & -- \\
+\bottomrule\end{tabular}
+\end{center}
+
+Of the other 28 Slide files with force-method results (\#027, \#033, \#035,
+\#038, \#055--\#060, \#095, \#099) only \#059 (Lowe--Karafiath $0.5868\to
+0.5888$, no published value) and \#099\_2 ($1.5279\to1.5284$ against 1.62, the
+known Duncan--Wright--Wong difference) change; Bishop, Spencer and GLE are not
+affected.  Tests: \texttt{tests/test\_force\_methods.py} (a slope with
+slices in tension: the floor raises Corps \#2 from 1.5161 to 1.5239; with
+enough cohesion it is inactive; Spencer is unchanged).
+
+\emph{Three further items checked on the same day; no change needed.}
+\begin{itemize}
+\item Water-pressure grid of \#012: the water table enters the
+  interpolation as points of zero pressure (\texttt{poregrid.py}, since
+  29 November).  Bishop 1.0664 against 1.069 ($-0.2\%$, pass); Spencer 1.0937
+  against 1.079 ($+1.4\%$) with slices in tension, which waits for the
+  parked Spencer/GLE floor (section~\ref{sec:mp-floor}).
+\item Rapid drawdown \#099\_3 (Corps \#2 under ponded water): the slice top is
+  the higher of ground and water level (since 30 November); 1.5407 against
+  1.534 ($+0.44\%$, pass).
+\item Radii of the grid search: trimmed slope-surface radii
+  (\texttt{gridsearch.SLOPE\_RADIUS\_TRIM} $=0.05$) that equal Slide's at
+  every centre of its solved files (\texttt{tests/test\_grid\_radii.py}).
+\end{itemize}
 
 \section{Slices per segment on non-circular surfaces}\label{sec:slice-alloc}
 
@@ -2433,5 +2506,12 @@ The GeoStudio \texttt{.gsz} example files (Seequent, GeoStudio 2023.1) are
 likewise not redistributed; they were read at run time from a directory the
 project owner supplied; only SLOPE/W's computed results are cited, by file
 and analysis name (Section~\ref{sec:geostudio}).
+
+Open-source peer programs were read for facts, never for code: OGR-Slip2D
+and OGR-FEM2D (GPL/AGPL; Slide's strength floor in the force methods,
+section~\ref{sec:force-floor}), xslope (Apache-2.0; its strength reduction of
+Slide's RS2 example 14 depends on the mesh, 0.972 to 0.859, which bears on
+rift's postponed comparison) and cSlope (MIT; the published probabilistic
+values of section~\ref{sec:sampling}).
 
 \end{document}

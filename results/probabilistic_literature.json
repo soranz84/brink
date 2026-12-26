@@ -1,0 +1,114 @@
+{
+ "cx1a": {
+  "status": "ok",
+  "F_means": 1.1327344696267938,
+  "mean": 1.1336255428938196,
+  "sd": 0.19162897823654937,
+  "pf_normal": 0.24280319740564765,
+  "pf_fraction": 0.2455,
+  "evaluated": 10000,
+  "samples": 10000,
+  "warnings": [],
+  "F_bishop": 1.1327344696267938,
+  "pass": false,
+  "brink_version": "0.3.0",
+  "sha256": "41974dae4b287f3ebbec9c693185c90da8abc23af6c226067ca1a2d80736b7ba",
+  "elapsed_s": 115.7
+ },
+ "cx1b": {
+  "status": "ok",
+  "F_means": 1.1129698204418286,
+  "mean": 1.1135358945927132,
+  "sd": 0.18646371526343966,
+  "pf_normal": 0.27129867115482803,
+  "pf_fraction": 0.2744,
+  "evaluated": 10000,
+  "samples": 10000,
+  "warnings": [],
+  "F_bishop": 1.1129698204418286,
+  "pass": true,
+  "brink_version": "0.3.0",
+  "sha256": "328d77167f64d5a369c22a7394e80837101e40677cc26d4f431e801b6d829fe5",
+  "elapsed_s": 115.5
+ },
+ "cx5a": {
+  "status": "ok",
+  "F_means": 1.1587509965380818,
+  "mean": 1.1606585557160698,
+  "sd": 0.19718911458387606,
+  "pf_normal": 0.20760956479532,
+  "pf_fraction": 0.2121,
+  "evaluated": 10000,
+  "samples": 10000,
+  "warnings": [
+   "analysis.failure_direction is right_to_left, but the ground descends left to right: the mass is taken to move uphill. That is right for a passive wedge or a mass pushed by a load; otherwise set failure_direction: left_to_right"
+  ],
+  "F_bishop": 1.1587509965380818,
+  "pass": true,
+  "brink_version": "0.3.0",
+  "sha256": "5377dbe741d27e7af1c64797c034e1e6c89aeebaf9d6e792508ab6a9f7644148",
+  "elapsed_s": 75.2
+ },
+ "cx5b": {
+  "status": "ok",
+  "F_means": 1.1785683997291434,
+  "mean": 1.177121020195417,
+  "sd": 0.21823266948737693,
+  "pf_normal": 0.2085061432437586,
+  "pf_fraction": 0.208,
+  "evaluated": 10000,
+  "samples": 10000,
+  "warnings": [
+   "analysis.failure_direction is right_to_left, but the ground descends left to right: the mass is taken to move uphill. That is right for a passive wedge or a mass pushed by a load; otherwise set failure_direction: left_to_right"
+  ],
+  "F_bishop": 1.1785683997291434,
+  "pass": true,
+  "brink_version": "0.3.0",
+  "sha256": "38f2032678fd624d26869792b3d3b70865467ec766c5ec5a24bc2b9b8768d0fe",
+  "elapsed_s": 89.1
+ },
+ "ll": {
+  "circle": {
+   "center": [
+    4.062457615152581,
+    19.410334028476548
+   ],
+   "radius": 14.440800273380091
+  },
+  "F": 1.3343636879128888,
+  "terms": [
+   {
+    "parameter": "cohesion",
+    "sd": 3.6,
+    "F_plus": 1.4768750530439572,
+    "F_minus": 1.1922053223168692,
+    "dF": 0.142334865363544
+   },
+   {
+    "parameter": "unit_weight",
+    "sd": 0.9,
+    "F_plus": 1.3004836338314165,
+    "F_minus": 1.3718333795341575,
+    "dF": -0.0356748728513705
+   },
+   {
+    "parameter": "friction_angle",
+    "sd": 2.481,
+    "F_plus": 1.3983115104669956,
+    "F_minus": 1.2736238930586128,
+    "dF": 0.06234380870419143
+   },
+   {
+    "parameter": "ru",
+    "sd": 0.02,
+    "F_plus": 1.3080051849398386,
+    "F_minus": 1.3607480679061503,
+    "dF": -0.026371441483155844
+   }
+  ],
+  "sd_F": 0.1615986196124954,
+  "beta": 2.3302113419500396,
+  "reference": 2.336,
+  "pass": true
+ }
+}

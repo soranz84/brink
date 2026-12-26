@@ -2474,11 +2474,13 @@ MP_STRENGTH_FLOOR = False
 #: there); restored by its wrapper on every return.  brink runs solves in
 #: processes, never in threads.
 _FLOOR_SUSPENDED = [False]
+#: set while force_inclination_solve runs with FORCE_STRENGTH_FLOOR
+_FLOOR_FORCED = [False]
 
 
 def _floor_active() -> bool:
     """True where the march applies the strength floor."""
-    return MP_STRENGTH_FLOOR and not _FLOOR_SUSPENDED[0]
+    return (MP_STRENGTH_FLOOR or _FLOOR_FORCED[0]) and not _FLOOR_SUSPENDED[0]
 
 
 #: lambda range and step of the branch search (_mp_branch_roots); F values:
@@ -3761,10 +3763,36 @@ def interslice_inclinations(method: str, sl: SliceSet, surface, ground,
 #: tests/test_force_methods.py).
 FORCE_LAMBDA_SIGN = -1.0
 
+#: Corps of Engineers #1/#2 and Lowe-Karafiath: a slice base whose shear
+#: strength c l + N' tan(phi) would be negative carries no base shear (as
+#: STRENGTH_FLOOR in Bishop, Janbu and Ordinary).  With one unknown (F) the
+#: floor creates no competing roots, unlike Spencer and GLE (MP_STRENGTH_FLOOR,
+#: parked).  OBSERVED: on #051's critical circle (Slide's own, 100 slices;
+#: three slices in tension) Corps #2 1.42439 against Slide's 1.422 (1.3988
+#: without the floor) and Lowe-Karafiath 1.28967 against 1.288; the rule
+#: tau = max(0, c + sigma' tan phi) was found in Slide's result files by
+#: OGR-Slip2D (github.com/samuelsl27/OGR-Slip2D, CHANGELOG_v0.1.560) and
+#: matches brink's STRENGTH_FLOOR.  Adopted 26 Dec 2026.
+FORCE_STRENGTH_FLOOR = True
+
 
 def force_inclination_solve(sl: SliceSet, tan_incl, loads=None, circle=None,
                             kh: float = 0.0, distributed=None, f_seed: float | None = None,
                             tol: float = 1e-10, max_iter: int = 100) -> Solution:
+    """See :func:`_force_inclination_solve`; with FORCE_STRENGTH_FLOOR the
+    base shear strength is floored at zero."""
+    prev = _FLOOR_FORCED[0]
+    _FLOOR_FORCED[0] = FORCE_STRENGTH_FLOOR
+    try:
+        return _force_inclination_solve(sl, tan_incl, loads, circle, kh, distributed,
+                                        f_seed, tol, max_iter)
+    finally:
+        _FLOOR_FORCED[0] = prev
+
+
+def _force_inclination_solve(sl: SliceSet, tan_incl, loads=None, circle=None,
+                             kh: float = 0.0, distributed=None, f_seed: float | None = None,
+                             tol: float = 1e-10, max_iter: int = 100) -> Solution:
     """Factor of safety from horizontal force equilibrium alone, with the
     interslice shear X = tan(theta) E prescribed at every slice boundary (Corps
     of Engineers #1 / #2, Lowe-Karafiath: these methods differ only in theta;

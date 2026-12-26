@@ -5,6 +5,27 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Strength floor for the force-equilibrium methods
+- Corps of Engineers #1/#2 and Lowe–Karafiath now floor the base shear
+  strength at zero, τ = max(0, c′ + σ′ tan φ′), as Bishop, Janbu and
+  Ordinary already did (`lem.FORCE_STRENGTH_FLOOR`; OGR-Slip2D reports the
+  rule from Slide's result files). #51: Corps #2 1.4244 vs Slide 1.422
+  (before 1.3988, −1.6%), Lowe–Karafiath 1.2897 vs 1.288. Of the other 28
+  Slide files with force methods only #59 Lowe–Karafiath (+0.3%, no
+  published value) and #99_2 (+0.03%) change. Spencer and GLE stay without
+  the floor (competing λ roots, see the report).
+
+### Probabilistic results against the literature
+- `verification/probabilistic_literature.py`: Chowdhury & Xu (1995)
+  examples 1 and 5 (two surfaces each) and the Li & Lumb slope (Hassan &
+  Wolff 1999), with the reference values collected by the cslope project
+  (MIT). 10000 Latin hypercube samples on fixed surfaces, Bishop; P_f with
+  normal F as in the paper (tolerance ±0.02) and β by the Taylor series
+  (±0.03). Examples 1b, 5a, 5b and Li & Lumb (β 2.330 vs 2.336) pass.
+  Example 1a fails: 24.3% vs 26.6%; its geometry is a reconstruction and P_f
+  moves about two points per 1% in F. Table
+  `report/tables/probabilistic_literature.tex`.
+
 ### Input format 0.6: probabilistic sampling, Response Surface verification (issue #12)
 - Random variables: `friction_angle` (φ′ in degrees, besides tan φ′),
   `standard_deviation` (instead of `cov`), `uniform` distributions and

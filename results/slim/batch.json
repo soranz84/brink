@@ -18537,8 +18537,8 @@
      "gle": 1.3042025384461053,
      "janbu": 1.1997968264095826,
      "corps1": 1.2699840050584967,
-     "corps2": 1.3988024295744859,
-     "lowe_karafiath": 1.2871546719505838,
+     "corps2": 1.4243900706390047,
+     "lowe_karafiath": 1.2896747975644145,
      "janbu_simpl": 1.112416026625938,
      "status": {
       "bishop": "converged",
@@ -18556,10 +18556,10 @@
        "interslice shear exceeds the boundary strength mobilised at F on 24 of 99 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.336). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
       ],
       "corps2": [
-       "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
+       "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1342 kN/m)"
       ],
       "lowe_karafiath": [
-       "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -343.1 kN/m)"
+       "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -346.4 kN/m)"
       ]
      },
      "n_slices": 100,
@@ -18582,8 +18582,8 @@
     "gle": 1.3042025384461053,
     "janbu": 1.1997968264095826,
     "corps1": 1.2699840050584967,
-    "corps2": 1.3988024295744859,
-    "lowe_karafiath": 1.2871546719505838,
+    "corps2": 1.4243900706390047,
+    "lowe_karafiath": 1.2896747975644145,
     "janbu_simpl": 1.112416026625938,
     "status": {
      "bishop": "converged",
@@ -18601,10 +18601,10 @@
       "interslice shear exceeds the boundary strength mobilised at F on 24 of 99 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.336). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
      ],
      "corps2": [
-      "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
+      "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1342 kN/m)"
      ],
      "lowe_karafiath": [
-      "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -343.1 kN/m)"
+      "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -346.4 kN/m)"
      ]
     },
     "n_slices": 100,
@@ -18613,7 +18613,7 @@
    },
    "interval": null
   },
-  "seconds": 0.5011229515075684
+  "seconds": 1.0912890434265137
  },
  {
   "file": "slope stability #052-1-WT.slim",
@@ -22687,7 +22687,7 @@
    "attempted": 599,
    "valid": 596,
    "slivers": 0,
-   "seconds": 24.487603664398193,
+   "seconds": 10.034720182418823,
    "slope_limits": [
     [
      -50.0,
@@ -22773,7 +22773,7 @@
     "spencer": 0.5924241819341188,
     "gle": 0.5920924218287243,
     "janbu": 0.595156956533173,
-    "lowe_karafiath": 0.5868133556001394,
+    "lowe_karafiath": 0.5887808765605297,
     "janbu_simpl": 0.5834252932413839,
     "n_slices": 30,
     "n_supports": 1,
@@ -22787,7 +22787,7 @@
       "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.75). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
      ],
      "lowe_karafiath": [
-      "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -112.1 kN/m)"
+      "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -172.6 kN/m)"
      ]
     }
    },
@@ -22822,7 +22822,7 @@
       39.87159655497018
      ],
      "radius": 53.199906122069166,
-     "F": 0.5868133556001394
+     "F": 0.5887808765605297
     },
     "janbu_simpl": {
      "center": [
@@ -22912,7 +22912,7 @@
     "spencer": 1.0682470212337762,
     "gle": 0.5980121965168973,
     "janbu": 0.673182566428567,
-    "lowe_karafiath": 0.6303553155592013,
+    "lowe_karafiath": 0.6852571753463064,
     "janbu_simpl": 0.6564580409065036,
     "n_slices": 30,
     "n_supports": 1,
@@ -22926,12 +22926,12 @@
       "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.75). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
      ],
      "lowe_karafiath": [
-      "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -112.1 kN/m)"
+      "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -172.6 kN/m)"
      ]
     }
    }
   },
-  "seconds": 78.25423622131348
+  "seconds": 50.514854431152344
  },
  {
   "file": "slope stability #060-slope7.slim",
@@ -53081,7 +53081,7 @@
    "attempted": 4851,
    "valid": 2890,
    "slivers": 0,
-   "seconds": 147.24660539627075,
+   "seconds": 65.87755608558655,
    "slope_limits": [
     [
      0.0,
@@ -53109,7 +53109,7 @@
     "spencer": 1.5346634959873156,
     "gle": 1.5349942604541056,
     "janbu": null,
-    "lowe_karafiath": 1.5279354899427928,
+    "lowe_karafiath": 1.5283507140607555,
     "status": {
      "bishop": "converged",
      "spencer": "converged",
@@ -53130,8 +53130,8 @@
       "F2": 1.5349942604541056
      },
      "lowe_karafiath": {
-      "F1": 2.852080875080913,
-      "F2": 1.5279354899427928
+      "F1": 2.863561293226848,
+      "F2": 1.5283507140607555
      }
     },
     "n_slices": 25
@@ -53151,7 +53151,7 @@
       523.416825335929
      ],
      "radius": 447.82910843923935,
-     "F": 1.5279354899427928
+     "F": 1.5283507140607555
     },
     "spencer": {
      "center": [
@@ -53176,7 +53176,7 @@
     "spencer": 1.5346634959873156,
     "gle": 1.5349942604541056,
     "janbu": null,
-    "lowe_karafiath": 1.5279354899427928,
+    "lowe_karafiath": 1.5283507140607555,
     "status": {
      "bishop": "converged",
      "spencer": "converged",
@@ -53197,14 +53197,14 @@
       "F2": 1.5349942604541056
      },
      "lowe_karafiath": {
-      "F1": 2.852080875080913,
-      "F2": 1.5279354899427928
+      "F1": 2.863561293226848,
+      "F2": 1.5283507140607555
      }
     },
     "n_slices": 25
    }
   },
-  "seconds": 198.2444143295288
+  "seconds": 107.26518893241882
  },
  {
   "file": "slope stability #099_3.slim",

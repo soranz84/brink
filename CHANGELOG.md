@@ -13,7 +13,9 @@ before 1.0 the input format and interfaces may still change.
   (before 1.3988, −1.6%), Lowe–Karafiath 1.2897 vs 1.288. Of the other 28
   Slide files with force methods only #59 Lowe–Karafiath (+0.3%, no
   published value) and #99_2 (+0.03%) change. Spencer and GLE stay without
-  the floor (competing λ roots, see the report).
+  the floor (competing λ roots, see the report). Batch entries of #51, #59
+  and #99_2 rerun: 228 of 273 comparisons pass (before 227; #51 Corps #2,
+  issue #7); README chart redrawn.
 
 ### Probabilistic results against the literature
 - `verification/probabilistic_literature.py`: Chowdhury & Xu (1995)

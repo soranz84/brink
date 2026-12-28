@@ -1965,6 +1965,24 @@ so also fired for the gentler face of an embankment (Chowdhury \& Xu's
 example 5, section~\ref{sec:sampling}); it is now given only when no ground
 segment descends in the stated direction.  Results are unchanged.
 
+\subsection*{A specified circle that leaves the model (28 December 2026)}
+
+Found while checking example 5b of section~\ref{sec:sampling}.  A circle
+given in the input that ran into the side of the model below the ground
+surface was analysed on the mass cut off by that side, without a warning:
+on the embankment, centre $(83, 47)$ and $R=42$\,m, Bishop gave 0.675 with the
+model ending at $x=90$\,m against 1.464 with the model extended (the circle
+comes out at $x=110.2$\,m).  A circle below the base was analysed as if the
+soil went on.  The searches already dropped both kinds and
+non-circular surfaces outside the model are refused; only specified circles
+were not checked.  They now give no factor of safety but the status
+\texttt{leaves\_model} or \texttt{below\_model\_base} with what to extend.
+The check follows the tension crack, which may end the circle before the
+side.  None of the 43 specified circles of the Slide batch is cut off by a
+side; the five that go below the base (\#022 and \#033) are Slide's composite
+surfaces, which follow the base.  Published comparisons are unchanged.
+Tests: \texttt{tests/test\_leaves\_model.py}.
+
 \section{A material boundary ending on a slip surface (\#077)}\label{sec:boundary-end}
 
 \emph{16 December 2026 (GitHub issue \#4, closed).}  Since the stronger

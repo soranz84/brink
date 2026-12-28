@@ -46,9 +46,9 @@ def test_monte_carlo_against_exact_probability():
 
 def _model(rel):
     return {"brink": "0.2", "units": "SI",
-            "geometry": {"ground_surface": [[0, 10], [10, 10], [20, 0], [40, 0]], "base_y": -5},
+            "geometry": {"ground_surface": [[-10, 10], [10, 10], [20, 0], [40, 0]], "base_y": -5},
             "materials": {"s": {"unit_weight": 20, "cohesion": 10, "friction_angle": 25}},
-            "regions": [{"material": "s", "polygon": [[0, 10], [10, 10], [20, 0], [40, 0], [40, -5], [0, -5]]}],
+            "regions": [{"material": "s", "polygon": [[-10, 10], [10, 10], [20, 0], [40, 0], [40, -5], [-10, -5]]}],
             "analysis": {"methods": ["bishop"], "surface": {"type": "circle", "center": [12, 18], "radius": 15}},
             "reliability": rel}
 

@@ -5,6 +5,22 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Fixed: a specified circle that leaves the model gave a factor of safety
+- A circle given in the input (`surface.type: circle`) that runs into a side
+  of the model below the ground surface was analysed on the sliding mass cut
+  off by that side, without a warning: on an embankment Bishop 0.675 against
+  1.464 with the model extended. One that goes below `base_y` was analysed
+  as if the soil went on below the base. Both now give no factor of safety
+  but the status `leaves_model` or `below_model_base` and what to extend;
+  a reliability analysis on such a circle fails too. A tension crack may
+  still end the circle before it reaches the side.
+- Not affected: the searches (they already dropped such circles),
+  non-circular surfaces (already refused) and the Slide batch (none of its
+  43 specified circles is cut off by a side; the five below the base are
+  Slide's composite surfaces). The model shared by three test files had
+  such a circle and was widened by 10 m. **Results of earlier versions on a specified
+  circle near the edge of a model should be run again.**
+
 ### No false "uphill" warning on embankments and cuts
 - The warning that `analysis.failure_direction` makes the mass move uphill
   is now given only when no segment of the ground descends in the stated

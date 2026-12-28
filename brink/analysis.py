@@ -19,8 +19,8 @@ import numpy as np
 
 from . import __version__
 from . import lem
-from .geometry import Circle, circle_ground_interval
-from .gridsearch import GridSpec, grid_search, run_within_limits
+from .geometry import Circle, arc_above_base, circle_ground_interval
+from .gridsearch import GridSpec, cut_by_model_side, grid_search, run_within_limits
 from .lem import (DRIVING_MIN, STATUS_MESSAGES, SolveStatus, bishop_solve, build_slices,
                   crack_loads, driving_term, fellenius_solve, in_crack_zone, janbu_corrected_solve,
                   morgenstern_price_solve, ponded_loads, truncate_at_crack)
@@ -51,6 +51,12 @@ DISCLAIMER = ("brink is a developing engineering tool under verification. It doe
 
 _EXTRA_MESSAGES = {
     "surface_misses_ground": "the circle does not cut the ground surface twice; there is no sliding mass",
+    "leaves_model": "the circle runs into a side of the model below the ground surface, so the "
+                    "model boundary would cut off part of the sliding mass; extend the ground "
+                    "surface and the regions beyond the point where the circle comes out",
+    "below_model_base": "the circle goes below the base of the model, where no soil is defined; "
+                        "lower geometry.base_y and extend the regions, or use a circle that stays "
+                        "above the base",
     "no_slices": "no slices could be built for this surface (the sliding mass is degenerate)",
     "driving_below_limit": "the sliding mass has (almost) no driving moment or force (below 0.1 "
                            "kN m/m or kN/m), so a factor of safety would be meaningless; if the "
@@ -160,6 +166,19 @@ def _point_loads_on(ground, surf, iv) -> list:
     return out
 
 
+def _leaves_model(ground, circle, iv) -> str | None:
+    """The status code of a circle that leaves the model through a side
+    below the ground surface or through the base, else None.  (28 Dec 2026)
+    The searches drop such circles; a specified one was analysed without a
+    warning: on the mass cut off by the side (Bishop 0.675 against 1.464 with
+    the model extended) or as if the soil went on below the base."""
+    if cut_by_model_side(ground, circle, iv):
+        return "leaves_model"
+    if isinstance(circle, Circle) and not arc_above_base(ground, circle, *iv):
+        return "below_model_base"
+    return None
+
+
 def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
                  supports=(), interval=None, crossover: bool = False) -> tuple[dict, dict]:
     """Each method on one circle, with status.  Returns (per-method results,
@@ -174,10 +193,17 @@ def solve_circle(ground, circle: Circle, n_slices: int, methods, limits=(),
     if iv is None:
         return {m: _fail("surface_misses_ground") for m in methods}, surf
     if getattr(ground, "drawdown", None) is not None:
+        out_code = _leaves_model(ground, circle, iv)
+        if out_code:
+            return {m: _fail(out_code) for m in methods}, surf
         return _drawdown_circle(ground, circle, n_slices, methods, iv, surf, crossover)
     iv, crack = truncate_at_crack(ground, circle, iv)
     if in_crack_zone(ground, circle, iv):
         return {m: _fail("inside_crack_zone") for m in methods}, surf
+    # after the crack, which may end the arc before it reaches the side
+    out_code = _leaves_model(ground, circle, iv)
+    if out_code:
+        return {m: _fail(out_code) for m in methods}, surf
     sl = build_slices(ground, circle, n_slices=n_slices, interval=iv)
     if sl is None:
         return {m: _fail("no_slices") for m in methods}, surf

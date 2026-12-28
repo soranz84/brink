@@ -122,10 +122,10 @@ def test_reliability_index_is_compared():
     """FORM on one circle (tests/test_reliability.py's model): beta is
     reproduced exactly; a changed beta is not."""
     d = {"brink": "0.2", "units": "SI",
-         "geometry": {"ground_surface": [[0, 10], [10, 10], [20, 0], [40, 0]], "base_y": -5},
+         "geometry": {"ground_surface": [[-10, 10], [10, 10], [20, 0], [40, 0]], "base_y": -5},
          "materials": {"s": {"unit_weight": 20, "cohesion": 10, "friction_angle": 25}},
          "regions": [{"material": "s",
-                      "polygon": [[0, 10], [10, 10], [20, 0], [40, 0], [40, -5], [0, -5]]}],
+                      "polygon": [[-10, 10], [10, 10], [20, 0], [40, 0], [40, -5], [-10, -5]]}],
          "analysis": {"methods": ["bishop"], "surface": {"type": "circle", "center": [12, 18],
                                                           "radius": 15}},
          "reliability": {"method": "bishop", "variables": [

@@ -106,6 +106,11 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   The status `driving_below_limit` means a surface with (almost) no
   driving force; if a whole search ends with no admissible surface for this
   reason, check `failure_direction` before anything else.
+- The status `leaves_model` (a circle that meets a side of the model below
+  the ground surface) or `below_model_base` means the model is too small for
+  a circle the user specified, not that the slope is unstable or stable.
+  Extend the ground surface and the regions, or lower `base_y`, after asking
+  the user what soil is there; do not move the circle to make it fit.
 - A model with `anisotropic_linear` and a `bedding_surface` carries the
   warning *anisotropic strength with a bedding surface: ... can differ by
   about 1%*. Pass it on. It means the result depends on where the slices

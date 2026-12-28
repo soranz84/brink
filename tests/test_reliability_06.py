@@ -15,10 +15,10 @@ from brink.reliability import (Variable, correlation_factor, latin_hypercube, sa
 
 def _model(rel, fmt="0.6", c=10.0, phi=10.0, surface=None, methods=("ordinary",)):
     return {"brink": fmt, "units": "SI",
-            "geometry": {"ground_surface": [[0, 10], [10, 10], [20, 0], [40, 0]], "base_y": -5},
+            "geometry": {"ground_surface": [[-10, 10], [10, 10], [20, 0], [40, 0]], "base_y": -5},
             "materials": {"s": {"unit_weight": 20, "cohesion": c, "friction_angle": phi}},
-            "regions": [{"material": "s", "polygon": [[0, 10], [10, 10], [20, 0], [40, 0],
-                                                      [40, -5], [0, -5]]}],
+            "regions": [{"material": "s", "polygon": [[-10, 10], [10, 10], [20, 0], [40, 0],
+                                                      [40, -5], [-10, -5]]}],
             "analysis": {"methods": list(methods),
                          "surface": surface or {"type": "circle", "center": [12, 18], "radius": 15}},
             **({"reliability": rel} if rel is not None else {})}

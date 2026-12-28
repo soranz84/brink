@@ -172,14 +172,23 @@ def circle_in_domain(ground: Ground, circle: Circle, on_edge_ok: bool = False,
         # sliding mass is cut off by the boundary, which is not admissible.
         # Until 27 Nov 2026 such circles were admitted (#037-2, #078: minima
         # 30-35 % low on circles leaving the model through its side).
-        tol = 1e-6 * max(1.0, ground.y_max - ground.base_y)
-        for x_end, x_bound in ((xa, ground.x_min), (xb, ground.x_max)):
-            if abs(x_end - x_bound) < 1e-6 * (ground.x_max - ground.x_min):
-                gap = float(ground.y_top(np.array([x_end]))[0] - circle.y_lower(x_end))
-                if gap > tol:
-                    return False
+        if cut_by_model_side(ground, circle, interval):
+            return False
     # with composite surfaces a circle below the base conforms to it
     return True if ignore_base else arc_above_base(ground, circle, xa, xb)
+
+
+def cut_by_model_side(ground: Ground, circle: Circle, interval: tuple[float, float]) -> bool:
+    """Does the arc run into a vertical side of the model below the ground
+    surface at an end of ``interval``?  The sliding mass is then cut off by
+    the boundary and its factor of safety is meaningless."""
+    tol = 1e-6 * max(1.0, ground.y_max - ground.base_y)
+    for x_end, x_bound in zip(interval, (ground.x_min, ground.x_max)):
+        if abs(x_end - x_bound) < 1e-6 * (ground.x_max - ground.x_min):
+            gap = float(ground.y_top(np.array([x_end]))[0] - circle.y_lower(x_end))
+            if gap > tol:
+                return True
+    return False
 
 
 def run_within_limits(ground, circle, interval, limits):

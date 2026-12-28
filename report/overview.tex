@@ -1948,7 +1948,11 @@ or a mass pushed uphill).  On the reversed model the search now ends
 without an admissible surface and with that warning; on the corrected one
 the result is unchanged (Bishop 1.26098), as the skipped surfaces had
 factors of safety far above any minimum.  The Slide batch is unchanged.
-Tests: \texttt{tests/test\_driving\_check.py}.
+Tests: \texttt{tests/test\_driving\_check.py}.  (28 December 2026) The
+warning compared the stated direction with the steepest ground segment and
+so also fired for the gentler face of an embankment (Chowdhury \& Xu's
+example 5, section~\ref{sec:sampling}); it is now given only when no ground
+segment descends in the stated direction.  Results are unchanged.
 
 \section{A material boundary ending on a slip surface (\#077)}\label{sec:boundary-end}
 

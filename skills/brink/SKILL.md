@@ -98,8 +98,11 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   value as reliable on its own: compare with Bishop and Janbu on the same
   surface and tell the user.
 - A warning that `failure_direction` is opposite to the way the ground
-  descends usually means the direction was set wrongly: correct it unless
-  the mass really moves uphill (a passive wedge, a mass pushed by a load).
+  descends (no part of the ground falls in the stated direction) usually
+  means the direction was set wrongly: correct it unless the mass really
+  moves uphill (a passive wedge, a mass pushed by a load). On an embankment
+  or a cut either face is a valid direction; there is no warning, but
+  `auto` picks the steepest face, so state the face the user means.
   The status `driving_below_limit` means a surface with (almost) no
   driving force; if a whole search ends with no admissible surface for this
   reason, check `failure_direction` before anything else.

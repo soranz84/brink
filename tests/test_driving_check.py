@@ -43,6 +43,28 @@ def test_right_direction_unchanged_and_no_warning():
     assert not any("failure_direction is" in w for w in r["warnings"])
 
 
+EMBANKMENT = dict(
+    brink="0.6", units="SI", title="Chowdhury & Xu (1995) example 5 embankment",
+    geometry=dict(ground_surface=[[0, 15], [30, 15], [55, 25], [60, 25], [80, 15], [90, 15]], base_y=0),
+    materials=dict(fill=dict(unit_weight=20, cohesion=10, friction_angle=12),
+                   clay=dict(unit_weight=18, cohesion=40, friction_angle=0)),
+    regions=[dict(material="fill", polygon=[[30, 15], [55, 25], [60, 25], [80, 15]]),
+             dict(material="clay", polygon=[[0, 15], [90, 15], [90, 0], [0, 0]])],
+    analysis=dict(methods=["bishop"], slices=40,
+                  surface=dict(type="circle", center=[37.369, 42.429], radius=27.429)))
+
+
+@pytest.mark.parametrize("direction", ["right_to_left", "left_to_right"])
+def test_embankment_either_face_no_direction_warning(direction):
+    """(28 Dec 2026) An embankment has a face each way: the gentler left face
+    (1:2.5, not the steepest segment) is a legitimate failure direction and
+    must not be warned about as 'uphill'."""
+    d = copy.deepcopy(EMBANKMENT)
+    d["analysis"]["failure_direction"] = direction
+    m = model.load(d)
+    assert not any("failure_direction is" in w for w in m.warnings)
+
+
 def test_a_circle_without_driving_moment_is_not_analysed():
     """The circle the reversed search ended on (it cuts only the flat ground
     at the toe): Slide's -108 and brink's status driving_below_limit."""

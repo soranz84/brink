@@ -1336,9 +1336,13 @@ def load(source) -> Model:
         warns.append("the ground surface is flat, so the failure direction cannot be taken "
                      "from it; right_to_left is assumed. Give analysis.failure_direction")
     elif (data["analysis"].get("failure_direction", "auto") != "auto"
-          and getattr(ground, "slide_sign_geometric", ground.slide_sign) != ground.slide_sign):
+          and getattr(ground, "slide_sign_geometric", ground.slide_sign) != ground.slide_sign
+          and not np.any(np.diff(S_[:, 1]) * ground.slide_sign < -1e-9)):
         # (16 Dec 2026) issue #11's benchmark: an agent's reversed direction
-        # gave a meaningless search; right only for e.g. a passive wedge
+        # gave a meaningless search; right only for e.g. a passive wedge.
+        # (28 Dec 2026) Only when no segment of the ground descends in the
+        # stated direction: an embankment or a cut has a face each way and the
+        # stated face need not be the steepest (Chowdhury & Xu's example 5).
         downhill = "right_to_left" if ground.slide_sign_geometric < 0 else "left_to_right"
         warns.append(f"analysis.failure_direction is {data['analysis']['failure_direction']}, but "
                      f"the ground descends {downhill.replace('_', ' ')}: the mass is taken to move "

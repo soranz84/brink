@@ -5,6 +5,13 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### No false "uphill" warning on embankments and cuts
+- The warning that `analysis.failure_direction` makes the mass move uphill
+  is now given only when no segment of the ground descends in the stated
+  direction. Before, it fired whenever the stated direction differed from
+  the steepest segment, e.g. for the gentler face of an embankment
+  (Chowdhury & Xu's example 5). Results are unchanged.
+
 ### Strength floor for the force-equilibrium methods
 - Corps of Engineers #1/#2 and Lowe–Karafiath now floor the base shear
   strength at zero, τ = max(0, c′ + σ′ tan φ′), as Bishop, Janbu and

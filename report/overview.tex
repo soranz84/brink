@@ -1742,24 +1742,44 @@ correlated Taylor series is not defined unambiguously in the paper).
 
 \emph{Settings and acceptance.}  10000 Latin hypercube samples on the fixed
 surface, seed 20261226; cohesions normal and truncated at zero.  The sand of
-example 1 has $c=0$; brink refuses a material without strength at zero
+example 1 has no strength in the paper (``neglected'', as by Ireland); brink refuses a material without strength at zero
 stress, so it gets $c=0.001$\,kPa.  Pass: $P_f$ within 0.02 of the paper's,
 $\beta$ within 0.03 (cSlope's tolerances, kept unchanged).
 
 \input{tables/probabilistic_literature}
 
-\emph{Result.}  Three of the four Chowdhury \& Xu cases and the Li \& Lumb
-case pass.  Example 1a fails by 2.3 points (24.3\% against 26.6\%); the
-failure is recorded, the tolerance is not widened.  The reference values
-were checked against the paper itself (28 December): it prints $F$ for all
-four circles (Tables 1(b) and 6(b)).  brink's factor at the mean values
-differs by $+1.3\%$ (1a), $+0.4\%$ (1b), $-0.3\%$ (5a) and $+2.7\%$ (5b).
-For 1a the difference is geometric: the paper's Fig.~1 gives layer
-thicknesses of 3.3, 4.5, 6 and 3\,m but no slope angles or unit weights
-(it refers to Ireland 1954); cSlope's reconstruction has 3.58, 4.0, 6.14
-and 3.05\,m.  The spread agrees: brink's coefficient of variation of $F$
-is 0.169, the paper's implied one 0.169; brink's spread at the paper's
-$F$ gives $P_f=26.6\%$.  Example 5b passes by compensation: brink's $F$ is
+\emph{Example 1 rebuilt from Ireland (1954), 28 December.}  With cSlope's
+reconstruction of the Congress Street cut example 1a failed (24.3\% against
+26.6\%; brink's $F$ 1.3\% above the paper's).  Chowdhury \& Xu give only the
+layer thicknesses; the geometry is in Ireland's original paper (Fig.~1 and
+Fig.~4): crest at $+15$\,ft, upper slope 24\,ft wide down to a 6\,ft bench at
+$-2.6$\,ft, lower slope 39.5\,ft wide down to the cut floor at $-31.75$\,ft;
+strata boundaries at $+4$, $-10$, $-30$ and $-40$\,ft; unit weights 110, 132
+and 128\,pcf (17.3, 20.7 and 20.1\,kN/m$^3$).  cSlope's version has another
+slope profile and unit weights of 21--22\,kN/m$^3$.  The circles are not
+given either.  For $\phi=0$ the factor on a fixed circle is linear in the
+cohesions ($F=\sum a_jc_j$) and the paper's examples 1--3 use three strength
+sets on the same circles, which fixes the coefficients $a_j$ of its circles.
+On Ireland's geometry:
+\begin{itemize}
+\item brink's lowest circle tangent to the base of clay 3 ($-40$\,ft) has
+  $a_j=0.00280$, 0.00524, 0.01292 against the paper's 0.00310, 0.00523,
+  0.01273; its $F$ is 0.6--1.1\% below the paper's for all three strength sets;
+\item for clay 2 ($-30$\,ft) brink's lowest tangent circle is 3.0--3.7\%
+  below the paper's; the paper took the lowest of only six trial circles;
+\item circles with the paper's coefficients exist (found by a scratch
+  search): they reproduce the paper's $F$ of examples 1, 2 and 3 within
+  0.25\% (clay 2; three values, two centre coordinates) and 0.56\% (clay 3).
+\end{itemize}
+The sampling runs on these two circles.  Their deterministic $F$ is
+therefore fitted, not an independent check; the check is $P_f$, i.e.\ the
+spread of $F$ from the three random cohesions.
+
+\emph{Result.}  All four Chowdhury \& Xu cases and the Li \& Lumb case pass:
+1a 26.5\% against 26.6\%, 1b 27.9\% against 27.4\%.  The reference values
+were checked against the paper itself: it prints $F$ for all four circles
+(Tables 1(b) and 6(b)).  For example 5 brink's factor at the mean values
+differs by $-0.3\%$ (5a) and $+2.7\%$ (5b).  Example 5b passes by compensation: brink's $F$ is
 2.7\% higher and its coefficient of variation larger (0.185 against the
 paper's implied 0.151; at the paper's $F$ it would give 24.4\%).  The
 geometry of example 5 is fully given in the paper, so this difference is

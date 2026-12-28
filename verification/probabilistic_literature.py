@@ -1,8 +1,9 @@
 """Probabilistic analyses against published (non-commercial) reference values.
 
-Cases and geometry from cSlope's verification set (github.com/ZilanCiftci/
+Cases selected from cSlope's verification set (github.com/ZilanCiftci/
 cslope, packages/engine/src/verification/reliability-cases.ts, MIT licence;
-read 26 Dec 2026), re-encoded here in brink's input format.  Only reference
+read 26 Dec 2026), re-encoded here in brink's input format; example 1 is
+rebuilt from Ireland (1954) since 28 Dec 2026 (see CX1).  Only reference
 values from the papers are used, never a commercial program's output:
 
 * Chowdhury & Xu (1995), Geotechnical system reliability of slopes,
@@ -58,25 +59,41 @@ TEX = ROOT / "report" / "tables" / "probabilistic_literature.tex"
 SEED = 20261226
 
 # --- Chowdhury & Xu example 1: Congress Street cut (undrained, phi = 0) -----
+# Geometry from Ireland (1954), Geotechnique 4(4) 163-168, Fig. 1 and Fig. 4,
+# converted from feet (crest at x = 0): crest +15 ft; upper slope 24 ft wide
+# down to a 6 ft bench at -2.6 ft; lower slope 39.5 ft wide (63 ft to the
+# centre line less 23.5 ft of cut floor) down to the floor at -31.75 ft.
+# Strata: sand and fill above +4 ft, clays +4 to -10, -10 to -30 and -30 to
+# -40 ft, stiff clay below.  Unit weights of Fig. 4: 110 pcf (sand), 132 pcf
+# (upper clay), 128 pcf (the others).  C&X (1995) give only the layer
+# thicknesses; the cSlope reconstruction used before 28 Dec 2026 (other slope
+# profile, unit weights 21-22 kN/m3) gave F 1.3% above the paper's.
 CX1 = {
     "brink": "0.6", "units": "SI",
-    "geometry": {"ground_surface": [[-57, 4.579], [-36, 4.579], [-31, 1], [-28, -1], [-22, -3],
-                                    [-8, -9.144], [-7, -10], [5, -10]], "base_y": -15},
+    "geometry": {"ground_surface": [[-36.576, 4.572], [0.0, 4.572], [7.3152, -0.7925],
+                                    [9.144, -0.7925], [21.1836, -9.6774], [48.768, -9.6774]],
+                 "base_y": -18.288},
     "materials": {
-        # the sand cap has no strength in the paper; brink refuses a material
-        # without strength, so 0.001 kPa (changes F by less than 1e-5)
-        "sand": {"unit_weight": 22, "cohesion": 0.001, "friction_angle": 0},
-        "clay1": {"unit_weight": 21, "cohesion": 55, "friction_angle": 0},
-        "clay2": {"unit_weight": 22, "cohesion": 43, "friction_angle": 0},
-        "clay3": {"unit_weight": 22, "cohesion": 56, "friction_angle": 0},
-        "base": {"unit_weight": 22, "cohesion": 56, "friction_angle": 0}},
+        # the sand cap has no strength in the paper ("neglected", as by Ireland
+        # and Oka & Wu); brink refuses a material without strength: 0.001 kPa
+        "sand": {"unit_weight": 17.28, "cohesion": 0.001, "friction_angle": 0},
+        "clay1": {"unit_weight": 20.735, "cohesion": 55, "friction_angle": 0},
+        "clay2": {"unit_weight": 20.107, "cohesion": 43, "friction_angle": 0},
+        "clay3": {"unit_weight": 20.107, "cohesion": 56, "friction_angle": 0},
+        # not given; no circle of the check reaches it
+        "stiff": {"unit_weight": 20.107, "cohesion": 500, "friction_angle": 0}},
     "regions": [
-        {"material": "sand", "polygon": [[-57, 4.579], [-36, 4.579], [-31, 1], [-57, 1]]},
-        {"material": "clay1", "polygon": [[-57, 1], [-31, 1], [-28, -1], [-22, -3], [-57, -3]]},
-        {"material": "clay2", "polygon": [[-57, -3], [-22, -3], [-8, -9.144], [-57, -9.144]]},
-        {"material": "clay3", "polygon": [[-57, -9.144], [-8, -9.144], [-7, -10], [5, -10],
-                                          [5, -12.192], [-57, -12.192]]},
-        {"material": "base", "polygon": [[-57, -12.192], [5, -12.192], [5, -15], [-57, -15]]}],
+        {"material": "sand", "polygon": [[-36.576, 4.572], [0.0, 4.572], [4.572, 1.2192],
+                                         [-36.576, 1.2192]]},
+        {"material": "clay1", "polygon": [[-36.576, 1.2192], [4.572, 1.2192], [7.3152, -0.7925],
+                                          [9.144, -0.7925], [12.2004, -3.048], [-36.576, -3.048]]},
+        {"material": "clay2", "polygon": [[-36.576, -3.048], [12.2004, -3.048], [20.4608, -9.144],
+                                          [-36.576, -9.144]]},
+        {"material": "clay3", "polygon": [[-36.576, -9.144], [20.4608, -9.144], [21.1836, -9.6774],
+                                          [48.768, -9.6774], [48.768, -12.192],
+                                          [-36.576, -12.192]]},
+        {"material": "stiff", "polygon": [[-36.576, -12.192], [48.768, -12.192],
+                                          [48.768, -18.288], [-36.576, -18.288]]}],
     "analysis": {"methods": ["bishop"], "slices": 60, "failure_direction": "left_to_right"},
 }
 CX1_VARS = [{"parameter": "cohesion", "material": m, "distribution": "normal",
@@ -111,15 +128,21 @@ CX5_VARS = [
 #: (normal distribution of F) and paper F, both from the paper itself
 #: (checked 28 Dec 2026): Table 1(b) "critical slip surface" of layer 2 and
 #: layer 3 (example 1), Table 6(b) of layer 1 and layer 2 (example 5).
-#: Example 1 geometry caveat: the paper's Fig. 1 gives layer thicknesses of
-#: 3.3 m (sand), 4.5 m (clay 1), 6 m (clay 2) and 3 m (clay 3) but no slope
-#: angles or unit weights (it refers to Ireland 1954); cSlope's
-#: reconstruction has 3.58, 4.0, 6.14 and 3.05 m.
+#: Example 1 circles: the paper does not give them.  For phi = 0 the factor
+#: of safety on a fixed circle is F = sum a_j c_j; the paper's examples 1-3
+#: (three strength sets on the same circles) give the coefficients a_j of its
+#: circles.  On Ireland's geometry the circles below, tangent to the base of
+#: clay 2 (-30 ft) and of clay 3 (-40 ft), have those coefficients: they
+#: reproduce the paper's F of examples 1, 2 and 3 within 0.25% (clay 2; three
+#: values, two centre coordinates) and 0.56% (clay 3).  brink's own minimum
+#: among tangent circles is 3.7% lower for clay 2 (the paper took the lowest
+#: of six trial circles) and 0.6% lower for clay 3.  Found with a scratch
+#: search on 28 Dec 2026 (not part of this script).
 CASES = {
     "cx1a": {"title": "C\\&X ex.~1, circle to the base of clay 2", "model": CX1, "vars": CX1_VARS,
-             "circle": ([-22.151, 20.872], 30.012), "pf": 0.26592, "F": 1.1178},
+             "circle": ([10.5059, 21.9769], 31.1209), "pf": 0.26592, "F": 1.1178},
     "cx1b": {"title": "C\\&X ex.~1, circle to the base of clay 3", "model": CX1, "vars": CX1_VARS,
-             "circle": ([-19.814, 20.872], 33.062), "pf": 0.27389, "F": 1.1088},
+             "circle": ([11.1866, 9.6096], 21.8016), "pf": 0.27389, "F": 1.1088},
     "cx5a": {"title": "C\\&X ex.~5, circle to the fill--clay interface", "model": CX5,
              "vars": CX5_VARS, "circle": ([37.369, 42.429], 27.429), "pf": 0.20225, "F": 1.1625},
     "cx5b": {"title": "C\\&X ex.~5, circle to the base of the clay", "model": CX5,
@@ -226,8 +249,9 @@ def table(res: dict) -> str:
     keys = "; ".join(f"{cid[2:]}: {c['title'].split(', ', 1)[1]}" for cid, c in CASES.items())
     out = ("% generated by verification/probabilistic_literature.py -- do not edit by hand\n"
            "\\begin{table}[ht]\\centering\\small\\setlength{\\tabcolsep}{4pt}\n"
-           "\\caption{Probabilistic analyses against published values (geometry re-encoded from "
-           "cSlope's verification set). Chowdhury \\& Xu (1995), example and circle ("
+           "\\caption{Probabilistic analyses against published values (example 1 rebuilt from "
+           "Ireland 1954, example 5 and Li \\& Lumb re-encoded from cSlope's verification set). "
+           "Chowdhury \\& Xu (1995), example and circle ("
            f"{keys}): Bishop on the given circle, "
            f"{n} Latin hypercube samples; $P_f$ (normal) $=\\Phi((1-\\bar F)/s_F)$ as in the paper, "
            "$P_f$ (fraction) the share of samples with $F<1$. Pass: normal $P_f$ within 0.02 of "

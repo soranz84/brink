@@ -321,7 +321,7 @@ every intermediate sum is not guaranteed on every platform.
 | Infinite-strength (slip-surface exclusion) zones | implemented | surfaces through them are not candidates |
 | Search focus (point / tangent line) | implemented | #028 Example 1: 1.1275 vs 1.128 |
 | Probabilistic sampling (Latin hypercube or random; uniform, truncated normal/lognormal, correlated c–φ; critical surface searched again per sample), format 0.6 | implemented; checked on Rocscience's Response Surface Examples 1 and 5 | 1000 samples, Bishop, circles: P_f 9.4% / 22.8% / 19.6% vs Slide's 100-sample 9% / 25% / 21% (inside their 95% intervals); mean F within two standard errors. Examples 2, 3, 4 and 6: no model published (`verification/response_surface.py`) |
-| Probabilistic sampling and Taylor series against the literature (`verification/probabilistic_literature.py`) | checked on four Chowdhury & Xu (1995) surfaces and the Li & Lumb slope (Hassan & Wolff 1999) | 10000 samples, Bishop, fixed surfaces: P_f of examples 1b, 5a, 5b within ±2 points of the paper; example 1a **fails** (24.3% vs 26.6%, geometry reconstructed); Li & Lumb β 2.330 vs 2.336 (±0.03) |
+| Probabilistic sampling and Taylor series against the literature (`verification/probabilistic_literature.py`) | checked on four Chowdhury & Xu (1995) surfaces and the Li & Lumb slope (Hassan & Wolff 1999) | 10000 samples, Bishop, fixed surfaces: P_f of all four within ±2 points of the paper (example 1 rebuilt from Ireland 1954: 1a 26.5% vs 26.6%, 1b 27.9% vs 27.4%); Li & Lumb β 2.330 vs 2.336 (±0.03) |
 
 ## Verification so far
 

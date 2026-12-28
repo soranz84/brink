@@ -33,6 +33,14 @@ before 1.0 the input format and interfaces may still change.
   thicknesses differ from the paper's Fig. 1) while the spread agrees
   (coefficient of variation 0.169 both). 5b passes by compensation (F +2.7%,
   coefficient of variation 0.185 vs 0.151); not explained.
+- Example 1 rebuilt from Ireland (1954), the original Congress Street cut
+  paper (slope profile, strata and unit weights of its Fig. 1 and Fig. 4).
+  For phi = 0, F is linear in the cohesions, so the paper's examples 1-3 fix
+  the per-layer coefficients of its circles; on Ireland's geometry circles
+  with those coefficients reproduce the paper's F of all three examples
+  within 0.25% (clay 2) and 0.56% (clay 3); brink's own lowest circle
+  tangent to clay 3 is within 1.1%. Sampling on those circles: 1a P_f 26.5%
+  vs 26.6% (before 24.3%, fail), 1b 27.9% vs 27.4%; all cases now pass.
 
 ### Input format 0.6: probabilistic sampling, Response Surface verification (issue #12)
 - Random variables: `friction_angle` (φ′ in degrees, besides tan φ′),

@@ -39,7 +39,10 @@ before 1.0 the input format and interfaces may still change.
   digits; verdicts unchanged. 1a: brink's F is 1.3% higher (cSlope's layer
   thicknesses differ from the paper's Fig. 1) while the spread agrees
   (coefficient of variation 0.169 both). 5b passes by compensation (F +2.7%,
-  coefficient of variation 0.185 vs 0.151); not explained.
+  coefficient of variation 0.185 vs 0.151); not explained. Checked further
+  on 28 Dec: first-order and sampled spread agree (0.218), so the paper's
+  linearisation is not the cause; no circle on the left face tangent to the
+  clay base has the paper's F or spread.
 - Example 1 rebuilt from Ireland (1954), the original Congress Street cut
   paper (slope profile, strata and unit weights of its Fig. 1 and Fig. 4).
   For phi = 0, F is linear in the cohesions, so the paper's examples 1-3 fix

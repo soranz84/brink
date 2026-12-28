@@ -5,7 +5,9 @@ cslope, packages/engine/src/verification/reliability-cases.ts, MIT licence;
 read 26 Dec 2026), re-encoded here in brink's input format.  Only reference
 values from the papers are used, never a commercial program's output:
 
-* Chowdhury & Xu (1995), Reliability Engineering and System Safety 47:
+* Chowdhury & Xu (1995), Geotechnical system reliability of slopes,
+  Reliability Engineering and System Safety 47(3) 141-151 (P_f and F
+  checked against the paper's Tables 1(b) and 6(b), 28 Dec 2026):
   example 1 (Ireland's Congress Street cut, three undrained clays with normal
   strengths; circles tangent to the base of clay 2 and of clay 3) and
   example 5 (embankment on soft clay; circles tangent to the fill-clay
@@ -106,16 +108,22 @@ CX5_VARS = [
      "standard_deviation": 8, "minimum": 0.0}]
 
 #: sampling cases: model, variables, circle (centre, radius), paper P_f
-#: (normal distribution of F) and paper F where printed
+#: (normal distribution of F) and paper F, both from the paper itself
+#: (checked 28 Dec 2026): Table 1(b) "critical slip surface" of layer 2 and
+#: layer 3 (example 1), Table 6(b) of layer 1 and layer 2 (example 5).
+#: Example 1 geometry caveat: the paper's Fig. 1 gives layer thicknesses of
+#: 3.3 m (sand), 4.5 m (clay 1), 6 m (clay 2) and 3 m (clay 3) but no slope
+#: angles or unit weights (it refers to Ireland 1954); cSlope's
+#: reconstruction has 3.58, 4.0, 6.14 and 3.05 m.
 CASES = {
     "cx1a": {"title": "C\\&X ex.~1, circle to the base of clay 2", "model": CX1, "vars": CX1_VARS,
-             "circle": ([-22.151, 20.872], 30.012), "pf": 0.266, "F": None},
+             "circle": ([-22.151, 20.872], 30.012), "pf": 0.26592, "F": 1.1178},
     "cx1b": {"title": "C\\&X ex.~1, circle to the base of clay 3", "model": CX1, "vars": CX1_VARS,
-             "circle": ([-19.814, 20.872], 33.062), "pf": 0.274, "F": 1.109},
+             "circle": ([-19.814, 20.872], 33.062), "pf": 0.27389, "F": 1.1088},
     "cx5a": {"title": "C\\&X ex.~5, circle to the fill--clay interface", "model": CX5,
-             "vars": CX5_VARS, "circle": ([37.369, 42.429], 27.429), "pf": 0.202, "F": None},
+             "vars": CX5_VARS, "circle": ([37.369, 42.429], 27.429), "pf": 0.20225, "F": 1.1625},
     "cx5b": {"title": "C\\&X ex.~5, circle to the base of the clay", "model": CX5,
-             "vars": CX5_VARS, "circle": ([40.256, 29.437], 24.437), "pf": 0.197, "F": 1.148},
+             "vars": CX5_VARS, "circle": ([40.256, 29.437], 24.437), "pf": 0.19733, "F": 1.1479},
 }
 PF_TOL = 0.02
 
@@ -208,10 +216,10 @@ def table(res: dict) -> str:
         b = res.get(cid)
         if not b:
             continue
-        fref = f"{c['F']:.3f}" if c["F"] else "--"
+        fref = f"{c['F']:.4f}" if c["F"] else "--"
         rows.append(f"{cid[2:]} & {fref} & {b['F_means']:.3f} & {b['mean']:.3f} & {b['sd']:.3f} & "
-                    f"{100 * c['pf']:.1f}\\% & {100 * b['pf_normal']:.1f}\\% & "
-                    f"{100 * b['pf_fraction']:.1f}\\% & {'pass' if b['pass'] else 'FAIL'} \\\\")
+                    f"{100 * c['pf']:.2f}\\% & {100 * b['pf_normal']:.2f}\\% & "
+                    f"{100 * b['pf_fraction']:.2f}\\% & {'pass' if b['pass'] else 'FAIL'} \\\\")
     t = res.get("ll")
     n = next((res[k]["samples"] for k in CASES if k in res), "--")
     # short case key in the table (the full titles do not fit), listed here
@@ -248,6 +256,13 @@ def main() -> None:
             print(cid, json.dumps({k: v for k, v in res[cid].items() if k != "terms"}), flush=True)
             OUT.parent.mkdir(parents=True, exist_ok=True)
             OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
+    # verdicts against the current reference values (they may have been
+    # corrected after the run; the sampled results do not depend on them)
+    for cid, c in CASES.items():
+        if cid in res:
+            res[cid].update({"pf_paper": c["pf"], "F_paper": c["F"],
+                             "pass": abs(res[cid]["pf_normal"] - c["pf"]) <= PF_TOL})
+    OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
     TEX.write_text(table(res), encoding="utf-8")
 
 

@@ -13,7 +13,9 @@
   "pass": false,
   "brink_version": "0.3.0",
   "sha256": "41974dae4b287f3ebbec9c693185c90da8abc23af6c226067ca1a2d80736b7ba",
-  "elapsed_s": 115.7
+  "elapsed_s": 115.7,
+  "pf_paper": 0.26592,
+  "F_paper": 1.1178
  },
  "cx1b": {
   "status": "ok",
@@ -29,7 +31,9 @@
   "pass": true,
   "brink_version": "0.3.0",
   "sha256": "328d77167f64d5a369c22a7394e80837101e40677cc26d4f431e801b6d829fe5",
-  "elapsed_s": 115.5
+  "elapsed_s": 115.5,
+  "pf_paper": 0.27389,
+  "F_paper": 1.1088
  },
  "cx5a": {
   "status": "ok",
@@ -47,7 +51,9 @@
   "pass": true,
   "brink_version": "0.3.0",
   "sha256": "5377dbe741d27e7af1c64797c034e1e6c89aeebaf9d6e792508ab6a9f7644148",
-  "elapsed_s": 75.2
+  "elapsed_s": 75.2,
+  "pf_paper": 0.20225,
+  "F_paper": 1.1625
  },
  "cx5b": {
   "status": "ok",
@@ -65,7 +71,9 @@
   "pass": true,
   "brink_version": "0.3.0",
   "sha256": "38f2032678fd624d26869792b3d3b70865467ec766c5ec5a24bc2b9b8768d0fe",
-  "elapsed_s": 89.1
+  "elapsed_s": 89.1,
+  "pf_paper": 0.19733,
+  "F_paper": 1.1479
  },
  "ll": {
   "circle": {

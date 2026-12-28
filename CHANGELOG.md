@@ -27,6 +27,12 @@ before 1.0 the input format and interfaces may still change.
   Example 1a fails: 24.3% vs 26.6%; its geometry is a reconstruction and P_f
   moves about two points per 1% in F. Table
   `report/tables/probabilistic_literature.tex`.
+- Reference values checked against the paper (28 Dec): it prints F for all
+  four circles (1a 1.1178, 1b 1.1088, 5a 1.1625, 5b 1.1479) and P_f to five
+  digits; verdicts unchanged. 1a: brink's F is 1.3% higher (cSlope's layer
+  thicknesses differ from the paper's Fig. 1) while the spread agrees
+  (coefficient of variation 0.169 both). 5b passes by compensation (F +2.7%,
+  coefficient of variation 0.185 vs 0.151); not explained.
 
 ### Input format 0.6: probabilistic sampling, Response Surface verification (issue #12)
 - Random variables: `friction_angle` (φ′ in degrees, besides tan φ′),

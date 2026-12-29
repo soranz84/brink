@@ -317,6 +317,78 @@ def _brent_e(ca, sa, W, u, c, t, l, H, fb, F, xa, xb, xtol, rtol, maxiter):
 
 
 @njit(cache=True, nogil=True)
+def lambda_root_floor(ca, sa, W, u, c, t, l, H, fb, F, xa, xb, xtol, rtol, maxiter):
+    """Brent root of E(lambda) on [xa, xb] with the strength floor
+    (:func:`march_floor`): the iteration of :func:`_brent_e` (SciPy's
+    ``brentq``, licence above).  Returns (ok, root, E(root)); ok False where
+    a march degenerates, the signs agree or the iterations run out."""
+    n = ca.shape[0]
+    N = np.empty(n)
+    S = np.empty(n)
+    xpre = xa
+    xcur = xb
+    xblk = 0.0
+    fblk = 0.0
+    spre = 0.0
+    scur = 0.0
+    ok, _r, fpre = march_floor(ca, sa, W, u, c, t, l, H, fb, F, xpre, N, S)
+    if not ok:
+        return False, 0.0, 0.0
+    ok, _r, fcur = march_floor(ca, sa, W, u, c, t, l, H, fb, F, xcur, N, S)
+    if not ok:
+        return False, 0.0, 0.0
+    if fpre == 0.0:
+        return True, xpre, fpre
+    if fcur == 0.0:
+        return True, xcur, fcur
+    if np.signbit(fpre) == np.signbit(fcur):
+        return False, 0.0, 0.0
+    for _ in range(maxiter):
+        if fpre != 0.0 and fcur != 0.0 and np.signbit(fpre) != np.signbit(fcur):
+            xblk = xpre
+            fblk = fpre
+            spre = xcur - xpre
+            scur = spre
+        if abs(fblk) < abs(fcur):
+            xpre = xcur
+            xcur = xblk
+            xblk = xpre
+            fpre = fcur
+            fcur = fblk
+            fblk = fpre
+        delta = (xtol + rtol * abs(xcur)) / 2
+        sbis = (xblk - xcur) / 2
+        if fcur == 0.0 or abs(sbis) < delta:
+            return True, xcur, fcur
+        if abs(spre) > delta and abs(fcur) < abs(fpre):
+            if xpre == xblk:
+                stry = -fcur * (xcur - xpre) / (fcur - fpre)          # interpolate
+            else:
+                dpre = (fpre - fcur) / (xpre - xcur)                  # extrapolate
+                dblk = (fblk - fcur) / (xblk - xcur)
+                stry = -fcur * (fblk * dblk - fpre * dpre) / (dblk * dpre * (fblk - fpre))
+            if 2 * abs(stry) < min(abs(spre), 3 * abs(sbis) - delta):
+                spre = scur                                            # good short step
+                scur = stry
+            else:
+                spre = sbis                                            # bisect
+                scur = sbis
+        else:
+            spre = sbis
+            scur = sbis
+        xpre = xcur
+        fpre = fcur
+        if abs(scur) > delta:
+            xcur += scur
+        else:
+            xcur += delta if sbis > 0 else -delta
+        ok, _r, fcur = march_floor(ca, sa, W, u, c, t, l, H, fb, F, xcur, N, S)
+        if not ok:
+            return False, 0.0, 0.0
+    return False, xcur, fcur
+
+
+@njit(cache=True, nogil=True)
 def lambda_root(ca, sa, W, u, c, t, l, H, fb, F, a, b, rtol):
     """The ``bisect`` step of :func:`brink.lem._solve_lambda` for one
     bracket [a, b]: Brent's method (``_brent_e``; xtol 1e-12, 100 iterations),

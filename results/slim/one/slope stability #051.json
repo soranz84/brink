@@ -31,8 +31,8 @@
     "gle": 1.3042025384461053,
     "janbu": 1.1997968264095826,
     "corps1": 1.2699840050584967,
-    "corps2": 1.3988024295744859,
-    "lowe_karafiath": 1.2871546719505838,
+    "corps2": 1.4243900706390047,
+    "lowe_karafiath": 1.2896747975644145,
     "janbu_simpl": 1.112416026625938,
     "status": {
      "bishop": "converged",
@@ -50,10 +50,10 @@
       "interslice shear exceeds the boundary strength mobilised at F on 24 of 99 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.336). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
      ],
      "corps2": [
-      "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
+      "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1342 kN/m)"
      ],
      "lowe_karafiath": [
-      "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -343.1 kN/m)"
+      "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -346.4 kN/m)"
      ]
     },
     "n_slices": 100,
@@ -76,8 +76,8 @@
    "gle": 1.3042025384461053,
    "janbu": 1.1997968264095826,
    "corps1": 1.2699840050584967,
-   "corps2": 1.3988024295744859,
-   "lowe_karafiath": 1.2871546719505838,
+   "corps2": 1.4243900706390047,
+   "lowe_karafiath": 1.2896747975644145,
    "janbu_simpl": 1.112416026625938,
    "status": {
     "bishop": "converged",
@@ -95,10 +95,10 @@
      "interslice shear exceeds the boundary strength mobilised at F on 24 of 99 slice boundaries (smallest ratio of strength to shear 0.88; lambda = -0.336). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
     ],
     "corps2": [
-     "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1329 kN/m)"
+     "tensile effective base normal on 3 of 100 slices (most tensile: slice 74, N' = -1342 kN/m)"
     ],
     "lowe_karafiath": [
-     "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -343.1 kN/m)"
+     "tensile effective base normal on 2 of 100 slices (most tensile: slice 74, N' = -346.4 kN/m)"
     ]
    },
    "n_slices": 100,
@@ -107,5 +107,5 @@
   },
   "interval": null
  },
- "seconds": 0.5011229515075684
+ "seconds": 1.0912890434265137
 }

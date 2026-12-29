@@ -48,13 +48,19 @@ def test_vectorised_march_is_bit_identical(kind):
                 assert v == s
 
 
+@pytest.mark.parametrize("floor", ["circles", False])
 @pytest.mark.parametrize("kind", ["constant", "half_sine"])
-def test_converged_solution_satisfies_both_equilibria(kind):
+def test_converged_solution_satisfies_both_equilibria(kind, floor, monkeypatch):
+    """One slice of this case is in tension, so the strength floor applies
+    where it is on: the equations are those of the solution."""
+    from brink import lem
+    monkeypatch.setattr(lem, "MP_STRENGTH_FLOOR", floor)
     g, c, sl = _case()
     sol = morgenstern_price_solve(sl, kind, circle=c, kh=0.1)
     assert sol.status.value == "converged"
     a = _mp_slice_arrays(sl, circle=c, kh=0.1)
     a["radius"] = c.R
+    a["floor"] = bool(floor)
     n = a["cos_a"].size
     if kind == "constant":
         f = np.ones(n)

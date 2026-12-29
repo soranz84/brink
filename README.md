@@ -13,7 +13,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![input format 0.6](https://img.shields.io/badge/input%20format-0.6-257de0)
 ![MCP server](https://img.shields.io/badge/agents-MCP%20server%20%2B%20skill-6a4ce2)
-![verification](https://img.shields.io/badge/Slide2%20manual-228%20of%20273%20within%200.5%25-00b894)
+![verification](https://img.shields.io/badge/Slide2%20manual-230%20of%20273%20within%200.5%25-00b894)
 
 **Slope stability you can hand to an AI agent and check afterwards.**
 brink computes factors of safety by limit equilibrium (Ordinary, Bishop,
@@ -75,7 +75,7 @@ are flagged.</td>
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme_verification_dark.png">
-    <img src="docs/img/readme_verification.png" alt="228 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
+    <img src="docs/img/readme_verification.png" alt="230 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
   </picture>
 </p>
 
@@ -303,7 +303,7 @@ every intermediate sum is not guaranteed on every platform.
 | Planar wedge sweep / specified planes for reinforced walls | implemented | Janbu only; #47 0.8871 vs 0.890 (−0.3%); #48 0.8869 vs Slide 0.922 (−3.8%) but vs the original reference (Sheahan 2003) 0.887 |
 | External point / distributed surface loads | implemented; in the input format since 0.3 (distributed) and 0.6 (point) | `loads.py`; Slide #47/#48; GeoStudio SLOPE/W surcharges, point loads, active/passive wedge within 0.1% |
 | Water surfaces per material (water table, piezometric lines, Hu, Auto Hu = cos²α) | implemented, verified | Slide2 help, Water Parameters; #57 −0.3%, #27 +0.3% |
-| Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #13 pass; #12 Bishop 1.0664 vs 1.069 (−0.2%), Spencer 1.0937 vs 1.079 (+1.4%: slices in tension; the strength floor for Spencer/GLE is parked) |
+| Water-pressure grid (thin plate spline; TIN with local-TPS fallback) | implemented, verified | #10, #12, #13 pass; #12 Bishop 1.0664 vs 1.069, Spencer 1.0766 vs 1.079, GLE 1.0745 vs 1.077 (all −0.2%; slices in tension) |
 | Finite-element seepage, steady (rift), from Slide's decks or brink's own input (format 0.5) | implemented; solver verified on Slide's meshes, own-format meshes checked | Groundwater manual: 14 of 18 comparable steady files on Slide's meshes; #002/#007 in format 0.5, mean head difference 6e-4 / 2.4e-3 of the range; #007 with strength added: F within 0.3% of Slide2 |
 | Finite-element seepage, transient (rift.transient), on Slide's decks or brink's own input (format 0.6) | solver implemented and verified on Slide's meshes; own-format meshes checked against limits only | Terzaghi, Ferris and erfc analytical solutions; Groundwater manual #15–#21: 8 of 10 transient files pass at every stage end (#15, #16: 5 match Slide to 1e-4; #20, #21_1, #21_2 within 0.5%); format 0.6: unchanged boundaries keep the steady state, a long stage reaches the new one, F lies between the two steady states; no factor-of-safety benchmark |
 | Power-curve strength τ = a(σn+d)^b + c | implemented, verified | iteration on base normal stress; #44/#45/#61 power-curve files within 0.2% |
@@ -384,13 +384,14 @@ or compile them locally (`cd report && latexmk -pdf overview.tex`).
     cd report && for f in *.tex; do latexmk -pdf -interaction=nonstopmode $f; done && latexmk -c
 
 Status (batch of 15 Dec 2026; #105 rerun on 16 Dec and the 84 files with a
-non-circular critical surface searched again on 23–24 Dec; brink 0.3.0): 283 model files across 109 of
+non-circular critical surface searched again on 23–24 Dec, the 166 with a
+circular one on 29 Dec; brink 0.3.0): 283 model files across 109 of
 the manual's 111 problems (#103–#109 as multi-scenario `.slmd` files; #110
 and #111 have no model file and are checked by hand calculation); 274 files
 analysed, 9 refused for a feature brink does not have (never approximated).
 With the ledger's rules (one primary model file per problem, the same surface
 type as the published value, acceptance |Δ| ≤ max(0.005, 0.5%)) **101
-problems pass** and **228 of 273 method-level comparisons** pass; 5 problems
+problems pass** and **230 of 273 method-level comparisons** pass; 5 problems
 are flagged.  The open items are GitHub issues #1–#7; every comparison is in
 `report/overview.pdf` (with the problem-by-problem ledger) and
 `report/vpNNN.pdf`.  Separate tables cover the Sarma (non-vertical and
@@ -451,7 +452,13 @@ rejected (`mp_denominator_below_0.2`) when, at the root, a slice's
 base-normal denominator D = m_α + λf(cos α tan φ/F − sin α) is below 0.2,
 the Whitman & Bailey (1967) m_α limit extended with the interslice
 inclination: such roots are artefacts of the force march (N' of millions of
-kN/m) and a per-method minimum otherwise seeks them out.  The solver also
+kN/m) and a per-method minimum otherwise seeks them out.  On circles a root
+with D < 0.2 is still accepted when m_α itself is at least 0.2 on every slice
+(at the root and at the Janbu simplified F) and min D ≥ 0.5 min m_α; the 0.5
+is brink's own choice, not a published limit.  Also on circles only, a slice
+whose strength c·l + N′ tan φ would be negative carries no base shear in
+Spencer and GLE (`lem.MP_STRENGTH_FLOOR`), as in Bishop, Janbu and Ordinary.
+The solver also
 checks moment equilibrium at the returned root.  The batch
 records every method's status and the per-circle status counts of the search,
 and the per-problem reports state why a model has no admissible surface.

@@ -295,10 +295,10 @@ table; only the first is counted in the ledger of this overview.
 \begin{center}\small
 \begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
 \toprule
-Manual & Engine & Status (24 December 2026) \\
+Manual & Engine & Status (29 December 2026) \\
 \midrule
 Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
-  101 problems pass (first batch, 26 November: 22); 228 method comparisons
+  101 problems pass (first batch, 26 November: 22); 230 method comparisons
   pass (first batch: 47), of 273 with a published value; 109 problems have a
   readable model file (\#103--\#109 since 8 December); 9 of 283 model files
   are refused (Section~\ref{sec:lacks}).
@@ -356,7 +356,8 @@ radius (the moment equation of Bishop 1955 and Fredlund--Krahn 1977; read off
 Slide's \#065/\#069 slice output).  The shear strength of a slice base is
 floored at zero (Bishop, Ordinary, Janbu): an observed rule adopted by the
 project owner, reproducing Slide on every circle of \#087-1, \#092-1, \#023
-and \#012; not applied to Spencer/GLE.  The Ordinary method resolves support
+and \#012; since 29 December 2026 also applied to Spencer and GLE on circles
+(section~\ref{sec:circle-floor}).  The Ordinary method resolves support
 forces normal to the base (\#059), and since 3 December 2026 also the
 pseudo-static seismic force (\#051; \texttt{progress-2026-12-02b.pdf}).  A Bishop result whose $m_\alpha$ falls
 below 0.2 is reported as rejected, as Slide does (same report).  Since 28 November 2026 (\texttt{progress-2026-11-28a.pdf})
@@ -366,8 +367,9 @@ GLE are evaluated on the circles within 25\% of the Bishop minimum, a
 screen checked to be exact on nine models.  A Spencer/GLE root is rejected
 when a slice's base-normal denominator falls below 0.2 (the Whitman--Bailey
 $m_\alpha$ limit, extended with the interslice inclination): such roots are
-artefacts of the force march, and a per-method minimum otherwise seeks them
-out.  Models that Slide solves with Auto Refine or Slope Search carry no
+artefacts of the force march and a per-method minimum otherwise seeks them
+out (on circles relaxed on 29 December 2026,
+section~\ref{sec:circle-floor}).  Models that Slide solves with Auto Refine or Slope Search carry no
 grid of their own.  \emph{Auto Refine} is implemented as the Slide2 help
 documents it (since 30 November 2026, \texttt{progress-2026-11-30d.pdf}),
 for one set of slope limits; with two sets it is not documented and is
@@ -2051,7 +2053,7 @@ table (225 passing comparisons) are unchanged.  Spencer and GLE on
 these walls still scatter by about $\pm2\%$ on Slide's surfaces (issue \#1
 stays open for them).  Test: \texttt{tests/test\_floor\_vertical\_n.py}.
 
-\section{Spencer and GLE on the walls: the strength floor (parked)}\label{sec:mp-floor}
+\section{Spencer and GLE on the walls: the strength floor (parked for non-circular surfaces)}\label{sec:mp-floor}
 
 \emph{22--23 December 2026 (GitHub issue \#1, Spencer/GLE part).}  On
 \#091-2 brink's Spencer factor on Slide's surfaces was up to 18.6\% higher
@@ -2098,6 +2100,71 @@ of the project owner (23 December 2026): the floor is parked
 slicing of non-circular surfaces is made to follow Slide's first
 (section~\ref{sec:slice-alloc}).  Tests: \texttt{tests/test\_mp\_floor.py}.
 
+\section{Spencer and GLE on circles: strength floor and denominator limit}\label{sec:circle-floor}
+
+\emph{29 December 2026 (decision of the project owner; circles only).}  On
+\#012 Spencer was 1.4\% above the published value.  Two causes were found on
+Slide's critical circle:
+\begin{itemize}
+\item \emph{Denominator limit (the larger part).}  brink rejected the root
+  because $D=m_\alpha+\lambda f(\cos\alpha\tan\phi/F-\sin\alpha)$ is 0.198 on
+  one slice, although $m_\alpha=0.214$ satisfies the published limit of 0.2.
+  A root with $D<0.2$ is now also accepted when $m_\alpha\ge0.2$ on every
+  slice, at the root and at the Janbu simplified $F$, and
+  $\min D\ge0.5\min m_\alpha$ (\texttt{lem.MP\_D\_RATIO}).  The factor 0.5 is
+  brink's own choice from \#011, \#012, \#013 and \#015, not a published
+  limit.  Without it false roots return (\#015: 0.2635 against 0.409, with
+  $m_\alpha=0.78$ and $D=0.016$).
+\item \emph{Strength floor.}  A slice whose strength $cl+N'\tan\phi$ would be
+  negative carries no base shear.  brink first finds the root without the
+  floor and then follows this one root to the floored equations.  The
+  correction is accepted only if $\lambda$ changes by at most 0.05
+  (\texttt{lem.MP\_FLOOR\_FOLLOW\_LAM}; at most 0.007 on 1009 roots of \#012,
+  0.3 and more for jumps to another root).  Otherwise the former root stays
+  with its tension warning.
+\end{itemize}
+
+Two earlier versions were discarded.  Searching all branches created false
+solutions (\#038-1 1.6269 to 1.5694; Slide rejects all 66 sampled Spencer
+circles of this kind) and jumped to another root on \#092-1.
+
+\emph{Verification.}  On 1009 roots of \#012 the median error against Slide
+falls from 0.80\% to 0.14\%.  All 166 model files with a circular critical
+surface were rerun; the factors that change by more than 0.005\% are:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & before & now & published & before & now \\\midrule
+\#011 Spencer & 1.0673 & 1.0642 & 1.065 & $+0.22\%$ & $-0.08\%$ \\
+\#012 Spencer & 1.0937 & 1.0766 & 1.079 & $+1.36\%$ & $-0.22\%$ \\
+\#012 GLE & 1.0712 & 1.0745 & 1.077 & $-0.53\%$ & $-0.23\%$ \\
+\bottomrule\end{tabular}
+\end{center}
+
+Both \#012 comparisons now pass (230 of 273, before 228) and no passing
+comparison is lost.  Ten non-circular files were run as a check: six give the
+stored factors exactly, one of them (\#049) with a different warning.  That
+file and three whose factors differ from the stored ones by up to 0.17\%
+(\#008, \#034, \#039) give the same results with the code from before this
+change.  Five circular files (\#038-2, \#038-3, \#079, \#081, \#087-1) now show the
+thrust-line warning, also with the former code: their stored entries predate
+it.  The remaining non-circular files were not rerun, as the change applies
+to circles only.
+
+\emph{Known limitations.}
+\begin{itemize}
+\item On circles where the root moves too far (\#059) the floor is not
+  applied and the tension stays in the solution, as the warning says.
+\item On the non-circular \#082 surfaces about 1300 trial surfaces have a
+  Spencer root of 0.95 to 1.1 with $\lambda$ between 0.7 and 1.4 where GLE
+  gives about 1.52.  These roots are false but pass brink's checks; that the
+  search reports 1.5311 (which matches the published value) is partly luck.
+  Requiring $m_\alpha\ge0.2$ does not remove them.  Next step: a warning when
+  Spencer lies far below GLE on a non-circular surface.
+\end{itemize}
+Tests: \texttt{tests/test\_mp\_d\_ratio.py}, \texttt{tests/test\_mp\_floor.py}
+and \texttt{tests/test\_mp\_solver.py}.
+
 \section{The strength floor in the force-equilibrium methods}\label{sec:force-floor}
 
 \emph{26 December 2026.}  Bishop, Janbu and Ordinary floor the base strength
@@ -2131,8 +2198,8 @@ enough cohesion it is inactive; Spencer is unchanged).
 \item Water-pressure grid of \#012: the water table enters the
   interpolation as points of zero pressure (\texttt{poregrid.py}, since
   29 November).  Bishop 1.0664 against 1.069 ($-0.2\%$, pass); Spencer 1.0937
-  against 1.079 ($+1.4\%$) with slices in tension, which waits for the
-  parked Spencer/GLE floor (section~\ref{sec:mp-floor}).
+  against 1.079 ($+1.4\%$) with slices in tension, solved on 29 December
+  (1.0766, section~\ref{sec:circle-floor}).
 \item Rapid drawdown \#099\_3 (Corps \#2 under ponded water): the slice top is
   the higher of ground and water level (since 30 November); 1.5407 against
   1.534 ($+0.44\%$, pass).

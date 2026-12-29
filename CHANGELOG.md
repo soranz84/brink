@@ -5,6 +5,28 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Spencer and GLE on circles: strength floor and denominator limit
+- **Strength floor.** On circular surfaces a slice whose strength
+  c·l + N′ tan φ would be negative now carries no base shear in Spencer and
+  GLE, as already in Bishop, Janbu and Ordinary
+  (`lem.MP_STRENGTH_FLOOR = "circles"`). The floor only corrects the root
+  found without it (lambda may change by at most 0.05); it never adds a root
+  and otherwise the root stays as it was, with its tension warning.
+- **Denominator limit.** On circular surfaces a root with D < 0.2 is also
+  accepted when m_α itself is at least 0.2 on every slice, at the root and at
+  the Janbu simplified F, and min D ≥ 0.5 min m_α (`lem.MP_D_RATIO`; the 0.5
+  is brink's own choice, not a published limit).
+- All 166 Slide files with a circular critical surface rerun: three factors
+  change by more than 0.005%, all towards the published value. #12 Spencer
+  1.0937 → 1.0766 (published 1.079) and GLE 1.0712 → 1.0745 (1.077), both now
+  pass; #11 Spencer 1.0673 → 1.0642 (1.065). 230 of 273 comparisons pass
+  (before 228); README chart redrawn. Non-circular surfaces keep the former
+  rules.
+- The thrust line and the equilibrium curves use the equations (with or
+  without the floor) of the solution they belong to.
+- The stored per-file results of #51, #59 and #99_2 were still those from
+  before 26 December (batch.json was right) and are now up to date.
+
 ### Fixed: a specified circle that leaves the model gave a factor of safety
 - A circle given in the input (`surface.type: circle`) that runs into a side
   of the model below the ground surface was analysed on the sliding mass cut

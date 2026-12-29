@@ -20,8 +20,8 @@
 This report verifies brink against \emph{Slide} Verification Problem \#12.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#012.slim} and analysed independently.
 Bishop's factor of safety is 1.0664 against the published 1.069 --- \pass.
-Spencer gives 1.0937 against 1.079.
-GLE gives 1.0712 against 1.077.
+Spencer gives 1.0766 against 1.079.
+GLE gives 1.0745 against 1.077.
 \end{abstract}
 
 \section{The problem as published}
@@ -59,8 +59,8 @@ The critical circle was located by running the model's own centre grid and keepi
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
 Bishop simplified & 1.069 & 1.0664 & -0.0026 & \pass \\
 Ordinary/Fellenius & -- & 0.8237 & -- & -- \\
-Spencer & 1.079 & 1.0937 & +0.0147 & \flag \\
-GLE (Morgenstern--Price) & 1.077 & 1.0712 & -0.0058 & \flag \\
+Spencer & 1.079 & 1.0766 & -0.0024 & \pass \\
+GLE (Morgenstern--Price) & 1.077 & 1.0745 & -0.0025 & \pass \\
 Janbu corrected & 1.138 & 1.1363 & -0.0017 & \pass \\
 Janbu simplified & -- & 1.0566 & -- & -- \\
 \bottomrule\end{tabular}\end{center}
@@ -71,13 +71,13 @@ Each method's value is that method's own minimum over the search (the global min
 Method & $x_c$ & $y_c$ & $R$ \\ \midrule
 Bishop simplified & 25.193 & 15.283 & 7.715 \\
 Ordinary/Fellenius & 25.568 & 13.226 & 6.395 \\
-Spencer & 24.819 & 15.283 & 7.687 \\
+Spencer & 25.193 & 15.283 & 7.715 \\
 GLE (Morgenstern--Price) & 25.193 & 15.283 & 7.715 \\
 Janbu corrected & 25.193 & 15.283 & 7.715 \\
 Janbu simplified & 25.193 & 15.283 & 7.715 \\
 \bottomrule\end{tabular}\end{center}
 \noindent Spencer and GLE were evaluated on the 264 circles whose Bishop factor of safety is within 25\% of the Bishop minimum; the other methods on every circle.
-\noindent\textit{Solver status.}  Gle converged with a warning: tensile effective base normal on 9 of 30 slices (most tensile: slice 18, $N'$ = -2.462 kN/m).
+\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 9 of 30 slices (most tensile: slice 18, $N'$ = -2.464 kN/m).  Gle converged with a warning: tensile effective base normal on 9 of 30 slices (most tensile: slice 18, $N'$ = -2.412 kN/m).
 
 \section{What was verified and what was not}
 \begin{itemize}[leftmargin=1.5em]

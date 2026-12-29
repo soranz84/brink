@@ -68,8 +68,45 @@ def test_floor_zeroes_shear_on_tension_slices_only():
     assert arr["c"][k] * arr["l"][k] + arr["t"][k] * N0[k] < 0.0
 
 
-def test_switch_off_by_default():
-    assert lem.MP_STRENGTH_FLOOR is False
+def test_on_for_circles_only_by_default():
+    assert lem.MP_STRENGTH_FLOOR == "circles"
+    assert lem.MP_D_MIN == 0.2 and lem.MP_D_RATIO == 0.5
+
+
+def test_compiled_lambda_root_equals_scipy():
+    """_kernels.lambda_root_floor visits SciPy's iterates: same root, bit for
+    bit and the same brackets rejected (poles, degenerate marches)."""
+    if not _kernels.HAVE_NUMBA:
+        pytest.skip("numba not installed")
+    found = 0
+    for seed in range(4):
+        arr = _arrays(seed=seed)
+        arr["floor"] = True
+        fb = np.ones(12)
+        for F in (0.8, 1.0, 1.3):
+            lams = np.arange(-6.0, 6.01, 0.05)
+            E = lem._E_vec(arr, F, lams, fb)
+            for j in np.nonzero(E[:-1] * E[1:] <= 0.0)[0]:
+                a, b = float(lams[j]), float(lams[j + 1])
+                fast = lem._lam_root_floor(arr, F, fb, a, b, 100.0)
+                have, _kernels.HAVE_NUMBA = _kernels.HAVE_NUMBA, False
+                try:
+                    ref = lem._lam_root_floor(arr, F, fb, a, b, 100.0)
+                finally:
+                    _kernels.HAVE_NUMBA = have
+                assert fast == ref
+                found += ref is not None
+    assert found >= 5
+
+
+def test_march_EX_uses_the_floor_of_the_solution():
+    """The interslice forces behind the thrust line close like the march."""
+    arr = _arrays()
+    fb = np.ones(12)
+    for floor in (False, True):
+        arr["floor"] = floor
+        E, _X = lem._march_EX(arr, 1.1, 0.05, fb)
+        assert E[-1] == pytest.approx(lem._E_of(arr, 1.1, 0.05, fb), rel=1e-12)
 
 
 ROOT = Path(__file__).resolve().parents[1]

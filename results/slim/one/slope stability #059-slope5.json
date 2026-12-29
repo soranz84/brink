@@ -39,7 +39,7 @@
   "attempted": 599,
   "valid": 596,
   "slivers": 0,
-  "seconds": 24.487603664398193,
+  "seconds": 10.034720182418823,
   "slope_limits": [
    [
     -50.0,
@@ -125,7 +125,7 @@
    "spencer": 0.5924241819341188,
    "gle": 0.5920924218287243,
    "janbu": 0.595156956533173,
-   "lowe_karafiath": 0.5868133556001394,
+   "lowe_karafiath": 0.5887808765605297,
    "janbu_simpl": 0.5834252932413839,
    "n_slices": 30,
    "n_supports": 1,
@@ -139,7 +139,7 @@
      "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.75). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
     ],
     "lowe_karafiath": [
-     "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -112.1 kN/m)"
+     "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -172.6 kN/m)"
     ]
    }
   },
@@ -174,7 +174,7 @@
      39.87159655497018
     ],
     "radius": 53.199906122069166,
-    "F": 0.5868133556001394
+    "F": 0.5887808765605297
    },
    "janbu_simpl": {
     "center": [
@@ -264,7 +264,7 @@
    "spencer": 1.0682470212337762,
    "gle": 0.5980121965168973,
    "janbu": 0.673182566428567,
-   "lowe_karafiath": 0.6303553155592013,
+   "lowe_karafiath": 0.6852571753463064,
    "janbu_simpl": 0.6564580409065036,
    "n_slices": 30,
    "n_supports": 1,
@@ -278,10 +278,10 @@
      "interslice shear exceeds the boundary strength mobilised at F on 29 of 29 slice boundaries (smallest ratio of strength to shear 0.00; lambda = -1.75). Mild violations occur in accepted solutions (ACADS 1(a) GLE: 0.93); strong ones (ratio well below 1) indicate a root that may not be physically admissible -- compare with the other methods on this surface"
     ],
     "lowe_karafiath": [
-     "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -112.1 kN/m)"
+     "tensile effective base normal on 12 of 30 slices (most tensile: slice 28, N' = -172.6 kN/m)"
     ]
    }
   }
  },
- "seconds": 78.25423622131348
+ "seconds": 50.514854431152344
 }

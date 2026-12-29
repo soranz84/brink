@@ -34,6 +34,44 @@ STEP = 0.02
 #: root of a curve (up to a factor 2 either way)
 _EXPAND = (0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
 
+#: Warn when Spencer on a non-circular surface is below this fraction of GLE
+#: (29 Dec 2026, decided by the project owner; a warning only, the factor is
+#: kept).  Both methods satisfy force and moment equilibrium and differ only
+#: in the interslice function, so on one surface they should lie close
+#: together; a Spencer value far below GLE is a sign of a false root.
+#: MEASURED on Slide's verification files (verification/spencer_gle_check.py):
+#: on 98 surfaces where both converge the ratio is 0.39 to 0.52 on five and
+#: 0.974 or more on the rest; on nine more GLE's own minimum is used (0.854
+#: on one, 0.960 or more on the rest).  The six low ones are 9% to 49% below
+#: their published values.  0.9 is brink's own choice inside these gaps, not
+#: a published limit.  False roots that Spencer and GLE share are not found.
+SPENCER_GLE_MIN = 0.9
+
+
+def spencer_gle_check(spencer: float, gle_same: float | None,
+                      gle_min: float | None = None) -> dict:
+    """Spencer against GLE on a non-circular surface.  ``gle_same``: GLE on
+    the same surface; ``gle_min``: GLE's own minimum of the search, used only
+    when GLE has no solution on that surface.  Returns the comparison made
+    (``compared_with`` None: none was possible) and the warning or None."""
+    ok = lambda v: v is not None and np.isfinite(v) and v > 0  # noqa: E731
+    ref, what = ((gle_same, "same_surface") if ok(gle_same) else
+                 (gle_min, "gle_minimum") if ok(gle_min) else (None, None))
+    out = {"compared_with": what, "gle_factor_of_safety": None if ref is None else float(ref),
+           "ratio": None, "limit": SPENCER_GLE_MIN, "warning": None}
+    if ref is None or not ok(spencer):
+        return out
+    out["ratio"] = float(spencer / ref)
+    if out["ratio"] < SPENCER_GLE_MIN:
+        where = ("on the same surface" if what == "same_surface" else
+                 "on GLE's own critical surface (GLE has no solution on this one)")
+        out["warning"] = (
+            f"Spencer ({spencer:.4g}) is {100 * (1 - out['ratio']):.0f}% below GLE ({ref:.4g}) "
+            f"{where}; the two methods should lie close together, so this Spencer value is "
+            "probably a false solution of the equations. Do not use it as the governing factor "
+            "of safety: compare with GLE and Janbu")
+    return out
+
 
 @dataclass
 class CrossoverCheck:

@@ -507,6 +507,28 @@ class _NcEvaluator:
         return {_NC_KEY[m]: r[m]["factor_of_safety"] for m in ms}
 
 
+def _check_spencer_gle(res, ground, surf, n, axis, sup, same_surface):
+    """Add ``gle_check`` to a converged Spencer result on a non-circular
+    surface and warn when it is far below GLE (brink.convergence.
+    spencer_gle_check).  GLE is solved on Spencer's surface for this check
+    even when it was not requested; ``same_surface``: ``res`` holds GLE on
+    this very surface (a given polyline)."""
+    from .convergence import spencer_gle_check
+    r = res.get("spencer")
+    if not r or not r["converged"]:
+        return
+    own = (res.get("gle") or {}).get("factor_of_safety")
+    if same_surface and "gle" in res:
+        same = own
+    else:
+        same = solve_surface(ground, surf, n, ("gle",), axis, sup)[0]["gle"]["factor_of_safety"]
+    chk = spencer_gle_check(r["factor_of_safety"], same, own)
+    msg = chk.pop("warning")
+    r["gle_check"] = chk
+    if msg:
+        r["warnings"].append(msg)
+
+
 def _noncircular(model, a, methods, processes=1):
     """A given polyline, or a non-circular search (brink.ncsearch)."""
     from .geometry import PolylineSurface
@@ -520,6 +542,7 @@ def _noncircular(model, a, methods, processes=1):
         surf = PolylineSurface(np.asarray(s["points"], float)).with_ends_on_ground(ground)
         res, desc = solve_surface(ground, surf, n, methods, axis, sup, crossover=True,
                                   sarma=a.get("sarma"))
+        _check_spencer_gle(res, ground, surf, n, axis, sup, same_surface=True)
         return res, {m: desc for m in methods}, {"type": "polyline"}, warnings
     limits = _nc_limits(s, ground)
     spec, generate = _nc_spec(s, ground, limits, n)
@@ -601,6 +624,8 @@ def _noncircular(model, a, methods, processes=1):
                     warnings.append(f"{m}: an end of the critical surface (x = {x:.4g}) lies on a slope "
                                     f"limit; the minimum may lie beyond it. Widen the slope limits and "
                                     f"run again.")
+    if "spencer" in crit:
+        _check_spencer_gle(res, ground, crit["spencer"], n, axis, sup, same_surface=False)
     n_rej = sum(out["scan_rejected"].values())
     if n_rej:
         warnings.append(f"{n_rej} candidate Spencer/GLE minima were rejected because their factor of "

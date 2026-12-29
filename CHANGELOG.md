@@ -5,6 +5,20 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Warning for a Spencer value far below GLE on a non-circular surface
+- A converged Spencer result on a non-circular surface (searched or given)
+  now carries `gle_check`: GLE on the same surface and the ratio of the two.
+  If GLE has no solution there, GLE's own minimum of the search is used.
+  Below 0.9 (`convergence.SPENCER_GLE_MIN`, brink's own choice) the result
+  has a warning that the Spencer value is probably a false solution. No
+  factor of safety changes. GLE is solved for this check even when only
+  Spencer was requested.
+- On 107 Slide models the warning is given for six (#15, #62 dry, #72 2a and
+  2b, #78 1b and 3b); their Spencer values are 9% to 49% below the published
+  ones. It does not find false solutions that Spencer and GLE share (#78 2b,
+  #85 active). `verification/spencer_gle_check.py`,
+  `results/spencer_gle_check.json`.
+
 ### Spencer and GLE on circles: strength floor and denominator limit
 - **Strength floor.** On circular surfaces a slice whose strength
   c·l + N′ tan φ would be negative now carries no base shear in Spencer and

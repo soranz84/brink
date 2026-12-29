@@ -2159,11 +2159,48 @@ to circles only.
   Spencer root of 0.95 to 1.1 with $\lambda$ between 0.7 and 1.4 where GLE
   gives about 1.52.  These roots are false but pass brink's checks; that the
   search reports 1.5311 (which matches the published value) is partly luck.
-  Requiring $m_\alpha\ge0.2$ does not remove them.  Next step: a warning when
-  Spencer lies far below GLE on a non-circular surface.
+  Requiring $m_\alpha\ge0.2$ does not remove them.  A warning now marks a
+  reported Spencer value far below GLE (section~\ref{sec:spencer-gle}).
 \end{itemize}
 Tests: \texttt{tests/test\_mp\_d\_ratio.py}, \texttt{tests/test\_mp\_floor.py}
 and \texttt{tests/test\_mp\_solver.py}.
+
+\section{Warning: Spencer far below GLE on a non-circular surface}\label{sec:spencer-gle}
+
+\emph{29 December 2026.}  Spencer and GLE both satisfy force and moment
+equilibrium and differ only in the interslice function, so on one surface
+they should lie close together.  For every converged Spencer result on a
+non-circular surface brink now also solves GLE on the same surface.  If GLE
+has no solution there, GLE's own minimum of the search is used.  A ratio
+below 0.9 gives a warning; the factor of safety is kept.  The limit is
+brink's own choice, not a published one.
+
+\emph{Verification} (\texttt{verification/spencer\_gle\_check.py}, stored
+critical surfaces, no new search; all stored Spencer factors are reproduced).
+Of 107 models 98 are compared on the same surface and 9 with GLE's minimum.
+The warning is given for six, all below their published values:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & Spencer & GLE & ratio & published & difference \\\midrule
+\#062 dry & 0.6193 & 1.5790 & 0.392 & 0.999 & $-38.0\%$ \\
+\#015 & 0.3421 & 0.7958 & 0.430 & 0.414 & $-17.4\%$ \\
+\#078 case 1b & 0.8037 & 1.5992 & 0.503 & 0.879 & $-8.6\%$ \\
+\#072 case 2b & 0.8900 & 1.7200 & 0.517 & 1.632 & $-45.5\%$ \\
+\#072 case 2a & 0.8545 & 1.6514 & 0.517 & 1.382 & $-38.2\%$ \\
+\#078 case 3b & 0.4237 & 0.4964$^{*}$ & 0.854 & 0.829 & $-48.9\%$ \\
+\bottomrule\end{tabular}
+
+{\footnotesize $^{*}$ GLE's own minimum; GLE has no solution on Spencer's surface.}
+\end{center}
+
+The lowest ratios without a warning are 0.974 on the same surface and 0.960
+against GLE's minimum.  \emph{Limitations:} five Spencer values more than 5\%
+below the published ones get no warning because GLE is about as low: \#085
+active ($-42.1\%$), \#078 case 2b ($-25.1\%$), \#077 ($-11.8\%$), \#085 passive
+and \#090-2 (both $-9.4\%$).  The opposite case, GLE far below Spencer, is not
+checked (\#083 profile II: GLE 0.6715, Spencer 1.1489, published GLE 1.195).
+Test: \texttt{tests/test\_spencer\_gle\_check.py}.
 
 \section{The strength floor in the force-equilibrium methods}\label{sec:force-floor}
 

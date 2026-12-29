@@ -1,0 +1,2035 @@
+[
+ {
+  "file": "#062-dry-noncirc.slim",
+  "surface": "search",
+  "spencer": 0.6192942382640592,
+  "published_spencer": 0.999,
+  "reproduced": true,
+  "gle_minimum": 0.9863123113408604,
+  "on_surface": {
+   "bishop": 1.2233682319653154,
+   "janbu": 1.2071518500343008,
+   "gle": 1.57898248041304
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.57898248041304,
+  "ratio": 0.39221096240539693,
+  "limit": 0.9,
+  "warning": "Spencer (0.6193) is 61% below GLE (1.579) on the same surface; the two methods should lie close together, so this Spencer value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with GLE and Janbu",
+  "warns": true
+ },
+ {
+  "file": "#015-noncircular.slim",
+  "surface": "search",
+  "spencer": 0.3420677343128546,
+  "published_spencer": 0.414,
+  "reproduced": true,
+  "gle_minimum": 0.378959697268513,
+  "on_surface": {
+   "bishop": 0.6336168548717298,
+   "janbu": 0.654488524819581,
+   "gle": 0.7957833647523848
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.7957833647523848,
+  "ratio": 0.42985032040634835,
+  "limit": 0.9,
+  "warning": "Spencer (0.3421) is 57% below GLE (0.7958) on the same surface; the two methods should lie close together, so this Spencer value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with GLE and Janbu",
+  "warns": true
+ },
+ {
+  "file": "#078_-_duncan_page216_figure_14-3_case1b_noncircular.slim",
+  "surface": "search",
+  "spencer": 0.8036636901205131,
+  "published_spencer": 0.879,
+  "reproduced": true,
+  "gle_minimum": 0.789991304266202,
+  "on_surface": {
+   "bishop": 1.0563777626865785,
+   "janbu": 1.1653210571897543,
+   "gle": 1.5992271869840873
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.5992271869840873,
+  "ratio": 0.5025325336271373,
+  "limit": 0.9,
+  "warning": "Spencer (0.8037) is 50% below GLE (1.599) on the same surface; the two methods should lie close together, so this Spencer value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with GLE and Janbu",
+  "warns": true
+ },
+ {
+  "file": "#072_-_duncan_page101_figure_6-39_case2b_noncircular.slim",
+  "surface": "search",
+  "spencer": 0.8900299354536049,
+  "published_spencer": 1.632,
+  "reproduced": true,
+  "gle_minimum": 1.6176935948082436,
+  "on_surface": {
+   "bishop": 1.626268631139681,
+   "janbu": 1.6817630267334065,
+   "gle": 1.7199928751917595
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.7199928751917595,
+  "ratio": 0.5174614082947157,
+  "limit": 0.9,
+  "warning": "Spencer (0.89) is 48% below GLE (1.72) on the same surface; the two methods should lie close together, so this Spencer value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with GLE and Janbu",
+  "warns": true
+ },
+ {
+  "file": "#072_-_duncan_page101_figure_6-39_case2a_noncircular.slim",
+  "surface": "search",
+  "spencer": 0.8545406463575699,
+  "published_spencer": 1.382,
+  "reproduced": true,
+  "gle_minimum": 1.4082958962655696,
+  "on_surface": {
+   "bishop": 1.4603844724165966,
+   "janbu": 1.4857051196818623,
+   "gle": 1.6513587993501575
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.6513587993501575,
+  "ratio": 0.5174772718647508,
+  "limit": 0.9,
+  "warning": "Spencer (0.8545) is 48% below GLE (1.651) on the same surface; the two methods should lie close together, so this Spencer value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with GLE and Janbu",
+  "warns": true
+ },
+ {
+  "file": "#078_-_duncan_page216_figure_14-3_case3b_noncircular.slim",
+  "surface": "search",
+  "spencer": 0.42372376623564617,
+  "published_spencer": 0.829,
+  "reproduced": true,
+  "gle_minimum": 0.4964461706445776,
+  "on_surface": {
+   "bishop": null,
+   "janbu": null,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 0.4964461706445776,
+  "ratio": 0.8535140188220007,
+  "limit": 0.9,
+  "warning": "Spencer (0.4237) is 15% below GLE (0.4964) on GLE's own critical surface (GLE has no solution on this one); the two methods should lie close together, so this Spencer value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with GLE and Janbu",
+  "warns": true
+ },
+ {
+  "file": "#090-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 1.0386992899031766,
+  "published_spencer": 1.146,
+  "reproduced": true,
+  "gle_minimum": 1.0817522531860662,
+  "on_surface": {
+   "bishop": 1.0575382056887137,
+   "janbu": 1.1236316493319654,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.0817522531860662,
+  "ratio": 0.9602007177187878,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#094-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 1.0833435624547894,
+  "published_spencer": 1.075,
+  "reproduced": true,
+  "gle_minimum": 1.1272520029945188,
+  "on_surface": {
+   "bishop": 1.1020912594976935,
+   "janbu": 1.183082410506249,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.1272520029945188,
+  "ratio": 0.9610482479311745,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#084_-_duncan_page244_figure_15-9_cz-0_non-circ.slim",
+  "surface": "search",
+  "spencer": 0.7936998050543675,
+  "published_spencer": 0.74,
+  "reproduced": true,
+  "gle_minimum": 0.8090981705777478,
+  "on_surface": {
+   "bishop": 0.706748472571783,
+   "janbu": 0.7371217881104758,
+   "gle": 0.8147207713300828
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.8147207713300828,
+  "ratio": 0.9741985634643914,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#091-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 0.8780252308003503,
+  "published_spencer": 0.829,
+  "reproduced": true,
+  "gle_minimum": 0.888192459646538,
+  "on_surface": {
+   "bishop": 0.8104936011161283,
+   "janbu": 0.8179365525805679,
+   "gle": 0.8979987328153523
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.8979987328153523,
+  "ratio": 0.9777577614699052,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#083_-_duncan_page230_figure_14-20b_profile-II_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1488657006014908,
+  "published_spencer": 1.182,
+  "reproduced": true,
+  "gle_minimum": 0.6715012955758128,
+  "on_surface": {
+   "bishop": 1.0781780350857282,
+   "janbu": 1.1515152434055533,
+   "gle": 1.1725279854217856
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1725279854217856,
+  "ratio": 0.9798194285215437,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#026.slim",
+  "surface": "given",
+  "spencer": 0.9404414970153513,
+  "published_spencer": 0.94,
+  "reproduced": true,
+  "gle_minimum": 0.9551084425532919,
+  "on_surface": {
+   "bishop": 0.9072485558013786,
+   "janbu": 1.0013813832396328,
+   "gle": 0.9551084425532919
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9551084425532919,
+  "ratio": 0.9846436855916262,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#025.slim",
+  "surface": "given",
+  "spencer": 1.0513951875842231,
+  "published_spencer": 1.051,
+  "reproduced": true,
+  "gle_minimum": 1.0677364424008071,
+  "on_surface": {
+   "bishop": 1.0605714790078449,
+   "janbu": 1.0382267476600486,
+   "gle": 1.0677364424008071
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0677364424008071,
+  "ratio": 0.9846954227956848,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#079_-_duncan_page217_figure_14-4_deep_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.3512354667255133,
+  "published_spencer": 1.361,
+  "reproduced": true,
+  "gle_minimum": 1.3609191815151738,
+  "on_surface": {
+   "bishop": 1.2520981357484868,
+   "janbu": 1.3088283024302452,
+   "gle": 1.3679043194448064
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3679043194448064,
+  "ratio": 0.9878143138505049,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#085_-_duncan_page095_figure_6-34_pas-supp_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.427425878925834,
+  "published_spencer": 1.575,
+  "reproduced": true,
+  "gle_minimum": 1.4450206826910386,
+  "on_surface": {
+   "bishop": 1.586122724614702,
+   "janbu": 1.7611148860763313,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.4450206826910386,
+  "ratio": 0.9878238394951981,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#084_-_duncan_page244_figure_15-9_cz-5_non-circ.slim",
+  "surface": "search",
+  "spencer": 0.9180106598305594,
+  "published_spencer": 0.903,
+  "reproduced": true,
+  "gle_minimum": 0.9198149062918952,
+  "on_surface": {
+   "bishop": 0.8551177847127278,
+   "janbu": 0.8882439900028876,
+   "gle": 0.9286206166171727
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9286206166171727,
+  "ratio": 0.9885744979200831,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#039-clay-no reinforcement-noncircular.slim",
+  "surface": "search",
+  "spencer": 0.9378268646988893,
+  "published_spencer": 0.975,
+  "reproduced": true,
+  "gle_minimum": 0.9366594601564066,
+  "on_surface": {
+   "bishop": 0.8633195897680367,
+   "janbu": 0.9140361258930579,
+   "gle": 0.9481999440963543
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9481999440963543,
+  "ratio": 0.9890602404460689,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#081_-_duncan_page220_figure_14-7_deep_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1802243004935968,
+  "published_spencer": 1.183,
+  "reproduced": true,
+  "gle_minimum": 1.1819488648493475,
+  "on_surface": {
+   "bishop": 1.0994158882173233,
+   "janbu": 1.1407679943413604,
+   "gle": 1.1930998597586069
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1930998597586069,
+  "ratio": 0.9892083138224363,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#083_-_duncan_page230_figure_14-20b_profile-I_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.2556301207731968,
+  "published_spencer": 1.262,
+  "reproduced": true,
+  "gle_minimum": 1.2568182461254296,
+  "on_surface": {
+   "bishop": 1.1726855971995727,
+   "janbu": 1.2081655563384683,
+   "gle": 1.269229282254002
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.269229282254002,
+  "ratio": 0.989285496583679,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#085_-_duncan_page095_figure_6-34_act-supp_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1672153583860214,
+  "published_spencer": 2.016,
+  "reproduced": true,
+  "gle_minimum": 1.1798510265156745,
+  "on_surface": {
+   "bishop": null,
+   "janbu": null,
+   "gle": 1.1798510265156745
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1798510265156745,
+  "ratio": 0.9892904546034352,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#039-clay-reinforcement-noncircular.slim",
+  "surface": "given",
+  "spencer": 1.339139001190472,
+  "published_spencer": 1.35,
+  "reproduced": true,
+  "gle_minimum": 1.3534014320425067,
+  "on_surface": {
+   "bishop": 1.236756846932155,
+   "janbu": 1.302394871259296,
+   "gle": 1.3534014320425067
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3534014320425067,
+  "ratio": 0.9894617882659468,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#077_-_duncan_page131_figure_7-24_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.4471571337945566,
+  "published_spencer": 1.64,
+  "reproduced": true,
+  "gle_minimum": 1.4606310664843998,
+  "on_surface": {
+   "bishop": 1.3674113103314394,
+   "janbu": 1.3332977064419615,
+   "gle": 1.4606310664843998
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.4606310664843998,
+  "ratio": 0.9907752662537339,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [MMO - 1.6].slmd",
+  "surface": "search",
+  "spencer": 1.3645640926312186,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.37325275483616,
+  "on_surface": {
+   "bishop": 1.2572296320555258,
+   "janbu": 1.3561875650984807,
+   "gle": 1.3768675667837118
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3768675667837118,
+  "ratio": 0.9910641557334134,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [UMO - 1.6].slmd",
+  "surface": "search",
+  "spencer": 1.364725979938772,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3734245731560648,
+  "on_surface": {
+   "bishop": 1.2573384089402673,
+   "janbu": 1.3562860227121067,
+   "gle": 1.3769693917710553
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3769693917710553,
+  "ratio": 0.9911084357390576,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [UMO - 1.5].slmd",
+  "surface": "search",
+  "spencer": 1.2895590756214692,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.297184923108781,
+  "on_surface": {
+   "bishop": 1.1913922718956456,
+   "janbu": 1.2876867316841543,
+   "gle": 1.3006747248759136
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3006747248759136,
+  "ratio": 0.9914539361441771,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#077_-_duncan_page131_figure_7-24_wt_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.5669012900734385,
+  "published_spencer": 1.57,
+  "reproduced": true,
+  "gle_minimum": 1.5759006658690948,
+  "on_surface": {
+   "bishop": 1.4765766500748312,
+   "janbu": 1.431903332990673,
+   "gle": 1.5803341215776987
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.5803341215776987,
+  "ratio": 0.9915000053970551,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [MMO - 1.5].slmd",
+  "surface": "search",
+  "spencer": 1.2895133288534766,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.2967172527413435,
+  "on_surface": {
+   "bishop": 1.190691981628098,
+   "janbu": 1.2869850833257361,
+   "gle": 1.3002641441849565
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3002641441849565,
+  "ratio": 0.9917318220458822,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [MMO - 1.4].slmd",
+  "surface": "search",
+  "spencer": 1.2138723776175082,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.2204972006811836,
+  "on_surface": {
+   "bishop": 1.1249499522848587,
+   "janbu": 1.218682309413933,
+   "gle": 1.2232967744296472
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.2232967744296472,
+  "ratio": 0.9922959031617384,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [MMO - Master Scenario].slmd",
+  "surface": "search",
+  "spencer": 1.2138723776175082,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.2204972006811836,
+  "on_surface": {
+   "bishop": 1.1249499522848587,
+   "janbu": 1.218682309413933,
+   "gle": 1.2232967744296472
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.2232967744296472,
+  "ratio": 0.9922959031617384,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [UMO - 1.4].slmd",
+  "surface": "search",
+  "spencer": 1.2137592656994944,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.2202920978707283,
+  "on_surface": {
+   "bishop": 1.125098833921542,
+   "janbu": 1.2187720130334714,
+   "gle": 1.2230647675812487
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.2230647675812487,
+  "ratio": 0.9923916524059826,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#103 [UMO - Master Scenario].slmd",
+  "surface": "search",
+  "spencer": 1.2137592656994944,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.2202920978707283,
+  "on_surface": {
+   "bishop": 1.125098833921542,
+   "janbu": 1.2187720130334714,
+   "gle": 1.2230647675812487
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.2230647675812487,
+  "ratio": 0.9923916524059826,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#087-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 1.084205346485044,
+  "published_spencer": 1.103,
+  "reproduced": true,
+  "gle_minimum": 1.0913405277463821,
+  "on_surface": {
+   "bishop": 1.1088274028531981,
+   "janbu": 1.2085628734779827,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.0913405277463821,
+  "ratio": 0.9934620028488521,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#039-sand-reinforcement-noncircular.slim",
+  "surface": "given",
+  "spencer": 1.3493725209766316,
+  "published_spencer": 1.35,
+  "reproduced": true,
+  "gle_minimum": 1.3579046617474233,
+  "on_surface": {
+   "bishop": 1.2647773764540209,
+   "janbu": 1.3128883958425506,
+   "gle": 1.3579046617474233
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3579046617474233,
+  "ratio": 0.9937166864426166,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#092-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 1.125619784157737,
+  "published_spencer": 1.131,
+  "reproduced": true,
+  "gle_minimum": 1.132582570833494,
+  "on_surface": {
+   "bishop": 1.1184247261640097,
+   "janbu": 1.2211352946338234,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.132582570833494,
+  "ratio": 0.9938522922256935,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#050.slim",
+  "surface": "given",
+  "spencer": 1.6175353370620449,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.6259836094944395,
+  "on_surface": {
+   "bishop": 1.4424402916684953,
+   "janbu": 1.4173755948485582,
+   "gle": 1.6259836094944395
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.6259836094944395,
+  "ratio": 0.9948042081217403,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#052-2-WT.slim",
+  "surface": "search",
+  "spencer": 1.5488603719867262,
+  "published_spencer": 1.554,
+  "reproduced": true,
+  "gle_minimum": 1.555580527885619,
+  "on_surface": {
+   "bishop": 1.48311235988951,
+   "janbu": 1.502261083524266,
+   "gle": 1.556824669162777
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.556824669162777,
+  "ratio": 0.9948842683869252,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#039-sand-no reinforcement-noncircular.slim",
+  "surface": "search",
+  "spencer": 1.1928071630174732,
+  "published_spencer": 0.975,
+  "reproduced": true,
+  "gle_minimum": 1.1766877975617853,
+  "on_surface": {
+   "bishop": 1.113380480768652,
+   "janbu": 1.1537387377128943,
+   "gle": 1.1988534665232138
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1988534665232138,
+  "ratio": 0.994956595051374,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#108 #109 [Group 1 - Weak Layer].slmd",
+  "surface": "search",
+  "spencer": 1.8073071556203986,
+  "published_spencer": 1.803,
+  "reproduced": true,
+  "gle_minimum": 1.8147459525402783,
+  "on_surface": {
+   "bishop": 1.5071692842931141,
+   "janbu": 1.5496765526702903,
+   "gle": 1.8147459525402783
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.8147459525402783,
+  "ratio": 0.9959009155471779,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#052-2-dry.slim",
+  "surface": "search",
+  "spencer": 2.161799249819528,
+  "published_spencer": 2.163,
+  "reproduced": true,
+  "gle_minimum": 2.167101034693766,
+  "on_surface": {
+   "bishop": 2.0960466771876543,
+   "janbu": 2.1100248654898537,
+   "gle": 2.169685485704617
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 2.169685485704617,
+  "ratio": 0.9963652631051603,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#079_-_duncan_page217_figure_14-4_inf-s_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.4487732224233603,
+  "published_spencer": 1.443,
+  "reproduced": true,
+  "gle_minimum": 1.45289483664233,
+  "on_surface": {
+   "bishop": 1.4571198023913878,
+   "janbu": 1.4534077431642032,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.45289483664233,
+  "ratio": 0.9971631709914429,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#063.slim",
+  "surface": "search",
+  "spencer": 0.9926846120833794,
+  "published_spencer": 0.991,
+  "reproduced": true,
+  "gle_minimum": 0.9921258912549087,
+  "on_surface": {
+   "bishop": 1.0039657436671012,
+   "janbu": 1.0015570876971072,
+   "gle": 0.9943611066680899
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9943611066680899,
+  "ratio": 0.9983139982311576,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#081_-_duncan_page220_figure_14-7_inf-s_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1616015899986925,
+  "published_spencer": 1.155,
+  "reproduced": true,
+  "gle_minimum": 1.1632760330048106,
+  "on_surface": {
+   "bishop": 1.171057157190783,
+   "janbu": 1.1662472532472907,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 1.1632760330048106,
+  "ratio": 0.9985605798120047,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#046-stage1.slim",
+  "surface": "search",
+  "spencer": 2.5292866842954864,
+  "published_spencer": 2.534,
+  "reproduced": true,
+  "gle_minimum": 2.5305673520654994,
+  "on_surface": {
+   "bishop": 2.549058698689181,
+   "janbu": 2.5423376942003433,
+   "gle": 2.5305673520654994
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 2.5305673520654994,
+  "ratio": 0.999493920693726,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#052-4-dry.slim",
+  "surface": "search",
+  "spencer": 1.7740832368797255,
+  "published_spencer": 1.796,
+  "reproduced": true,
+  "gle_minimum": 1.7748325648499013,
+  "on_surface": {
+   "bishop": 1.6437759607235092,
+   "janbu": 1.7086912269812267,
+   "gle": 1.7748325648499013
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.7748325648499013,
+  "ratio": 0.9995778035714377,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#043-blocksearch.slim",
+  "surface": "search",
+  "spencer": 1.3519866724500342,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3519866724500342,
+  "on_surface": {
+   "bishop": 1.287685728500539,
+   "janbu": 1.3519866724500342,
+   "gle": 1.3519866724500342
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3519866724500342,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#047.slim",
+  "surface": "search",
+  "spencer": 0.8901769101852555,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.8901769101852555,
+  "on_surface": {
+   "bishop": 0.7581768668054903,
+   "janbu": 0.8901769101852555,
+   "gle": 0.8901769101852555
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.8901769101852555,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta.slim",
+  "surface": "search",
+  "spencer": 0.9391234554380576,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.9391234554380576,
+  "on_surface": {
+   "bishop": 0.9508366012827322,
+   "janbu": 0.939123455438558,
+   "gle": 0.9391234554380576
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9391234554380576,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#048.slim",
+  "surface": "given",
+  "spencer": 0.9221781441584014,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.9221781441584014,
+  "on_surface": {
+   "bishop": 0.804811710281953,
+   "janbu": 0.9221781441567898,
+   "gle": 0.9221781441584014
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9221781441584014,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-WTrev.slim",
+  "surface": "given",
+  "spencer": 0.9172408898187451,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.9172408898187451,
+  "on_surface": {
+   "bishop": 0.9333730821479596,
+   "janbu": 0.9172408898192455,
+   "gle": 0.9172408898187451
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9172408898187451,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-dry.slim",
+  "surface": "given",
+  "spencer": 1.1478137774050312,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.1478137774050312,
+  "on_surface": {
+   "bishop": 1.1525143945897742,
+   "janbu": 1.1478137774050312,
+   "gle": 1.1478137774050312
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1478137774050312,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-28.slim",
+  "surface": "given",
+  "spencer": 1.1340071959902938,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.1340071959902938,
+  "on_surface": {
+   "bishop": 1.1411006049610388,
+   "janbu": 1.1340071959907942,
+   "gle": 1.1340071959902938
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1340071959902938,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-29.slim",
+  "surface": "given",
+  "spencer": 1.0900346017953073,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0900346017953073,
+  "on_surface": {
+   "bishop": 1.097534761237172,
+   "janbu": 1.0900346017953073,
+   "gle": 1.0900346017953073
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0900346017953073,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-30.slim",
+  "surface": "given",
+  "spencer": 1.0489756922289621,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0489756922289621,
+  "on_surface": {
+   "bishop": 1.056921584521303,
+   "janbu": 1.0489756922294626,
+   "gle": 1.0489756922289621
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0489756922289621,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-31.slim",
+  "surface": "given",
+  "spencer": 1.0105018436985849,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0105018436985849,
+  "on_surface": {
+   "bishop": 1.0189411841214935,
+   "janbu": 1.0105018436990854,
+   "gle": 1.0105018436985849
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0105018436985849,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-32.slim",
+  "surface": "given",
+  "spencer": 0.8506777296613696,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.8506777296613696,
+  "on_surface": {
+   "bishop": 0.862540256569295,
+   "janbu": 0.8506777296618698,
+   "gle": 0.8506777296613696
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.8506777296613696,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-33.slim",
+  "surface": "given",
+  "spencer": 0.9405444439374707,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.9405444439374707,
+  "on_surface": {
+   "bishop": 0.9501333258288766,
+   "janbu": 0.9405444439379711,
+   "gle": 0.9405444439374707
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9405444439374707,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-34.slim",
+  "surface": "given",
+  "spencer": 0.908700759822195,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.908700759822195,
+  "on_surface": {
+   "bishop": 0.9189634309045985,
+   "janbu": 0.9087007598226954,
+   "gle": 0.908700759822195
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.908700759822195,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-35.slim",
+  "surface": "given",
+  "spencer": 0.8787762915458214,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.8787762915458214,
+  "on_surface": {
+   "bishop": 0.8897929093480919,
+   "janbu": 0.8787762915463219,
+   "gle": 0.8787762915458214
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.8787762915458214,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053-varying beta-36.slim",
+  "surface": "given",
+  "spencer": 0.860229916042036,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.860229916042036,
+  "on_surface": {
+   "bishop": 0.8716280926147074,
+   "janbu": 0.8602299160425364,
+   "gle": 0.860229916042036
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.860229916042036,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#053.slim",
+  "surface": "given",
+  "spencer": 1.0489910384305605,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0489910384305605,
+  "on_surface": {
+   "bishop": 1.0569375889817798,
+   "janbu": 1.048991038431061,
+   "gle": 1.0489910384305605
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0489910384305605,
+  "ratio": 1.0,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#093-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 0.9993953139332998,
+  "published_spencer": 0.995,
+  "reproduced": true,
+  "gle_minimum": 0.9993645084424052,
+  "on_surface": {
+   "bishop": 0.9923007047714795,
+   "janbu": 1.0211207302937457,
+   "gle": 0.9993645084424052
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9993645084424052,
+  "ratio": 1.0000308250799728,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#084_-_duncan_page244_figure_15-9_cz-15_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1208627410477257,
+  "published_spencer": 1.116,
+  "reproduced": true,
+  "gle_minimum": 1.1199538071780677,
+  "on_surface": {
+   "bishop": 1.050607530979506,
+   "janbu": 1.0825846087881892,
+   "gle": 1.1199538071780677
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1199538071780677,
+  "ratio": 1.0008115815704473,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#019.slim",
+  "surface": "search",
+  "spencer": 1.3976487613960045,
+  "published_spencer": 1.398,
+  "reproduced": true,
+  "gle_minimum": 1.385557741381869,
+  "on_surface": {
+   "bishop": 1.34456988987778,
+   "janbu": 1.3813454945821946,
+   "gle": 1.3954619852156216
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3954619852156216,
+  "ratio": 1.0015670625237743,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#082_-_duncan_page230_figure_14-20a_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.5311488624968717,
+  "published_spencer": 1.534,
+  "reproduced": true,
+  "gle_minimum": 1.5216195609017527,
+  "on_surface": {
+   "bishop": 1.468955559444054,
+   "janbu": 1.5385487880721262,
+   "gle": 1.52868171611166
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.52868171611166,
+  "ratio": 1.0016139045552839,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#046-stage2.slim",
+  "surface": "search",
+  "spencer": 6.600131075896726,
+  "published_spencer": 2.534,
+  "reproduced": true,
+  "gle_minimum": 6.589369830358087,
+  "on_surface": {
+   "bishop": 6.542119984864473,
+   "janbu": 6.569724727010128,
+   "gle": 6.589369830358087
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 6.589369830358087,
+  "ratio": 1.001633122106618,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#070_-_duncan_page088_figure_6-27_case2_60ft_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.5890920311640733,
+  "published_spencer": 1.59,
+  "reproduced": true,
+  "gle_minimum": 1.5769352156198666,
+  "on_surface": {
+   "bishop": 1.5711476331133738,
+   "janbu": 1.5791745368274208,
+   "gle": 1.5861759050541118
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.5861759050541118,
+  "ratio": 1.0018384632503052,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#076_-_duncan_page128_figure_7-19_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.0644051204582798,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0616936023970482,
+  "on_surface": {
+   "bishop": 1.0503638730376317,
+   "janbu": 1.0664880688863878,
+   "gle": 1.0616936023970482
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0616936023970482,
+  "ratio": 1.0025539553550191,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#070_-_duncan_page088_figure_6-27_case1_30ft_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.5908660161204087,
+  "published_spencer": 1.592,
+  "reproduced": true,
+  "gle_minimum": 1.5773219822031717,
+  "on_surface": {
+   "bishop": 1.5719358911603603,
+   "janbu": 1.5798507991460546,
+   "gle": 1.5866764849679715
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.5866764849679715,
+  "ratio": 1.002640444471276,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#089-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 0.9607133438577958,
+  "published_spencer": 0.966,
+  "reproduced": true,
+  "gle_minimum": 0.9581567388425063,
+  "on_surface": {
+   "bishop": 0.9835858643462994,
+   "janbu": 0.9683639069102756,
+   "gle": null
+  },
+  "compared_with": "gle_minimum",
+  "gle_factor_of_safety": 0.9581567388425063,
+  "ratio": 1.0026682534408493,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#076_-_duncan_page128_figure_7-19_wt_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.0632182793721967,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0603314371141928,
+  "on_surface": {
+   "bishop": 1.0485865869972908,
+   "janbu": 1.0639582932125076,
+   "gle": 1.0603314371141928
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0603314371141928,
+  "ratio": 1.0027225848041068,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#052-4-WT.slim",
+  "surface": "search",
+  "spencer": 1.1663505518837733,
+  "published_spencer": 1.175,
+  "reproduced": true,
+  "gle_minimum": 1.1623785922577439,
+  "on_surface": {
+   "bishop": 1.0897061542281348,
+   "janbu": 1.1452756922542515,
+   "gle": 1.1623785922577439
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1623785922577439,
+  "ratio": 1.0034170963337465,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#014-noncircular(with tension crack).slim",
+  "surface": "search",
+  "spencer": 1.3756595505715796,
+  "published_spencer": 1.319,
+  "reproduced": true,
+  "gle_minimum": 1.3641773701433018,
+  "on_surface": {
+   "bishop": 1.337575095574247,
+   "janbu": 1.3364512555822026,
+   "gle": 1.3709145414707604
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3709145414707604,
+  "ratio": 1.0034611997737866,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#074_-_duncan_page120_figure_7-12_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1719367384006494,
+  "published_spencer": 1.19,
+  "reproduced": true,
+  "gle_minimum": 1.1667377680621736,
+  "on_surface": {
+   "bishop": 1.1033184021494178,
+   "janbu": 1.143823554809827,
+   "gle": 1.1667377680621736
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1667377680621736,
+  "ratio": 1.0044559887241078,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#041.slim",
+  "surface": "search",
+  "spencer": 1.6675157541029744,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.656277905167629,
+  "on_surface": {
+   "bishop": 1.6628309948039772,
+   "janbu": 1.6660227964100676,
+   "gle": 1.659937437093358
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.659937437093358,
+  "ratio": 1.0045654232745582,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#086_-_duncan_page135_figure_7-28_high_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.5654119545204093,
+  "published_spencer": 1.594,
+  "reproduced": true,
+  "gle_minimum": 1.5574639950180247,
+  "on_surface": {
+   "bishop": 1.6002235232951896,
+   "janbu": 1.5838218822561687,
+   "gle": 1.5574639950180247
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.5574639950180247,
+  "ratio": 1.0051031417277114,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#062-wet-noncirc.slim",
+  "surface": "search",
+  "spencer": 0.9966054953399229,
+  "published_spencer": 0.997,
+  "reproduced": true,
+  "gle_minimum": 0.9832519146755502,
+  "on_surface": {
+   "bishop": 0.9762907484573381,
+   "janbu": 0.9677445538544953,
+   "gle": 0.990884131035491
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.990884131035491,
+  "ratio": 1.005773999325686,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#017-noncircular.slim",
+  "surface": "search",
+  "spencer": 1.3242748786530616,
+  "published_spencer": 1.325,
+  "reproduced": true,
+  "gle_minimum": 1.30874992397393,
+  "on_surface": {
+   "bishop": 1.263374464934278,
+   "janbu": 1.2970896972441002,
+   "gle": 1.316434757429992
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.316434757429992,
+  "ratio": 1.0059555714241208,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#042-noncircular.slim",
+  "surface": "given",
+  "spencer": 1.8767899724470363,
+  "published_spencer": 1.877,
+  "reproduced": true,
+  "gle_minimum": 1.8654636424103026,
+  "on_surface": {
+   "bishop": 1.833117916469639,
+   "janbu": 1.8075102173277386,
+   "gle": 1.8654636424103026
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.8654636424103026,
+  "ratio": 1.0060715898070784,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#088-2 (non-circular).slim",
+  "surface": "search",
+  "spencer": 1.0349460948813216,
+  "published_spencer": 1.037,
+  "reproduced": true,
+  "gle_minimum": 1.026439784994068,
+  "on_surface": {
+   "bishop": 1.0355507629535063,
+   "janbu": 1.021816623704283,
+   "gle": 1.028567898007253
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.028567898007253,
+  "ratio": 1.0062010460237245,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#071_-_duncan_page100_figure_6-37_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.106910288356108,
+  "published_spencer": 1.146,
+  "reproduced": true,
+  "gle_minimum": 1.0909105332454676,
+  "on_surface": {
+   "bishop": 1.0560913309689264,
+   "janbu": 1.0767986753624537,
+   "gle": 1.1000591247883773
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1000591247883773,
+  "ratio": 1.0062279957625446,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [MMO - Seismic = 0.15].slmd",
+  "surface": "search",
+  "spencer": 0.977144800173775,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.9627078725804071,
+  "on_surface": {
+   "bishop": 0.9754202495846378,
+   "janbu": 0.9702465834479139,
+   "gle": 0.9710552600024033
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9710552600024033,
+  "ratio": 1.0062710542048416,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [Seismic Analysis - Seismic = 0.15].slmd",
+  "surface": "search",
+  "spencer": 0.977144800173775,
+  "published_spencer": 0.98,
+  "reproduced": true,
+  "gle_minimum": 0.9627078725804071,
+  "on_surface": {
+   "bishop": 0.9754202495846378,
+   "janbu": 0.9702465834479139,
+   "gle": 0.9710552600024033
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9710552600024033,
+  "ratio": 1.0062710542048416,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#016-noncircular.slim",
+  "surface": "search",
+  "spencer": 1.0979895844088583,
+  "published_spencer": 1.118,
+  "reproduced": true,
+  "gle_minimum": 1.0816113842532729,
+  "on_surface": {
+   "bishop": 1.0365564823511448,
+   "janbu": 1.0751430204936367,
+   "gle": 1.0911283967371967
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0911283967371967,
+  "ratio": 1.0062881579218161,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [MMO - Critical Acceleration].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [MMO - Master Scenario].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [MMO - Newmark Displacement].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [MMO - No Seismic].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [Seismic Analysis - Critical Acceleration].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [Seismic Analysis - Master Scenario].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [Seismic Analysis - Newmark Displacement].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [Seismic Analysis - No Seismic].slmd",
+  "surface": "search",
+  "spencer": 1.3575825957199945,
+  "published_spencer": 1.36,
+  "reproduced": true,
+  "gle_minimum": 1.3410904453525723,
+  "on_surface": {
+   "bishop": 1.3449082709820932,
+   "janbu": 1.3557895034247007,
+   "gle": 1.3487334431753446
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3487334431753446,
+  "ratio": 1.0065610833552228,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#007.slim",
+  "surface": "search",
+  "spencer": 1.2590333510175444,
+  "published_spencer": 1.258,
+  "reproduced": true,
+  "gle_minimum": 1.2467013926917216,
+  "on_surface": {
+   "bishop": 1.213457543666332,
+   "janbu": 1.2895420404426599,
+   "gle": 1.250626016387611
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.250626016387611,
+  "ratio": 1.0067225009873197,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#014-noncircular.slim",
+  "surface": "search",
+  "spencer": 1.3871933257726616,
+  "published_spencer": 1.386,
+  "reproduced": true,
+  "gle_minimum": 1.3702802591708445,
+  "on_surface": {
+   "bishop": 1.3421895848783627,
+   "janbu": 1.374311675348614,
+   "gle": 1.3777270788495182
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.3777270788495182,
+  "ratio": 1.0068709159226574,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#018.slim",
+  "surface": "search",
+  "spencer": 1.008884713446869,
+  "published_spencer": 1.01,
+  "reproduced": true,
+  "gle_minimum": 0.9914318283411983,
+  "on_surface": {
+   "bishop": 1.005665984112924,
+   "janbu": 0.9846096934566403,
+   "gle": 1.0019755918264277
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0019755918264277,
+  "ratio": 1.006895498929118,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#084_-_duncan_page244_figure_15-9_cz-10_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.0231173068028863,
+  "published_spencer": 1.018,
+  "reproduced": true,
+  "gle_minimum": 1.0160824076282355,
+  "on_surface": {
+   "bishop": 0.9476487709781861,
+   "janbu": 0.9778331263236887,
+   "gle": 1.0160824076282355
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0160824076282355,
+  "ratio": 1.0069235517924888,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#071_-_duncan_page100_figure_6-37_wt_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.1614465311333328,
+  "published_spencer": 1.146,
+  "reproduced": true,
+  "gle_minimum": 1.1531163510830262,
+  "on_surface": {
+   "bishop": 1.0958578691852394,
+   "janbu": 1.1191068204673082,
+   "gle": 1.1531163510830262
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1531163510830262,
+  "ratio": 1.0072240585631127,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#104 [Critical Acceleration Verif - Master Scenario].slmd",
+  "surface": "given",
+  "spencer": 0.9991269449892677,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 0.9919037691561986,
+  "on_surface": {
+   "bishop": 0.9932691112464962,
+   "janbu": 0.989312975018197,
+   "gle": 0.9919037691561986
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.9919037691561986,
+  "ratio": 1.007282133668283,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#020-noncircular.slim",
+  "surface": "search",
+  "spencer": 1.0042761874611161,
+  "published_spencer": 1.01,
+  "reproduced": true,
+  "gle_minimum": 0.9844839060449219,
+  "on_surface": {
+   "bishop": 0.9178641404231069,
+   "janbu": 0.947613735861491,
+   "gle": 0.993160663288674
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.993160663288674,
+  "ratio": 1.0111920705111648,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#008.slim",
+  "surface": "given",
+  "spencer": 1.2774337958515374,
+  "published_spencer": 1.277,
+  "reproduced": true,
+  "gle_minimum": 1.2616368590257274,
+  "on_surface": {
+   "bishop": 1.2505779497007579,
+   "janbu": 1.2944482561767257,
+   "gle": 1.2616368590257274
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.2616368590257274,
+  "ratio": 1.01252098550609,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#073_-_duncan_page118_figure_7-9_non-circ.slim",
+  "surface": "search",
+  "spencer": 1.7102635065278122,
+  "published_spencer": 1.712,
+  "reproduced": true,
+  "gle_minimum": 1.6885231433829324,
+  "on_surface": {
+   "bishop": 1.7334754137908945,
+   "janbu": 1.6865333796888689,
+   "gle": 1.6885231433829324
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.6885231433829324,
+  "ratio": 1.0128753717294767,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#075_-_duncan_page124_figure_7-16_non-circular.slim",
+  "surface": "search",
+  "spencer": 1.1628527287113157,
+  "published_spencer": 1.167,
+  "reproduced": true,
+  "gle_minimum": 1.1370768879839417,
+  "on_surface": {
+   "bishop": 1.1182040762590366,
+   "janbu": 1.1553931958791461,
+   "gle": 1.1423079169910881
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.1423079169910881,
+  "ratio": 1.0179853535238939,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#034.slim",
+  "surface": "given",
+  "spencer": 2.3864381271808854,
+  "published_spencer": 2.383,
+  "reproduced": true,
+  "gle_minimum": 2.3436050575765965,
+  "on_surface": {
+   "bishop": 2.23977891058878,
+   "janbu": 2.310551993678011,
+   "gle": 2.3436050575765965
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 2.3436050575765965,
+  "ratio": 1.0182765732928485,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#040.slim",
+  "surface": "given",
+  "spencer": 1.0880739270629458,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.0638795993826096,
+  "on_surface": {
+   "bishop": 1.0241562457392415,
+   "janbu": 1.0180205891318104,
+   "gle": 1.0638795993826096
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0638795993826096,
+  "ratio": 1.0227416031798868,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#078_-_duncan_page216_figure_14-3_case2b_noncircular.slim",
+  "surface": "search",
+  "spencer": 0.6641986784467524,
+  "published_spencer": 0.887,
+  "reproduced": true,
+  "gle_minimum": 0.6059311593608989,
+  "on_surface": {
+   "bishop": 1.111852547532367,
+   "janbu": 1.2081278403825308,
+   "gle": 0.6418109579967515
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.6418109579967515,
+  "ratio": 1.0348821100217398,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#105 [MMO - Master Scenario].slmd",
+  "surface": "search",
+  "spencer": 1.0874366388951153,
+  "published_spencer": null,
+  "reproduced": true,
+  "gle_minimum": 1.035068944517587,
+  "on_surface": {
+   "bishop": 0.9985997069124847,
+   "janbu": 1.0302927936006385,
+   "gle": 1.0447129388016703
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0447129388016703,
+  "ratio": 1.0408951574223355,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#009.slim",
+  "surface": "search",
+  "spencer": 0.7624000438236209,
+  "published_spencer": 0.76,
+  "reproduced": true,
+  "gle_minimum": 0.7284795578105259,
+  "on_surface": {
+   "bishop": 0.7235813015161594,
+   "janbu": 0.743787594408852,
+   "gle": 0.7284795578105259
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 0.7284795578105259,
+  "ratio": 1.0465634013328313,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#105 [UMO - Master Scenario].slmd",
+  "surface": "search",
+  "spencer": 1.0790143033757784,
+  "published_spencer": 1.084,
+  "reproduced": true,
+  "gle_minimum": 1.0160936725531489,
+  "on_surface": {
+   "bishop": 0.9835478292272387,
+   "janbu": 1.0122881763265286,
+   "gle": 1.0303138253912871
+  },
+  "compared_with": "same_surface",
+  "gle_factor_of_safety": 1.0303138253912871,
+  "ratio": 1.0472676157344545,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ }
+]

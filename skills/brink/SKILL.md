@@ -97,10 +97,13 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   solutions (infinite slopes) give it too. Do not present that method's
   value as reliable on its own: compare with Bishop and Janbu on the same
   surface and tell the user.
-- On a non-circular surface always compare Spencer with GLE. A Spencer value
-  far below GLE (e.g. 1.0 against 1.5) can be a false root that brink does
-  not detect and does not warn about: do not report it as the governing
-  factor, tell the user and check with Janbu and another search seed.
+- On a non-circular surface a Spencer result carries `gle_check`: GLE on the
+  same surface (or GLE's own minimum, see `compared_with`) and the ratio.
+  Below 0.9 it has the warning *Spencer is N% below GLE*: the value is
+  probably a false solution. Do not report it as the governing factor, tell
+  the user and check with GLE, Janbu and another search seed. No warning is
+  no proof: false solutions that Spencer and GLE share are not found, so
+  compare with Janbu too. `compared_with: null` means no check was possible.
 - A warning that `failure_direction` is opposite to the way the ground
   descends (no part of the ground falls in the stated direction) usually
   means the direction was set wrongly: correct it unless the mass really

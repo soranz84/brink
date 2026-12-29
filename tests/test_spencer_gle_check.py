@@ -5,7 +5,8 @@ import copy
 import pytest
 
 from brink import analysis
-from brink.convergence import SPENCER_GLE_MIN, spencer_gle_check
+from brink.convergence import (GLE_SPENCER_MIN, SPENCER_GLE_MIN, gle_spencer_check,
+                               spencer_gle_check)
 
 
 def test_far_below_gle_on_the_same_surface_warns():
@@ -36,16 +37,42 @@ def test_no_comparison_is_recorded_as_such():
     assert c["compared_with"] is None and c["ratio"] is None and c["warning"] is None
 
 
-def _fake(monkeypatch, factor):
-    """solve_surface with the Spencer factor multiplied by ``factor``."""
+def test_gle_far_below_spencer_warns():
+    # #078 case 2b: GLE 0.6059, Spencer 2.0133 on the same surface
+    c = gle_spencer_check(0.6059, 2.0133, 0.6642)
+    assert c["compared_with"] == "same_surface" and c["ratio"] == pytest.approx(0.301, abs=1e-3)
+    assert "70% below Spencer" in c["warning"] and "is probably a false" in c["warning"]
+    # #083 profile II: Spencer has no solution on GLE's surface
+    c = gle_spencer_check(0.6715, None, 1.1489)
+    assert c["compared_with"] == "spencer_minimum"
+    assert "Spencer's own critical surface" in c["warning"]
+
+
+def test_gle_warning_is_softer_near_the_limit():
+    # #085 passive: only 3.1% below its published value
+    w = gle_spencer_check(1.4450, 1.6639)["warning"]
+    assert "may be a false" in w and "probably" not in w
+
+
+def test_gle_close_to_spencer_does_not_warn():
+    # the lowest ratio without a warning in the verification set (#105)
+    assert gle_spencer_check(1.0351, 1.1069)["warning"] is None
+    assert gle_spencer_check(GLE_SPENCER_MIN, 1.0)["warning"] is None
+    assert gle_spencer_check(1.5, 1.0)["warning"] is None
+    c = gle_spencer_check(1.0, None, float("nan"))
+    assert c["compared_with"] is None and c["ratio"] is None and c["warning"] is None
+
+
+def _fake(monkeypatch, factor, method="spencer"):
+    """solve_surface with the factor of ``method`` multiplied by ``factor``."""
     real, calls = analysis.solve_surface, []
 
     def solve(ground, surf, n, methods, *a, **k):
         calls.append(tuple(methods))
         r, d = real(ground, surf, n, methods, *a, **k)
         r = copy.deepcopy(r)
-        if "spencer" in r and r["spencer"]["converged"]:
-            r["spencer"]["factor_of_safety"] *= factor
+        if method in r and r[method]["converged"]:
+            r[method]["factor_of_safety"] *= factor
         return r, d
     monkeypatch.setattr(analysis, "solve_surface", solve)
     return calls
@@ -83,7 +110,11 @@ def test_search_and_polyline_carry_the_check(example, tmp_path, monkeypatch):
     assert s["converged"] and s["gle_check"]["compared_with"] == "same_surface"
     assert s["gle_check"]["ratio"] > 0.95
     assert not any("below GLE" in w for w in s["warnings"])
-    assert "gle_check" not in r["results"]["gle"]
+    g = r["results"]["gle"]
+    assert "gle_check" not in g and "spencer_check" not in s
+    assert g["spencer_check"]["compared_with"] == "same_surface"
+    assert g["spencer_check"]["ratio"] > 0.9
+    assert not any("below Spencer" in w for w in g["warnings"])
     pts = s["critical_surface"]["points"]
 
     # a false Spencer value (half the true one): kept, with the warning; GLE
@@ -94,3 +125,11 @@ def test_search_and_polyline_carry_the_check(example, tmp_path, monkeypatch):
     assert p["spencer"]["converged"]
     assert p["spencer"]["factor_of_safety"] == pytest.approx(0.5 * s["factor_of_safety"], rel=1e-6)
     assert sum("below GLE" in w for w in p["spencer"]["warnings"]) == 1
+
+    # the same with a false GLE value
+    monkeypatch.undo()
+    calls = _fake(monkeypatch, 0.5, "gle")
+    p = _run(example, tmp_path, ("gle",), polyline=pts)["results"]
+    assert set(p) == {"gle"} and ("spencer",) in calls
+    assert p["gle"]["converged"]
+    assert sum("below Spencer" in w for w in p["gle"]["warnings"]) == 1

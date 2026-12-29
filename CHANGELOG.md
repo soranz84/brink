@@ -5,6 +5,16 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Warning for a GLE value far below Spencer on a non-circular surface
+- The counterpart of the Spencer warning below: a converged GLE result on a
+  non-circular surface carries `spencer_check` and has a warning below 0.9
+  of Spencer (`convergence.GLE_SPENCER_MIN`). Below 0.8 it says that the
+  value is probably a false solution, between 0.8 and 0.9 that it may be
+  one. Both limits are brink's own choice. No factor of safety changes.
+- On 108 Slide models the warning is given for four: #78 2b and 3b and #83
+  profile II, 32% to 44% below the published GLE values, and #85 passive,
+  only 3.1% below. `results/gle_spencer_check.json`.
+
 ### Warning for a Spencer value far below GLE on a non-circular surface
 - A converged Spencer result on a non-circular surface (searched or given)
   now carries `gle_check`: GLE on the same surface and the ratio of the two.

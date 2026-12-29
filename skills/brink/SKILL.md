@@ -101,9 +101,12 @@ brink's search checks. Do not resubmit an identical model; it is cached.
   same surface (or GLE's own minimum, see `compared_with`) and the ratio.
   Below 0.9 it has the warning *Spencer is N% below GLE*: the value is
   probably a false solution. Do not report it as the governing factor, tell
-  the user and check with GLE, Janbu and another search seed. No warning is
-  no proof: false solutions that Spencer and GLE share are not found, so
-  compare with Janbu too. `compared_with: null` means no check was possible.
+  the user and check with GLE, Janbu and another search seed. A GLE result
+  carries `spencer_check` in the same way; its warning *GLE is N% below
+  Spencer* says "is probably" (ratio below 0.8) or "may be" a false
+  solution (0.8 to 0.9): pass on that wording. No warning is no proof:
+  false solutions that Spencer and GLE share are not found, so compare with
+  Janbu too. `compared_with: null` means no check was possible.
 - A warning that `failure_direction` is opposite to the way the ground
   descends (no part of the ground falls in the stated direction) usually
   means the direction was set wrongly: correct it unless the mass really

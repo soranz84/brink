@@ -2165,7 +2165,7 @@ to circles only.
 Tests: \texttt{tests/test\_mp\_d\_ratio.py}, \texttt{tests/test\_mp\_floor.py}
 and \texttt{tests/test\_mp\_solver.py}.
 
-\section{Warning: Spencer far below GLE on a non-circular surface}\label{sec:spencer-gle}
+\section{Warning: Spencer and GLE far apart on a non-circular surface}\label{sec:spencer-gle}
 
 \emph{29 December 2026.}  Spencer and GLE both satisfy force and moment
 equilibrium and differ only in the interslice function, so on one surface
@@ -2198,8 +2198,32 @@ The lowest ratios without a warning are 0.974 on the same surface and 0.960
 against GLE's minimum.  \emph{Limitations:} five Spencer values more than 5\%
 below the published ones get no warning because GLE is about as low: \#085
 active ($-42.1\%$), \#078 case 2b ($-25.1\%$), \#077 ($-11.8\%$), \#085 passive
-and \#090-2 (both $-9.4\%$).  The opposite case, GLE far below Spencer, is not
-checked (\#083 profile II: GLE 0.6715, Spencer 1.1489, published GLE 1.195).
+and \#090-2 (both $-9.4\%$).
+
+\emph{GLE far below Spencer.}  The same check is made for GLE, with Spencer
+solved on GLE's surface.  Of 108 models 98 are compared on the same surface
+and 9 with Spencer's minimum; one (\#049) has no Spencer solution to compare
+with.  The warning is given for four:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & GLE & Spencer & ratio & published & difference \\\midrule
+\#078 case 2b & 0.6059 & 2.0133 & 0.301 & 0.887 & $-31.7\%$ \\
+\#083 profile II & 0.6715 & 1.1489$^{*}$ & 0.584 & 1.195 & $-43.8\%$ \\
+\#078 case 3b & 0.4964 & 0.5923 & 0.838 & 0.837 & $-40.7\%$ \\
+\#085 passive & 1.4450 & 1.6639 & 0.868 & 1.491 & $-3.1\%$ \\
+\bottomrule\end{tabular}
+
+{\footnotesize $^{*}$ Spencer's own minimum; Spencer has no solution on GLE's surface.}
+\end{center}
+
+The gap is narrower than for Spencer: the lowest ratio without a warning is
+0.935 (\#105) and \#085 passive is close to its published value.  Between 0.8
+and 0.9 the warning therefore says that the value \emph{may be} a false
+solution, below 0.8 that it \emph{probably} is.  Five GLE values more than 5\%
+below the published ones get no warning because Spencer is about as low:
+\#085 active ($-42.5\%$), \#091-2 ($-11.8\%$), \#078 case 1b ($-11.4\%$),
+\#090-2 ($-6.6\%$) and \#071 ($-5.7\%$).
 Test: \texttt{tests/test\_spencer\_gle\_check.py}.
 
 \section{The strength floor in the force-equilibrium methods}\label{sec:force-floor}

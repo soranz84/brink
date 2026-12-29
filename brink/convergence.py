@@ -73,6 +73,41 @@ def spencer_gle_check(spencer: float, gle_same: float | None,
     return out
 
 
+#: The same for GLE below Spencer (29 Dec 2026, decided by the project owner).
+#: MEASURED (same script): the ratio is 0.30, 0.58, 0.84 and 0.87 on four
+#: models and 0.935 or more on the rest.  The first three are 32% to 44% below
+#: their published values, the fourth (#085 passive) only 3.1%: the gap is
+#: narrower than for Spencer, so above GLE_SPENCER_LIKELY the warning says
+#: "may be", not "is probably", a false solution.  Both limits are brink's own.
+GLE_SPENCER_MIN = 0.9
+GLE_SPENCER_LIKELY = 0.8
+
+
+def gle_spencer_check(gle: float, spencer_same: float | None,
+                      spencer_min: float | None = None) -> dict:
+    """GLE against Spencer on a non-circular surface: the counterpart of
+    :func:`spencer_gle_check`, with the two methods exchanged."""
+    ok = lambda v: v is not None and np.isfinite(v) and v > 0  # noqa: E731
+    ref, what = ((spencer_same, "same_surface") if ok(spencer_same) else
+                 (spencer_min, "spencer_minimum") if ok(spencer_min) else (None, None))
+    out = {"compared_with": what, "spencer_factor_of_safety": None if ref is None else float(ref),
+           "ratio": None, "limit": GLE_SPENCER_MIN, "warning": None}
+    if ref is None or not ok(gle):
+        return out
+    out["ratio"] = float(gle / ref)
+    if out["ratio"] < GLE_SPENCER_MIN:
+        where = ("on the same surface" if what == "same_surface" else
+                 "on Spencer's own critical surface (Spencer has no solution on this one)")
+        verdict = ("is probably a false solution of the equations. Do not use it as the governing "
+                   "factor of safety: compare" if out["ratio"] < GLE_SPENCER_LIKELY else
+                   "may be a false solution of the equations. Do not rely on it alone: compare")
+        out["warning"] = (
+            f"GLE ({gle:.4g}) is {100 * (1 - out['ratio']):.0f}% below Spencer ({ref:.4g}) "
+            f"{where}; the two methods should lie close together, so this GLE value {verdict} "
+            "with Spencer and Janbu")
+    return out
+
+
 @dataclass
 class CrossoverCheck:
     """Result of :func:`crossover_check`."""

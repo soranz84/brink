@@ -5,9 +5,23 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-31
+
+### Installation from PyPI and the MCP registry
+- Prepared for PyPI as `brink-slope` and for the official MCP registry as
+  `io.github.soranz84/brink` (`server.json`, `.github/workflows/publish.yml`).
+  Agents start it with `uvx brink-slope mcp`.
+- matplotlib and mcp are now installed with brink; the extras `plot` and `mcp`
+  remain but are empty. numba stays optional (`fast`).
+- Fixed: an installed brink did not contain the agent skill, so the resource
+  `brink://skill` returned only the short server instructions.
+- Fixed: on Windows an analysis started through the MCP server hung until the
+  client sent another message. The worker process had inherited the server's
+  input channel.
+
 ### Two Spencer/GLE solutions on a non-circular surface
-- Without supports and horizontal point loads: when a solution has more than 10% tension between the
-  slices, brink also searches higher and takes the solution with the least
+- Without supports and horizontal point loads: when a solution has more than
+  10% tension between the slices, brink also searches higher and takes the solution with the least
   tension. If more than 10% tension and lambda above 0.15 remain, the surface
   has no solution (status `interslice_tension_reversed_shear`). The limits
   are brink's own choice (`lem.MP_SECOND_TENSION`, `lem.MP_FALSE_SIGNATURE`).

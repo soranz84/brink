@@ -35,7 +35,7 @@ contributions are judged first by whether they keep its results trustworthy.
 ```bash
 git clone https://github.com/soranz84/brink.git
 cd brink
-pip install -e ".[dev,plot,mcp]"
+pip install -e ".[dev]"
 python -m pytest
 ```
 

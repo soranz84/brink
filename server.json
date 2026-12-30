@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.soranz84/brink",
+  "title": "brink: slope stability",
+  "description": "Factor of safety of slopes by limit equilibrium: Bishop, Janbu, Spencer, GLE, slip surface search",
+  "version": "0.4.0",
+  "repository": {
+    "url": "https://github.com/soranz84/brink",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "brink-slope",
+      "version": "0.4.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" }
+      ]
+    }
+  ]
+}

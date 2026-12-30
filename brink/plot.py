@@ -3,7 +3,7 @@ show: the material regions with their properties, the ground surface, the
 water table, the search grid, and for a result the critical surface of each
 method with the slices of the governing one and the factors of safety.
 
-matplotlib is an optional dependency (``pip install brink-slope[plot]``).
+matplotlib is imported only when a figure is drawn.
 Every figure has axes in m, a legend and a title; nothing is drawn that is
 not in the model or the result.
 """
@@ -27,7 +27,7 @@ def _plt():
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
     except ImportError as e:      # pragma: no cover - depends on the installation
-        raise RuntimeError("figures need matplotlib: pip install brink-slope[plot]") from e
+        raise RuntimeError("figures need matplotlib: pip install matplotlib") from e
     return plt
 
 

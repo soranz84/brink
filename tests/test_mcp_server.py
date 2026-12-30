@@ -2,6 +2,7 @@
 list, validation, a run on the ACADS 1(a) critical circle with its figure,
 and the resources."""
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -66,3 +67,24 @@ def test_mcp_tools_end_to_end():
             assert "ACADS" in ex.contents[0].text
 
     anyio.run(go)
+
+
+def test_analysis_finishes_while_the_client_is_silent():
+    """The real command over stdio.  On Windows the worker process used to
+    hang on the server's stdin until the client sent another message."""
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    async def go():
+        server = StdioServerParameters(command=sys.executable, args=["-m", "brink", "mcp"],
+                                       cwd=str(EXAMPLE.parents[2]))
+        async with stdio_client(server) as (r, w):
+            async with ClientSession(r, w) as s:
+                await s.initialize()
+                ans = await s.call_tool("brink_run", {"model": _model(), "figure": False,
+                                                      "wait_seconds": 200})
+                return json.loads(ans.content[0].text)
+
+    res = anyio.run(go)
+    assert res["status"] == "ok", res
+    assert res["results"]["bishop"]["converged"]

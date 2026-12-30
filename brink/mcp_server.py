@@ -12,11 +12,14 @@ figures come back as PNG images the agent can show the user.  Resources:
 ``brink://skill`` (how to use brink and report honestly) and
 ``brink://examples/acads_1a`` (an example model).
 
-Requires the optional dependency ``mcp`` (``pip install brink-slope[mcp]``).
+Needs the package ``mcp`` (installed with brink-slope).
 """
 from __future__ import annotations
 
+import io
 import json
+import os
+import sys
 import tempfile
 from importlib import resources
 from pathlib import Path
@@ -71,7 +74,7 @@ def build_server():
         from mcp.server.fastmcp import Context, FastMCP, Image
         from mcp.types import ToolAnnotations
     except ImportError as e:      # pragma: no cover - depends on the installation
-        raise RuntimeError("the MCP server needs the mcp package: pip install brink-slope[mcp]") from e
+        raise RuntimeError("the MCP server needs the mcp package: pip install mcp") from e
     import anyio
 
     from .jobs import JobManager
@@ -223,8 +226,12 @@ def build_server():
     @srv.resource("brink://skill", mime_type="text/markdown")
     def skill() -> str:
         """How to use brink and report its results honestly."""
-        p = Path(__file__).resolve().parents[1] / "skills" / "brink" / "SKILL.md"
-        return p.read_text(encoding="utf-8") if p.exists() else INSTRUCTIONS
+        here = Path(__file__).resolve()
+        for p in (here.parent / "skill" / "SKILL.md",                      # installed
+                  here.parents[1] / "skills" / "brink" / "SKILL.md"):      # repository
+            if p.exists():
+                return p.read_text(encoding="utf-8")
+        raise FileNotFoundError("the brink skill is missing from this installation")
 
     @srv.resource("brink://examples/acads_1a", mime_type="application/yaml")
     def example() -> str:
@@ -255,8 +262,23 @@ def build_server():
     return srv
 
 
+def _private_stdin() -> None:
+    """Keep the protocol's input channel out of the worker processes.  On
+    Windows a worker that inherits it hangs while Python starts, because the
+    server is waiting for the next message on the same pipe: an analysis then
+    ran only when the client happened to send something.  The server reads a
+    private copy; file descriptor 0, which the workers inherit, is empty."""
+    private = os.dup(0)
+    null = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null, 0)
+    os.close(null)
+    sys.stdin = io.TextIOWrapper(os.fdopen(private, "rb"), encoding="utf-8")
+
+
 def main() -> None:
-    build_server().run("stdio")
+    srv = build_server()
+    _private_stdin()
+    srv.run("stdio")
 
 
 if __name__ == "__main__":

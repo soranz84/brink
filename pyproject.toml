@@ -1,42 +1,55 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "brink-slope"
 version = "0.3.0"
-description = "Open-source limit-equilibrium slope stability analysis (Bishop, Spencer, Morgenstern-Price/GLE), verified against published benchmarks"
+description = "Slope stability by limit equilibrium for AI agents and Python: Bishop, Janbu, Spencer, GLE, slip surface search, MCP server"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "brink contributors" }]
-keywords = ["slope stability", "limit equilibrium", "bishop", "spencer", "geotechnical"]
+keywords = ["slope stability", "limit equilibrium", "factor of safety", "bishop", "janbu", "spencer",
+            "morgenstern-price", "geotechnical engineering", "mcp", "ai agents"]
 classifiers = [
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering",
 ]
-# pyyaml: the native input format; jsonschema: its validation (brink/schema)
-dependencies = ["numpy>=1.24", "scipy>=1.10", "pyyaml>=6", "jsonschema>=4.18"]
+# pyyaml: the native input format; jsonschema: its validation (brink/schema);
+# matplotlib: figures; mcp: the MCP server.  The last two are included so that
+# "uvx brink-slope mcp", the command MCP clients run, works without extras.
+dependencies = ["numpy>=1.24", "scipy>=1.10", "pyyaml>=6", "jsonschema>=4.18",
+                "matplotlib>=3.7", "mcp>=1.10,<2"]
+
+[project.urls]
+Repository = "https://github.com/soranz84/brink"
+Changelog = "https://github.com/soranz84/brink/blob/main/CHANGELOG.md"
+Issues = "https://github.com/soranz84/brink/issues"
 
 [project.scripts]
 brink = "brink.cli:main"
+# the name of the distribution, for "uvx brink-slope"
+brink-slope = "brink.cli:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "matplotlib>=3.7"]
-# figures of models and results (brink plot, brink run --figure, brink.api.plot)
-plot = ["matplotlib>=3.7"]
-# the MCP server (brink mcp); figures need matplotlib
-mcp = ["mcp>=1.10,<2", "matplotlib>=3.7"]
+dev = ["pytest>=7"]
+# now part of the normal installation; the names are kept for older instructions
+plot = []
+mcp = []
 # compiled Morgenstern-Price kernels (brink/_kernels.py); same results, faster
 fast = ["numba>=0.60"]
 
 [tool.setuptools]
-packages = ["brink"]
+packages = ["brink", "brink.skill"]
+# the agent skill has one source, skills/brink, and is installed as brink/skill
+package-dir = { "brink.skill" = "skills/brink" }
 
 [tool.setuptools.package-data]
 brink = ["schema/*.json", "examples/*.yaml"]
+"brink.skill" = ["*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

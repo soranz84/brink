@@ -5,10 +5,12 @@
   </picture>
 </p>
 
+<!-- mcp-name: io.github.soranz84/brink -->
+
 # brink
 
 [![tests](https://github.com/soranz84/brink/actions/workflows/tests.yml/badge.svg)](https://github.com/soranz84/brink/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/soranz84/brink/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24822380.svg)](https://doi.org/10.5281/zenodo.24822380)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![input format 0.6](https://img.shields.io/badge/input%20format-0.6-257de0)
@@ -34,8 +36,8 @@ homogeneous slope); see `report/` for the verification report.
 > has not been verified, problem by problem.
 
 <p align="center">
-  <img src="docs/img/verification_058_tieback_wall.png" alt="brink: critical circle of Slide verification problem 58, a retaining wall with eight materials, a water table and grouted tiebacks" width="56%">
-  <img src="docs/img/verification_091_geotextile_wall.png" alt="brink: critical circle of Slide verification problem 91, a stepped wall reinforced with geotextiles" width="43%">
+  <img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/verification_058_tieback_wall.png" alt="brink: critical circle of Slide verification problem 58, a retaining wall with eight materials, a water table and grouted tiebacks" width="56%">
+  <img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/verification_091_geotextile_wall.png" alt="brink: critical circle of Slide verification problem 91, a stepped wall reinforced with geotextiles" width="43%">
 </p>
 
 *Two verification problems as brink analyses them (brink's own figures,
@@ -48,8 +50,8 @@ materials with a water table and grouted tiebacks (Bishop 1.149, published
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/readme_grid.png" alt="brink result: ACADS 1(a) grid search with the critical circle of each method"></td>
-<td width="50%"><img src="docs/img/readme_noncircular.png" alt="brink result: optimised non-circular path search on ACADS 1(a)"></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/readme_grid.png" alt="brink result: ACADS 1(a) grid search with the critical circle of each method"></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/readme_noncircular.png" alt="brink result: optimised non-circular path search on ACADS 1(a)"></td>
 </tr>
 <tr>
 <td><b>Circular search.</b> ACADS 1(a) with a centre grid: each method's own
@@ -60,8 +62,8 @@ search. The one warning is the standard one for a random search: run it
 again with another seed.</td>
 </tr>
 <tr>
-<td><img src="docs/img/readme_nails.png" alt="brink result: slope with four rows of passive soil nails and the critical circle"></td>
-<td><img src="docs/img/readme_lambda.png" alt="Spencer and GLE equilibrium curves F(lambda) with a single crossing"></td>
+<td><img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/readme_nails.png" alt="brink result: slope with four rows of passive soil nails and the critical circle"></td>
+<td><img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/readme_lambda.png" alt="Spencer and GLE equilibrium curves F(lambda) with a single crossing"></td>
 </tr>
 <tr>
 <td><b>Reinforcement.</b> Passive soil nails on the critical circle; the same
@@ -74,8 +76,8 @@ are flagged.</td>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme_verification_dark.png">
-    <img src="docs/img/readme_verification.png" alt="229 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/readme_verification_dark.png">
+    <img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/readme_verification.png" alt="229 of 273 published factors of safety of the Slide2 verification manual reproduced within 0.5% or 0.005; most of the rest within a few per cent" width="92%">
   </picture>
 </p>
 
@@ -132,6 +134,21 @@ results/             machine-readable results (JSON) used by the report
 
 ## Quick start
 
+Give your agent brink as a tool (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+claude mcp add brink -- uvx brink-slope mcp      # Claude Code
+```
+
+Other MCP clients run the command `uvx brink-slope mcp`. For the command line
+and Python:
+
+```bash
+pip install brink-slope                # or "brink-slope[fast]" with numba
+```
+
+To work on brink itself, clone the repository and run:
+
 ```bash
 pip install -e .[dev]
 pip install -e .[fast]     # optional: numba-compiled Spencer/GLE kernels
@@ -173,7 +190,7 @@ check = b.verify(result, model)          # {"status": "reproduced" | "not_reprod
 b.plot(model, result, "result.png")      # figure of the model and the result
 ```
 
-Figures (`pip install -e .[plot]`) show the material regions with their
+Figures show the material regions with their
 properties, the water table, weak layers, the search grid or block-search
 objects, each method's critical surface with its factor of safety, the slices of the governing one, the status and
 the input hash.
@@ -264,11 +281,11 @@ carry the reporting rules; `brink://examples/acads_1a` and
 `brink://examples/acads_1a_noncircular` are example models.
 
 ```bash
-pip install -e .[mcp]
-claude mcp add brink -- brink mcp                # Claude Code
+claude mcp add brink -- uvx brink-slope mcp      # Claude Code
 ```
 
-Other MCP clients start the command `brink mcp` (or `python -m brink mcp`).
+Other MCP clients start the command `uvx brink-slope mcp`. With brink installed
+by pip the command is `brink mcp` (or `python -m brink mcp`).
 
 ### Agent skill
 
@@ -541,7 +558,7 @@ does not depend on it.
 
 ## Citing brink
 
-Use the metadata in [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this
+Use the metadata in [`CITATION.cff`](https://github.com/soranz84/brink/blob/main/CITATION.cff) (GitHub: "Cite this
 repository"). Every release is archived on Zenodo:
 [10.5281/zenodo.24822380](https://doi.org/10.5281/zenodo.24822380) (all
 versions); version 0.3.0 is
@@ -556,8 +573,8 @@ Project site: <https://grid.boku.ac.at>.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md).
+See [`CONTRIBUTING.md`](https://github.com/soranz84/brink/blob/main/CONTRIBUTING.md) and the
+[code of conduct](https://github.com/soranz84/brink/blob/main/CODE_OF_CONDUCT.md).
 
 ## Provenance and licensing
 

@@ -5,6 +5,18 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Installation from PyPI and the MCP registry
+- Prepared for PyPI as `brink-slope` and for the official MCP registry as
+  `io.github.soranz84/brink` (`server.json`, `.github/workflows/publish.yml`).
+  Agents start it with `uvx brink-slope mcp`.
+- matplotlib and mcp are now installed with brink; the extras `plot` and `mcp`
+  remain but are empty. numba stays optional (`fast`).
+- Fixed: an installed brink did not contain the agent skill, so the resource
+  `brink://skill` returned only the short server instructions.
+- Fixed: on Windows an analysis started through the MCP server hung until the
+  client sent another message. The worker process had inherited the server's
+  input channel.
+
 ### Concave angles in the search of non-circular surfaces (Slide models)
 - A ticked Maximum Concave Angle now limits the optimised surfaces whether or
   not Convex Surfaces Only is ticked. With neither ticked the limit is 2

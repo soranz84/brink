@@ -44,7 +44,7 @@ fast = ["numba>=0.60"]
 
 [tool.setuptools]
 packages = ["brink", "brink.skill"]
-# the agent skill has one source, skills/brink, and is installed as brink/skill
+# the agent skill (skills/brink) is installed as brink/skill
 package-dir = { "brink.skill" = "skills/brink" }
 
 [tool.setuptools.package-data]

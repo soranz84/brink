@@ -28,7 +28,7 @@ safety by method key (``janbu``: Janbu corrected, ``spencer``, ``gle``,
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -100,6 +100,10 @@ class SearchSettings:
     max_concave_angle: float | None = None
     #: largest sum of the concave angles (degrees); None: no limit
     total_concave_angle: float | None = None
+    #: with ``max_concave_angle``: optimise a second time, first without the
+    #: limit, then from the convex hull of that surface with it; the lower
+    #: value is kept (30 Dec 2026, :func:`_convex_restart`)
+    convex_restart: bool = False
     #: weak-layer handling: "snap" or "automatic"
     weak_layer_handling: str = "snap"
     #: methods to optimise; None: every method with a value
@@ -225,23 +229,30 @@ def search(ground, evaluate, spec, generate, limits: tuple, settings: SearchSett
         jobs = [(m_, vals[m_], crit[m_],
                  [crit[m_]] + [s for s in ranked if s is not crit[m_]][:n_starts - 1])
                 for m_ in todo]
-        if st.workers > 1 and len(jobs) > 1:
-            # (one BLAS thread per process: brink/__init__.py sets it in the
-            # environment, which the processes inherit)
-            from concurrent.futures import ProcessPoolExecutor
-            with ProcessPoolExecutor(max_workers=min(st.workers, len(jobs))) as ex:
-                outs = list(ex.map(_optimise_method, *zip(*[
-                    (j[0], j[1], j[2], j[3], ground, evaluate, lims, st) for j in jobs])))
-        else:
-            with _one_blas_thread():
-                outs = [_optimise_method(*j, ground, evaluate, lims, st) for j in jobs]
+        outs = _run_jobs(jobs, ground, evaluate, lims, st)
         for (m_, *_), (f_, s_, n_rej) in zip(jobs, outs):
             vals[m_], crit[m_] = f_, s_
             rejected["optimise"] += n_rej
+        if st.convex_restart and st.max_concave_angle is not None:
+            for m_, (f_, s_, n_rej) in _convex_restart(
+                    jobs, ground, evaluate, lims, st, robust).items():
+                rejected["optimise"] += n_rej
+                if s_ is not None and f_ < vals[m_]:
+                    vals[m_], crit[m_] = f_, s_
     # every method on every method's critical surface (9 Dec 2026): a method
     # keeps the lowest of them.  The screen and the per-method optimisation
     # could leave a method on a worse surface than another method found
     # (#109: Bishop 3.76 on its own surface, 1.79 on Janbu's optimised one).
+    _share_surfaces(vals, crit, ground, evaluate, robust)
+    return {"vals": vals, "crit": crit, "surfaces": len(recs), "attempted": tries,
+            "mp_surfaces": len(cand), "samples": n_target, "swarm_stats": swarm_stats,
+            "scan_check": st.scan_check, "scan_rejected": rejected}
+
+
+def _share_surfaces(vals, crit, ground, evaluate, robust):
+    """Every method on every method's critical surface; ``vals`` and ``crit``
+    are updated where another method's surface gives a lower value."""
+    from .lem import surface_ground_interval
     for c in list({id(c): c for c in crit.values()}.values()):
         iv_ = surface_ground_interval(ground, c)
         if iv_ is None:
@@ -252,9 +263,65 @@ def search(ground, evaluate, spec, generate, limits: tuple, settings: SearchSett
             if (f_ is not None and np.isfinite(f_) and f_ > 0 and f_ < vals[m_]
                     and robust(c, iv_, m_, f_, "final")):
                 vals[m_], crit[m_] = f_, c
-    return {"vals": vals, "crit": crit, "surfaces": len(recs), "attempted": tries,
-            "mp_surfaces": len(cand), "samples": n_target, "swarm_stats": swarm_stats,
-            "scan_check": st.scan_check, "scan_rejected": rejected}
+
+
+def _run_jobs(jobs, ground, evaluate, lims, st):
+    """:func:`_optimise_method` for every job (method, F, surface, starts)."""
+    if st.workers > 1 and len(jobs) > 1:
+        # (one BLAS thread per process: brink/__init__.py sets it in the
+        # environment, which the processes inherit)
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=min(st.workers, len(jobs))) as ex:
+            return list(ex.map(_optimise_method, *zip(*[
+                (*j, ground, evaluate, lims, st) for j in jobs])))
+    with _one_blas_thread():
+        return [_optimise_method(*j, ground, evaluate, lims, st) for j in jobs]
+
+
+def convex_hull_below(P: np.ndarray) -> np.ndarray:
+    """The lower convex hull of a surface's points (x increasing): the convex
+    surface with the same ends that nowhere lies above it."""
+    P = np.asarray(P, float)
+    keep = np.r_[True, np.diff(P[:, 0]) > 1e-6]     # (nearly) coincident points
+    h: list = []
+    for p in P[keep]:
+        while len(h) >= 2 and ((h[-1][0] - h[-2][0]) * (p[1] - h[-2][1])
+                               - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0])) <= 0:
+            h.pop()
+        h.append(p)
+    return np.array(h)
+
+
+def _convex_restart(jobs, ground, evaluate, lims, st, robust) -> dict:
+    """Optimisation without the concave limit, then from the convex hull of
+    each method's surface with it (30 Dec 2026, brink's own).
+
+    Why: a block-search surface has four vertices and the vertices the
+    optimiser inserts are collinear; moving any one of them makes concave
+    angles at its neighbours, so under a limit of 2 degrees the surface can
+    hardly change its shape (#074: Bishop 1.326, with this restart 1.089).
+    Returns {method: (F, surface or None, surfaces rejected by the scan
+    check)}; the surfaces obey the limit."""
+    from .geometry import PolylineSurface
+    from .lem import surface_ground_interval
+    free = replace(st, max_concave_angle=None, total_concave_angle=None)
+    vals, crit, rej = {}, {}, {}
+    for (m_, *_), (f_, s_, n_) in zip(jobs, _run_jobs(jobs, ground, evaluate, lims, free)):
+        vals[m_], crit[m_], rej[m_] = f_, s_, n_
+    _share_surfaces(vals, crit, ground, evaluate, robust)
+    again = []
+    for m_, c in crit.items():
+        s = _as_case(ground, PolylineSurface(convex_hull_below(c.points)),
+                     getattr(c, "weak_active", None))
+        iv = surface_ground_interval(ground, s) if s is not None else None
+        f_ = (evaluate(s, iv, methods=(m_,)) or {}).get(m_) if iv is not None else None
+        if (f_ is not None and np.isfinite(f_) and f_ > 0
+                and robust(s, iv, m_, f_, "optimise")):
+            again.append((m_, f_, s, [s]))
+    out = {m_: (np.inf, None, rej[m_]) for m_ in crit}
+    for (m_, *_), (f_, s_, n_) in zip(again, _run_jobs(again, ground, evaluate, lims, st)):
+        out[m_] = (f_, s_, rej[m_] + n_)
+    return out
 
 
 def _one_blas_thread():

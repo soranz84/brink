@@ -86,3 +86,14 @@ def test_bobyqa_surface_and_refinement():
     assert np.all(np.diff(P[:, 0]) > 0)
     s2, f2 = refine_bobyqa(s1, f1, fs, G, refine=2)
     assert f2 <= f1 and len(s2.points) >= len(s1.points)
+
+
+def test_failed_svd_does_not_stop_the_minimisation(monkeypatch):
+    """LAPACK may report "SVD did not converge" for a finite matrix (#084
+    cz-0, 29 Dec 2026): the model is then linear for that step."""
+    def fail(*a, **k):
+        raise np.linalg.LinAlgError("SVD did not converge")
+    monkeypatch.setattr(np.linalg, "pinv", fail)
+    monkeypatch.setattr(np.linalg, "inv", fail)
+    r = bobyqa(rosen, np.array([-1.2, 1.0]), -5 * np.ones(2), 5 * np.ones(2), 0.5, 1e-4, maxfun=300)
+    assert np.isfinite(r.f) and r.f < rosen(np.array([-1.2, 1.0]))

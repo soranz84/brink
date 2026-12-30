@@ -5,6 +5,32 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Concave angles in the search of non-circular surfaces (Slide models)
+- A ticked Maximum Concave Angle now limits the optimised surfaces whether or
+  not Convex Surfaces Only is ticked. With neither ticked the limit is 2
+  degrees (`pathsearch.UNTICKED_CONCAVE_LIMIT`; brink's own choice, based on
+  one solved file, not a documented Slide rule).
+- With such a limit brink optimises a second time without it, takes the lower
+  convex hull of the surface found and optimises that with the limit; the
+  lower value is kept (`SearchSettings.convex_restart`). It is off by default
+  and not used for models with Convex Surfaces Only or for brink's own format.
+- 34 Slide models searched again. Now within the acceptance rule: #15 Spencer
+  0.342 → 0.412 (published 0.414), #62 dry Spencer 0.619 → 1.000 (0.999), #79
+  deep GLE, #82 Bishop and #86 high Bishop. #83 profile II GLE 0.672 → 1.188
+  (1.195) is close. No longer within it: #109 Spencer 1.807 → 1.709 (1.803),
+  #77 with water table Spencer 1.567 → 1.553 (1.570) and #15 Janbu 0.417 →
+  0.411 (0.418). Only #109 is in the ledger: 229 of 273 comparisons pass
+  (before 230); 101 problems pass as before.
+- With the new surfaces the Spencer warning below is given for four models
+  (no longer #15 and #62 dry) and the GLE warning for three (no longer #83
+  profile II).
+- #78 case 3b and #85 active stay 29% to 45% below the published Spencer and
+  GLE values.
+
+### Fixed: "SVD did not converge" stopped a search
+- The BOBYQA optimiser now uses its linear model for the step when LAPACK
+  cannot invert the matrix (#84 cz-0).
+
 ### Warning for a GLE value far below Spencer on a non-circular surface
 - The counterpart of the Spencer warning below: a converged GLE result on a
   non-circular surface carries `spencer_check` and has a warning below 0.9

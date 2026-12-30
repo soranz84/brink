@@ -218,4 +218,18 @@ def test_concave_angle_and_optimiser_limit_from_the_model():
     from brink.slim import read_slim
     m = read_slim(str(p))
     assert optimize_concave_limit(m, True) == 2.0
-    assert optimize_concave_limit(m, False) is None
+    # a ticked limit does not depend on Convex Surfaces Only (29 Dec 2026)
+    assert optimize_concave_limit(m, False) == 2.0
+
+
+@pytest.mark.parametrize("checks,ticked,convex,limit", [
+    (1, 1, False, 2.0), (1, 1, True, 2.0),      # a ticked limit always applies
+    (1, 0, True, 0.0), (1, 0, False, 2.0),      # not ticked: 0 if convex only, else 2
+    (0, 1, False, None), (0, 1, True, None)])   # Use checks off: no limit
+def test_optimiser_concave_limit_settings(checks, ticked, convex, limit):
+    from types import SimpleNamespace
+
+    from brink.pathsearch import optimize_concave_limit
+    m = SimpleNamespace(raw_sections={"optimize surfaces": [
+        f"  use_checks: {checks}", "  max_concave_angle: 2", f"  use_max_concave_angle: {ticked}"]})
+    assert optimize_concave_limit(m, convex) == limit

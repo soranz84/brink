@@ -295,10 +295,10 @@ table; only the first is counted in the ledger of this overview.
 \begin{center}\small
 \begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.6cm}@{}}
 \toprule
-Manual & Engine & Status (29 December 2026) \\
+Manual & Engine & Status (30 December 2026) \\
 \midrule
 Slope Stability (111 problems) & brink (\texttt{brink.lem}) &
-  101 problems pass (first batch, 26 November: 22); 230 method comparisons
+  101 problems pass (first batch, 26 November: 22); 229 method comparisons
   pass (first batch: 47), of 273 with a published value; 109 problems have a
   readable model file (\#103--\#109 since 8 December); 9 of 283 model files
   are refused (Section~\ref{sec:lacks}).
@@ -688,7 +688,8 @@ above it; undocumented, adopted by the project owner as an observed rule,
 1 December 2026).  Block and path searches
 are implemented as documented (29 November 2026), with the Convex Surfaces
 Only option of the path search and the concave-angle checks of Optimize
-Surfaces since 2 December 2026; Slide's non-circular Auto Refine is not.
+Surfaces since 2 December 2026 (rules revised on 30 December,
+Section~\ref{sec:concave-search}); Slide's non-circular Auto Refine is not.
 Since 10 December 2026 the optimiser also adds vertices
 (\texttt{pathsearch.refine\_surface}): after the vertex moves converge, the
 midpoint of every segment is inserted, the step is halved and the moves are
@@ -819,8 +820,9 @@ applied).  Since the path search starts on the slope surface (vertical wall
 faces included; Slide's \#090-2 and \#093-2 critical surfaces all start on
 the face), Bishop on the walls \#087-2 to \#094-2 is within 1\% of the
 manual (before: 5--13\% high).  On models without a convexity setting the
-optimiser can still reach strongly concave surfaces with spurious
-Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; since
+optimiser could until 30 December 2026
+(Section~\ref{sec:concave-search}) reach strongly concave surfaces with
+spurious Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; since
 15 December 2026 also \#072 case 2a/2b Spencer, 0.855 and 0.906 against
 1.382 and 1.632 with $\lambda$ 1.61 and 5.33; open, GitHub issue \#5).  An
 interslice strength check of the root (Morgenstern \& Price 1965) rejects
@@ -1826,7 +1828,8 @@ reproduced exactly.  The limit acts on the optimiser's intermediate surfaces
 (the final surfaces are nearly convex either way, at most 0.4\textdegree),
 so it can change a result even where the minimum itself is convex.  The
 Slide verification batch is unchanged: it follows each model file's own
-setting.  The second half of issue \#5, the admissibility of steep
+setting (since 30 December 2026 with 2\textdegree{} where a file sets
+none, Section~\ref{sec:concave-search}).  The second half of issue \#5, the admissibility of steep
 Spencer/GLE roots, follows in Section~\ref{sec:thrust}.
 
 \section{Line of thrust of Spencer and GLE roots}\label{sec:thrust}
@@ -2177,54 +2180,145 @@ brink's own choice, not a published one.
 
 \emph{Verification} (\texttt{verification/spencer\_gle\_check.py}, stored
 critical surfaces, no new search; all stored Spencer factors are reproduced).
+Numbers as of 30 December 2026, after the search was changed
+(Section~\ref{sec:concave-search}).
 Of 107 models 98 are compared on the same surface and 9 with GLE's minimum.
-The warning is given for six, all below their published values:
+The warning is given for four, all below their published values (on
+29 December also for \#062 dry and \#015, which now pass):
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}\toprule
  & Spencer & GLE & ratio & published & difference \\\midrule
-\#062 dry & 0.6193 & 1.5790 & 0.392 & 0.999 & $-38.0\%$ \\
-\#015 & 0.3421 & 0.7958 & 0.430 & 0.414 & $-17.4\%$ \\
 \#078 case 1b & 0.8037 & 1.5992 & 0.503 & 0.879 & $-8.6\%$ \\
 \#072 case 2b & 0.8900 & 1.7200 & 0.517 & 1.632 & $-45.5\%$ \\
 \#072 case 2a & 0.8545 & 1.6514 & 0.517 & 1.382 & $-38.2\%$ \\
-\#078 case 3b & 0.4237 & 0.4964$^{*}$ & 0.854 & 0.829 & $-48.9\%$ \\
+\#078 case 3b & 0.4570 & 0.5483$^{*}$ & 0.833 & 0.829 & $-44.9\%$ \\
 \bottomrule\end{tabular}
 
 {\footnotesize $^{*}$ GLE's own minimum; GLE has no solution on Spencer's surface.}
 \end{center}
 
-The lowest ratios without a warning are 0.974 on the same surface and 0.960
-against GLE's minimum.  \emph{Limitations:} five Spencer values more than 5\%
+The lowest ratios without a warning are 0.975 on the same surface and 0.929
+against GLE's minimum.  \emph{Limitations:} six Spencer values more than 5\%
 below the published ones get no warning because GLE is about as low: \#085
-active ($-42.1\%$), \#078 case 2b ($-25.1\%$), \#077 ($-11.8\%$), \#085 passive
-and \#090-2 (both $-9.4\%$).
+active ($-29.2\%$), \#078 case 2b ($-25.1\%$), \#077 ($-15.1\%$), \#085 passive
+($-13.6\%$), \#090-2 ($-9.4\%$) and \#108/\#109 ($-5.2\%$).
 
 \emph{GLE far below Spencer.}  The same check is made for GLE, with Spencer
-solved on GLE's surface.  Of 108 models 98 are compared on the same surface
-and 9 with Spencer's minimum; one (\#049) has no Spencer solution to compare
-with.  The warning is given for four:
+solved on GLE's surface.  Of 108 models 99 are compared on the same surface
+and 8 with Spencer's minimum; one (\#049) has no Spencer solution to compare
+with.  The warning is given for three (on 29 December also for \#083
+profile~II, now 1.1884 against 1.195):
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}\toprule
  & GLE & Spencer & ratio & published & difference \\\midrule
 \#078 case 2b & 0.6059 & 2.0133 & 0.301 & 0.887 & $-31.7\%$ \\
-\#083 profile II & 0.6715 & 1.1489$^{*}$ & 0.584 & 1.195 & $-43.8\%$ \\
-\#078 case 3b & 0.4964 & 0.5923 & 0.838 & 0.837 & $-40.7\%$ \\
-\#085 passive & 1.4450 & 1.6639 & 0.868 & 1.491 & $-3.1\%$ \\
+\#078 case 3b & 0.5483 & 1.7131 & 0.320 & 0.837 & $-34.5\%$ \\
+\#085 passive & 1.4656 & 1.6423 & 0.892 & 1.491 & $-1.7\%$ \\
 \bottomrule\end{tabular}
-
-{\footnotesize $^{*}$ Spencer's own minimum; Spencer has no solution on GLE's surface.}
 \end{center}
 
 The gap is narrower than for Spencer: the lowest ratio without a warning is
 0.935 (\#105) and \#085 passive is close to its published value.  Between 0.8
 and 0.9 the warning therefore says that the value \emph{may be} a false
-solution, below 0.8 that it \emph{probably} is.  Five GLE values more than 5\%
+solution, below 0.8 that it \emph{probably} is.  Six GLE values more than 5\%
 below the published ones get no warning because Spencer is about as low:
-\#085 active ($-42.5\%$), \#091-2 ($-11.8\%$), \#078 case 1b ($-11.4\%$),
-\#090-2 ($-6.6\%$) and \#071 ($-5.7\%$).
+\#085 active ($-30.9\%$), \#091-2 ($-11.8\%$), \#078 case 1b ($-11.4\%$),
+\#090-2 ($-6.6\%$), \#071 ($-5.7\%$) and \#108/\#109 ($-5.2\%$).
 Test: \texttt{tests/test\_spencer\_gle\_check.py}.
+
+\section{Concave angles in the search of non-circular surfaces}\label{sec:concave-search}
+
+\emph{29--30 December 2026.}  \emph{Observation.}  The model files of \#085,
+\#041, \#063, \#073 and \#075 tick Maximum Concave Angle (2\textdegree) but
+not Convex Surfaces Only.  brink applied the limit only when both were
+ticked.  In Slide's solved files of these models no surface has a concave
+angle above 2.8\textdegree; brink's optimiser reached 49\textdegree{} on
+\#085 active.  In the solved file of \#078 case 3b, which ticks neither, no
+optimised surface of Slide exceeds 2.4\textdegree, while brink's had
+81\textdegree{} (Spencer) and 115\textdegree{} (GLE).
+
+\emph{Rules now applied} (\texttt{pathsearch.optimize\_concave\_limit}; model
+files read from Slide, with the optimiser's checks on):
+\begin{itemize}
+\item a ticked Maximum Concave Angle applies whether or not Convex Surfaces
+  Only is ticked;
+\item with only Convex Surfaces Only ticked no concave angle is allowed, as
+  before;
+\item with neither ticked the limit is 2\textdegree{}
+  (\texttt{UNTICKED\_CONCAVE\_LIMIT}).  This is a decision of the project
+  owner based on one solved file, not a documented rule of Slide.
+\end{itemize}
+
+\emph{The limit alone is not enough.}  A block-search surface has four
+vertices and the vertices the optimiser inserts lie on straight lines.
+Moving one of them makes concave angles at its neighbours, so under the
+limit the surface can hardly change its shape: \#074 Bishop rose from 1.090
+to 1.326 and \#108 Spencer from 1.807 to 2.791.  brink therefore optimises
+twice (\texttt{SearchSettings.convex\_restart}): once with the limit and once
+without it, where the second result is replaced by its lower convex hull and
+optimised again with the limit.  Each method keeps the lower value.  Then
+every method is tried on the surfaces of the other methods, as before.  All
+final surfaces of the 34 models obey the 2\textdegree{} limit.
+
+\emph{Failure corrected.}  \#084 cz-0 stopped with ``SVD did not converge''
+in the BOBYQA optimiser: LAPACK can fail on a finite matrix.  The step now
+uses the linear model instead (\texttt{bobyqa.\_pinv}).
+
+\emph{Verification.}  The 34 model files the rules affect were searched
+again (previous results:
+\texttt{results/slim/batch\_2026-12-30\_pre-concave-limit.json}).  Five
+comparisons now pass and three no longer do:
+
+\begin{center}\small
+\begin{tabular}{@{}llrrrl@{}}\toprule
+ & Method & before & now & published & \\\midrule
+\#015 & Spencer & 0.3421 & 0.4117 & 0.414 & now passes \\
+\#062 dry & Spencer & 0.6193 & 0.9998 & 0.999 & now passes \\
+\#079 deep & GLE & 1.3609 & 1.3712 & 1.373 & now passes \\
+\#082 & Bishop & 1.4358 & 1.4419 & 1.444 & now passes \\
+\#086 high & Bishop & 1.5456 & 1.5778 & 1.585 & now passes \\
+\#109 & Spencer & 1.8073 & 1.7094 & 1.803 & no longer passes \\
+\#077 water table & Spencer & 1.5669 & 1.5529 & 1.570 & no longer passes \\
+\#015 & Janbu & 0.4175 & 0.4115 & 0.418 & no longer passes \\\midrule
+\#083 profile II & GLE & 0.6715 & 1.1884 & 1.195 & $-0.6\%$ \\
+\#085 active & Spencer & 1.1672 & 1.4272 & 2.016 & still $-29.2\%$ \\
+\#085 active & GLE & 1.1799 & 1.4175 & 2.051 & still $-30.9\%$ \\
+\#078 case 3b & Spencer & 0.4237 & 0.4570 & 0.829 & still $-44.9\%$ \\
+\#078 case 3b & GLE & 0.4964 & 0.5483 & 0.837 & still $-34.5\%$ \\
+\#085 passive & Spencer & 1.4274 & 1.3614 & 1.575 & worse, $-13.6\%$ \\
+\#077 & Spencer & 1.4472 & 1.3929 & 1.640 & worse, $-15.1\%$ \\
+\bottomrule\end{tabular}
+\end{center}
+
+The table lists all changes between pass and fail and the largest other
+changes.  The ledger counts one model file per problem: of the eight changes
+only \#109 is counted, so it goes from 230 to 229 of 273 and the number of
+problems that pass stays at 101.  The three lost passes are lower minima on
+surfaces that obey the limit; they are kept, because returning to the higher
+values only to match the published ones would hide what the search finds.
+
+\emph{Why Spencer and GLE still differ from Slide on \#078.}  Two causes were
+found in Slide's solved files.  (a) On search surfaces Slide's Spencer and
+GLE factors scatter by 3--6\% around brink's.  Slide stops at its tolerance
+of 0.005 while the force and moment curves, almost parallel here, are still
+about 0.003 apart.  On the optimised surfaces the two programs agree within
+0.5\%, so nothing is changed.  (b) On some surfaces the equations have two
+solutions and brink takes the lower one, which has large interslice tension:
+Spencer 0.621 instead of 2.661 on one of Slide's surfaces (Slide 2.673) and
+0.594 instead of 2.821 on another (Slide 2.767).  The critical surfaces of
+\#078 cases 1b and 2b are of this kind.
+
+\emph{Limitations.}  The false low solutions of cause (b) are not corrected
+yet; choosing the solution with less interslice tension is a proposal, not
+implemented.  The second optimisation is used only for model files that
+allow concave surfaces.  It is not yet tested on the models with Convex
+Surfaces Only, nor used in brink's own format
+(Section~\ref{sec:concave-default}).  It needs more computing time.  Tests:
+\texttt{tests/test\_noncircular\_search.py},
+\texttt{tests/test\_support\_noncircular.py},
+\texttt{tests/test\_bobyqa.py}.
 
 \section{The strength floor in the force-equilibrium methods}\label{sec:force-floor}
 
@@ -2315,6 +2409,8 @@ from 0.890 to 1.162 (published 1.632).  The sign of $\lambda$ relative to
 the sliding direction does not separate spurious from correct roots either
 (spurious \#072 and correct \#089-2 and \#093-2 roots are all positive).
 The switch stays off; such roots remain a known limitation (issue \#5).
+Since 30 December 2026 the concave-angle limit keeps the search off this
+surface and \#062 dry Spencer is 0.9998 (Section~\ref{sec:concave-search}).
 Test: \texttt{tests/test\_thrust\_lambda\_reject.py}.
 
 \section{Smaller flagged comparisons (GitHub issue \#7)}\label{sec:issue7}

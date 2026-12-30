@@ -372,6 +372,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
     lims = limit_ranges(model)
     handling = weak_layer_handling(model)
     cmax = ctot = ctot_read = None
+    restart = False
     if getattr(bspec, "optimize", False):
         from brink.pathsearch import optimize_concave_limit, optimize_total_concave_limit
         # Use checks / Maximum Concave Angle (Slide2 help, Optimize Surfaces;
@@ -382,10 +383,15 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
         # recorded always, applied only with APPLY_TOTAL_CONCAVE_ANGLE
         ctot_read = optimize_total_concave_limit(model, bool(getattr(bspec, "convex", False)))
         ctot = ctot_read if APPLY_TOTAL_CONCAVE_ANGLE else None
+        # second optimisation from a convex surface (30 Dec 2026): so far only
+        # for searches that allow concave surfaces, the models on which it was
+        # tried; the Convex Surfaces Only searches are not yet compared
+        restart = cmax is not None and not getattr(bspec, "convex", False)
     st = SearchSettings(mp_screen=MP_SCREEN, local_optimiser=LOCAL_OPTIMISER,
                         refine_rounds=REFINE_ROUNDS, bobyqa_maxfun=BOBYQA_MAXFUN,
                         swarm_methods=SWARM_METHODS, seed=NC_SEED, max_concave_angle=cmax,
-                        total_concave_angle=ctot, weak_layer_handling=handling)
+                        total_concave_angle=ctot, weak_layer_handling=handling,
+                        convex_restart=restart)
     if n_target:
         bspec.samples = n_target
     res = search(ground, evaluate, bspec, generate, lims, st, swarm=swarm)
@@ -409,6 +415,7 @@ def _noncircular_search(out, model, ground, evaluate, t0, bspec, generate,
               "scan_check": res["scan_check"], "scan_rejected": res["scan_rejected"],
               "convex_only": bool(getattr(bspec, "convex", False)),
               "optimize_max_concave_deg": cmax,
+              "optimize_convex_restart": restart,
               "optimize_total_concave_deg": ctot_read if getattr(bspec, "optimize", False) else None,
               "optimize_total_concave_applied": (ctot is not None) if getattr(bspec, "optimize", False) else None,
               "vertex_refine_rounds": REFINE_ROUNDS if getattr(bspec, "optimize", False) else 0,

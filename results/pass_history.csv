@@ -54,4 +54,5 @@ time,batch,problems_passing,comparisons_passing
 2026-12-15T06:00,batch_2026-12-15a_lambda-from-zero.json,100,225
 2026-12-15T18:00,batch_2026-12-15b_branch-early-stop.json,100,225
 2026-12-29T12:00,batch_2026-12-29a_pre-circle-floor.json,101,228
-2026-12-29T12:45,batch.json,101,230
+2026-12-30T12:00,batch_2026-12-30_pre-concave-limit.json,101,230
+2026-12-30T17:20,batch.json,101,229

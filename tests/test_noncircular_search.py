@@ -114,3 +114,46 @@ def test_total_concave_angle_is_the_sum_of_concave_kinks():
     assert abs(total_concave_angle(P) - 4.0) < 1e-9
     assert abs(max_concave_angle(P) - 2.0) < 1e-9
     assert total_concave_angle(np.array([[0, 0], [1, -1], [2, -1], [3, 0]], float)) == 0.0
+
+
+def test_convex_hull_below():
+    from brink.ncsearch import convex_hull_below
+    from brink.pathsearch import max_concave_angle
+    P = np.array([[0, 5], [1, 3], [2, 3.5], [3, 1], [5, 2], [6, 1.8], [8, 6]], float)
+    H = convex_hull_below(P)
+    assert max_concave_angle(H) == 0.0
+    np.testing.assert_allclose(H[[0, -1]], P[[0, -1]])
+    assert np.all(np.interp(P[:, 0], H[:, 0], H[:, 1]) <= P[:, 1] + 1e-12)
+    np.testing.assert_allclose(convex_hull_below(H), H)
+
+
+def test_convex_restart_obeys_the_limit_and_is_never_higher():
+    """Under a concave limit a surface with few vertices can hardly change its
+    shape; the restart (30 Dec 2026) finds a lower admissible surface.  Only
+    the search is tested: the "factor of safety" is an analytic function,
+    lowest (1) on a parabola far below the four-vertex block surfaces."""
+    from brink.ncsearch import SearchSettings, search
+    from brink.pathsearch import max_concave_angle
+    x = np.linspace(12.0, 58.0, 47)
+    target = 0.0 + 20.0 * ((x - 30.0) / 28.0) ** 2
+
+    def evaluate(s, iv, methods=None):
+        y = np.interp(x, s.points[:, 0], s.points[:, 1])
+        return {"janbu": 1.0 + float(np.mean((y - target) ** 2)) / 50.0}
+
+    def run(restart):
+        spec = BlockSearchSpec(samples=40, left=(135.0, 155.0), right=(45.0, 65.0), convex=False,
+                               optimize=True, objects=[
+                                   BlockObject("window", np.array([[18, 6], [26, 6], [26, 8], [18, 8]], float)),
+                                   BlockObject("window", np.array([[30, 7], [40, 7], [40, 12], [30, 12]], float))])
+        st = SearchSettings(max_concave_angle=2.0, convex_restart=restart, scan_check=False,
+                            bobyqa_maxfun=200, refine_rounds=2, local_optimiser="bobyqa")
+        r = search(G, evaluate, spec, generate, LIMS, st)
+        return r["vals"]["janbu"], r["crit"]["janbu"].points
+    assert SearchSettings().convex_restart is False
+    f0, P0 = run(False)
+    f1, P1 = run(True)
+    assert f1 < f0
+    assert max(max_concave_angle(P0), max_concave_angle(P1)) <= 2.0 + 1e-6
+    f2, P2 = run(True)
+    assert f2 == f1 and np.array_equal(P1, P2)      # reproducible

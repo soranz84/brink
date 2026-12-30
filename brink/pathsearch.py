@@ -93,6 +93,15 @@ def optimize_total_concave_limit(model, search_convex: bool) -> float | None:
     return None
 
 
+#: Concave-angle limit (degrees) of optimised surfaces when Use checks is on
+#: but neither Maximum Concave Angle nor Convex Surfaces Only is ticked
+#: (29 Dec 2026, decided by the project owner).  brink's choice, not a
+#: documented Slide rule: in Slide's solved #078 case 3b (the only such model
+#: that brink optimises) no optimised surface has a concave angle above 2.4
+#: degrees, while brink's had 81 and 115 degrees without a limit.
+UNTICKED_CONCAVE_LIMIT = 2.0
+
+
 def optimize_concave_limit(model, search_convex: bool) -> float | None:
     """Concave-angle limit for surfaces made by Optimize Surfaces, or None.
 
@@ -100,20 +109,27 @@ def optimize_concave_limit(model, search_convex: bool) -> float | None:
     the Surface Options settings of the search, among them Concave Surfaces;
     "Maximum Concave Angle" then allows concave angles up to that value ("If
     this checkbox is not selected, then concave angles will not be allowed").
-    Applied here when the search's Convex Surfaces Only option is set
-    (project reading, 2 Dec 2026; support question 29).  The model's
-    "Total Concave Angle" is not documented in the help text read; see
+    A ticked Maximum Concave Angle applies whether or not the search's Convex
+    Surfaces Only option is set (29 Dec 2026, decided by the project owner;
+    from 2 to 29 Dec 2026 only with that option).  OBSERVED in Slide's solved
+    files with the option off and a limit of 2 degrees: no surface of #085
+    (active and passive), #041, #063, #073 and #075 has a concave angle above
+    2.8 degrees, while brink's optimiser made 87 degree steps with concave
+    angles of 49 degrees (#085 active).  With Maximum Concave Angle not
+    ticked, no concave angle is allowed if Convex Surfaces Only is set;
+    without it UNTICKED_CONCAVE_LIMIT applies.  The model's "Total Concave Angle" is not
+    documented in the help text read; see
     :func:`optimize_total_concave_limit` (recorded, not applied)."""
     kv = {}
     for l in model.raw_sections.get("optimize surfaces", []):
         if ":" in l:
             k, v = l.split(":", 1)
             kv[k.strip()] = v.strip()
-    if not search_convex or kv.get("use_checks", "0") != "1":
+    if kv.get("use_checks", "0") != "1":
         return None
     if kv.get("use_max_concave_angle", "0") == "1":
         return float(kv.get("max_concave_angle", "0"))
-    return 0.0
+    return 0.0 if search_convex else UNTICKED_CONCAVE_LIMIT
 
 
 def read_path_search(model, ground, limits: tuple, n_slices: int) -> PathSearchSpec:

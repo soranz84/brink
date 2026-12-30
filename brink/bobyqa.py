@@ -81,6 +81,15 @@ def _kkt(S: np.ndarray) -> np.ndarray:
     return W
 
 
+def _pinv(K: np.ndarray) -> np.ndarray:
+    """Pseudo-inverse; all NaN when its SVD does not converge, which LAPACK
+    can report for a finite matrix too (#084 cz-0, 29 Dec 2026)."""
+    try:
+        return np.linalg.pinv(K, rcond=1e-12)
+    except np.linalg.LinAlgError:
+        return np.full(K.T.shape, np.nan)
+
+
 def _trust_step(g, G, delta, lo, hi):
     """Approximate ``min g.d + d.G.d/2`` in ``||d|| <= delta``, ``lo <= d <= hi``
     (``lo <= 0 <= hi``) by truncated CG with bound fixing."""
@@ -227,7 +236,7 @@ def bobyqa(f, x0, lower, upper, rhobeg: float, rhoend: float = 1e-6,
             except np.linalg.LinAlgError:
                 ok = False
             if not ok:
-                W = np.linalg.pinv(K, rcond=1e-12)
+                W = _pinv(K)
             sol = W[:, :m] @ r
         if not np.all(np.isfinite(sol)):
             # give up the old model (the update cannot be computed)
@@ -235,9 +244,11 @@ def bobyqa(f, x0, lower, upper, rhobeg: float, rhoend: float = 1e-6,
             g0 = np.zeros_like(g0)
             c0 = 0.0
             with np.errstate(all="ignore"):
-                W = np.linalg.pinv(K, rcond=1e-12)
+                W = _pinv(K)
                 sol = W[:, :m] @ F
-            sol = np.nan_to_num(sol, nan=0.0, posinf=0.0, neginf=0.0)
+            if np.all(np.isfinite(W)):
+                sol = np.nan_to_num(sol, nan=0.0, posinf=0.0, neginf=0.0)
+            # else: no inverse at all; the linear model below is used
         lam, c1, g1 = sol[:m], sol[m], sol[m + 1:]
         with np.errstate(all="ignore"):
             Gn = G_old + (S.T * lam) @ S

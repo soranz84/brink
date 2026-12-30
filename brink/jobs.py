@@ -15,6 +15,7 @@ is not computed twice in one server session.
 from __future__ import annotations
 
 import concurrent.futures as cf
+import multiprocessing
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -106,7 +107,11 @@ class JobManager:
             import os
             for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
                 os.environ.setdefault(v, "1")
-            self._pool = cf.ProcessPoolExecutor(max_workers=self.workers)
+            # fresh processes on every system: a forked copy of the MCP server
+            # (the default on Linux up to Python 3.13) inherits the lock its
+            # stdin thread holds and never starts
+            self._pool = cf.ProcessPoolExecutor(
+                max_workers=self.workers, mp_context=multiprocessing.get_context("spawn"))
         return self._pool
 
     def submit(self, model) -> dict:

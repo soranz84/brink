@@ -15,9 +15,9 @@ before 1.0 the input format and interfaces may still change.
   remain but are empty. numba stays optional (`fast`).
 - Fixed: an installed brink did not contain the agent skill, so the resource
   `brink://skill` returned only the short server instructions.
-- Fixed: on Windows an analysis started through the MCP server hung until the
+- Fixed: an analysis started through the MCP server hung, on Windows until the
   client sent another message. The worker process had inherited the server's
-  input channel.
+  input channel (Windows) or a copy of the running server (Linux).
 
 ### Two Spencer/GLE solutions on a non-circular surface
 - Without supports and horizontal point loads: when a solution has more than

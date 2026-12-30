@@ -71,7 +71,8 @@ def test_mcp_tools_end_to_end():
 
 def test_analysis_finishes_while_the_client_is_silent():
     """The real command over stdio.  On Windows the worker process used to
-    hang on the server's stdin until the client sent another message."""
+    hang on the server's stdin until the client sent another message; on Linux
+    a forked worker never started."""
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 

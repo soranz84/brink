@@ -38,10 +38,10 @@
     ]
    ],
    "values": {
-    "bishop": 1.2505779497007579,
-    "fellenius": 1.2348934161601626,
-    "spencer": 1.2774337958515374,
-    "gle": 1.2616368590257274,
+    "bishop": 1.251126747113729,
+    "fellenius": 1.234893416160162,
+    "spencer": 1.2780355849051346,
+    "gle": 1.2621384743980855,
     "janbu": 1.2944482561767257,
     "status": {
      "bishop": "converged",
@@ -52,10 +52,10 @@
     },
     "warnings": {
      "spencer": [
-      "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -12.54 kN/m)"
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -11.06 kN/m)"
      ],
      "gle": [
-      "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -20.12 kN/m)"
+      "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -19.15 kN/m)"
      ]
     },
     "n_slices": 25,
@@ -84,10 +84,10 @@
    ]
   ],
   "values": {
-   "bishop": 1.2505779497007579,
-   "fellenius": 1.2348934161601626,
-   "spencer": 1.2774337958515374,
-   "gle": 1.2616368590257274,
+   "bishop": 1.251126747113729,
+   "fellenius": 1.234893416160162,
+   "spencer": 1.2780355849051346,
+   "gle": 1.2621384743980855,
    "janbu": 1.2944482561767257,
    "status": {
     "bishop": "converged",
@@ -98,10 +98,10 @@
    },
    "warnings": {
     "spencer": [
-     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -12.54 kN/m)"
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -11.06 kN/m)"
     ],
     "gle": [
-     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -20.12 kN/m)"
+     "tensile effective base normal on 1 of 25 slices (most tensile: slice 25, N' = -19.15 kN/m)"
     ]
    },
    "n_slices": 25,
@@ -109,5 +109,5 @@
    "support_force": 0.0
   }
  },
- "seconds": 0.4126622676849365
+ "seconds": 0.23414134979248047
 }

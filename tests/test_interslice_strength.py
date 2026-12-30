@@ -34,6 +34,13 @@ def test_side_integrals_two_layers_and_water_table():
     assert U[0] == pytest.approx(0.5 * 9.81 * 3.0 ** 2, rel=1e-2)
 
 
+@pytest.fixture
+def second_solution_off(monkeypatch):
+    """Since 30 Dec 2026 brink rejects the spurious #083 root by itself
+    (lem.MP_FALSE_SIGNATURE); the older checks are tested without that rule."""
+    monkeypatch.setattr(lem, "MP_SECOND_TENSION", None)
+
+
 def _evaluator(name):
     p = VER / f"slope stability {name}"
     if not p.exists():
@@ -80,7 +87,7 @@ def test_flag_off_by_default():
     assert lem.MP_INTERSLICE_STRENGTH is False
 
 
-def test_spurious_gle_root_on_a_concave_surface_is_rejected_083(check_on):
+def test_spurious_gle_root_on_a_concave_surface_is_rejected_083(check_on, second_solution_off):
     """Batch j: GLE 0.8458 on a surface where Bishop is 1.728 and Spencer has
     no solution; its interslice shear exceeds the boundary strength on 29 % of
     the boundaries.  With the check: no GLE value.  Spencer's own critical
@@ -131,7 +138,7 @@ def test_diagnostic_warns_without_rejecting():
     assert sp.ok and not any(x.startswith("interslice shear") for x in sp.warnings)
 
 
-def test_diagnostic_on_the_spurious_root_083():
+def test_diagnostic_on_the_spurious_root_083(second_solution_off):
     """The spurious #083 profile-II GLE root (0.8458) is kept (check off) and
     flagged with a margin far below 1."""
     g, ev = _evaluator("#083_-_duncan_page230_figure_14-20b_profile-II_non-circ.slim")

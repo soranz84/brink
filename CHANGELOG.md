@@ -5,6 +5,22 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Two Spencer/GLE solutions on a non-circular surface
+- Without supports and horizontal point loads: when a solution has more than 10% tension between the
+  slices, brink also searches higher and takes the solution with the least
+  tension. If more than 10% tension and lambda above 0.15 remain, the surface
+  has no solution (status `interslice_tension_reversed_shear`). The limits
+  are brink's own choice (`lem.MP_SECOND_TENSION`, `lem.MP_FALSE_SIGNATURE`).
+- 98 Slide models searched again. #72 case 2a Spencer 0.855 → 1.401 (published
+  1.382), case 2b 0.890 → 1.623 (1.632). #78 case 3b Spencer 0.457 → 0.857
+  (0.829), GLE 0.548 → 0.820 (0.837). #78 cases 1b and 2b are now 7% to 9% too
+  high, probably because of Slide's tolerance. Small changes in #15, #62 dry
+  and #83 profile II. 229 of 273 comparisons pass as before.
+- The Spencer warning below is now given for no Slide model and the GLE
+  warning only for #85 passive.
+- On a surface with a steep, blocked toe neither solution may be good:
+  compare with the other methods.
+
 ### Concave angles in the search of non-circular surfaces (Slide models)
 - A ticked Maximum Concave Angle now limits the optimised surfaces whether or
   not Convex Surfaces Only is ticked. With neither ticked the limit is 2
@@ -24,8 +40,7 @@ before 1.0 the input format and interfaces may still change.
 - With the new surfaces the Spencer warning below is given for four models
   (no longer #15 and #62 dry) and the GLE warning for three (no longer #83
   profile II).
-- #78 case 3b and #85 active stay 29% to 45% below the published Spencer and
-  GLE values.
+- #85 active stays 29% to 31% below the published Spencer and GLE values.
 
 ### Fixed: "SVD did not converge" stopped a search
 - The BOBYQA optimiser now uses its linear model for the step when LAPACK

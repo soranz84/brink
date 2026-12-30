@@ -1,43 +1,5 @@
 [
  {
-  "file": "#078_-_duncan_page216_figure_14-3_case2b_noncircular.slim",
-  "surface": "search",
-  "gle": 0.6059311593608989,
-  "published_gle": 0.887,
-  "reproduced": true,
-  "spencer_minimum": 0.6641986784467524,
-  "on_surface": {
-   "bishop": 1.1479350234018972,
-   "janbu": 1.2425224955931007,
-   "spencer": 2.01329327727353
-  },
-  "compared_with": "same_surface",
-  "spencer_factor_of_safety": 2.01329327727353,
-  "ratio": 0.3009651729337076,
-  "limit": 0.9,
-  "warning": "GLE (0.6059) is 70% below Spencer (2.013) on the same surface; the two methods should lie close together, so this GLE value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with Spencer and Janbu",
-  "warns": true
- },
- {
-  "file": "#078_-_duncan_page216_figure_14-3_case3b_noncircular.slim",
-  "surface": "search",
-  "gle": 0.5483085270222724,
-  "published_gle": 0.837,
-  "reproduced": true,
-  "spencer_minimum": 0.456976186766053,
-  "on_surface": {
-   "bishop": 1.0506237477307554,
-   "janbu": 1.1440758272369023,
-   "spencer": 1.713069677864858
-  },
-  "compared_with": "same_surface",
-  "spencer_factor_of_safety": 1.713069677864858,
-  "ratio": 0.32007368649807355,
-  "limit": 0.9,
-  "warning": "GLE (0.5483) is 68% below Spencer (1.713) on the same surface; the two methods should lie close together, so this GLE value is probably a false solution of the equations. Do not use it as the governing factor of safety: compare with Spencer and Janbu",
-  "warns": true
- },
- {
   "file": "#085_-_duncan_page095_figure_6-34_pas-supp_non-circ.slim",
   "surface": "search",
   "gle": 1.4656085195050241,
@@ -114,6 +76,25 @@
   "warns": false
  },
  {
+  "file": "#078_-_duncan_page216_figure_14-3_case3b_noncircular.slim",
+  "surface": "search",
+  "gle": 0.8200441521021834,
+  "published_gle": 0.837,
+  "reproduced": true,
+  "spencer_minimum": 0.8565451782428474,
+  "on_surface": {
+   "bishop": 0.9448245846965957,
+   "janbu": 1.0623910594147257,
+   "spencer": null
+  },
+  "compared_with": "spencer_minimum",
+  "spencer_factor_of_safety": 0.8565451782428474,
+  "ratio": 0.957385754928253,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
   "file": "#020-noncircular.slim",
   "surface": "search",
   "gle": 0.9844839060449219,
@@ -185,25 +166,6 @@
   "compared_with": "same_surface",
   "spencer_factor_of_safety": 1.0090265699858625,
   "ratio": 0.9742876680814448,
-  "limit": 0.9,
-  "warning": null,
-  "warns": false
- },
- {
-  "file": "#078_-_duncan_page216_figure_14-3_case1b_noncircular.slim",
-  "surface": "search",
-  "gle": 0.789991304266202,
-  "published_gle": 0.892,
-  "reproduced": true,
-  "spencer_minimum": 0.8036636901205131,
-  "on_surface": {
-   "bishop": 1.0612054229887353,
-   "janbu": 1.1703282109351232,
-   "spencer": 0.8102104324894691
-  },
-  "compared_with": "same_surface",
-  "spencer_factor_of_safety": 0.8102104324894691,
-  "ratio": 0.9750445965486505,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -494,31 +456,12 @@
   "warns": false
  },
  {
-  "file": "#034.slim",
-  "surface": "given",
-  "gle": 2.3436050575765965,
-  "published_gle": 2.333,
-  "reproduced": true,
-  "spencer_minimum": 2.3864381271808854,
-  "on_surface": {
-   "bishop": 2.23977891058878,
-   "janbu": 2.310551993678011,
-   "spencer": 2.3864381271808854
-  },
-  "compared_with": "same_surface",
-  "spencer_factor_of_safety": 2.3864381271808854,
-  "ratio": 0.9820514644329422,
-  "limit": 0.9,
-  "warning": null,
-  "warns": false
- },
- {
   "file": "#015-noncircular.slim",
   "surface": "search",
   "gle": 0.40691646435545975,
   "published_gle": null,
   "reproduced": true,
-  "spencer_minimum": 0.4116841986478518,
+  "spencer_minimum": 0.4116138958542946,
   "on_surface": {
    "bishop": 0.4000829385244423,
    "janbu": 0.4169094750047524,
@@ -527,6 +470,25 @@
   "compared_with": "same_surface",
   "spencer_factor_of_safety": 0.4143492330137898,
   "ratio": 0.9820615846099982,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#034.slim",
+  "surface": "given",
+  "gle": 2.3398738216330797,
+  "published_gle": 2.333,
+  "reproduced": true,
+  "spencer_minimum": 2.382477364950143,
+  "on_surface": {
+   "bishop": 2.237534528257835,
+   "janbu": 2.3086133011221035,
+   "spencer": 2.382477364950143
+  },
+  "compared_with": "same_surface",
+  "spencer_factor_of_safety": 2.382477364950143,
+  "ratio": 0.9821179651299835,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -627,25 +589,6 @@
   "warns": false
  },
  {
-  "file": "#062-dry-noncirc.slim",
-  "surface": "search",
-  "gle": 0.9861422157755789,
-  "published_gle": null,
-  "reproduced": true,
-  "spencer_minimum": 0.9997618019909055,
-  "on_surface": {
-   "bishop": 0.9955243952533123,
-   "janbu": 0.9830722303389804,
-   "spencer": null
-  },
-  "compared_with": "spencer_minimum",
-  "spencer_factor_of_safety": 0.9997618019909055,
-  "ratio": 0.9863771688534161,
-  "limit": 0.9,
-  "warning": null,
-  "warns": false
- },
- {
   "file": "#082_-_duncan_page230_figure_14-20a_non-circ.slim",
   "surface": "search",
   "gle": 1.5210680267800978,
@@ -665,20 +608,39 @@
   "warns": false
  },
  {
+  "file": "#062-dry-noncirc.slim",
+  "surface": "search",
+  "gle": 0.9861422157755789,
+  "published_gle": null,
+  "reproduced": true,
+  "spencer_minimum": 0.9986769155776312,
+  "on_surface": {
+   "bishop": 0.9955243952533123,
+   "janbu": 0.9830722303389804,
+   "spencer": null
+  },
+  "compared_with": "spencer_minimum",
+  "spencer_factor_of_safety": 0.9986769155776312,
+  "ratio": 0.9874486937601815,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
   "file": "#008.slim",
   "surface": "given",
-  "gle": 1.2616368590257274,
+  "gle": 1.2621384743980855,
   "published_gle": 1.262,
   "reproduced": true,
-  "spencer_minimum": 1.2774337958515374,
+  "spencer_minimum": 1.2780355849051346,
   "on_surface": {
-   "bishop": 1.2505779497007579,
+   "bishop": 1.251126747113729,
    "janbu": 1.2944482561767257,
-   "spencer": 1.2774337958515374
+   "spencer": 1.2780355849051346
   },
   "compared_with": "same_surface",
-  "spencer_factor_of_safety": 1.2774337958515374,
-  "ratio": 0.9876338508679585,
+  "spencer_factor_of_safety": 1.2780355849051346,
+  "ratio": 0.9875612927411336,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -727,7 +689,7 @@
   "gle": 1.6176935948082436,
   "published_gle": 1.63,
   "reproduced": true,
-  "spencer_minimum": 0.8900299354536049,
+  "spencer_minimum": 1.6232490383745883,
   "on_surface": {
    "bishop": 1.54828178581769,
    "janbu": 1.576490011749864,
@@ -781,18 +743,18 @@
  {
   "file": "#104 [Critical Acceleration Verif - Master Scenario].slmd",
   "surface": "given",
-  "gle": 0.9919037691561986,
+  "gle": 0.9919059890543768,
   "published_gle": null,
   "reproduced": true,
-  "spencer_minimum": 0.9991269449892677,
+  "spencer_minimum": 0.9991262082352936,
   "on_surface": {
-   "bishop": 0.9932691112464962,
-   "janbu": 0.989312975018197,
-   "spencer": 0.9991269449892677
+   "bishop": 0.9932669556355525,
+   "janbu": 0.9893129750181969,
+   "spencer": 0.9991262082352936
   },
   "compared_with": "same_surface",
-  "spencer_factor_of_safety": 0.9991269449892677,
-  "ratio": 0.9927705124265799,
+  "spencer_factor_of_safety": 0.9991262082352936,
+  "ratio": 0.992773466333478,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -926,6 +888,25 @@
   "compared_with": "same_surface",
   "spencer_factor_of_safety": 1.5840731402253438,
   "ratio": 0.9956715843221049,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#078_-_duncan_page216_figure_14-3_case1b_noncircular.slim",
+  "surface": "search",
+  "gle": 0.9511041802890172,
+  "published_gle": 0.892,
+  "reproduced": true,
+  "spencer_minimum": 0.9545885967758824,
+  "on_surface": {
+   "bishop": 0.9160825026379503,
+   "janbu": 1.0261576533358363,
+   "spencer": 0.9545885967758824
+  },
+  "compared_with": "same_surface",
+  "spencer_factor_of_safety": 0.9545885967758824,
+  "ratio": 0.9963498238941532,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -1867,7 +1848,7 @@
   "gle": 1.4082958962655696,
   "published_gle": 1.395,
   "reproduced": true,
-  "spencer_minimum": 0.8545406463575699,
+  "spencer_minimum": 1.4005804116331089,
   "on_surface": {
    "bishop": 1.3108542190172396,
    "janbu": 1.33665354966646,
@@ -1883,18 +1864,18 @@
  {
   "file": "#039-sand-reinforcement-noncircular.slim",
   "surface": "given",
-  "gle": 1.3579046617474233,
+  "gle": 1.3589674133871823,
   "published_gle": null,
   "reproduced": true,
-  "spencer_minimum": 1.3493725209766316,
+  "spencer_minimum": 1.350436822685587,
   "on_surface": {
-   "bishop": 1.2647773764540209,
-   "janbu": 1.3128883958425506,
-   "spencer": 1.3493725209766316
+   "bishop": 1.2661179237588676,
+   "janbu": 1.314174320748736,
+   "spencer": 1.350436822685587
   },
   "compared_with": "same_surface",
-  "spencer_factor_of_safety": 1.3493725209766316,
-  "ratio": 1.0063230432205752,
+  "spencer_factor_of_safety": 1.350436822685587,
+  "ratio": 1.0063169120971025,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -1914,6 +1895,25 @@
   "compared_with": "same_surface",
   "spencer_factor_of_safety": 1.339139001190472,
   "ratio": 1.0106504484145078,
+  "limit": 0.9,
+  "warning": null,
+  "warns": false
+ },
+ {
+  "file": "#078_-_duncan_page216_figure_14-3_case2b_noncircular.slim",
+  "surface": "search",
+  "gle": 0.965853949508178,
+  "published_gle": 0.887,
+  "reproduced": true,
+  "spencer_minimum": 0.954757136181824,
+  "on_surface": {
+   "bishop": 0.8934894178053358,
+   "janbu": 0.9980076745852141,
+   "spencer": 0.9551082643517101
+  },
+  "compared_with": "same_surface",
+  "spencer_factor_of_safety": 0.9551082643517101,
+  "ratio": 1.011250750891326,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -1959,18 +1959,18 @@
  {
   "file": "#025.slim",
   "surface": "given",
-  "gle": 1.0677364424008071,
+  "gle": 1.0677598585178445,
   "published_gle": null,
   "reproduced": true,
-  "spencer_minimum": 1.0513951875842231,
+  "spencer_minimum": 1.0513989885319215,
   "on_surface": {
-   "bishop": 1.0605714790078449,
+   "bishop": 1.0605663291987621,
    "janbu": 1.0382267476600486,
-   "spencer": 1.0513951875842231
+   "spencer": 1.0513989885319215
   },
   "compared_with": "same_surface",
-  "spencer_factor_of_safety": 1.0513951875842231,
-  "ratio": 1.0155424477965618,
+  "spencer_factor_of_safety": 1.0513989885319215,
+  "ratio": 1.015561047865157,
   "limit": 0.9,
   "warning": null,
   "warns": false
@@ -1997,18 +1997,18 @@
  {
   "file": "#083_-_duncan_page230_figure_14-20b_profile-II_non-circ.slim",
   "surface": "search",
-  "gle": 1.1883616856496422,
+  "gle": 1.1866585694417868,
   "published_gle": 1.195,
   "reproduced": true,
-  "spencer_minimum": 1.1583789625327394,
+  "spencer_minimum": 1.158397960470004,
   "on_surface": {
-   "bishop": 1.0760430513124835,
-   "janbu": 1.1462464775068493,
-   "spencer": 1.1583789625327394
+   "bishop": 1.078320739566111,
+   "janbu": 1.1490401133431907,
+   "spencer": 1.158397960470004
   },
   "compared_with": "same_surface",
-  "spencer_factor_of_safety": 1.1583789625327394,
-  "ratio": 1.02588334568106,
+  "spencer_factor_of_safety": 1.158397960470004,
+  "ratio": 1.0243962868859993,
   "limit": 0.9,
   "warning": null,
   "warns": false

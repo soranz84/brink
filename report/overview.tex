@@ -824,7 +824,8 @@ optimiser could until 30 December 2026
 (Section~\ref{sec:concave-search}) reach strongly concave surfaces with
 spurious Spencer/GLE minima (\#015, \#083 profile-II, \#085 active; since
 15 December 2026 also \#072 case 2a/2b Spencer, 0.855 and 0.906 against
-1.382 and 1.632 with $\lambda$ 1.61 and 5.33; open, GitHub issue \#5).  An
+1.382 and 1.632 with $\lambda$ 1.61 and 5.33, corrected on 30 December,
+Section~\ref{sec:second-solution}).  An
 interslice strength check of the root (Morgenstern \& Price 1965) rejects
 some of them but also the published VP1 GLE solution, so it is kept off
 (\texttt{progress-2026-12-03d.pdf}); instead its margin is reported with
@@ -1892,7 +1893,8 @@ boundaries and $\lambda$ and asks for a comparison with the other methods
 within 5\%, seven without a published value and the two infinite slopes.
 No factor of safety changes.  The remaining low Spencer/GLE minima on
 concave optimised surfaces (\#072 case 2a, \#074, \#085) stay known open
-items; for brink's own models the 5\textdegree{} concave limit
+items (\#072 was corrected on 30 December,
+Section~\ref{sec:second-solution}); for brink's own models the 5\textdegree{} concave limit
 (Section~\ref{sec:concave-default}) keeps the optimiser away from strongly
 concave surfaces.  Tests: \texttt{tests/test\_thrust\_line.py} (closure on
 a circle with both interslice functions and on a polyline with a point
@@ -2181,10 +2183,10 @@ brink's own choice, not a published one.
 \emph{Verification} (\texttt{verification/spencer\_gle\_check.py}, stored
 critical surfaces, no new search; all stored Spencer factors are reproduced).
 Numbers as of 30 December 2026, after the search was changed
-(Section~\ref{sec:concave-search}).
-Of 107 models 98 are compared on the same surface and 9 with GLE's minimum.
-The warning is given for four, all below their published values (on
-29 December also for \#062 dry and \#015, which now pass):
+(Section~\ref{sec:concave-search}) and the false solutions were corrected
+(Section~\ref{sec:second-solution}).  Of 107 models 99 are compared on the same
+surface and 8 with GLE's minimum.  The warning is now given for none.  Before
+the correction it was given for four, all below their published values:
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}\toprule
@@ -2198,17 +2200,17 @@ The warning is given for four, all below their published values (on
 {\footnotesize $^{*}$ GLE's own minimum; GLE has no solution on Spencer's surface.}
 \end{center}
 
-The lowest ratios without a warning are 0.975 on the same surface and 0.929
-against GLE's minimum.  \emph{Limitations:} six Spencer values more than 5\%
+The lowest ratios are now 0.975 on the same surface and 0.929
+against GLE's minimum.  \emph{Limitations:} five Spencer values more than 5\%
 below the published ones get no warning because GLE is about as low: \#085
-active ($-29.2\%$), \#078 case 2b ($-25.1\%$), \#077 ($-15.1\%$), \#085 passive
+active ($-29.2\%$), \#077 ($-15.1\%$), \#085 passive
 ($-13.6\%$), \#090-2 ($-9.4\%$) and \#108/\#109 ($-5.2\%$).
 
 \emph{GLE far below Spencer.}  The same check is made for GLE, with Spencer
-solved on GLE's surface.  Of 108 models 99 are compared on the same surface
-and 8 with Spencer's minimum; one (\#049) has no Spencer solution to compare
-with.  The warning is given for three (on 29 December also for \#083
-profile~II, now 1.1884 against 1.195):
+solved on GLE's surface.  Of 108 models 98 are compared on the same surface
+and 9 with Spencer's minimum; one (\#049) has no Spencer solution to compare
+with.  The warning is now given for \#085 passive only.  Before the correction
+it was also given for \#078 cases 2b and 3b:
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrrr@{}}\toprule
@@ -2222,9 +2224,9 @@ profile~II, now 1.1884 against 1.195):
 The gap is narrower than for Spencer: the lowest ratio without a warning is
 0.935 (\#105) and \#085 passive is close to its published value.  Between 0.8
 and 0.9 the warning therefore says that the value \emph{may be} a false
-solution, below 0.8 that it \emph{probably} is.  Six GLE values more than 5\%
+solution, below 0.8 that it \emph{probably} is.  Five GLE values more than 5\%
 below the published ones get no warning because Spencer is about as low:
-\#085 active ($-30.9\%$), \#091-2 ($-11.8\%$), \#078 case 1b ($-11.4\%$),
+\#085 active ($-30.9\%$), \#091-2 ($-11.8\%$),
 \#090-2 ($-6.6\%$), \#071 ($-5.7\%$) and \#108/\#109 ($-5.2\%$).
 Test: \texttt{tests/test\_spencer\_gle\_check.py}.
 
@@ -2310,15 +2312,104 @@ Spencer 0.621 instead of 2.661 on one of Slide's surfaces (Slide 2.673) and
 0.594 instead of 2.821 on another (Slide 2.767).  The critical surfaces of
 \#078 cases 1b and 2b are of this kind.
 
-\emph{Limitations.}  The false low solutions of cause (b) are not corrected
-yet; choosing the solution with less interslice tension is a proposal, not
-implemented.  The second optimisation is used only for model files that
+\emph{Limitations.}  The false low solutions of cause (b) were corrected
+afterwards (Section~\ref{sec:second-solution}); the \#078 values in the table
+above are those before that correction.  The second optimisation is used only for model files that
 allow concave surfaces.  It is not yet tested on the models with Convex
 Surfaces Only, nor used in brink's own format
 (Section~\ref{sec:concave-default}).  It needs more computing time.  Tests:
 \texttt{tests/test\_noncircular\_search.py},
 \texttt{tests/test\_support\_noncircular.py},
 \texttt{tests/test\_bobyqa.py}.
+
+\section{Two Spencer/GLE solutions on a non-circular surface}\label{sec:second-solution}
+
+\emph{30 December 2026.}  \emph{Observation.}  On some non-circular surfaces
+the Spencer and GLE equations have two solutions that pass brink's checks.
+One has a low factor, strong tension between the slices and a reversed
+interslice shear ($\lambda>0$ in brink's sign convention); the other has a
+higher factor and little tension and is the one Slide reports.  On one of
+Slide's surfaces of \#078 case 3b Spencer gives 0.621 and 2.661 (Slide
+2.673).  brink took the solution with the smallest $|\lambda|$.  It also
+searched $F$ only between 0.5 and 2 times the start value (Janbu) and could
+miss the second solution.
+
+\emph{Rule} (non-circular surfaces without supports; \texttt{lem.\_mp\_solve}):
+\begin{itemize}
+\item[A] If the largest interslice tension exceeds 10\% of the largest
+  interslice normal force, brink also scans 2 to 8 times the start value and
+  takes the solution with the least tension
+  (\texttt{MP\_SECOND\_TENSION}, \texttt{MP\_SECOND\_FACTOR}).
+\item[B] If the solution left still has more than 10\% tension and
+  $\lambda>0.15$, it is not accepted; the surface has no solution for this
+  method (\texttt{MP\_FALSE\_SIGNATURE}, status
+  \texttt{interslice\_tension\_reversed\_shear}).
+\end{itemize}
+The limits are brink's own choice, not published ones.  The rule is off with
+supports, because on reinforced walls Slide itself reports solutions with
+strong tension and $\lambda>0$ (\#085, \#087, \#090).  It is also off with a
+horizontal point load, which can act like a support: on a vertical cut with
+such a load it rejected Spencer 0.496 and GLE 0.496, close to Janbu
+(0.509).  This exception was added after the rerun below; of the unsupported
+models only \#039 clay and \#053 have such a load and their factors are the
+same with and without the rule.  Rules A and B were accepted by the project
+owner on 30 December 2026.
+
+\emph{Check of the limits.}  On two random samples of Slide's own surfaces
+(12 solved models without supports) none of the 1637 solutions within 7\% of
+Slide's has the properties of rule B; their largest $\lambda$ is 0.10.  Of the
+196 solutions that have them, Slide reports another value for 174 and none
+for 22.  With limits of 0.2 and 20\% the optimiser stopped exactly at the
+limit on \#078 case 3b.  On random two-layer slopes with four-point surfaces
+rule B rejects 42 of 2871 solutions (half of the slopes with a horizontal
+load); none of the 42 is within 5\% of Bishop and 10\% of Janbu.
+
+\emph{Verification.}  The 98 non-circular model files outside the reinforced
+walls \#085 and \#087--\#094 were searched again (previous results:
+\texttt{results/slim/batch\_2026-12-30b\_pre-second-solution.json}).  The
+critical factors of eight files change:
+
+\begin{center}\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+ & Method & before & now & published & difference \\\midrule
+\#072 case 2a & Spencer & 0.8545 & 1.4006 & 1.382 & $+1.3\%$ \\
+\#072 case 2b & Spencer & 0.8900 & 1.6232 & 1.632 & $-0.5\%$ \\
+\#078 case 1b & Spencer & 0.8037 & 0.9546 & 0.879 & $+8.6\%$ \\
+\#078 case 1b & GLE & 0.7900 & 0.9511 & 0.892 & $+6.6\%$ \\
+\#078 case 2b & Spencer & 0.6642 & 0.9548 & 0.887 & $+7.6\%$ \\
+\#078 case 2b & GLE & 0.6059 & 0.9659 & 0.887 & $+8.9\%$ \\
+\#078 case 3b & Spencer & 0.4570 & 0.8565 & 0.829 & $+3.3\%$ \\
+\#078 case 3b & GLE & 0.5483 & 0.8200 & 0.837 & $-2.0\%$ \\
+\#015 & Janbu & 0.4115 & 0.4169 & 0.418 & now passes \\
+\#062 dry & Spencer & 0.9998 & 0.9987 & 0.999 & passes as before \\
+\#083 profile II & GLE & 1.1884 & 1.1867 & 1.195 & $-0.7\%$ \\
+\bottomrule\end{tabular}
+\end{center}
+
+\#072 case 2b is just outside the acceptance rule.  \#015 Janbu changes only
+because the search takes another path.  None of these files is a primary
+file of the ledger where the verdict changes, so 229 of 273 comparisons and
+101 problems pass as before.  Five files with a given surface (\#008, \#025,
+\#034, \#039, \#104) also move, by at most 0.17\% and in Bishop as well; their
+stored results were older than the present slicing and are replaced.
+
+\emph{\#078 cases 1b and 2b are now too high.}  Their files switch the
+optimisation off, so the result is the lowest of 5000 four-point surfaces.
+The probable cause is Slide's tolerance of 0.005
+(Section~\ref{sec:concave-search}): on such surfaces its Spencer and GLE
+factors scatter and the lowest of many is too low.  On the surfaces of case
+3b Slide's lowest value is 0.873 for both methods, where brink gives 0.948
+and 0.971; the Bishop values agree within 0.1\%.  brink is not changed to
+match this.
+
+\emph{Limitations.}  (1) On a surface with a steep, blocked toe neither
+solution may be good.  On one constructed slope Spencer changes from 1.33 to
+6.89, while Bishop gives 1.92 and Janbu 2.39.  Such a high value is not taken
+as the minimum of a search but can mislead in the analysis of a single
+surface: compare it with the other methods.  (2) On walls with supports false
+low solutions are still possible.  Tests:
+\texttt{tests/test\_mp\_second\_solution.py},
+\texttt{tests/test\_thrust\_line.py}.
 
 \section{The strength floor in the force-equilibrium methods}\label{sec:force-floor}
 
@@ -2405,8 +2496,9 @@ both allocation rules give 0.6193 on it.  A rejection rule for such roots
 \texttt{lem.MP\_THRUST\_LAMBDA\_REJECT}) was tested and not adopted: with it
 the search moved to a neighbouring surface with $\lambda=5.95$ and the
 thrust inside on one boundary (0.6043); \#072 case 2b Spencer rose only
-from 0.890 to 1.162 (published 1.632).  The sign of $\lambda$ relative to
-the sliding direction does not separate spurious from correct roots either
+from 0.890 to 1.162 (published 1.632; now 1.6232,
+Section~\ref{sec:second-solution}).  The sign of $\lambda$ relative to
+the sliding direction alone does not separate spurious from correct roots either
 (spurious \#072 and correct \#089-2 and \#093-2 roots are all positive).
 The switch stays off; such roots remain a known limitation (issue \#5).
 Since 30 December 2026 the concave-angle limit keeps the search off this

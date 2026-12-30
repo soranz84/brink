@@ -66,6 +66,7 @@ class SolveStatus(str, Enum):
     MP_INTERSLICE_SHEAR = "interslice_shear_exceeds_strength"
     MP_LAMBDA_RANGE = "lambda_outside_range"
     MP_THRUST_STEEP = "steep_lambda_thrust_outside"
+    MP_FALSE_SOLUTION = "interslice_tension_reversed_shear"
 
 
 #: Plain-language explanation of each status, for reports and the GUI.
@@ -121,6 +122,11 @@ STATUS_MESSAGES = {
         "lies outside the sliding mass on every slice boundary where it is "
         "defined; such roots were far below the published values in the "
         "verification set, so the root is not accepted (off by default)"),
+    SolveStatus.MP_FALSE_SOLUTION: (
+        "on this non-circular surface the only solution found has strong "
+        "tension between the slices together with a reversed interslice shear "
+        "(brink.lem.MP_FALSE_SIGNATURE); such solutions were false in every "
+        "verification case without supports, so it is not accepted"),
 }
 
 
@@ -3348,8 +3354,43 @@ def morgenstern_price_solve(
     return _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed)
 
 
-def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed) -> Solution:
-    """The body of :func:`morgenstern_price_solve`."""
+#: A second Spencer/GLE solution on a non-circular surface without supports
+#: (30 Dec 2026).  The equations can have two admissible solutions there, a
+#: false one with strong interslice tension and a reversed interslice shear
+#: (lambda > 0) and the one Slide reports (#078 case 3b: 0.60 and 2.64 on one
+#: surface).  The F scan covers 0.5 to 2 times the start value (Janbu) and
+#: misses the second one when it lies higher.  Above this ratio of largest
+#: interslice tension to largest interslice force, MP_SECOND_FACTOR times the
+#: start value is scanned too and the solution with the least tension is
+#: taken.  None: off.  Not used with supports: on reinforced walls Slide
+#: itself reports solutions with strong tension and lambda > 0; nor with a
+#: horizontal point load, which can act like a support (on a vertical cut a
+#: solution within 3% of Janbu was rejected).
+MP_SECOND_TENSION: float | None = 0.1
+MP_SECOND_FACTOR = 4.0
+#: (lambda, tension ratio) above both of which the solution that is left is
+#: not accepted (status MP_FALSE_SOLUTION), same surfaces.  On two random
+#: samples of Slide's own surfaces (12 solved models without supports) none of
+#: the 1637 solutions within 7% of Slide's has these properties (largest lambda
+#: 0.10); of the 196 solutions that have them, Slide reports another value for 174
+#: and none for 22.  With (0.2, 0.2) the optimiser stopped right at the limit
+#: (#078 case 3b).  Observed, brink's own choice.  None: off.
+MP_FALSE_SIGNATURE: tuple | None = (0.15, 0.1)
+
+
+def _interslice_tension(sl, sol: "Solution") -> float:
+    """Largest interslice tension of a Morgenstern--Price solution divided by
+    its largest interslice normal force (0: compression on every boundary)."""
+    arrays, f_slice, lam = sol.mp_state
+    E = -sl.slide_sign * _march_EX(arrays, sol.F, lam, f_slice)[0][1:-1]
+    top = float(np.max(np.abs(E))) if E.size else 0.0
+    return max(0.0, -float(np.min(E))) / top if top > 0.0 else 0.0
+
+
+def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed,
+              every: bool = False):
+    """The body of :func:`morgenstern_price_solve`; with ``every`` the list of
+    all admissible solutions of the scan (see MP_SECOND_TENSION)."""
     if sl.envelope is not None:
         return _with_envelope(sl, lambda s_: morgenstern_price_solve(
             s_, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed))
@@ -3724,7 +3765,23 @@ def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed)
     good =[(sol_, lam_) for sol_, lam_ in results if sol_.ok]
     if not good:
         return results[0][0]
+    if every:
+        return [sol_ for sol_, _ in good]
     best, lam = min(good, key=lambda t_: abs(t_[1]))
+    if (MP_SECOND_TENSION is not None and not plain_circle and best.mp_state is not None
+            and not sl.passive
+            and not any(ld.role not in ("", "ponded") or (ld.role == "" and ld.fx != 0.0)
+                        for ld in loads or ())):
+        ratio = _interslice_tension(sl, best)
+        if ratio > MP_SECOND_TENSION:
+            more = _mp_solve(sl, f_kind, tol, max_iter, MP_SECOND_FACTOR * f_seed, loads,
+                             circle, kh, distributed, every=True)
+            others = [sol_ for sol_, _ in good] + (more if isinstance(more, list) else [])
+            best = min(others, key=lambda s_: _interslice_tension(sl, s_))
+            if (MP_FALSE_SIGNATURE is not None and best.mp_state[2] > MP_FALSE_SIGNATURE[0]
+                    and _interslice_tension(sl, best) > MP_FALSE_SIGNATURE[1]):
+                return Solution.fail(SolveStatus.MP_FALSE_SOLUTION, best.iterations)
+        return best
     if MP_STRENGTH_FLOOR == "circles" and plain_circle and best.normals is not None and bool(
             np.any(arrays["c"] * arrays["l"] + arrays["t"] * np.asarray(best.normals) < 0.0)):
         # The chosen root has a slice of negative strength: follow this root

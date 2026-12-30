@@ -80,7 +80,8 @@ def test_warning_on_072_case2b_spencer_root():
     it is kept, with the warning.  The batch of 15 Dec was sliced with the
     rounding allocation, which is used here to reproduce its root (with the
     Webster allocation, the default since 24 Dec 2026, the same surface gives
-    0.8900 with lambda 5.94)."""
+    0.8900 with lambda 5.94).  Since 30 Dec 2026 the root is not accepted any
+    more (MP_FALSE_SOLUTION); that rule is off here to test the warning."""
     name = "#072_-_duncan_page101_figure_6-39_case2b_noncircular.slim"
     if not (VER / f"slope stability {name}").exists():
         pytest.skip("verification model not available")
@@ -98,15 +99,15 @@ def test_warning_on_072_case2b_spencer_root():
             seen.append(s)
         return s
     lem.morgenstern_price_solve = wrapped
-    alloc = lem.NONCIRC_SLICE_ALLOCATION
-    lem.NONCIRC_SLICE_ALLOCATION = "round"
+    alloc, second = lem.NONCIRC_SLICE_ALLOCATION, lem.MP_SECOND_TENSION
+    lem.NONCIRC_SLICE_ALLOCATION, lem.MP_SECOND_TENSION = "round", None
     try:
         g, ev = batch_evaluator(str(VER / f"slope stability {name}"))
         surf = PolylineSurface(np.asarray(crit["surface"], float))
         v = ev(surf, lem.surface_ground_interval(g, surf))
     finally:
         lem.morgenstern_price_solve = real
-        lem.NONCIRC_SLICE_ALLOCATION = alloc
+        lem.NONCIRC_SLICE_ALLOCATION, lem.MP_SECOND_TENSION = alloc, second
     assert v["spencer"] == pytest.approx(crit["F"], rel=1e-9)
     hit = [s for s in seen if abs(s.F - crit["F"]) < 1e-9]
     assert hit and any("line of thrust lies outside" in w for w in hit[-1].warnings)

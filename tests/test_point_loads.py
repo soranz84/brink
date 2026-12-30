@@ -130,7 +130,7 @@ def test_load_on_a_wall_face_at_the_exit_acts():
     d["geometry"] = dict(ground_surface=[[0, 20], [30, 20], [30.000001, 10], [40, 10]], base_y=0)
     d["regions"] = [dict(material="soil", polygon=[[0, 20], [30, 20], [30.000001, 10], [40, 10],
                                                    [40, 0], [0, 0]])]
-    d["analysis"]["surface"] = dict(type="polyline", points=[[20, 20], [25, 14], [30.000001, 10]])
+    d["analysis"]["surface"] = dict(type="polyline", points=[[20, 20], [25, 13], [30.000001, 10]])
     d["analysis"]["methods"] = ["spencer"]
     free = analysis.run(model.load(d))["results"]["spencer"]["factor_of_safety"]
     d["loads"] = [dict(type="point", point=[30.0, 15.0], magnitude=50.0, direction=180.0)]

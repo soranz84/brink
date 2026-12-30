@@ -385,7 +385,7 @@ or compile them locally (`cd report && latexmk -pdf overview.tex`).
 
 Status (batch of 15 Dec 2026; #105 rerun on 16 Dec and the 84 files with a
 non-circular critical surface searched again on 23–24 Dec, the 166 with a
-circular one on 29 Dec, 34 of the non-circular ones again on 30 Dec; brink 0.3.0): 283 model files across 109 of
+circular one on 29 Dec, 98 of the non-circular ones again on 30 Dec; brink 0.3.0): 283 model files across 109 of
 the manual's 111 problems (#103–#109 as multi-scenario `.slmd` files; #110
 and #111 have no model file and are checked by hand calculation); 274 files
 analysed, 9 refused for a feature brink does not have (never approximated).

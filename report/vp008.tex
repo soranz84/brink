@@ -19,8 +19,8 @@
 \begin{abstract}\noindent
 This report verifies brink against \emph{Slide} Verification Problem \#8.
 The model was rebuilt from the numerical inputs of the published model file \texttt{slope stability \#008.slim} and analysed independently.
-Spencer gives 1.2774 against 1.277.
-GLE gives 1.2616 against 1.262.
+Spencer gives 1.2780 against 1.277.
+GLE gives 1.2621 against 1.262.
 \end{abstract}
 
 \section{The problem as published}
@@ -54,17 +54,17 @@ Each stated non-circular surface was evaluated directly, with no search.
 
 \begin{center}\begin{tabular}{lcccl}\toprule
 Method & Published & brink & $\Delta$ & Verdict \\ \midrule
-Bishop simplified & -- & 1.2506 & -- & -- \\
+Bishop simplified & -- & 1.2511 & -- & -- \\
 Ordinary/Fellenius & -- & 1.2349 & -- & -- \\
-Spencer & 1.277 & 1.2774 & +0.0004 & \pass \\
-GLE (Morgenstern--Price) & 1.262 & 1.2616 & -0.0004 & \pass \\
+Spencer & 1.277 & 1.2780 & +0.0010 & \pass \\
+GLE (Morgenstern--Price) & 1.262 & 1.2621 & +0.0001 & \pass \\
 Janbu corrected & 1.294 & 1.2944 & +0.0004 & \pass \\
 Janbu simplified & -- & -- & -- & -- \\
 \bottomrule\end{tabular}\end{center}
 
 \noindent Acceptance: $|\Delta| \le \max(0.005,\ 0.5\%\ \text{of the published value})$.  The manual prints three decimals, so 0.001 is its own resolution.  \textit{Rejected} means the solver returned no admissible value (not converged, $F \le 0$, non-finite or collapsed onto the trivial root $F = 0$); no comparison is made for it.
 The governing surface is the specified non-circular surface with 4 points, evaluated with 25 slices.
-\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 25 slices (most tensile: slice 25, $N'$ = -12.54 kN/m).  Gle converged with a warning: tensile effective base normal on 1 of 25 slices (most tensile: slice 25, $N'$ = -20.12 kN/m).
+\noindent\textit{Solver status.}  Spencer converged with a warning: tensile effective base normal on 1 of 25 slices (most tensile: slice 25, $N'$ = -11.06 kN/m).  Gle converged with a warning: tensile effective base normal on 1 of 25 slices (most tensile: slice 25, $N'$ = -19.15 kN/m).
 
 \section{What was verified and what was not}
 \begin{itemize}[leftmargin=1.5em]

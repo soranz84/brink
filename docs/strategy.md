@@ -26,8 +26,9 @@ same time.
 
 ### 1. Easy to find and install
 
-- [ ] PyPI package `brink-slope` (the name `brink` belongs to another project)
-- [ ] Entry in the official MCP registry
+- [x] PyPI package `brink-slope` (the name `brink` belongs to another project),
+      0.4.0 on 31 December 2026
+- [x] Entry in the official MCP registry: `io.github.soranz84/brink`
 - [ ] Claude Code plugin with the skill and the MCP server
 - [ ] `llms.txt`
 - [ ] Shorter skill: a core page and reference pages loaded when needed

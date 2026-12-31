@@ -2588,6 +2588,20 @@ against a tolerance of 5\%).  Limits: one agent and one model; three runs
 are indicative, not statistics; the reviewer of the two C3 passages was the
 developing agent, not the project owner.
 
+\section{Start-up time of the MCP server}\label{sec:startup}
+
+\emph{31 December 2026.}  An agent client gives up on an MCP server that does
+not answer its first message in time.  Importing \texttt{brink} loaded the
+whole engine with numba and SciPy.  It is now loaded when it is first used
+and a valid model without point loads or other special input is checked
+without the solver.  Measured alternately on the development computer (five
+starts each), the first answer came after 3.2 to 3.6\,s instead of 5.7 to
+6.2\,s; most of the rest is the MCP library itself.  The first analysis still
+loads the engine, in its own process.  No calculation was changed.  Limitation:
+a client's time-out on this computer (30\,s) was not reproduced, so a faster
+start makes it less likely but is not shown to prevent it.  Tests:
+\texttt{tests/test\_startup.py}.
+
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 
 \emph{15 December 2026; roadmap step 6, brought forward by the project

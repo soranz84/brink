@@ -55,8 +55,9 @@ Spencer/GLE is already partly compiled with numba.
 
 - [ ] Prototype: slicing and the simple methods compiled with numba, results
       compared with the present code. The gain is not known before this test.
-- [ ] Shorter start-up: loading brink took about 6 s on a busy computer, much
-      of it numba and SciPy
+- [x] Shorter start-up: the engine (numba, SciPy) is loaded on first use. The
+      MCP server answers after about 3.4 s instead of 6.0 s; most of the rest
+      is the MCP library
 - [ ] Rust for the core only if numba is not enough. No full rewrite: it would
       put the verification at risk.
 

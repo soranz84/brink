@@ -3,7 +3,7 @@
   "name": "io.github.soranz84/brink",
   "title": "brink: slope stability",
   "description": "Factor of safety of slopes by limit equilibrium: Bishop, Janbu, Spencer, GLE, slip surface search",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "repository": {
     "url": "https://github.com/soranz84/brink",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "brink-slope",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" },
       "packageArguments": [

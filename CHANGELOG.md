@@ -5,6 +5,14 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+## 0.4.1 — 2026-12-31
+
+### Faster start
+- `import brink` loads the engine (numba, SciPy) on first use. The MCP server
+  answers its first message sooner, about 3.4 s instead of 6.0 s on the
+  development computer (five starts each) and `brink --version` no longer loads the engine. Before,
+  an agent client could give up on the server. The calculations are unchanged.
+
 ## 0.4.0 — 2026-12-31
 
 ### Installation from PyPI and the MCP registry

@@ -1252,11 +1252,11 @@ def build_loads(d: dict) -> list:
 def build_point_loads(d: dict) -> list:
     """Point loads of the input (format 0.6) as :class:`brink.lem.PointLoad`
     (global components, fy positive upwards)."""
-    from .lem import PointLoad
     out = []
     for ld in d.get("loads") or []:
         if ld["type"] != "point":
             continue
+        from .lem import PointLoad      # here: loading the solver takes seconds
         a = np.radians(float(ld["direction"]))
         F = float(ld["magnitude"])
         out.append(PointLoad(fx=float(F * np.cos(a)), fy=float(F * np.sin(a)),

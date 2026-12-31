@@ -159,7 +159,8 @@ python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/G
 ### Command line (input format 0.6)
 
 brink's native input is a YAML file validated against a JSON Schema
-(`brink/schema/model.schema.json`; print it with `brink schema`). Every
+(`brink/schema/model.schema.json`; print it with `brink schema`, a short
+guide with `brink schema basic`). Every
 command writes JSON, so an agent can read it:
 
 ```bash
@@ -270,7 +271,8 @@ seepage, format 0.5) and `brink/examples/transient_seepage_slope.yaml`
 ### MCP server
 
 `brink mcp` serves the same operations over the Model Context Protocol
-(stdio), so an agent calls brink as tools: `brink_schema`, `brink_validate`,
+(stdio), so an agent calls brink as tools: `brink_schema` (a short guide to
+the input format, one feature at a time with `topic`), `brink_validate`,
 `brink_plot_model` (PNG of the input), `brink_run` (result JSON and a PNG
 of the result) and `brink_verify` (re-checks a result from its input;
 never answered from the server's result cache). Analyses run as jobs: `brink_run` answers within

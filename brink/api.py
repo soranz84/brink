@@ -54,6 +54,13 @@ def schema() -> dict:
     return _schema()
 
 
+def format_guide(topic: str = "basic") -> str:
+    """The input format as text for an agent: a short guide with a complete
+    model, or one topic of it (brink.guide.TOPICS)."""
+    from .guide import format_guide as _guide
+    return _guide(topic)
+
+
 def validate(model) -> dict:
     try:
         m = _load(model)

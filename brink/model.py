@@ -70,7 +70,7 @@ def _path(p) -> str:
 
 
 _HINTS = {
-    "required": "add the missing key (see `brink schema`)",
+    "required": "add the missing key (see `brink schema basic`; MCP: brink_schema)",
     "additionalProperties": "remove or rename the key; allowed keys are listed in `brink schema`",
     "const": "use the value given in the message",
     "enum": "use one of the listed values",
@@ -85,6 +85,13 @@ _HINTS = {
              "'bedding_angle' or 'bedding_surface', one surface type, the 'depth' or the "
              "'line' of a tension crack)",
 }
+
+
+def _hint(e) -> str:
+    """What to do about a schema error; for an unknown key the allowed ones."""
+    if e.validator == "additionalProperties" and e.schema.get("properties"):
+        return "remove or rename the key; allowed here: " + ", ".join(e.schema["properties"])
+    return _HINTS.get(e.validator, "")
 
 
 def _schema_issues(data) -> list[Issue]:
@@ -104,7 +111,7 @@ def _schema_issues(data) -> list[Issue]:
             if len(meant) == 1:
                 for c in meant[0]:
                     out.append(Issue(_path(list(e.absolute_path) + list(c.relative_path)),
-                                     c.message, _HINTS.get(c.validator, "")))
+                                     c.message, _hint(c)))
                 continue
             if not meant:
                 top = list(e.absolute_path)[:1]
@@ -115,7 +122,7 @@ def _schema_issues(data) -> list[Issue]:
                                  f"unknown type {e.instance['type']!r}",
                                  "use one of: " + ", ".join(kinds)))
                 continue
-        out.append(Issue(_path(e.absolute_path), e.message, _HINTS.get(e.validator, "")))
+        out.append(Issue(_path(e.absolute_path), e.message, _hint(e)))
     return out
 
 

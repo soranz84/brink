@@ -5,6 +5,18 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Short description of the input format for agents
+- The MCP tool `brink_schema` returns a short guide (4 KB) with a complete
+  model instead of the whole JSON Schema (70 KB), which Claude Code cut off.
+  With `topic` it returns one feature, cut from the schema (at most 9 KB);
+  `topic: full` gives the whole schema. Clients that read the tool's answer as
+  JSON need `full`.
+- Command line: `brink schema basic` and `brink schema TOPIC`; `brink schema`
+  is unchanged. Python: `brink.api.format_guide(topic)`.
+- The message for an unknown key names the allowed keys.
+- Nine fresh Claude sessions on two tasks: no rejected draft. Five sessions with
+  the old description: 3 to 8 rejected drafts each.
+
 ## 0.4.1 — 2026-12-31
 
 ### Faster start

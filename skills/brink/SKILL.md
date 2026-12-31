@@ -29,7 +29,9 @@ give a factor of safety that may be used for a decision.
    read `result.json`.
 6. **Check before reporting** (next section), then report with the figure.
 
-`brink schema` prints the full JSON Schema with a description of every key.
+`brink schema basic` prints a short guide with a complete model and the list of
+topics; `brink schema TOPIC` (e.g. `supports`) prints the keys of one feature.
+`brink schema` alone prints the full JSON Schema, too long for most agents.
 `MODEL` may be `-` to read the model (YAML or JSON) from stdin.
 
 From Python (same answers, as dicts; invalid input gives
@@ -58,7 +60,7 @@ changes between versions.
 If the brink MCP server is connected, use its tools instead of the shell:
 `brink_validate`, `brink_plot_model` (returns the input figure),
 `brink_run` (returns the result JSON and the result figure) and
-`brink_schema`. The rules below apply in the same way. A long analysis
+`brink_schema` (the short guide; with `topic`, one feature). The rules below apply in the same way. A long analysis
 (fine grids, refinement, reliability) comes back as `{"status": "running",
 "job_id": ...}` after `wait_seconds`: call `brink_job_result` with that id
 (and the same model, to get tables and figure) until it is done. Do not work

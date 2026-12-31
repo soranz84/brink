@@ -2602,6 +2602,39 @@ a client's time-out on this computer (30\,s) was not reproduced, so a faster
 start makes it less likely but is not shown to prevent it.  Tests:
 \texttt{tests/test\_startup.py}.
 
+\section{A short description of the input format for agents}\label{sec:format-guide}
+
+\emph{31 December 2026.}  The MCP tool \texttt{brink\_schema} returned the
+whole JSON Schema (70\,KB).  Claude Code cut it off after 2\,KB, so the agent
+guessed keys and \texttt{brink\_validate} rejected the drafts.  The tool now
+returns a guide of 4\,KB with one complete model.  Special features are topics
+of at most 9\,KB, cut from the schema by \texttt{brink.guide}, so they cannot
+differ from what brink accepts.  The message for an unknown key names the
+allowed keys.  Table~\ref{tab:format-guide} compares fresh sessions of Claude
+Opus 5.6 without other tools or project files.
+\begin{table}[h]\centering\small
+\begin{tabular}{llrl}
+\toprule
+Task & Description & Sessions & Rejected drafts\\
+\midrule
+Two layers, water table, circles & old (70\,KB) & 3 & 7, 3, 6\\
+ & new & 6 & 0 in each\\
+Clay seam, soil nails, surcharge, non-circular & old (70\,KB) & 2 & 8, 4\\
+ & new & 3 & 0 in each\\
+\bottomrule
+\end{tabular}
+\caption{Drafts rejected before the model was shown to the user.}\label{tab:format-guide}
+\end{table}
+
+In the first three new sessions of the simple task the guide's example was
+nearly the same slope as the task.  The example was therefore replaced by a
+different slope and the task repeated three times, with the same outcome.
+Limits: one agent, one model, two tasks and few sessions; two of the old
+sessions also ran the analysis.  An accepted model is not
+necessarily the right one, so the user still has to check the figure.  Tests:
+\texttt{tests/test\_guide.py} (the example is valid, the topics cover the
+schema and every answer stays below 12\,KB).
+
 \section{GeoStudio verification (separate table)}\label{sec:geostudio}
 
 \emph{15 December 2026; roadmap step 6, brought forward by the project

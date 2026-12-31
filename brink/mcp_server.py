@@ -41,8 +41,8 @@ on circles;
 pore pressures from steady or transient finite-element seepage).
 
 How to use it: get the inputs from the user (never invent soil data or geometry);
-write a model in brink's input format (brink_schema; example: resource
-brink://examples/acads_1a); brink_validate it and fix every issue; show the user
+write a model in brink's input format (call brink_schema first: a short guide
+with a complete example); brink_validate it and fix every issue; show the user
 brink_plot_model so they can check the geometry, materials and water; then brink_run.
 A long analysis (fine grids, refinement, reliability) does not block: brink_run
 returns {{"status": "running", "job_id": ...}} after wait_seconds; then call
@@ -85,10 +85,17 @@ def build_server():
                          openWorldHint=False)
 
     @srv.tool(annotations=ro)
-    def brink_schema() -> dict:
-        """The JSON Schema of brink's input format (versions 0.1 to 0.6):
-        every key, its unit, allowed values and default."""
-        return api.schema()
+    def brink_schema(topic: str = "basic") -> str:
+        """brink's input format. Call it without arguments before writing a
+        model: a short guide with a complete example, enough for layers, a
+        water table and a search for the critical circle. Special features
+        have a topic each: circular, noncircular, analysis, materials,
+        weak_layers, water, seepage, loads, seismic, tension_crack, supports,
+        rapid_drawdown, reliability."""
+        try:
+            return api.format_guide(topic)
+        except ValueError as e:
+            return str(e)
 
     @srv.tool(annotations=ro)
     def brink_validate(model: dict | str) -> dict:

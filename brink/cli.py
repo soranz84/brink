@@ -6,7 +6,8 @@
     brink plot MODEL.yaml -o OUT.png          figure of the model (input)
     brink verify RESULT.json MODEL.yaml [--surfaces-only] [-o OUT.json]
                                               re-check a result from its input
-    brink schema                              print the input JSON Schema
+    brink schema [TOPIC]                      print the input JSON Schema (long); TOPIC "basic":
+                                              a short guide, others: one feature
     brink mcp                                 serve the tools over MCP (stdio)
 
 MODEL may be ``-``: the model (YAML or JSON) is read from stdin.
@@ -65,7 +66,10 @@ def main(argv=None) -> int:
                     help="only re-solve the recorded critical surfaces (fast); do not repeat "
                          "the search")
     vf.add_argument("-o", "--output", help="write the report JSON here instead of stdout")
-    sub.add_parser("schema", help="print the input JSON Schema")
+    sc = sub.add_parser("schema", help="print the input format")
+    sc.add_argument("topic", nargs="?", default="json",
+                    help="basic: short guide with a complete model (start here); a feature, e.g. "
+                         "supports; without a topic: the whole JSON Schema")
     sub.add_parser("mcp", help="run the MCP server on stdio (for agent clients)")
     args = ap.parse_args(argv)
     if args.cmd == "mcp":
@@ -94,7 +98,19 @@ def main(argv=None) -> int:
     from .model import ModelError, load, schema
     try:
         if args.cmd == "schema":
-            _dump(schema())
+            if args.topic == "json":
+                _dump(schema())
+                return 0
+            from .guide import format_guide
+            try:
+                text = format_guide(args.topic)
+            except ValueError as e:
+                _dump({"brink_version": __version__, "status": "invalid_input",
+                       "issues": [{"path": "", "message": str(e), "hint": "brink schema basic"}]})
+                return 1
+            if hasattr(sys.stdout, "reconfigure"):     # the Windows default lacks some characters
+                sys.stdout.reconfigure(encoding="utf-8")
+            sys.stdout.write(text + "\n")
             return 0
         try:
             if args.model == "-":

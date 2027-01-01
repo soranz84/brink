@@ -3,7 +3,7 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
-## Unreleased
+## 0.4.3 — 2027-01-01
 
 ### Claude Code plugin, shorter skill, llms.txt
 - `claude plugin install brink --marketplace soranz84/brink` adds the MCP server

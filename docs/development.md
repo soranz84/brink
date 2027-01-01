@@ -41,10 +41,9 @@ results/             machine-readable results (JSON) used by the report
 
 A release changes the version in `pyproject.toml`, `brink/__init__.py`,
 `server.json` (twice), `.claude-plugin/plugin.json` (twice) and `CITATION.cff`.
-`tests/test_packaging.py` compares all but the last. Push the new version to
-`main` together with the release: new plugin users get what is on `main`. The
-plugin asks PyPI for exactly that version, so it cannot start until the release is
-on PyPI.
+`tests/test_packaging.py` compares all but the last. The plugin asks
+PyPI for exactly its version and new plugin users get what is on `main`. So release
+from a branch and update `main` when the version is on PyPI.
 
 ## Name
 

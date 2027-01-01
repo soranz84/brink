@@ -32,7 +32,7 @@ identifiers:
     value: 10.5281/zenodo.25864679
     description: "Version 0.4.2"
 license: MIT
-version: 0.4.2
+version: 0.4.3
 date-released: "2027-01-01"
 abstract: >-
   brink is an open-source two-dimensional limit-equilibrium slope-stability

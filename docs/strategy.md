@@ -57,8 +57,13 @@ overhead. Cutting the sliding mass into slices took about 35% of the time for
 circles and 58% for non-circular surfaces. That part is plain Python;
 Spencer/GLE is already partly compiled with numba.
 
-- [ ] Prototype: slicing and the simple methods compiled with numba, results
-      compared with the present code. The gain is not known before this test.
+- [x] Prototype, 1 January 2027. A new profile corrected the numbers above: for
+      Spencer on non-circular surfaces slicing took about 8% of the time and
+      the solution itself 89%, most of it in the search for branch switches. A
+      cheap test now avoids most of these searches: half the time for that
+      search, a third less for a search with circles. Of 37,520 solves 9 are not
+      bitwise the same; no factor of safety changes by more than 1e-12
+      (relative). Slicing is 1.7 to 2.3 times faster
 - [x] Shorter start-up: the engine (numba, SciPy) is loaded on first use. The
       MCP server answers after about 3.4 s instead of 6.0 s; most of the rest
       is the MCP library

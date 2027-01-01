@@ -1,4 +1,5 @@
-"""The faster paths of 1 Jan 2027 give bitwise the results of the former ones:
+"""The faster paths of 1 Jan 2027 give bitwise the results of the former ones
+on these cases (for the rare exceptions see lem.MP_BRANCH_FOLLOW):
 compiled slicing (lem.SLICE_KERNELS) and following lambda(F) before bisecting
 to a branch switch (lem.MP_BRANCH_FOLLOW)."""
 import dataclasses

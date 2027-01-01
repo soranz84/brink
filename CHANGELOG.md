@@ -3,6 +3,20 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
+## Unreleased
+
+### Faster
+- Spencer and GLE need about half the time per surface on non-circular surfaces.
+  Before brink searches for a jump of the solution to another branch it now
+  follows the solution from one scan point to the next, which shows in most
+  cases that there is none.
+- Slicing is 1.7 to 2.3 times faster: column weights and the distribution of the
+  slices are compiled.
+- Checked on 37,520 Spencer and GLE solves from 274 verification models: 37,511
+  are bitwise the same. Three factors of safety differ by less than 1e-12
+  (relative). Six solves without a result now report `no_root_in_range` instead
+  of `not_converged`: the former search had taken a second solution for a jump.
+
 ## 0.4.4 — 2027-01-01
 
 ### Website

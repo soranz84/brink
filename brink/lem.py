@@ -3155,10 +3155,13 @@ MP_BRANCH_JUMP_SCAN = 0.1
 MP_BRANCH_JUMP_FINAL = 1e-3
 #: Before that bisection, follow lambda(F) from one scan point to the next
 #: (_kernels.lambda_follow; 1 Jan 2027, speed).  If it connects the two there is
-#: no jump, which the bisection needs about nine evaluations to find: 99% of
+#: no jump, which the bisection needs about ten evaluations to find: 99% of
 #: 28,642 cases in an ACADS 1(a) path search.  If not, the bisection runs as
-#: before.  Only this decision is replaced, so equal decisions give bitwise
-#: equal results.
+#: before.
+#: Not always bitwise the former result: where E(lambda) = 0 has two roots the
+#: bisection can meet the second one at a midpoint and take it for a switch.  In
+#: 37,520 solves from 274 verification models: 3 F within 1e-12, 6 failures
+#: with no_root_in_range instead of not_converged, all others equal.
 MP_BRANCH_FOLLOW = True
 
 #: Variant of the F scan of morgenstern_price_solve (13 Dec 2026, #085):

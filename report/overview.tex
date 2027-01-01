@@ -2649,6 +2649,51 @@ has four example reports, the 273 comparisons with published values and the docu
 from \texttt{docs/}. The build stops if an internal link leads nowhere. The pages were checked in
 Chrome at desktop and phone width; other browsers and real phones were not tested.
 
+
+\section{Faster Spencer, GLE and slicing}
+\label{sec:speed}
+\textbf{Where the time went.} In an optimised path search on the ACADS 1(a) slope with Spencer
+(4\,345 surfaces) slicing took about 8\% of the time and the Morgenstern--Price solution 89\%.
+In the first 1\,500 solves of this search 73\% of the time of the moment evaluations went into one step: where $\lambda$
+changes by more than 0.1 between two scan points of $F$, brink bisects to the point where the root of
+$E(\lambda)=0$ switches to another branch. Of 28\,642 such bisections only 274 found a switch. In
+the others $\lambda$ varies steeply but continuously. A bisection took about ten evaluations on average.
+
+\textbf{Change.} Before the bisection \texttt{\_kernels.lambda\_follow} follows the root
+$\lambda(F)$ from one scan point to the next with a predictor and the secant method on $E$. If it
+arrives at the $\lambda$ of the second point there is no switch. If not, the bisection runs as
+before. Only this decision is replaced: where both ways decide alike the results are bitwise equal. In slicing,
+the column weights and the distribution of the slices are compiled, with the same operations in the
+same order.
+
+\textbf{Time, old and new, one process on a quiet computer.}
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Case & before & now \\
+\hline
+169 centres, 20 radii, Bishop & 3.2\,s & 2.0\,s \\
+The same with Spencer & 11.7\,s & 8.0\,s \\
+Soil nail example & 37.9\,s & 29.0\,s \\
+Non-circular, Spencer, first 1\,500 solves of the search & 39.1\,s & 19.1\,s \\
+Slicing, circle on one soil & 0.76\,ms & 0.45\,ms \\
+Slicing, polyline on one soil & 1.41\,ms & 0.62\,ms \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Checks.} From each verification model every eighth surface of its own search was solved
+with Spencer and GLE in both ways, for 12\,s per model: 37\,520 solves from 274 of the 283 models (nine
+gave none in that time). 37\,511 are bitwise equal in $F$, status, warnings and base normals. Three
+factors of safety differ by less than $10^{-12}$ (relative), below the solver tolerance. Six solves
+without a result report \texttt{no\_root\_in\_range} instead of \texttt{not\_converged}. In such cases
+$E(\lambda)=0$ has two roots. The former bisection met the second one at a midpoint, took it for a
+switch and closed in on a discontinuity. The new test follows the first root through the interval.
+A root on the second branch that only the former bisection would have met could in principle be
+missed; none was in this sample. The 272\,067 compiled slicing steps checked along the way are all bitwise
+equal. \texttt{tests/test\_speed.py} repeats both comparisons on a small slope.
+
 \section{Claude Code plugin and a shorter agent skill}\label{sec:plugin}
 
 \emph{1 January 2027.}  The repository is now also a Claude Code plugin: one

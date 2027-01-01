@@ -5,6 +5,11 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### New README
+- The README starts with a recorded session, the two install commands and the
+  verification result. The details moved to `docs/usage.md`, `docs/methods.md`,
+  `docs/verification.md` and `docs/development.md`.
+
 ## 0.4.2 — 2027-01-01
 
 ### numba is part of the normal installation

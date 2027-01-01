@@ -43,7 +43,7 @@ Done when a new computer needs one command to give an agent a working brink.
 - [ ] Result figure: governing factor of safety and warnings on the figure,
       zoom to the slope, labels on the surfaces
 - [ ] Interactive HTML report, one file that works offline
-- [ ] README: result first, install command at the top, development details
+- [x] README: result first, install command at the top, development details
       moved to other pages
 - [ ] Small website with documentation and examples
 

@@ -575,8 +575,9 @@ does not depend on it.
 Use the metadata in [`CITATION.cff`](https://github.com/soranz84/brink/blob/main/CITATION.cff) (GitHub: "Cite this
 repository"). Every release is archived on Zenodo:
 [10.5281/zenodo.24822380](https://doi.org/10.5281/zenodo.24822380) (all
-versions); version 0.4.1 is
-[10.5281/zenodo.25832799](https://doi.org/10.5281/zenodo.25832799),
+versions); version 0.4.2 is
+[10.5281/zenodo.25864679](https://doi.org/10.5281/zenodo.25864679),
+version 0.4.1 [10.5281/zenodo.25832799](https://doi.org/10.5281/zenodo.25832799),
 version 0.4.0 [10.5281/zenodo.25814930](https://doi.org/10.5281/zenodo.25814930),
 version 0.3.0 [10.5281/zenodo.25136335](https://doi.org/10.5281/zenodo.25136335),
 version 0.2.0 [10.5281/zenodo.25115416](https://doi.org/10.5281/zenodo.25115416),

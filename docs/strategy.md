@@ -61,6 +61,8 @@ Spencer/GLE is already partly compiled with numba.
 - [x] Shorter start-up: the engine (numba, SciPy) is loaded on first use. The
       MCP server answers after about 3.4 s instead of 6.0 s; most of the rest
       is the MCP library
+- [x] numba is part of the normal installation (0.4.2), so the command agents
+      run has the compiled kernels
 - [ ] Rust for the core only if numba is not enough. No full rewrite: it would
       put the verification at risk.
 

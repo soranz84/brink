@@ -17,6 +17,14 @@ before 1.0 the input format and interfaces may still change.
   test sessions without the tools the agent had given one.
 - `llms.txt`: what brink does and how an agent starts it.
 
+### New result figure
+- The lowest converged factor of safety and the range of the methods are the
+  headline; without a converged method it says so and gives no number.
+- The figure shows the slope and the critical surfaces closely. A small map shows
+  the whole model with the search grid and the critical centres.
+- The sliding mass is shaded, the lowest surface labelled and the warnings are
+  written on the figure (up to four, the rest counted). The result has them in full.
+
 ### New README
 - The README starts with a recorded session, the two install commands and the
   verification result. The details moved to `docs/usage.md`, `docs/methods.md`,

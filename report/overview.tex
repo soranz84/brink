@@ -2602,6 +2602,19 @@ a client's time-out on this computer (30\,s) was not reproduced, so a faster
 start makes it less likely but is not shown to prevent it.  Tests:
 \texttt{tests/test\_startup.py}.
 
+\section{New result figure}\label{sec:result-figure}
+
+\emph{1 January 2027.}  The result figure drew the whole model and the search
+grid, so the slope was small, the factor of safety stood in the legend and the
+warnings were only counted.  Now the lowest converged factor of safety and the
+range of the methods are the headline, the view is limited to the slope and the
+critical surfaces, a small map shows the whole model with the search grid and up
+to four warnings are written out.  When no method converged the headline says so
+and gives no number.  The calculation and the result file are unchanged.  Checked
+by eye on eight cases (nails, pile, geotextile, surcharge with water table,
+tension crack, non-circular surfaces, five methods, no convergence) and by
+\texttt{tests/test\_result\_figure.py}.
+
 \section{Claude Code plugin and a shorter agent skill}\label{sec:plugin}
 
 \emph{1 January 2027.}  The repository is now also a Claude Code plugin: one

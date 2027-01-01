@@ -99,10 +99,10 @@ def _draw_seepage(ax, model, S):
     return handles
 
 
-def _load_tails(d, S) -> list:
+def _load_tails(d, S, span=None) -> list:
     """The tails of the load arrows (and room for a label above them), so
     that the frame shows the arrows whole."""
-    span = max(float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])), 1e-9)
+    span = span or max(float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])), 1e-9)
     L = 0.08 * span
     out = []
     for ld in d.get("loads") or []:
@@ -114,14 +114,14 @@ def _load_tails(d, S) -> list:
     return out
 
 
-def _draw_loads(ax, d, S) -> list:
+def _draw_loads(ax, d, S, span=None) -> list:
     """Arrows of the surface loads, ending on the ground where they act:
     distributed loads as a row of arrows scaled by the intensity, point
     loads as one heavier arrow, labelled with the magnitude."""
     loads = d.get("loads") or []
     if not loads:
         return []
-    span = max(float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])), 1e-9)
+    span = span or max(float(np.ptp(S[:, 0])), float(np.ptp(S[:, 1])), 1e-9)
     L = 0.08 * span                       # length of the largest arrow
     qmax = max([max(ld["intensity"]) for ld in loads if ld["type"] == "distributed"] or [1.0]) or 1.0
     kw = dict(length_includes_head=True, zorder=8)
@@ -160,7 +160,9 @@ def _draw_loads(ax, d, S) -> list:
     return handles
 
 
-def _draw_model(ax, model):
+def _draw_model(ax, model, span=None):
+    """The model; ``span`` is the width shown (default: the whole model), to
+    which the load arrows are scaled."""
     from matplotlib.patches import Patch, Polygon
     d = model.data
     names = list(d["materials"])
@@ -213,7 +215,7 @@ def _draw_model(ax, model):
                        label=f"weak layer {wl.get('name', i + 1)}: c {mat['cohesion']:g} kPa, "
                              f"$\\phi$ {mat['friction_angle']:g}°")
         handles.append(h)
-    handles += _draw_loads(ax, d, S)
+    handles += _draw_loads(ax, d, S, span)
     if model.supports:
         kinds = set()
         for s, raw in zip(model.supports, d.get("supports") or []):
@@ -355,53 +357,185 @@ def model_figure(model, path, title: str | None = None):
     return str(path)
 
 
+_INK, _INK2, _WARN = "#191919", "#5c5c5c", "#9a4a00"
+
+
+def _headline(result: dict, gov: str | None) -> str:
+    """The result in one line: the lowest converged factor of safety and the
+    range of the methods, or that there is none."""
+    res = result["results"]
+    if gov is None:
+        return "No factor of safety: no method converged"
+    F = [r["factor_of_safety"] for r in res.values() if r["converged"]]
+    return (f"F = {min(F):.3f}  ({_LABEL[gov]}"
+            + (f"; {len(F)} methods, {min(F):.3f} to {max(F):.3f})" if len(F) > 1 else ")"))
+
+
+def _surface_points(cs: dict) -> np.ndarray:
+    """300 points [x, y] along a critical surface of the result."""
+    from .geometry import PolylineSurface
+    xs = np.linspace(cs["x_left"], cs["x_right"], 300)
+    if cs.get("type") == "circle":
+        (xc, yc), r = cs["center"], cs["radius"]
+        ys = yc - np.sqrt(np.maximum(r ** 2 - (xs - xc) ** 2, 0))
+    else:
+        ys = PolylineSurface(np.asarray(cs["points"], float)).y_lower(xs)
+    return np.column_stack([xs, ys])
+
+
+def _zoom(model, surfaces) -> tuple:
+    """x and y range that shows the slope, the critical surfaces and every
+    support and load near them, not the whole model and search grid."""
+    d = model.data
+    S = np.asarray(d["geometry"]["ground_surface"], float)
+    base = float(d["geometry"]["base_y"])
+    if not surfaces:
+        lo, hi = np.r_[S[0, 0], base], np.r_[S[-1, 0], S[:, 1].max()]
+    else:
+        P = np.vstack(surfaces)
+        x0, x1 = P[:, 0].min(), P[:, 0].max()
+        w = x1 - x0
+        m = 0.35 * w
+        near = [P]
+        for s in model.supports or []:
+            Q = np.array([s.head, s.tip], float)
+            if Q[:, 0].max() > x0 - m and Q[:, 0].min() < x1 + m:
+                near.append(Q)
+        for Q in _load_tails(d, S, 1.7 * w):
+            if x0 - m < Q[0, 0] < x1 + m:
+                near.append(Q)
+        P = np.vstack(near)
+        bottom = max(P[:, 1].min() - 0.15 * w, base)
+        x0, x1 = P[:, 0].min() - m, P[:, 0].max() + m
+        for _ in range(2):      # not narrower than 1.7 times the height, within the model
+            xs = np.linspace(max(x0, S[0, 0]), min(x1, S[-1, 0]), 400)
+            g = np.interp(xs, S[:, 0], S[:, 1])
+            top, low = max(P[:, 1].max(), g.max()), min(bottom, max(g.min() - 0.15 * w, base))
+            more = 0.5 * max(1.7 * (top - low) - (xs[-1] - xs[0]), 0.0)
+            x0, x1 = xs[0] - more, xs[-1] + more
+        lo = np.r_[max(x0, S[0, 0]), low]
+        hi = np.r_[min(x1, S[-1, 0]), top]
+    pad = 0.03 * max(hi - lo)
+    return lo[0] - pad, hi[0] + pad, lo[1] - pad, hi[1] + 2 * pad
+
+
+def _overview(ax, model, outlines, centres, view) -> None:
+    """Small map of the whole model: search grid, critical surfaces with the
+    centres of the circles and the part the main figure shows."""
+    from matplotlib.patches import Polygon, Rectangle
+    d = model.data
+    S = np.asarray(d["geometry"]["ground_surface"], float)
+    base = float(d["geometry"]["base_y"])
+    ax.add_patch(Polygon(np.vstack([S, [S[-1, 0], base], [S[0, 0], base]]), closed=True,
+                         facecolor="#e4e0d8", edgecolor="#8a8a8a", lw=0.6))
+    pts = [S, np.array([[S[0, 0], base]])]
+    s = d["analysis"]["surface"]
+    if s["type"] == "grid_search":
+        nx, ny = s["intervals"]
+        X, Y = np.meshgrid(np.linspace(*s["x"], nx + 1), np.linspace(*s["y"], ny + 1))
+        ax.plot(X.ravel(), Y.ravel(), ".", color="#a8a8a8", ms=0.9)
+        pts.append(np.column_stack([X.ravel(), Y.ravel()]))
+    for xs, ys, colour in outlines:
+        ax.plot(xs, ys, color=colour, lw=1.0)
+    for (x, y), colour in centres:
+        ax.plot([x], [y], "+", color=colour, ms=6, mew=1.3, zorder=5)
+        pts.append(np.array([[x, y]]))
+    ax.add_patch(Rectangle((view[0], view[2]), view[1] - view[0], view[3] - view[2], fill=False,
+                           edgecolor=_INK2, lw=0.8, ls=(0, (3, 2))))
+    P = np.vstack(pts + [np.array([[view[0], view[2]], [view[1], view[3]]])])
+    lo, hi = P.min(axis=0), P.max(axis=0)
+    pad = 0.04 * max(hi - lo)
+    ax.set_xlim(lo[0] - pad, hi[0] + pad)
+    ax.set_ylim(lo[1] - pad, hi[1] + pad)
+    ax.set_aspect("equal", anchor="N")
+    ax.tick_params(labelsize=7, colors=_INK2, length=2)
+    for sp in ax.spines.values():
+        sp.set_color("#c2c2c2")
+    what = "whole model"
+    if s["type"] == "grid_search":
+        what += f", search grid ({(s['intervals'][0] + 1) * (s['intervals'][1] + 1)} centres × " \
+                f"{s['radii']} radii)"
+    if centres:
+        what += ", + critical centre" + ("s" if len(centres) > 1 else "")
+    import textwrap
+    ax.set_title(textwrap.fill(what, 46), fontsize=8, color=_INK2, loc="left")
+
+
+def _warning_lines(result: dict, width: int = 150, most: int = 4) -> list:
+    """The warnings as lines of text for the figure: each on at most two
+    lines, the rest counted.  The result has them in full."""
+    import textwrap
+    w = [str(x) for x in result.get("warnings") or []]
+    if not w:
+        return []
+    out = [f"{len(w)} warning{'s' if len(w) > 1 else ''} (full text in the result)"]
+    for x in w[:most]:
+        out += textwrap.wrap(x, width, max_lines=2, placeholder=" …", initial_indent="•  ",
+                             subsequent_indent="    ")
+    if len(w) > most:
+        out.append(f"•  and {len(w) - most} more")
+    return out
+
+
 def result_figure(model, result: dict, path, title: str | None = None):
-    """The result: the model, each method's critical circle, the slices of
-    the governing (lowest converged) one, and a table of F."""
+    """The result: the factor of safety as the headline, the slope with each
+    method's critical surface and the slices of the lowest converged one, a
+    small map of the whole model with the search grid, and the warnings."""
+    from matplotlib.patheffects import withStroke
     from .geometry import Circle, PolylineSurface
     from .lem import build_slices
     plt = _plt()
-    fig, ax = plt.subplots(figsize=(10, 6.5))
-    handles = _draw_model(ax, model)
+    fig = plt.figure(figsize=(10, 9))
+    ax = fig.add_axes([0.07, 0.42, 0.9, 0.48])
+    view = _zoom(model, [_surface_points(r["critical_surface"]) for r in result["results"].values()
+                         if r["converged"] and "x_left" in (r.get("critical_surface") or {})])
+    model_handles = [h for h in _draw_model(ax, model, span=view[1] - view[0])
+                     if not str(h.get_label()).startswith("search grid")]
+    for ln in list(ax.lines):                  # the grid is in the small map
+        if str(ln.get_label()).startswith("search grid"):
+            ln.remove()
+    S = np.asarray(model.data["geometry"]["ground_surface"], float)
     res = result["results"]
     conv = {m: r for m, r in res.items() if r["converged"]}
     gov = min(conv, key=lambda m: conv[m]["factor_of_safety"]) if conv else None
-    seen = {}
-    for m, r in res.items():
+    handles, seen, outlines, centres, slices = [], {}, [], [], []
+    for m in sorted(res, key=lambda m: (m != gov, not res[m]["converged"],
+                                        res[m]["factor_of_safety"] or 0.0)):
+        r = res[m]
         cs = r.get("critical_surface")
         if not r["converged"] or not cs or "x_left" not in cs:
             continue
         colour, ls = _METHOD_STYLE[m]
-        xs = np.linspace(cs["x_left"], cs["x_right"], 300)
+        lw = 2.4 if m == gov else 1.3
+        xs, ys = _surface_points(cs).T
         if cs.get("type") == "circle":
             key = (round(cs["center"][0], 9), round(cs["center"][1], 9), round(cs["radius"], 9))
             c = Circle(*cs["center"], cs["radius"])
-            ys = cs["center"][1] - np.sqrt(np.maximum(cs["radius"] ** 2 - (xs - cs["center"][0]) ** 2, 0))
             what = "circle"
+            centres.append((cs["center"], colour))
         else:
             P = np.asarray(cs["points"], float)
             key = tuple(np.round(P, 9).ravel())
             c = PolylineSurface(P)
-            ys = c.y_lower(xs)
             what = "surface"
         lab = f"{_LABEL[m]}  F = {r['factor_of_safety']:.3f}"
         if key in seen:
             lab += f" (same {what} as {seen[key]})"
         else:
             seen[key] = _LABEL[m]
-        (h,) = ax.plot(xs, ys, color=colour, ls=ls, lw=1.8 if m == gov else 1.2, zorder=7, label=lab)
+        (h,) = ax.plot(xs, ys, color=colour, ls="-" if m == gov else ls, lw=lw,
+                       zorder=7.5 if m == gov else 7, label=lab)
+        handles.append(h)
+        outlines.append((xs, ys, colour))
         tcr = cs.get("tension_crack")
         if tcr:
             # the vertical crack face that ends the surface
-            ax.plot([tcr["x"], tcr["x"]], [tcr["y_bottom"], tcr["y_top"]], color=colour, ls=ls,
-                    lw=1.8 if m == gov else 1.2, zorder=7)
+            ax.plot([tcr["x"], tcr["x"]], [tcr["y_bottom"], tcr["y_top"]], color=colour,
+                    ls="-" if m == gov else ls, lw=lw, zorder=7)
             if m == gov:
                 handles.append(ax.plot([], [], " ", label=(
                     f"tension crack {tcr['depth_m']:.2f} m deep at x = {tcr['x']:.2f} m; water "
                     f"force {tcr['water_force_kN_per_m']:.1f} kN/m"))[0])
-        if what == "circle":
-            ax.plot(*cs["center"], "+", color=colour, ms=8, zorder=7)
-        handles.append(h)
         sw = r.get("sarma_wedges")
         if sw:
             # Sarma's wedge boundaries (inclined), drawn whether or not it governs
@@ -410,30 +544,83 @@ def result_figure(model, result: dict, path, title: str | None = None):
                         lw=0.8, zorder=6)
             handles.append(ax.plot([], [], color=colour, lw=0.8,
                                    label=f"{len(sw['boundaries']) - 1} Sarma wedges")[0])
-        elif m == gov:
+        if m == gov:
+            ax.fill_between(xs, ys, np.interp(xs, *S.T), color=colour, alpha=0.16, lw=0, zorder=5)
+            k = len(xs) // 2
+            nx, ny = ys[k + 5] - ys[k - 5], -(xs[k + 5] - xs[k - 5])     # outward normal
+            nx, ny = np.array([nx, ny]) / math.hypot(nx, ny)
+            ax.annotate(f"{_LABEL[m]} {r['factor_of_safety']:.3f}", (xs[k], ys[k]),
+                        xytext=(10 * nx, 10 * ny), textcoords="offset points", va="top",
+                        ha="left" if nx > 0.15 else "right" if nx < -0.15 else "center",
+                        fontsize=11, fontweight="bold", color=_INK, zorder=9,
+                        path_effects=[withStroke(linewidth=3, foreground="white")])
+        if m == gov and not sw:
             sl = build_slices(model.ground, c, n_slices=cs.get("slices", 50),
                               interval=(cs["x_left"], cs["x_right"]))
             if sl is not None:
                 xe = np.unique(np.r_[sl.x_mid - 0.5 * sl.b, sl.x_mid + 0.5 * sl.b])[1:-1]
-                gt = np.interp(xe, *np.asarray(model.data["geometry"]["ground_surface"], float).T)
-                yb = c.y_lower(xe)
-                ax.vlines(xe, yb, gt, color=colour, lw=0.4, alpha=0.7, zorder=6)
-                handles.append(ax.plot([], [], color=colour, lw=0.4,
-                                       label=f"{sl.n_slices} slices of the governing surface")[0])
+                ax.vlines(xe, c.y_lower(xe), np.interp(xe, *S.T), color=colour, lw=0.4, alpha=0.6,
+                          zorder=6)
+                slices = ax.plot([], [], color=colour, lw=0.4,
+                                 label=f"{sl.n_slices} slices of the {_LABEL[m]} surface")
+    handles += slices
     for m, r in res.items():
         if not r["converged"]:
-            handles.append(ax.plot([], [], color=_METHOD_STYLE[m][0], ls=_METHOD_STYLE[m][1],
-                                   label=f"{_LABEL[m]}: no result ({r['status']})")[0])
-    _frame(ax, model)
-    t = title or model.data.get("title") or "brink result"
-    ax.set_title(f"{t}\nstatus: {result['status']}; brink {result['brink_version']}; "
-                 f"input sha256 {result['input']['sha256'][:12]}", fontsize=10)
+            handles.append(ax.plot([], [], " ", label=f"{_LABEL[m]}: no result ({r['status']})")[0])
+    ax.set_xlim(view[0], view[1])
+    ax.set_ylim(view[2], view[3])
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (m)")
+    ax.set_ylabel("y (m)")
+    ax.grid(True, lw=0.3, color="#dddddd", zorder=0)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+    # everything else is placed from the height the slope really takes
+    fig.canvas.draw()
+    W, H = fig.get_size_inches()
+    wa, ha = 0.9 * W, 0.9 * W * (view[3] - view[2]) / (view[1] - view[0])
+    if ha > 6.5:
+        wa, ha = wa * 6.5 / ha, 6.5
+    left = 0.07 * W
+    top, bottom = 7.9, 7.9 - ha                 # inches from the lower edge
+    ax.set_position([(left + (0.9 * W - wa) / 2) / W, bottom / H, wa / W, ha / H])
+    fig.text(left / W, (top + 0.62) / H, title or model.data.get("title") or "brink result",
+             fontsize=11, color=_INK2, va="bottom")
+    fig.text(left / W, (top + 0.2) / H, _headline(result, gov), fontsize=19, fontweight="bold",
+             color=_INK if gov else _WARN, va="bottom")
+    notes = [] if result["status"] == "ok" else [f"status: {result['status']}"]
     if result.get("warnings"):
-        handles.append(ax.plot([], [], " ", label=f"{len(result['warnings'])} warning(s): see the result JSON")[0])
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2,
-              fontsize=8, frameon=False)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150, bbox_inches="tight")
+        n = len(result["warnings"])
+        notes.append(f"{n} warning{'s' if n > 1 else ''}, see below")
+    fig.text(0.97, (top + 0.26) / H, "\n".join(notes), fontsize=11, ha="right", color=_WARN,
+             va="bottom", fontweight="bold")
+    y = bottom - 0.65
+    l1 = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(left / W, y / H),
+                    fontsize=9, frameon=False, borderaxespad=0, borderpad=0, title="Critical surfaces",
+                    alignment="left", title_fontproperties=dict(size=9, weight="bold"))
+    l2 = None
+    if model_handles:
+        fig.canvas.draw()
+        h1 = l1.get_window_extent().height / fig.dpi
+        l2 = fig.legend(handles=model_handles, loc="upper left",
+                        bbox_to_anchor=(left / W, (y - h1 - 0.12) / H), fontsize=8.5, frameon=False,
+                        borderaxespad=0, borderpad=0, title="Model", alignment="left",
+                        title_fontproperties=dict(size=9, weight="bold"))
+    inset = fig.add_axes([0.68, (y - 2.3) / H, 0.29, 2.1 / H])
+    _overview(inset, model, outlines[::-1], centres[::-1], view)
+    fig.canvas.draw()
+    low = min([x.get_window_extent().y0 for x in (l1, l2) if x is not None]
+              + [inset.get_tightbbox().y0]) / fig.dpi - 0.2
+    warn = _warning_lines(result)
+    for k, line in enumerate(warn):
+        fig.text(left / W, (low - 0.17 * k) / H, line, fontsize=8.5, va="top",
+                 color=_WARN, fontweight="bold" if k == 0 else "normal")
+    low -= 0.17 * len(warn) + (0.1 if warn else 0)
+    fig.text(left / W, low / H, f"brink {result['brink_version']} · status {result['status']} · input "
+             f"sha256 {result['input']['sha256'][:12]} · developing tool, does not replace "
+             "qualified engineering judgement", fontsize=7.5, color=_INK2, va="top")
+    fig.savefig(path, dpi=150, bbox_inches="tight", pad_inches=0.15, facecolor="white")
     plt.close(fig)
     return str(path)
 

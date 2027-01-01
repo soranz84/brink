@@ -37,7 +37,7 @@ def brink_figures() -> None:
     equilibrium_figure(r, OUT / "readme_lambda.png", title="ACADS 1(a), Spencer and GLE")
     r = b.run(str(ex / "nail_design_case.yaml"), processes=None)
     b.plot(str(ex / "nail_design_case.yaml"), r, OUT / "readme_nails.png",
-           title="Soil nails: critical circle and nail forces")
+           title="Soil nails: critical circle and nails")
     r = b.run(str(ex / "acads_1a_noncircular.yaml"), processes=None)
     b.plot(str(ex / "acads_1a_noncircular.yaml"), r, OUT / "readme_noncircular.png",
            title="ACADS 1(a): optimised non-circular path search")

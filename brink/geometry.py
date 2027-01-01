@@ -426,6 +426,21 @@ class Ground:
         return np.interp(x, self.phreatic[:, 0], self.phreatic[:, 1])
 
     # -- materials --------------------------------------------------------
+    def region_pack(self) -> tuple:
+        """The region polygons as flat arrays for the compiled kernels:
+        x, y, start of each polygon, bounding boxes (cached)."""
+        pk = getattr(self, "_mat_pack", None)
+        if pk is None:
+            polys = [np.asarray(r.polygon, dtype=np.float64) for r in self.regions]
+            starts = np.zeros(len(polys) + 1, dtype=np.int64)
+            starts[1:] = np.cumsum([p_.shape[0] for p_ in polys])
+            allp = np.concatenate(polys)
+            bb = np.array([r.bbox() for r in self.regions], dtype=np.float64)
+            pk = (np.ascontiguousarray(allp[:, 0]), np.ascontiguousarray(allp[:, 1]),
+                  starts, *(np.ascontiguousarray(bb[:, k]) for k in range(4)))
+            self._mat_pack = pk
+        return pk
+
     def material_at(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Region index per query point; -1 for points outside every region."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
@@ -433,16 +448,7 @@ class Ground:
         from . import _kernels
         if _kernels.HAVE_NUMBA:
             # compiled first pass, same tests (29 Nov 2026; tests/test_kernels.py)
-            pk = getattr(self, "_mat_pack", None)
-            if pk is None:
-                polys = [np.asarray(r.polygon, dtype=np.float64) for r in self.regions]
-                starts = np.zeros(len(polys) + 1, dtype=np.int64)
-                starts[1:] = np.cumsum([p_.shape[0] for p_ in polys])
-                allp = np.concatenate(polys)
-                bb = np.array([r.bbox() for r in self.regions], dtype=np.float64)
-                pk = (np.ascontiguousarray(allp[:, 0]), np.ascontiguousarray(allp[:, 1]),
-                      starts, *(np.ascontiguousarray(bb[:, k]) for k in range(4)))
-                self._mat_pack = pk
+            pk = self.region_pack()
             out = _kernels.material_index(pk[0], pk[1], pk[2], pk[3], pk[4], pk[5], pk[6],
                                           np.ascontiguousarray(x.ravel()),
                                           np.ascontiguousarray(y.ravel())).reshape(x.shape)

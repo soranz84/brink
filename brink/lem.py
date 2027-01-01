@@ -797,6 +797,10 @@ def driving_term(sl: SliceSet, circle, loads=None, kh: float = 0.0, distributed=
     return float(np.sum(w * sl.sin_a / sl.cos_a) + (ld.q_sum * sl.slide_sign if ld is not None else 0.0))
 
 
+#: compiled slicing (_kernels.column_weight, webster_alloc); False: numpy, for the tests
+SLICE_KERNELS = True
+
+
 def _column_weight(ground: Ground, x: np.ndarray, y_lo: np.ndarray, y_hi: np.ndarray):
     """Unit weight integrated over vertical columns, vectorised over slices.
 
@@ -807,8 +811,18 @@ def _column_weight(ground: Ground, x: np.ndarray, y_lo: np.ndarray, y_hi: np.nda
     x = np.atleast_1d(np.asarray(x, float))
     y_lo = np.atleast_1d(np.asarray(y_lo, float))
     y_hi = np.atleast_1d(np.asarray(y_hi, float))
-    height = y_hi - y_lo
     n_sample = 24
+    if _kernels.HAVE_NUMBA and SLICE_KERNELS:
+        # compiled, same operations (1 Jan 2027; tests/test_kernels.py)
+        gammas, gsat = ground.unit_weights()
+        same = bool(np.array_equal(gammas, gsat))
+        ok, w, yc = _kernels.column_weight(
+            *ground.region_pack(), gammas, gsat, same,
+            np.ascontiguousarray(x if same else ground.y_weight_table(x), dtype=np.float64),
+            np.ascontiguousarray(x), np.ascontiguousarray(y_lo), np.ascontiguousarray(y_hi), n_sample)
+        if ok:
+            return w, yc
+    height = y_hi - y_lo
     frac = (np.arange(n_sample) + 0.5) / n_sample
     yy = y_lo[:, None] + height[:, None] * frac[None, :]
     xx = np.repeat(x[:, None], n_sample, axis=1)
@@ -1050,6 +1064,8 @@ NONCIRC_SLICE_ALLOCATION = "webster"
 
 def _webster_alloc(width: np.ndarray, n_slices: int) -> np.ndarray:
     """Slices per segment by the Webster divisor method, at least one each."""
+    if _kernels.HAVE_NUMBA and SLICE_KERNELS:
+        return _kernels.webster_alloc(np.ascontiguousarray(width, dtype=np.float64), int(n_slices))
     alloc = np.ones(width.size, dtype=int)
     while alloc.sum() < n_slices:
         alloc[int(np.argmax(width / (alloc + 0.5)))] += 1
@@ -1192,7 +1208,10 @@ def build_slices(
     gx = ground.surface[:, 0]
     xl_ = x_mid - 0.5 * b
     xr_ = x_mid + 0.5 * b
-    for i in range(x_mid.size):
+    # only the slices with a corner (1 Jan 2027, speed): the first corner right
+    # of the slice's left edge lies left of its right edge
+    nxt = np.append(gx, np.inf)[np.searchsorted(gx, xl_ + 1e-9, side="right")]
+    for i in np.flatnonzero(nxt < xr_ - 1e-9).tolist():
         inner = gx[(gx > xl_[i] + 1e-9) & (gx < xr_[i] - 1e-9)]
         if inner.size == 0:
             continue

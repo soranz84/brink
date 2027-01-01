@@ -1720,3 +1720,63 @@ def moment_at_general(ca, sa, W, u, c, t, l, H, fb, F, lam_hint, lam_max, scale,
         s3[i] = (N_buf[i] + u[i] * l[i]) * gg[i]
     m = np_sum(s1) - np_sum(s2) - np_sum(s3) - m_drive
     return lam, True, m / radius
+
+
+# ---------------------------------------------------------------------------
+# Slicing (lem.build_slices; 1 Jan 2027, speed): the same operations in the
+# same order as the numpy versions, sums with numpy's rounding.
+# ---------------------------------------------------------------------------
+
+@njit(cache=True, nogil=True)
+def webster_alloc(width, n_slices):
+    """lem._webster_alloc: one slice per segment, each further one to the
+    segment with the largest width / (slices + 0.5), the first on ties."""
+    n = width.shape[0]
+    alloc = np.ones(n, dtype=np.int64)
+    for _ in range(n_slices - n):
+        best = 0
+        vb = width[0] / (alloc[0] + 0.5)
+        for i in range(1, n):
+            v = width[i] / (alloc[i] + 0.5)
+            if v > vb:
+                vb = v
+                best = i
+        alloc[best] += 1
+    return alloc
+
+
+@njit(cache=True, nogil=True)
+def column_weight(px, py, starts, bx0, bx1, by0, by1, gam, gsat, same, ywt, x, y_lo, y_hi, m):
+    """lem._column_weight with ``m`` samples per column: (ok, weight per unit
+    width, centroid elevation).  ``ok`` is False where a sample is in no region
+    at the first pass; the caller then takes the numpy version, which looks
+    again next to the point.  ``same``: no saturated unit weights."""
+    n = x.shape[0]
+    w = np.empty(n)
+    yc = np.empty(n)
+    dw = np.empty(m)
+    dwy = np.empty(m)
+    yy = np.empty(m)
+    xx = np.empty(m)
+    for j in range(n):
+        height = y_hi[j] - y_lo[j]
+        for k in range(m):
+            xx[k] = x[j]
+            yy[k] = y_lo[j] + height * ((k + 0.5) / m)
+        idx = material_index(px, py, starts, bx0, bx1, by0, by1, xx, yy)
+        dy = height / m
+        for k in range(m):
+            r = idx[k]
+            if r < 0:
+                return False, w, yc
+            if same:
+                dw[k] = gam[r] * dy
+            else:
+                lo = y_lo[j] + height * ((k + 0.5) / m - 0.5 / m)
+                b = (ywt[j] - lo) / (dy if dy > 0 else 1.0)
+                b = min(max(b, 0.0), 1.0)
+                dw[k] = (gam[r] + b * (gsat[r] - gam[r])) * dy
+            dwy[k] = dw[k] * yy[k]
+        w[j] = np_sum(dw)
+        yc[j] = np_sum(dwy) / w[j] if w[j] > 1e-12 else 0.5 * (y_lo[j] + y_hi[j])
+    return True, w, yc

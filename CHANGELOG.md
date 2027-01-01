@@ -16,6 +16,7 @@ before 1.0 the input format and interfaces may still change.
   are bitwise the same. Three factors of safety differ by less than 1e-12
   (relative). Six solves without a result now report `no_root_in_range` instead
   of `not_converged`: the former search had taken a second solution for a jump.
+  Complete searches on 187 models give the same results as before.
 
 ## 0.4.4 — 2027-01-01
 

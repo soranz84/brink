@@ -2694,6 +2694,12 @@ A root on the second branch that only the former bisection would have met could 
 missed; none was in this sample. The 272\,067 compiled slicing steps checked along the way are all bitwise
 equal. \texttt{tests/test\_speed.py} repeats both comparisons on a small slope.
 
+Complete searches were repeated for the 187 verification models that took up to 240\,s in the stored
+run. In 163 every stored value is the same. The other 24 differ from the stored file in the same way with
+the code before this change (version 0.4.4), so the speed work changes no result in any of the 187.
+The differences are fields and warnings added since the file was written and round-off around the
+15th digit. The 96 slower models were checked only by the sample of single solves.
+
 \section{Claude Code plugin and a shorter agent skill}\label{sec:plugin}
 
 \emph{1 January 2027.}  The repository is now also a Claude Code plugin: one

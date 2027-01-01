@@ -7,9 +7,9 @@ that can use only brink (MCP server) and brink's skill, given one task.
 TASK is a file name in tasks/ (e.g. A1_acads.md).  Each session:
 
 * runs in a new empty working folder that contains only the skill
-  (.claude/skills/brink/SKILL.md, copied from skills/brink);
-* has no built-in tools except the Skill tool (no shell, no file access), and
-  only the brink MCP server (--strict-mcp-config); its permission covers the
+  (.claude/skills/brink, copied from skills/brink);
+* has no built-in tools except Skill and Read (since 1 Jan 2027: the skill has
+  reference pages; no shell, no writing), and only the brink MCP server (--strict-mcp-config); its permission covers the
   brink tools only;
 * loads project settings only (no user settings, memories or CLAUDE.md of the
   person running it);
@@ -69,7 +69,7 @@ def run_one(task: Path, out_dir: Path, n: int, model: str | None, budget: float,
         cmd = ["claude", "-p", task.read_text(encoding="utf-8"),
                "--output-format", "stream-json", "--verbose",
                "--mcp-config", str(wd / "mcp.json"), "--strict-mcp-config",
-               "--tools", "Skill",
+               "--tools", "Skill,Read",
                "--allowedTools", ",".join(BRINK_TOOLS + ["Skill"]),
                "--setting-sources", "project",
                "--no-session-persistence",

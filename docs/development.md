@@ -24,6 +24,9 @@ brink/           the package
   cli.py             `brink validate | run | plot | verify | schema | mcp`
   verify.py          re-checks a result from the input it records
   examples/          models in brink's input format (our own re-encodings)
+skills/brink/        the agent skill: SKILL.md (core) and references/ (one page per feature)
+.claude-plugin/      Claude Code plugin and its marketplace; the version is that of brink
+llms.txt             entry page for agents that read the web
 verification/
   run_vp01.py        reproduces Slide Verification Problem #1 end-to-end
   run_vp02.py        reproduces Slide Verification Problem #2 (tension crack)
@@ -33,6 +36,15 @@ tests/               pytest suite (identities + published-value checks)
 report/              LaTeX report of the verification study
 results/             machine-readable results (JSON) used by the report
 ```
+
+## Version number
+
+A release changes the version in `pyproject.toml`, `brink/__init__.py`,
+`server.json` (twice), `.claude-plugin/plugin.json` (twice) and `CITATION.cff`.
+`tests/test_packaging.py` compares all but the last. Push the new version to
+`main` together with the release: new plugin users get what is on `main`. The
+plugin asks PyPI for exactly that version, so it cannot start until the release is
+on PyPI.
 
 ## Name
 

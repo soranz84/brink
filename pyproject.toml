@@ -55,7 +55,7 @@ package-dir = { "brink.skill" = "skills/brink" }
 
 [tool.setuptools.package-data]
 brink = ["schema/*.json", "schema/*.md", "examples/*.yaml"]
-"brink.skill" = ["*.md"]
+"brink.skill" = ["*.md", "references/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

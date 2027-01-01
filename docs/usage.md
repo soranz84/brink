@@ -127,18 +127,40 @@ never answered from the server's result cache). Analyses run as jobs: `brink_run
 `wait_seconds` or returns a job id for `brink_job_result` and sends progress
 notifications meanwhile, so a long reliability analysis never exceeds an agent
 client's time limit. The server's instructions and the resource `brink://skill`
-carry the reporting rules; `brink://examples/acads_1a` and
+with its pages (`brink://skill/results`, `brink://skill/supports`, ...) carry the
+reporting rules; `brink://examples/acads_1a` and
 `brink://examples/acads_1a_noncircular` are example models.
 
-The commands that add the server to Claude Code are in the README. Other MCP clients start the command `uvx brink-slope mcp`. With brink installed
+In Claude Code the plugin (next section) adds the server. To add the server without
+the skill: `claude mcp add brink -- uvx brink-slope mcp`. Use only one
+of the two; otherwise the tools appear twice. Other MCP clients start the command `uvx brink-slope mcp`. With brink installed
 by pip the command is `brink mcp` (or `python -m brink mcp`).
+
+## Claude Code plugin
+
+```bash
+claude plugin install brink --marketplace soranz84/brink     # Claude Code 2.1.292 or later
+claude plugin update brink@brink                              # after a new release
+```
+
+With an older version run `claude plugin marketplace add soranz84/brink`, then
+`claude plugin install brink@brink`. The plugin contains the MCP server and the
+skill. It starts the brink version it was released with, so both always fit
+together. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+If the tools do not appear, uv is missing or the first download was too slow for
+Claude Code. Run `uvx brink-slope --version` once; if that works, reconnect with
+`/mcp`. Claude Code remembers a server that failed and may not try it again by
+itself for a while, also in a new session.
 
 ## Agent skill
 
 `skills/brink/SKILL.md` teaches an LLM agent to use brink: collect the
 inputs (never invent soil data), write and validate the model, run it, check
 convergence and warnings and report the result with its status, settings,
-input hash and limitations. Install it by copying `skills/brink` to
+input hash and limitations. The core page is short; `references/` has a page for
+each special feature, read only when needed. The plugin installs the skill. For
+other agents copy the whole folder `skills/brink`, in Claude Code to
 `~/.claude/skills/brink` (personal) or `.claude/skills/brink` (project).
 
 ## How an agent uses brink

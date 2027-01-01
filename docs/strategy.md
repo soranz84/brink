@@ -29,12 +29,13 @@ same time.
 - [x] PyPI package `brink-slope` (the name `brink` belongs to another project),
       0.4.0 on 31 December 2026
 - [x] Entry in the official MCP registry: `io.github.soranz84/brink`
-- [ ] Claude Code plugin with the skill and the MCP server
-- [ ] `llms.txt`
+- [x] Claude Code plugin with the skill and the MCP server
+- [x] `llms.txt`
 - [x] Short description of the input format for agents: a 4 KB guide and topics
       instead of 70 KB. Nine test sessions without a rejected draft, before 3 to 8
       per session
-- [ ] Shorter skill: a core page and reference pages loaded when needed
+- [x] Shorter skill: a core page (1,300 words instead of 5,700) and eight
+      reference pages loaded when needed
 
 Done when a new computer needs one command to give an agent a working brink.
 

@@ -9,7 +9,8 @@ Tools: ``brink_schema``, ``brink_validate``, ``brink_plot_model``,
 waits at most ``wait_seconds`` and otherwise returns the job id.
 ``brink_verify`` re-checks a result from its input (brink.verify).  Results are the same JSON-shaped dicts as the command line;
 figures come back as PNG images the agent can show the user.  Resources:
-``brink://skill`` (how to use brink and report honestly) and
+``brink://skill`` (how to use brink and report honestly) with its pages
+``brink://skill/<page>`` (one feature each) and
 ``brink://examples/acads_1a`` (an example model).
 
 Needs the package ``mcp`` (installed with brink-slope).
@@ -21,6 +22,7 @@ import json
 import os
 import sys
 import tempfile
+from functools import partial
 from importlib import resources
 from pathlib import Path
 
@@ -49,6 +51,8 @@ returns {{"status": "running", "job_id": ...}} after wait_seconds; then call
 brink_job_result (it waits again) until the result is there. Do not resubmit the
 same model: identical inputs are computed once.
 
+Never state a factor of safety brink did not compute in this session: no hand
+estimate and no value remembered from a similar slope, also while inputs are missing.
 Report a factor of safety only for methods whose result has "converged": true;
 otherwise give the status and message. Pass on every warning (a critical centre on
 the edge of the search grid means: extend the grid and run again; a non-circular
@@ -59,7 +63,29 @@ brink_verify with the result and its model: "reproduced" means brink computes
 the same numbers from that input, not that they are right. Never call a
 result verified, safe or compliant. brink is a developing engineering tool under
 verification; it does not replace qualified engineering judgement or independent
-review. The full guidance is the resource brink://skill."""
+review. The full guidance is the resource brink://skill; special features and
+warnings have a page each, e.g. brink://skill/supports or brink://skill/results."""
+
+#: pages of the agent skill (skills/brink/references)
+SKILL_PAGES = {
+    "results": "checks before reporting a number: every status and warning",
+    "format": "input format rules, command line, Python",
+    "noncircular": "non-circular surfaces, weak layers, anisotropic strength",
+    "loads": "loads, seismic loading, failure direction, tension cracks, cohesion with depth",
+    "supports": "soil nails, anchors, geotextiles and piles",
+    "water": "rapid drawdown and finite-element seepage",
+    "reliability": "reliability and probabilistic sampling",
+    "sarma": "Sarma's method with non-vertical slices",
+}
+
+
+def _skill_file(name: str) -> str:
+    here = Path(__file__).resolve()
+    for p in (here.parent / "skill" / name,                      # installed
+              here.parents[1] / "skills" / "brink" / name):      # repository
+        if p.exists():
+            return p.read_text(encoding="utf-8")
+    raise FileNotFoundError("the brink skill is missing from this installation")
 
 
 def _png(fn) -> bytes:
@@ -233,12 +259,11 @@ def build_server():
     @srv.resource("brink://skill", mime_type="text/markdown")
     def skill() -> str:
         """How to use brink and report its results honestly."""
-        here = Path(__file__).resolve()
-        for p in (here.parent / "skill" / "SKILL.md",                      # installed
-                  here.parents[1] / "skills" / "brink" / "SKILL.md"):      # repository
-            if p.exists():
-                return p.read_text(encoding="utf-8")
-        raise FileNotFoundError("the brink skill is missing from this installation")
+        return _skill_file("SKILL.md")
+
+    for page, about in SKILL_PAGES.items():
+        srv.resource(f"brink://skill/{page}", name=f"skill_{page}", description=about,
+                     mime_type="text/markdown")(partial(_skill_file, f"references/{page}.md"))
 
     @srv.resource("brink://examples/acads_1a", mime_type="application/yaml")
     def example() -> str:

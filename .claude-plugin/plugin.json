@@ -1,0 +1,30 @@
+{
+  "name": "brink",
+  "displayName": "brink: slope stability",
+  "version": "0.4.2",
+  "description": "Slope stability by limit equilibrium: factor of safety by Bishop, Janbu, Spencer and GLE, search for the critical slip surface, figures and results you can check",
+  "author": {
+    "name": "brink contributors",
+    "url": "https://github.com/soranz84/brink"
+  },
+  "homepage": "https://github.com/soranz84/brink#readme",
+  "repository": "https://github.com/soranz84/brink",
+  "license": "MIT",
+  "keywords": [
+    "slope stability",
+    "limit equilibrium",
+    "factor of safety",
+    "geotechnical engineering",
+    "landslide",
+    "embankment"
+  ],
+  "mcpServers": {
+    "brink": {
+      "command": "uvx",
+      "args": [
+        "brink-slope==0.4.2",
+        "mcp"
+      ]
+    }
+  }
+}

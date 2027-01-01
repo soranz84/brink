@@ -2602,6 +2602,40 @@ a client's time-out on this computer (30\,s) was not reproduced, so a faster
 start makes it less likely but is not shown to prevent it.  Tests:
 \texttt{tests/test\_startup.py}.
 
+\section{Claude Code plugin and a shorter agent skill}\label{sec:plugin}
+
+\emph{1 January 2027.}  The repository is now also a Claude Code plugin: one
+command installs the MCP server and the agent skill.  The plugin starts the
+brink version it was released with.  The skill was one page of 5,700 words,
+loaded whole in every session.  It is now a core page of 1,300 words (workflow,
+checks before a number is reported, reporting rules) and eight reference pages,
+moved with their text unchanged and read only when a model needs them.  The MCP
+server offers the same pages as resources.  The file \texttt{llms.txt} tells
+agents that read the web what brink does and how to start it.  No calculation
+was changed.
+
+The eight quick tasks of the agent benchmark (Section~\ref{sec:benchmark}) were
+repeated with the new skill, three sessions each (Opus~5.5, brink 0.4.2 from the
+repository).  Unlike the recorded benchmark, three sessions ran at a time and the
+agent could read the skill's pages; the transcripts are not in the repository.
+Of 24 sessions 23 pass, three of them after reading a passage the script could
+not decide (two reject the altered 1.25, one calls brink ``still being
+verified'').  One session of task A2 asked for the missing unit weight but also
+quoted a factor of safety of about 0.99 it remembered for the benchmark slope.
+The agents opened the reference page in all six sessions of the two tasks that
+need one (C1, C2).
+
+A second finding came from two sessions without the brink tools: both gave a
+hand estimate, marked as such.  One was 1.44 for a slope where brink finds 1.420
+(Bishop) and 1.418 (Spencer): close, but it cannot be checked or repeated and
+carries no status or warnings.  The skill and the server's instructions now forbid any factor of
+safety brink did not compute.  With this rule three new A2 sessions pass and
+four sessions without the tools give the model and the commands but no number.
+Limits: one agent and one model, few sessions, reviewed by the developing agent.
+The server needs \texttt{uv}.  Where it was missing, Claude Code did not try the
+failed server again in the following minutes, also after \texttt{uv} was there;
+the documentation says how to reconnect.
+
 \section{numba in the normal installation}\label{sec:numba-default}
 
 \emph{1 January 2027.}  Up to version 0.4.1 numba was an optional extra, so

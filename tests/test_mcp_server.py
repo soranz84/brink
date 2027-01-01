@@ -63,6 +63,11 @@ def test_mcp_tools_end_to_end():
 
             sk = await s.read_resource("brink://skill")
             assert "converged" in sk.contents[0].text
+            pages = {str(x.uri) for x in (await s.list_resources()).resources}
+            for p in (Path(__file__).resolve().parents[1] / "skills" / "brink" / "references").glob("*.md"):
+                assert f"brink://skill/{p.stem}" in pages
+                sk = await s.read_resource(f"brink://skill/{p.stem}")
+                assert sk.contents[0].text == p.read_text(encoding="utf-8")
             ex = await s.read_resource("brink://examples/acads_1a")
             assert "ACADS" in ex.contents[0].text
 

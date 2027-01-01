@@ -1,0 +1,15 @@
+{
+  "name": "brink",
+  "description": "brink: slope stability by limit equilibrium for AI agents",
+  "owner": {
+    "name": "brink contributors"
+  },
+  "plugins": [
+    {
+      "name": "brink",
+      "source": "./",
+      "description": "Slope stability by limit equilibrium: factor of safety by Bishop, Janbu, Spencer and GLE, search for the critical slip surface, figures and results you can check",
+      "category": "engineering"
+    }
+  ]
+}

@@ -5,6 +5,18 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+### Claude Code plugin, shorter skill, llms.txt
+- `claude plugin install brink --marketplace soranz84/brink` adds the MCP server
+  and the agent skill in one step.
+- The skill is a core page of about 1,300 words instead of 5,700, with eight
+  reference pages in `skills/brink/references` read only when needed. Their text
+  is unchanged. The MCP server offers them as `brink://skill/<page>`. If you
+  copied the skill by hand, copy the whole folder again.
+- New rule for agents, in the skill and in the MCP instructions: never state a
+  factor of safety brink did not compute, not even a hand estimate. In two
+  test sessions without the tools the agent had given one.
+- `llms.txt`: what brink does and how an agent starts it.
+
 ### New README
 - The README starts with a recorded session, the two install commands and the
   verification result. The details moved to `docs/usage.md`, `docs/methods.md`,

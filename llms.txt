@@ -1,0 +1,43 @@
+# brink
+
+> Open-source engine for two-dimensional limit-equilibrium slope stability, made for AI agents. It computes the factor of safety of a slope, embankment, cut or reinforced wall (Ordinary, Bishop, Janbu, Spencer, GLE/Morgenstern-Price, Sarma) and searches for the critical slip surface. It runs locally. Every result carries its convergence status, warnings, settings and a hash of the input.
+
+Use brink when a user asks if a slope is stable, wants a factor of safety or wants to check one. Do not estimate a factor of safety yourself, not even marked as an estimate: let brink do it and report what it returns.
+
+Start it (needs [uv](https://docs.astral.sh/uv/)):
+
+- Once, to download it (a minute or two): `uvx brink-slope --version`
+- Claude Code plugin with the MCP server and the skill: `claude plugin install brink --marketplace soranz84/brink`
+- MCP server for any other client (stdio): `uvx brink-slope mcp`
+- Command line: `uvx brink-slope schema basic` prints the short input guide with a complete model, then `uvx brink-slope validate model.yaml` and `uvx brink-slope run model.yaml -o result.json --figure result.png`
+- Python: `pip install brink-slope`, then `import brink.api as b; result = b.run("model.yaml")`
+
+Rules: ask the user for missing soil data, water levels and geometry, never invent them. Report a factor of safety only for a method with `"converged": true`. Pass on every warning. Do not call a slope safe: brink is under development and verification and does not replace a qualified engineer.
+
+## How to use it
+
+- [Agent skill](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/SKILL.md): workflow, checks before reporting a number, what to report
+- [Input format, short guide](https://raw.githubusercontent.com/soranz84/brink/main/brink/schema/guide.md): a complete model with layers, a water table and a search for the critical circle
+- [Using brink](https://raw.githubusercontent.com/soranz84/brink/main/docs/usage.md): command line, Python, MCP tools
+
+## Special features
+
+- [Checks and warnings](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/results.md): what each status and warning means
+- [Format rules](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/format.md): regions, vertical faces, ponded water, command line, Python
+- [Non-circular surfaces](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/noncircular.md): weak layers and anisotropic strength too
+- [Loads](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/loads.md): surcharges, seismic loading, tension cracks, strength increasing with depth
+- [Supports](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/supports.md): soil nails, anchors, geotextiles, piles
+- [Water](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/water.md): rapid drawdown and finite-element seepage
+- [Reliability](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/reliability.md): reliability index and probability of failure
+- [Sarma's method](https://raw.githubusercontent.com/soranz84/brink/main/skills/brink/references/sarma.md): non-vertical slices
+
+## Background
+
+- [Methods](https://raw.githubusercontent.com/soranz84/brink/main/docs/methods.md): every method with its status and checks
+- [Verification](https://raw.githubusercontent.com/soranz84/brink/main/docs/verification.md): 229 of 273 published factors of safety within 0.5% or 0.005, the differences listed
+
+## Optional
+
+- [Full JSON Schema](https://raw.githubusercontent.com/soranz84/brink/main/brink/schema/model.schema.json): long, about 70 KB
+- [Changelog](https://raw.githubusercontent.com/soranz84/brink/main/CHANGELOG.md)
+- [Source code](https://github.com/soranz84/brink)

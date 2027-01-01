@@ -36,6 +36,8 @@ async def _mcp(exe: str, model: str) -> None:
             await s.initialize()
             skill = (await s.read_resource("brink://skill")).contents[0].text
             assert skill.startswith("---") and "name: brink" in skill, "the agent skill is missing"
+            page = (await s.read_resource("brink://skill/results")).contents[0].text
+            assert "converged" in page, "the pages of the agent skill are missing"
             guide = (await s.call_tool("brink_schema", {})).content[0].text
             assert "ground_surface" in guide and "supports" in guide, "the format guide is missing"
             ans = await s.call_tool("brink_validate", {"model": model})

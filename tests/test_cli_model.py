@@ -114,8 +114,8 @@ def test_cli_exit_codes(tmp_path, capsys):
 
 
 def test_the_skills_example_model_is_valid():
-    """skills/brink/SKILL.md teaches the format by example; it must validate."""
-    text = (ROOT / "skills" / "brink" / "SKILL.md").read_text(encoding="utf-8")
+    """The skill teaches the format by example; it must validate."""
+    text = (ROOT / "skills" / "brink" / "references" / "format.md").read_text(encoding="utf-8")
     block = text.split("```yaml\n", 1)[1].split("```", 1)[0]
     m = load(yaml.safe_load(block))
     assert m.data["analysis"]["surface"]["type"] == "grid_search"

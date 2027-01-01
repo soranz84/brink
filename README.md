@@ -33,8 +33,8 @@ brink, not from the language model.
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/). In a terminal:
 
 ```bash
-uvx brink-slope --version                        # once: downloads brink, a minute or two
-claude mcp add brink -- uvx brink-slope mcp      # adds it to Claude Code
+uvx brink-slope --version                                   # once: downloads brink, a minute or two
+claude plugin install brink --marketplace soranz84/brink    # adds it to Claude Code
 ```
 
 Then ask, for example:
@@ -43,7 +43,11 @@ Then ask, for example:
 > 20 kN/m³, no groundwater. Use brink and show me the critical slip surface.
 
 Do not skip the first command: an agent may give up on a server that is still
-downloading. **Other agents** that support MCP start brink with `uvx brink-slope mcp`.
+downloading. The plugin contains the brink tools and a skill that teaches Claude
+to use them and to report honestly.
+
+**Other agents** that support MCP start brink with `uvx brink-slope mcp`. Agents
+that read web pages can start from [`llms.txt`](https://raw.githubusercontent.com/soranz84/brink/main/llms.txt).
 
 <details>
 <summary><b>Without an agent: command line and Python</b></summary>

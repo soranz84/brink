@@ -22,6 +22,27 @@ def _f(x, nd=3):
     return "–" if x is None or (isinstance(x, float) and not math.isfinite(x)) else f"{x:.{nd}f}"
 
 
+def all_warnings(result: dict) -> list:
+    """Every warning of a result: those of the analysis and those each method
+    carries, named by method.  The same text for several methods is one entry
+    that names them all."""
+    found = {}                   # text -> methods ([] for the whole analysis)
+    res = result.get("results") or {}
+    for w in result.get("warnings") or []:
+        m, sep, text = str(w).partition(": ")
+        if sep and m in res:
+            found.setdefault(text, []).append(m)
+        else:
+            found.setdefault(str(w), [])
+    for m, r in res.items():
+        for w in r.get("warnings") or []:
+            text = str(w).removeprefix(f"{m}: ")
+            if m not in found.setdefault(text, []):
+                found[text].append(m)
+    return [(", ".join(_LABEL[m] for m in ms) + ": " if ms else "") + text
+            for text, ms in found.items()]
+
+
 def materials_table(data: dict) -> str:
     rows = []
     for name, m in data["materials"].items():
@@ -194,7 +215,7 @@ def markdown(model, result: dict) -> str:
     r = reliability_table(result)
     if r:
         parts += ["### Reliability", r]
-    if result.get("warnings"):
-        parts += ["### Warnings"] + [f"- {w}" for w in result["warnings"]]
+    if all_warnings(result):
+        parts += ["### Warnings"] + [f"- {w}" for w in all_warnings(result)]
     parts += ["", f"*{result.get('disclaimer', '')}*"]
     return "\n\n".join(parts) + "\n"

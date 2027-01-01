@@ -54,3 +54,17 @@ def test_warnings_are_counted_and_none_is_dropped_silently():
     assert w[0].startswith("6 warnings") and w[-1].endswith("and 2 more")
     assert sum("…" in x for x in w) == 4                       # shortened ones say so
     assert plot._warning_lines({"warnings": []}) == []
+
+
+def test_warnings_of_a_method_are_in_the_figure_and_the_tables():
+    from brink import tables
+    r = {"warnings": ["bishop: centre on the edge", "spencer: centre on the edge", "random search"],
+         "results": {"bishop": {"warnings": []}, "spencer": {"warnings": ["interslice shear"]},
+                     "gle": {"warnings": ["interslice shear", "gle: thrust"]}}}
+    assert tables.all_warnings(r) == [
+        "Bishop simplified, Spencer: centre on the edge", "random search",
+        "Spencer, GLE (half-sine): interslice shear", "GLE (half-sine): thrust"]
+    assert plot._warning_lines(r)[0].startswith("4 warnings")
+    m, res = _run()
+    res["results"]["bishop"]["warnings"] = ["a warning of one method"]
+    assert "- Bishop simplified: a warning of one method" in tables.markdown(m, res)

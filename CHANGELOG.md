@@ -24,6 +24,8 @@ before 1.0 the input format and interfaces may still change.
   the whole model with the search grid and the critical centres.
 - The sliding mass is shaded, the lowest surface labelled and the warnings are
   written on the figure (up to four, the rest counted). The result has them in full.
+- The figure and the tables now include the warnings of each method, for example
+  on interslice shear. The tables only counted them before.
 
 ### New README
 - The README starts with a recorded session, the two install commands and the

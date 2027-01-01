@@ -55,7 +55,8 @@ a shell, give the user the model and the commands, not a factor of safety.
 - **Only converged values.** Report a factor of safety only if that method has
   `"converged": true`. If `factor_of_safety` is `null`, give its `status` and
   `message` in plain words; never substitute another method's number or a guess.
-- **Pass on every warning** in `warnings`, in its own wording ("may be" and "is
+- **Pass on every warning**, those in `warnings` and those of each method
+  (`results.<method>.warnings`), in its own wording ("may be" and "is
   probably" differ).
 - **Critical centre on the edge of the search grid:** the minimum may lie
   outside. Extend the grid on that side and run again before reporting.

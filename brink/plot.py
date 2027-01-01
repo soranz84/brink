@@ -13,6 +13,8 @@ import math
 
 import numpy as np
 
+from .tables import all_warnings
+
 _COLOURS = ["#c9b28f", "#a3b18a", "#d4a373", "#b7b7a4", "#cdb4db", "#e9c46a", "#94b0b3", "#ddbea9"]
 _METHOD_STYLE = {"bishop": ("#1b4965", "-"), "spencer": ("#c1121f", "--"), "gle": ("#6a4c93", "-."),
                  "janbu_corrected": ("#2a9d8f", ":"), "ordinary": ("#6c757d", (0, (5, 1, 1, 1))),
@@ -465,7 +467,7 @@ def _warning_lines(result: dict, width: int = 150, most: int = 4) -> list:
     """The warnings as lines of text for the figure: each on at most two
     lines, the rest counted.  The result has them in full."""
     import textwrap
-    w = [str(x) for x in result.get("warnings") or []]
+    w = all_warnings(result)
     if not w:
         return []
     out = [f"{len(w)} warning{'s' if len(w) > 1 else ''} (full text in the result)"]
@@ -587,13 +589,16 @@ def result_figure(model, result: dict, path, title: str | None = None):
     ax.set_position([(left + (0.9 * W - wa) / 2) / W, bottom / H, wa / W, ha / H])
     fig.text(left / W, (top + 0.62) / H, title or model.data.get("title") or "brink result",
              fontsize=11, color=_INK2, va="bottom")
-    fig.text(left / W, (top + 0.2) / H, _headline(result, gov), fontsize=19, fontweight="bold",
-             color=_INK if gov else _WARN, va="bottom")
+    big, _, small = _headline(result, gov).partition("  ")
+    head = fig.text(left / W, (top + 0.2) / H, big, fontsize=21, fontweight="bold",
+                    color=_INK if gov else _WARN, va="baseline")
+    fig.text(head.get_window_extent().x1 / fig.dpi / W + 0.012, (top + 0.2) / H, small.strip("()"),
+             fontsize=12, color=_INK, va="baseline")
     notes = [] if result["status"] == "ok" else [f"status: {result['status']}"]
-    if result.get("warnings"):
-        n = len(result["warnings"])
+    n = len(all_warnings(result))
+    if n:
         notes.append(f"{n} warning{'s' if n > 1 else ''}, see below")
-    fig.text(0.97, (top + 0.26) / H, "\n".join(notes), fontsize=11, ha="right", color=_WARN,
+    fig.text(0.97, (top + 0.2) / H, "\n".join(notes), fontsize=11, ha="right", color=_WARN,
              va="bottom", fontweight="bold")
     y = bottom - 0.65
     l1 = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(left / W, y / H),

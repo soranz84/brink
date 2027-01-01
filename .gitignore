@@ -33,3 +33,6 @@ paper/cg/*.zip
 
 # manuscripts stay private until published (9 Dec 2026)
 paper/
+
+# generated website
+website/_site/

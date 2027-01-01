@@ -1,0 +1,47 @@
+{
+ "name": "seepage",
+ "status": "ok",
+ "version": "0.4.3",
+ "search": {
+  "centres": null,
+  "surfaces_analysed": null
+ },
+ "results": {
+  "bishop": {
+   "F": 1.3367358120444504,
+   "surface": {
+    "center": [
+     38.0,
+     32.0
+    ],
+    "radius": 24.0,
+    "x_left": 17.21539030898588,
+    "x_right": 47.591663046551844
+   }
+  },
+  "spencer": {
+   "F": 1.3444885585467745,
+   "surface": {
+    "center": [
+     38.0,
+     32.0
+    ],
+    "radius": 24.0,
+    "x_left": 17.21539030898588,
+    "x_right": 47.591663046551844
+   }
+  },
+  "gle": {
+   "F": 1.3441670364584752,
+   "surface": {
+    "center": [
+     38.0,
+     32.0
+    ],
+    "radius": 24.0,
+    "x_left": 17.21539030898588,
+    "x_right": 47.591663046551844
+   }
+  }
+ }
+}

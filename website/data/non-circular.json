@@ -1,0 +1,38 @@
+{
+ "name": "non-circular",
+ "status": "ok",
+ "version": "0.4.3",
+ "search": {
+  "centres": null,
+  "surfaces_analysed": null
+ },
+ "results": {
+  "spencer": {
+   "F": 0.9795159014957446,
+   "surface": {
+    "center": null,
+    "radius": null,
+    "x_left": 29.99997904986816,
+    "x_right": 51.12682008266203
+   }
+  },
+  "gle": {
+   "F": 0.9712165596109459,
+   "surface": {
+    "center": null,
+    "radius": null,
+    "x_left": 29.999997909334112,
+    "x_right": 51.02787255726432
+   }
+  },
+  "janbu_corrected": {
+   "F": 0.9786485053897471,
+   "surface": {
+    "center": null,
+    "radius": null,
+    "x_left": 29.99997903570435,
+    "x_right": 51.18924939488379
+   }
+  }
+ }
+}

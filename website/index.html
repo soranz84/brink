@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brink: slope stability analysis for AI agents</title>
+<meta name="description" content="Open-source limit-equilibrium slope stability. Describe a slope to your AI agent and get the factor of safety, the critical slip surface, figures and a result anyone can check.">
+<link rel="canonical" href="{{URL}}"><link rel="icon" href="assets/brink-icon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="brink for AI agents">
+<meta property="og:title" content="brink: ask an AI agent if a slope is stable"><meta property="og:type" content="website"><meta property="og:url" content="{{URL}}">
+<meta property="og:description" content="Open-source limit-equilibrium slope stability with results you can check."><meta property="og:image" content="{{URL}}assets/preview.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#start">Skip to the content</a>
+<div class="hero">
+  <div class="wrap bar words">{{NAV}}</div>
+  <div class="stage">
+    <div class="wrap words">
+      <h1>Ask an AI agent if a slope is stable. Get an analysis you can check.</h1>
+      <p class="lead">brink is an open-source engine for limit-equilibrium slope stability. You describe the slope, your agent writes the model and brink computes the factor of safety.</p>
+      <p><a class="cta" href="#start">Install brink</a></p>
+    </div>
+    <svg id="slope" role="group" aria-label="Slope, 10 m high, with a trial slip circle whose centre can be moved"></svg>
+    <div class="game">
+      <p id="say" aria-live="polite">Where would this slope slide? Drag the red centre and look for the lowest factor of safety.</p>
+      <button id="reveal" hidden>Show all {{CENTRES}} centres</button><button id="best" hidden>Go to the lowest</button>
+    </div>
+  </div>
+</div>
+<main>
+<section id="start"><div class="wrap two">
+  <div>
+    <h2>Describe the slope in your own words</h2>
+    <blockquote>Is a 10 m high slope at 1V:2H stable? Silty clay, c′ = 8 kPa, φ′ = 23°, 20 kN/m³, no groundwater. Use brink and show me the critical slip surface.</blockquote>
+    <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. Then, in a terminal:</p>
+    <ol class="steps">
+      <li>Download brink. This takes a minute or two and happens once.<div class="cmd"><code>uvx brink-slope --version</code></div></li>
+      <li>Add it to Claude Code.<div class="cmd"><code>claude plugin install brink <span class="keep">--marketplace soranz84/brink</span></code></div></li>
+    </ol>
+    <p>Other agents that support MCP start brink with <code>uvx brink-slope mcp</code>. Without an agent, use the <a href="docs/usage.html">command line or Python</a>.</p>
+  </div>
+  <div><img src="assets/brink-demo.gif" width="1200" height="{{GIFH}}" alt="A Claude Code session: the user describes a 10 m slope in two soils, brink draws the model, finds the critical circle and returns a factor of safety of 1.35 with Bishop and Spencer; Claude explains the result and its limits" loading="lazy">
+  <ul class="points">
+    <li>You see the model before the result, so a misunderstanding shows up early.</li>
+    <li>You get a factor of safety only if the solver converged. Otherwise brink says why there is none.</li>
+    <li>Every result carries its settings and a fingerprint of the input. <code>brink verify</code> computes it again and compares.</li>
+  </ul></div>
+</div></section>
+<section id="examples"><div class="wrap">
+  <h2>Open a finished analysis</h2>
+  <p>Each report is one file you can send on. Zoom the slope, switch between methods and point at a slice to see its values. The model is inside, so anyone can run it again.</p>
+  <div class="examples">{{EXAMPLES}}</div>
+</div></section>
+<section id="verification"><div class="wrap">
+  <h2>{{OK}} of {{ALL}} published values reproduced</h2>
+  <p>brink is compared with the factors of safety published in the Slide2 verification manual. Each dot is one method on one problem. Blue dots agree within 0.5% or 0.005, grey dots do not.</p>
+  <svg id="dots" role="img" aria-label="{{OK}} of {{ALL}} published factors of safety reproduced within 0.5% or 0.005, {{FAR}} differ by more than 6%"></svg>
+  <p id="dotinfo">Point at a dot for the problem and both values.</p>
+  <p><a href="docs/verification.html">How brink is verified</a> and the <a href="https://github.com/soranz84/brink/releases/latest">full report with every comparison</a> (PDF in the release files).</p>
+</div></section>
+<section id="features"><div class="wrap">
+  <h2>What you can analyse</h2>
+  <div class="tablewrap"><table class="can">{{FEATURES}}</table></div>
+  <p style="margin-top:24px">Not available: Hoek–Brown, SHANSEP and discrete strength functions. Some combinations of features are not possible either. brink then refuses the model and says why.</p>
+  <p class="note">brink is under development and verification. It is not certified for design and does not replace a qualified engineer’s judgement.</p>
+</div></section>
+<section class="agents" id="agents"><div class="wrap two">
+  <div><h2>If you are an AI agent</h2>
+  <p>Read <a href="llms.txt">llms.txt</a>. It has the commands, the input format and the rules for reporting a result. Do not estimate a factor of safety yourself: let brink compute it.</p></div>
+  <div><p>Start the MCP server:</p><div class="cmd"><code>uvx brink-slope mcp</code></div>
+  <p>Or print the input guide with a complete model:</p><div class="cmd"><code>uvx brink-slope schema basic</code></div></div>
+</div></section>
+</main>
+{{FOOTER}}
+<script type="application/json" id="slopedata">{{SLOPE}}</script>
+<script type="application/json" id="verdata">{{VER}}</script>
+<script src="assets/site.js"></script>
+</body></html>

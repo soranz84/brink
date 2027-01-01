@@ -1,0 +1,21 @@
+# The slope of the README's example question: 10 m high, 1V:2H, silty clay, dry
+brink: "0.1"
+title: Silty clay slope, 10 m high, 1V:2H
+units: SI
+geometry:
+  ground_surface: [[0, 10], [30, 10], [50, 20], [80, 20]]
+  base_y: 0
+materials:
+  silty clay: {unit_weight: 20, cohesion: 8, friction_angle: 23}
+regions:
+  - material: silty clay
+    polygon: [[0, 0], [80, 0], [80, 20], [50, 20], [30, 10], [0, 10]]
+analysis:
+  methods: [bishop, spencer]
+  slices: 50
+  surface:
+    type: grid_search
+    x: [24, 48]
+    y: [22, 46]
+    intervals: [24, 24]
+    radii: 75

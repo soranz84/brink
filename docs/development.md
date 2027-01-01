@@ -49,3 +49,16 @@ from a branch and update `main` when the version is on PyPI.
 
 brink was called SlideVibes until 3 December 2026. The Python package is `brink`,
 the distribution on PyPI `brink-slope`.
+
+## Website
+
+The website is in `website/`. `make_data.py` lets brink compute the slope on the
+start page, the example reports and the verification chart. `build.py` writes the
+site to `website/_site`, with the pages in `docs/` as documentation:
+
+```bash
+python website/make_data.py                              # only if the numbers could change
+uv run --with markdown python website/build.py
+```
+
+Open `website/_site/index.html` to see it. The site loads nothing from other servers.

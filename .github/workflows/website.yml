@@ -1,0 +1,37 @@
+# Builds the website (website/build.py) and publishes it on GitHub Pages.
+# The numbers in website/data are committed; nothing is computed here.
+name: website
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", "docs/**", "README.md", "CHANGELOG.md", "llms.txt", ".github/workflows/website.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "markdown>=3.6,<4"
+      - run: python website/build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/_site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

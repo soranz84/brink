@@ -46,7 +46,7 @@ Done when a new computer needs one command to give an agent a working brink.
 - [x] Interactive HTML report, one file that works offline
 - [x] README: result first, install command at the top, development details
       moved to other pages
-- [ ] Small website with documentation and examples
+- [x] Small website with documentation and examples
 
 ### 3. Speed
 

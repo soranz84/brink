@@ -62,3 +62,5 @@ uv run --with markdown python website/build.py
 ```
 
 Open `website/_site/index.html` to see it. The site loads nothing from other servers.
+The `website` workflow builds and publishes it at <https://soranz84.github.io/brink/>
+when one of its sources changes on `main`.

@@ -22,6 +22,8 @@
   <img src="https://raw.githubusercontent.com/soranz84/brink/main/docs/img/brink-demo.gif" alt="A Claude Code session: the user describes a 10 m slope in two soils, brink checks and draws the model, finds the critical circle and returns a factor of safety of 1.35 with Bishop and Spencer; Claude explains the result and its limits" width="100%">
 </p>
 
+<p align="center"><b><a href="https://soranz84.github.io/brink/">Website</a></b>: try to find the critical slip circle yourself and open finished analyses</p>
+
 brink is an open-source engine for limit-equilibrium slope stability. You
 describe the slope in plain language and your agent writes the model. brink
 checks it, draws it, searches for the critical slip surface and returns the

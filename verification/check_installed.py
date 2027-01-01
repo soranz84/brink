@@ -57,6 +57,10 @@ async def _mcp(exe: str, model: str) -> None:
                 ans = json.loads((await s.call_tool("brink_job_result", {
                     "job_id": ans["job_id"], "figure": False})).content[0].text)
             f = ans.get("results", {}).get("bishop")
+            with tempfile.TemporaryDirectory() as t:
+                out = Path(t) / "report.html"
+                ans = await s.call_tool("brink_report", {"model": small, "path": str(out)})
+                assert not ans.isError and out.stat().st_size > 50_000, ans
             # a coarse grid: at or slightly above the 0.987 of the full one
             assert f and f["converged"] and 0.98 < f["factor_of_safety"] < 1.05, ans
 

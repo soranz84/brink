@@ -3,6 +3,15 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
+## Unreleased
+
+### HTML report
+- `brink run model.yaml --report report.html` (Python `brink.api.report`, MCP
+  `brink_report`): the analysis as one file for the browser that works offline.
+  Cross-section to zoom, slices with their values, all warnings, equilibrium
+  curves, tables and settings. It contains the model and the result, so the
+  reader can check them with `brink verify`.
+
 ## 0.4.3 — 2027-01-01
 
 ### Claude Code plugin, shorter skill, llms.txt

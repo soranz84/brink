@@ -25,12 +25,12 @@ def _model():
     return d
 
 
-def test_mcp_tools_end_to_end():
+def test_mcp_tools_end_to_end(tmp_path):
     async def go():
         srv = build_server()
         async with create_connected_server_and_client_session(srv._mcp_server) as s:
             tools = {t.name: t for t in (await s.list_tools()).tools}
-            assert set(tools) == {"brink_schema", "brink_validate", "brink_plot_model", "brink_run",
+            assert set(tools) == {"brink_report", "brink_schema", "brink_validate", "brink_plot_model", "brink_run",
                                   "brink_verify", "brink_job_status", "brink_job_result",
                                   "brink_job_cancel"}
             assert tools["brink_run"].annotations.readOnlyHint
@@ -47,6 +47,14 @@ def test_mcp_tools_end_to_end():
             # result JSON, Markdown tables, figure
             assert r.content[1].type == "text" and "### Results" in r.content[1].text
             assert r.content[2].type == "image" and r.content[2].mimeType == "image/png"
+
+            # the same analysis as an HTML file
+            out = tmp_path / "report.html"
+            v = await s.call_tool("brink_report", {"model": _model(), "path": str(out)})
+            assert json.loads(v.content[0].text)["status"] == "written"
+            assert res["input"]["sha256"] in out.read_text(encoding="utf-8")
+            v = await s.call_tool("brink_report", {"model": _model(), "path": "report.html"})
+            assert json.loads(v.content[0].text)["status"] == "invalid_input"
 
             # verify that result (as text), computed again, not from the cache
             v = await s.call_tool("brink_verify", {"result": r.content[0].text, "model": _model()})

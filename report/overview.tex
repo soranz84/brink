@@ -2615,6 +2615,28 @@ by eye on eight cases (nails, pile, geotextile, surcharge with water table,
 tension crack, non-circular surfaces, five methods, no convergence) and by
 \texttt{tests/test\_result\_figure.py}.
 
+
+\subsection{The HTML report}
+\label{sec:html-report}
+\texttt{brink run model.yaml -{}-report report.html} (Python \texttt{brink.api.report}, MCP
+\texttt{brink\_report}) writes the analysis as one HTML file that opens without a network
+connection or an installation. The cross-section can be zoomed, each method's critical
+surface can be selected and its slices show width, height, weight, base angle and pore
+pressure. All warnings, the equilibrium curves, the tables and the settings are on the page.
+Nothing is computed in the browser: the factors of safety come from the result and the slice
+values from the slices brink builds on the recorded critical surface.
+
+The file contains the model and the result. A reader can save both and run
+\texttt{brink verify}. An automated test does this with the content of a report and obtains
+``reproduced''. Other tests check that the page loads nothing from outside, that text in a
+model cannot become code in the page, that folder names of the computer are left out of the
+result, that a method without convergence shows no number and that a file which is not a
+brink report is never overwritten. Reports were also written and looked at in Chrome for
+twelve cases (search grid, nails, tension crack, no convergence, non-circular search, water table, rapid
+drawdown, Sarma, steady and transient seepage, point load and weak layer). Other browsers
+were not tested. With rapid drawdown the slices show no pore pressure because it differs
+between the stages.
+
 \section{Claude Code plugin and a shorter agent skill}\label{sec:plugin}
 
 \emph{1 January 2027.}  The repository is now also a Claude Code plugin: one

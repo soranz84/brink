@@ -7,6 +7,7 @@ Tools: ``brink_schema``, ``brink_validate``, ``brink_plot_model``,
 ``brink_run``, and for long analyses ``brink_job_status``, ``brink_job_result``,
 ``brink_job_cancel``: an analysis runs as a job in a worker process; brink_run
 waits at most ``wait_seconds`` and otherwise returns the job id.
+``brink_report`` writes the analysis as one HTML file.
 ``brink_verify`` re-checks a result from its input (brink.verify).  Results are the same JSON-shaped dicts as the command line;
 figures come back as PNG images the agent can show the user.  Resources:
 ``brink://skill`` (how to use brink and report honestly) with its pages
@@ -198,6 +199,39 @@ def build_server():
         if st["status"] in ("queued", "running"):
             return _pending(st)
         return [json.dumps(st, indent=1)]
+
+    @srv.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False,
+                                          idempotentHint=True, openWorldHint=False))
+    async def brink_report(model: dict | str, path: str, title: str | None = None,
+                           wait_seconds: float = 240, ctx: Context = None) -> list:
+        """Write the analysis of `model` as one HTML file the user can open in
+        a browser or send on: cross-section to zoom, critical surfaces with
+        their slices, all warnings, tables, settings, and the model and the
+        result for a check with brink verify. `path` is the full path of the
+        file, ending in .html; an existing file is replaced only if it is a
+        brink report. Call it after brink_run with the same model: the result
+        is not computed again. Returns the path, or the job status if the
+        analysis is still running (then call it again)."""
+        p = Path(path).expanduser()
+        if not p.is_absolute():
+            return [json.dumps({"status": "invalid_input", "message": "give the full path of the "
+                                "report file, e.g. in the user's working folder"}, indent=1)]
+        st = jobs.submit(model)
+        if st.get("status") == "invalid_input":
+            return [json.dumps(st, indent=1)]
+        st = await _wait(st["job_id"], wait_seconds, ctx)
+        if st["status"] in ("queued", "running"):
+            return [json.dumps({**st, "next": "the analysis is still running; call brink_report "
+                                              "again with the same model"}, indent=1)]
+        if st["status"] != "done":
+            return [json.dumps(st, indent=1)]
+        res = jobs.result(st["job_id"])
+        try:
+            out = await anyio.to_thread.run_sync(lambda: api.report(model, res, p, title))
+        except (ValueError, OSError) as e:
+            return [json.dumps({"status": "not_written", "message": str(e)}, indent=1)]
+        return [json.dumps({"status": "written", "path": out, "analysis_status": res["status"]},
+                           indent=1)]
 
     @srv.tool(annotations=ro)
     async def brink_verify(result: dict | str, model: dict | str, surfaces_only: bool = False,

@@ -116,6 +116,19 @@ seepage, format 0.5) and `brink/examples/transient_seepage_slope.yaml`
 
 </details>
 
+## Report
+
+`brink run model.yaml --report report.html` writes the analysis as one HTML file.
+It opens in any browser without a network connection or an installation, so it can
+be sent to someone who does not have brink. The reader can zoom the cross-section,
+switch between the methods and point at a soil, slice or support for its values.
+All warnings, tables and settings are on the page. The model and the result are
+inside the file and can be saved to check them with `brink verify`. In Python:
+`b.report(model, result, "report.html")`; for agents: `brink_report`.
+
+The report contains the complete model. Folder names of your computer are left
+out, apart from what the model itself contains.
+
 ## MCP server
 
 `brink mcp` serves the same operations over the Model Context Protocol

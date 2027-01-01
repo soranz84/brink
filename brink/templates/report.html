@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{{TITLE}}</title>
+<style>
+:root{--bg:#f4f5f3;--card:#fff;--ink:#191919;--ink2:#595959;--line:#dcdcd8;--accent:#1f66b8;--warn:#8a4300;--warnbg:#fff4e5;--sel:#eaf2fb}
+@media (prefers-color-scheme:dark){:root{--bg:#161716;--card:#212321;--ink:#ededeb;--ink2:#a9aca8;--line:#3a3d3a;--accent:#7db4f0;--warn:#ffbe78;--warnbg:#33261a;--sel:#26364a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:18px;font-weight:500;color:var(--ink2);margin:0}
+.big{font-size:42px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.big.bad{color:var(--warn);font-size:30px}
+.small{color:var(--ink2)}
+.meta{text-align:right;font-size:14px;color:var(--ink2)}
+.meta b.bad,.meta a{color:var(--warn)}
+h2{font-size:17px;margin:0 0 10px}
+section,.fig,.side{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 16px}
+.warn{background:var(--warnbg);border-color:var(--warn)}
+.warn h2{color:var(--warn)}
+.warn ul{margin:0;padding-left:20px}.warn li{margin:4px 0;overflow-wrap:anywhere}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
+.fig{padding:0;overflow:hidden;position:relative}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center;font-size:14px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.bar .xy{margin-left:auto;color:var(--ink2);font-variant-numeric:tabular-nums}
+#plot{display:block;width:100%;height:520px;background:#fff;cursor:grab;touch-action:pan-y;user-select:none}
+#plot.drag{cursor:grabbing}
+.hint{padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.m{display:grid;grid-template-columns:14px 1fr auto;gap:2px 10px;width:100%;text-align:left;margin:0 0 8px;padding:9px 11px;align-items:center}
+.m i{width:14px;height:14px;border-radius:4px;border:2px solid #fff;box-shadow:0 0 0 1px #8a8a8a}.m i:not([style]){visibility:hidden}
+.m b{font-size:18px;font-variant-numeric:tabular-nums}
+.m small{grid-column:2/4;color:var(--ink2);font-size:13px}
+.m[aria-pressed=true]{background:var(--sel);border-color:var(--accent)}
+.key{font-size:14px;margin-top:14px}.key div{display:flex;gap:9px;align-items:flex-start;margin:6px 0}
+.key span:first-child{flex:none;width:18px;height:12px;margin-top:5px;border:1px solid #777;border-radius:2px}
+.key small{color:var(--ink2);display:block}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#191919;color:#fff;font-size:13px;line-height:1.45;padding:7px 10px;border-radius:7px;max-width:280px;white-space:pre-line;display:none}
+.curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.curves svg{width:100%;height:270px;background:#fff;border-radius:6px;display:block}
+.curves p{margin:0 0 6px;font-size:14px}.curves .bad{color:var(--warn)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.set td{overflow-wrap:anywhere}.set td:first-child{width:38%;color:var(--ink2)}
+code,.sha{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+pre{background:var(--bg);border-radius:7px;padding:10px 12px;overflow-x:auto;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}details img{max-width:100%;background:#fff;margin-top:12px;border-radius:6px}
+footer{color:var(--ink2);font-size:14px}
+@media (max-width:860px){.top{grid-template-columns:1fr}#plot{height:380px}.meta{text-align:left}}
+@media print{body{background:#fff}.bar,.hint,button.save{display:none}section,.fig,.side{break-inside:avoid}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>{{TITLE}}</h1><div class="big {{HEADCLASS}}">{{BIG}}</div><div class="small">{{SMALL}}</div></div>
+  <div class="meta">status: <b class="{{STATUSCLASS}}">{{STATUS}}</b><br>brink {{VERSION}}<br>limit equilibrium, two-dimensional</div>
+</header>
+{{WARNINGS}}
+<div class="top" id="top" hidden>
+  <div class="fig">
+    <div class="bar"><button id="zslope">Slope</button><button id="zall">Whole model</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><span class="xy" id="xy"></span></div>
+    <svg id="plot" role="img" aria-label="Cross-section of the slope with the critical slip surface"></svg>
+    <div class="hint">Drag to move, double-click or Ctrl + wheel to zoom. Point at a soil, a slice or a support for its values.</div>
+  </div>
+  <div class="side"><h2>Methods</h2><div id="methods"></div><div class="key" id="key"></div></div>
+</div>
+<section id="curvebox" hidden><h2>Equilibrium curves</h2><p class="small">Spencer and GLE satisfy force and moment equilibrium together. The solution is where the two curves cross; a clear solution crosses once.</p><div class="curves" id="curves"></div></section>
+{{TABLES}}
+<section><details><summary>Search, solver settings and environment</summary><div class="scroll"><table class="set"><tbody>{{SETTINGS}}</tbody></table></div></details></section>
+<section><details id="static" open><summary>Figure for documents</summary><img alt="Result figure: {{TITLE}}, {{BIG}} {{SMALL}}" src="data:image/png;base64,{{PNG}}"></details></section>
+<section><h2>Check this result</h2>
+<p>This file contains the model and the result. Save both, then let brink compute everything again:</p>
+<p><button class="save" id="savemodel">Save the model</button> <button class="save" id="saveresult">Save the result</button></p>
+<pre><code id="cmd">uvx brink-slope verify result.json model.yaml</code></pre>
+<p class="small">“Reproduced” means brink computes the same numbers from the same input. It does not mean that the model is right or the slope is safe.</p>
+<p class="small">Input SHA-256: <span class="sha">{{SHA}}</span></p></section>
+<footer><p>{{DISCLAIMER}}</p><p>Verification: {{VERIFICATION}}</p></footer>
+</main>
+<div id="tip"></div>
+<script type="application/json" id="data">{{DATA}}</script>
+<script type="application/json" id="files">{{FILES}}</script>
+<script>
+"use strict";
+(function(){
+const $=i=>document.getElementById(i),D=JSON.parse($("data").textContent),N=JSON.parse($("files").textContent);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const f=(v,n)=>v===null||v===undefined?"–":Number(v).toFixed(n);
+$("top").hidden=false;$("static").open=false;
+let sel=D.surfaces.find(s=>s.ok&&s.p)||null,view=null;
+const svg=$("plot"),tip=$("tip");
+// ---- view: world coordinates, equal scales ----
+function size(){const r=svg.getBoundingClientRect();return[Math.max(r.width,50),Math.max(r.height,50)]}
+function fit(x0,x1,y0,y1){const[w,h]=size(),m={l:48,r:12,t:12,b:34};
+  const s=Math.min((w-m.l-m.r)/(x1-x0),(h-m.t-m.b)/(y1-y0));
+  view={s,cx:(x0+x1)/2,cy:(y0+y1)/2,ox:(m.l+w-m.r)/2,oy:(m.t+h-m.b)/2};draw()}
+const X=x=>view.ox+(x-view.cx)*view.s,Y=y=>view.oy-(y-view.cy)*view.s;
+const wx=px=>(px-view.ox)/view.s+view.cx,wy=py=>view.cy-(py-view.oy)/view.s;
+const path=(p,z)=>"M"+p.map(q=>X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("L")+(z?"Z":"");
+function step(range,n){const r=range/n,p=Math.pow(10,Math.floor(Math.log10(r)));return[1,2,5,10].map(k=>k*p).find(k=>k>=r)}
+function slope(){const v=D.view;fit(v[0],v[1],v[2],v[3])}
+function all(){let x=D.ground.map(p=>p[0]),y=D.ground.map(p=>p[1]).concat(D.base);
+  if(D.grid){x=x.concat(D.grid.x);y=y.concat(D.grid.y)}
+  D.surfaces.forEach(s=>{if(s.c){x.push(s.c[0]);y.push(s.c[1])}});
+  const a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),p=.03*Math.max(b-a,d-c);fit(a-p,b+p,c-p,d+p)}
+function zoom(k,px,py){const x=wx(px),y=wy(py);view.s*=k;view.cx=x-(px-view.ox)/view.s;view.cy=y+(py-view.oy)/view.s;draw()}
+// ---- drawing ----
+function draw(){const[w,h]=size();let o="";
+  const t=s=>` data-tip="${esc(s)}"`;
+  D.regions.forEach(r=>{const m=D.materials[r.m];o+=`<path d="${path(r.p,1)}" fill="${m.colour}" stroke="#555" stroke-width=".7"${t(r.m+"\n"+m.text.join("\n"))}/>`});
+  D.water.forEach(l=>{if(l.dash)return;let run=[];   // ponded water, one area per pond
+    const end=()=>{if(run.length>1)o+=`<path d="${path(run.map(q=>[q[0],q[1]]).concat(run.slice().reverse().map(q=>[q[0],q[2]])),1)}" fill="#9ecae1"/>`;run=[]};
+    const a=l.p[0][0],b=l.p[l.p.length-1][0];
+    for(let i=0;i<=600;i++){const x=a+(b-a)*i/600,u=at(l.p,x),g=at(D.ground,x);if(u>g+1e-9)run.push([x,g,u]);else end()}end()});
+  if(D.grid){const G=D.grid;for(let i=0;i<=G.n[0];i++)for(let j=0;j<=G.n[1];j++)
+    o+=`<circle cx="${X(G.x[0]+(G.x[1]-G.x[0])*i/G.n[0]).toFixed(1)}" cy="${Y(G.y[0]+(G.y[1]-G.y[0])*j/G.n[1]).toFixed(1)}" r="1" fill="#999"/>`}
+  if(sel&&sel.slices)sel.slices.forEach((s,i)=>{o+=`<path class="sl" d="${path(s.p,1)}" fill="${sel.colour}" fill-opacity=".16" stroke="${sel.colour}" stroke-opacity=".55" stroke-width=".6"${t(`${sel.label}, slice ${i+1} of ${sel.slices.length}\nwidth ${f(s.b,2)} m, height ${f(s.h,2)} m\nweight ${f(s.W,1)} kN/m\nbase angle ${f(s.a,1)}°`+(s.u===undefined?"":`\npore pressure at the base ${f(s.u,1)} kPa`))}/>`});
+  if(sel&&sel.wedges)sel.wedges.forEach(q=>{o+=`<path d="${path(q)}" stroke="${sel.colour}" stroke-width="1" fill="none"/>`});
+  o+=`<path d="${path(D.ground)}" fill="none" stroke="#111" stroke-width="2"/>`;
+  D.water.forEach(l=>{o+=`<path d="${path(l.p)}" fill="none" stroke="#1d70b8" stroke-width="2"${l.dash?' stroke-dasharray="7 4"':""}${t(l.t)}/>`});
+  D.lines.forEach(l=>{o+=`<path d="${path(l.p)}" fill="none" stroke="${l.c}" stroke-width="2.4"${l.dash?' stroke-dasharray="7 4"':""}${t([l.t].concat(l.s).join("\n"))}/>`});
+  D.supports.forEach(s=>{const q=t([s.t].concat(s.s).join("\n")),c=s.k==="geotextile"?"#2d6a4f":s.k==="pile"?"#7f5539":"#3d405b";
+    o+=`<path d="${path(s.p)}" stroke="${c}" stroke-width="${s.k==="pile"?5:2.2}" fill="none"/><path d="${path(s.p)}" stroke="transparent" stroke-width="12" fill="none"${q}/>`;
+    if(s.k!=="pile"&&s.k!=="geotextile")o+=`<rect x="${X(s.p[0][0])-3.5}" y="${Y(s.p[0][1])-3.5}" width="7" height="7" fill="${c}"/>`});
+  const qm=Math.max(1e-9,...D.loads.filter(l=>l.p.length>1).flatMap(l=>l.q));
+  D.loads.forEach(l=>{const a=l.dir*Math.PI/180,ux=Math.cos(a),uy=-Math.sin(a),pt=l.p.length===1;
+    const n=pt?1:Math.max(3,Math.min(40,Math.round(Math.abs(X(l.p[1][0])-X(l.p[0][0]))/22)));
+    for(let i=0;i<n;i++){const k=n===1?0:i/(n-1),q=pt?l.q[0]:l.q[0]+k*(l.q[1]-l.q[0]);if(q<=0)continue;
+      const e=pt?l.p[0]:[l.p[0][0]+k*(l.p[1][0]-l.p[0][0]),l.p[0][1]+k*(l.p[1][1]-l.p[0][1])],L=pt?46:14+26*q/qm,x=X(e[0]),y=Y(e[1]),bx=x-7*ux,by=y-7*uy;
+      o+=`<g${t(l.t+": "+l.q.map(v=>+v.toPrecision(6)).join(" to ")+" "+l.unit)}><path d="M${x-L*ux} ${y-L*uy}L${bx} ${by}" stroke="#9d0208" stroke-width="${pt?3:1.6}"/><path d="M${x} ${y}L${bx-4*uy} ${by+4*ux}L${bx+4*uy} ${by-4*ux}Z" fill="#9d0208"/></g>`}});
+  const order=D.surfaces.filter(s=>s.p&&s!==sel).concat(sel&&sel.p?[sel]:[]);
+  order.forEach(s=>{const on=s===sel;o+=`<path d="${path(s.p)}" fill="none" stroke="${s.colour}" stroke-width="${on?3.6:1.5}" ${on?"":'stroke-dasharray="6 4"'}${t(s.name+": F = "+f(s.F,3))}/>`;
+    if(s.crack)o+=`<path d="${path(s.crack)}" stroke="${s.colour}" stroke-width="${on?3.6:1.5}"/>`;
+    if(s.c)o+=`<path d="M${X(s.c[0])-7} ${Y(s.c[1])}h14M${X(s.c[0])} ${Y(s.c[1])-7}v14" stroke="${s.colour}" stroke-width="2"${t(s.name+": centre of the critical circle\n("+f(s.c[0],2)+", "+f(s.c[1],2)+") m, radius "+f(s.r,2)+" m")}/>`});
+  if(sel&&sel.p){const k=sel.p.length>>1,a=sel.p[k-5],b=sel.p[k+5];let nx=Y(a[1])-Y(b[1]),ny=X(b[0])-X(a[0]);const r=Math.hypot(nx,ny)||1;nx/=r;ny/=r;   // outward: below the surface
+    o+=`<text x="${X(sel.p[k][0])+13*nx}" y="${Y(sel.p[k][1])+13*ny+11}" text-anchor="${nx>.15?"start":nx<-.15?"end":"middle"}" font-size="16" font-weight="700" fill="#191919" stroke="#fff" stroke-width="4" paint-order="stroke" pointer-events="none">${esc(sel.label)} ${f(sel.F,3)}</text>`}
+  // axes on top, on a white margin
+  const L=46,B=h-30,sx=step((w-L)/view.s,8),sy=step(B/view.s,6),dx=Math.max(0,-Math.floor(Math.log10(sx)+1e-9)),dy=Math.max(0,-Math.floor(Math.log10(sy)+1e-9));
+  o+=`<path d="M0 0H${L}V${B}H${w}V${h}H0Z" fill="#fff"/><path d="M${L} 0V${B}H${w}" stroke="#555" fill="none"/><g font-size="12" fill="#444">`;
+  for(let x=Math.ceil(wx(L)/sx)*sx;X(x)<w-8;x+=sx)o+=`<path d="M${X(x)} ${B}v5" stroke="#555"/><text x="${X(x)}" y="${B+17}" text-anchor="middle">${(Math.abs(x)<1e-9?0:x).toFixed(dx)}</text>`;
+  for(let y=Math.ceil(wy(B)/sy)*sy;Y(y)>8;y+=sy)o+=`<path d="M${L} ${Y(y)}h-5" stroke="#555"/><text x="${L-8}" y="${Y(y)+4}" text-anchor="end">${(Math.abs(y)<1e-9?0:y).toFixed(dy)}</text>`;
+  o+=`</g><text x="4" y="${h-6}" font-size="12" fill="#444">x, y in m</text>`;
+  svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.innerHTML=o}
+function at(p,x){for(let i=1;i<p.length;i++)if(x<=p[i][0]){const a=p[i-1],b=p[i],d=b[0]-a[0];return d?a[1]+(b[1]-a[1])*(x-a[0])/d:b[1]}return p[p.length-1][1]}
+// ---- methods and key ----
+function side(){$("methods").innerHTML=D.surfaces.map((s,i)=>s.ok?
+  `<button class="m" data-i="${i}" aria-pressed="${s===sel}"><i style="background:${s.colour}"></i><span>${esc(s.name)}</span><b>${f(s.F,3)}</b><small>${s.c?`centre (${f(s.c[0],2)}, ${f(s.c[1],2)}) m, radius ${f(s.r,2)} m`:s.p?`surface from x = ${f(s.xl,2)} to ${f(s.xr,2)} m`:""}${s.warnings?`<br>${s.warnings} warning${s.warnings>1?"s":""} of this method`:""}</small></button>`:
+  `<div class="m"><i></i><span>${esc(s.name)}</span><span>no result</span><small>${esc(s.status)}: ${i&&D.surfaces[i-1].message===s.message&&!D.surfaces[i-1].ok?"same reason as above":esc(s.message)}</small></div>`).join("")}
+$("methods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=b.dataset.i;sel=D.surfaces[i];side();draw();$("methods").querySelector(`[data-i="${i}"]`).focus()});
+$("key").innerHTML=Object.entries(D.materials).map(([n,m])=>`<div><span style="background:${m.colour}"></span><span>${esc(n)}<small>${esc(m.text.join(", "))}</small></span></div>`).join("")
+  +(D.ru!==undefined?`<div><span></span><span>pore pressure ratio r<sub>u</sub> = ${esc(D.ru)}</span></div>`:"")
+  +D.water.map(l=>`<div><span style="height:0;border:0;border-top:3px ${l.dash?"dashed":"solid"} #1d70b8;margin-top:11px"></span><span>${esc(l.t)}</span></div>`).join("")
+  +D.lines.map(l=>`<div><span style="height:0;border:0;border-top:3px ${l.dash?"dashed":"solid"} ${l.c};margin-top:11px"></span><span>${esc(l.t)}</span></div>`).join("");
+// ---- pointer ----
+function show(e,s){tip.textContent=s;tip.style.display="block";const r=tip.getBoundingClientRect();
+  tip.style.left=Math.min(e.clientX+14,innerWidth-r.width-8)+"px";tip.style.top=(e.clientY+16+r.height>innerHeight?e.clientY-r.height-10:e.clientY+16)+"px"}
+let drag=null;const loc=e=>{const r=svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+svg.addEventListener("pointerdown",e=>{drag=loc(e);svg.setPointerCapture(e.pointerId);svg.classList.add("drag")});
+svg.addEventListener("pointerup",()=>{drag=null;svg.classList.remove("drag")});svg.addEventListener("pointercancel",()=>{drag=null;svg.classList.remove("drag")});
+svg.addEventListener("pointermove",e=>{const p=loc(e);$("xy").textContent=`x = ${f(wx(p[0]),2)} m, y = ${f(wy(p[1]),2)} m`;
+  if(drag){view.cx-=(p[0]-drag[0])/view.s;view.cy+=(p[1]-drag[1])/view.s;drag=p;tip.style.display="none";draw();return}
+  const g=e.target.closest("[data-tip]");if(g)show(e,g.dataset.tip);else tip.style.display="none"});
+svg.addEventListener("pointerleave",()=>{tip.style.display="none";$("xy").textContent=""});
+svg.addEventListener("dblclick",e=>{const p=loc(e);zoom(1.8,p[0],p[1])});
+svg.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();const p=loc(e);zoom(Math.exp(-e.deltaY*.0025),p[0],p[1])},{passive:false});
+$("zin").onclick=()=>zoom(1.4,view.ox,view.oy);$("zout").onclick=()=>zoom(1/1.4,view.ox,view.oy);$("zslope").onclick=slope;$("zall").onclick=all;
+// ---- equilibrium curves ----
+const C=D.surfaces.filter(s=>s.curves);
+if(C.length){$("curvebox").hidden=false;$("curves").innerHTML=C.map((s,i)=>{const c=s.curves;
+  return`<div><p class="${c.ambiguous?"bad":""}"><b>${esc(s.name)}</b>: ${c.ambiguous?"ambiguous, ":""}${c.crossings} crossing${c.crossings===1?"":"s"}${c.gaps?`, ${c.gaps} gap${c.gaps>1?"s":""}`:""}</p><svg data-i="${i}" viewBox="0 0 480 270" role="img" aria-label="Factor of safety against lambda, ${esc(s.name)}">${curve(c)}</svg></div>`}).join("")}
+function curve(c){const x=c.lambdas,ys=c.F_moment.concat(c.F_force).filter(v=>v!==null);
+  let a=Math.min(...ys),b=Math.max(...ys);const lo=Math.max(a,.5*c.F),hi=Math.min(b,2*c.F);a=Math.min(lo,c.F);b=Math.max(hi,c.F);const p=.08*(b-a)||.05;a-=p;b+=p;
+  const x0=x[0],x1=x[x.length-1],U=v=>54+(v-x0)/(x1-x0)*412,V=v=>14+(b-v)/(b-a)*208;
+  const ln=(y,s)=>{let d="",up=true;y.forEach((v,i)=>{if(v===null||v<a||v>b){up=true;return}d+=(up?"M":"L")+U(x[i]).toFixed(1)+" "+V(v).toFixed(1);up=false});return`<path d="${d}" fill="none" stroke-width="2.2" ${s}/>`};
+  const sx=step(x1-x0,6),sy=step(b-a,5),n=s=>Math.max(0,-Math.floor(Math.log10(s)+1e-9));let o='<g font-size="12" fill="#444">';
+  for(let v=Math.ceil(x0/sx)*sx;v<=x1+1e-9;v+=sx)o+=`<path d="M${U(v)} 14v208" stroke="#e6e6e6"/><text x="${U(v)}" y="238" text-anchor="middle">${(Math.abs(v)<1e-9?0:v).toFixed(n(sx))}</text>`;
+  for(let v=Math.ceil(a/sy)*sy;v<=b+1e-9;v+=sy)o+=`<path d="M54 ${V(v)}h412" stroke="#e6e6e6"/><text x="48" y="${V(v)+4}" text-anchor="end">${v.toFixed(n(sy))}</text>`;
+  o+=`<text x="260" y="258" text-anchor="middle">λ</text><text x="12" y="118" transform="rotate(-90 12 118)" text-anchor="middle">F</text></g>`+ln(c.F_moment,'stroke="#1b4965"')+ln(c.F_force,'stroke="#c1121f" stroke-dasharray="7 4"');
+  return o+`<circle cx="${U(c.lambda)}" cy="${V(c.F)}" r="5" fill="#191919"/><g font-size="12" fill="#191919"><path d="M62 24h22" stroke="#1b4965" stroke-width="2.2"/><text x="90" y="28">moment equilibrium</text><path d="M222 24h22" stroke="#c1121f" stroke-width="2.2" stroke-dasharray="7 4"/><text x="250" y="28">force equilibrium</text></g>`}
+$("curves").addEventListener("pointermove",e=>{const s=e.target.closest("svg");if(!s){tip.style.display="none";return}const c=C[s.dataset.i].curves,r=s.getBoundingClientRect(),k=Math.min(r.width/480,r.height/270),u=(e.clientX-r.left-(r.width-480*k)/2)/k;
+  const x=c.lambdas,v=x[0]+(u-54)/412*(x[x.length-1]-x[0]);let j=0;x.forEach((q,i)=>{if(Math.abs(q-v)<Math.abs(x[j]-v))j=i});
+  show(e,`λ = ${f(x[j],3)}\nF moment = ${f(c.F_moment[j],4)}\nF force = ${f(c.F_force[j],4)}\nsolution: F = ${f(c.F,4)} at λ = ${f(c.lambda,3)}`)});
+$("curves").addEventListener("pointerleave",()=>{tip.style.display="none"});
+// ---- files ----
+function save(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$("savemodel").onclick=()=>save(N.modelName,N.model);$("saveresult").onclick=()=>save("result.json",N.result);
+$("cmd").textContent="uvx brink-slope verify result.json "+N.modelName;
+side();slope();new ResizeObserver(()=>{const[w,h]=size();view.ox=(w+36)/2;view.oy=(h-22)/2;draw()}).observe(svg);
+})();
+</script>
+</body>
+</html>

@@ -58,6 +58,7 @@ class Model:
     warnings: list[str] = field(default_factory=list)
     supports: list = field(default_factory=list)   # brink.reinforcement.Support
     loads: list = field(default_factory=list)      # brink.loads.DistributedLoad
+    raw: bytes = b""           # the input as read, what sha256 is the hash of
 
 
 def schema() -> dict:
@@ -1360,4 +1361,4 @@ def load(source) -> Model:
                      "(Hu = cos^2 of the water table's inclination); read as such")
     return Model(data=data, sha256=hashlib.sha256(raw).hexdigest(), ground=ground,
                  source=name, supports=build_supports(data, ground), loads=build_loads(data),
-                 warnings=warns)
+                 warnings=warns, raw=raw)

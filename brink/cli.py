@@ -53,6 +53,8 @@ def main(argv=None) -> int:
     r.add_argument("model", help="model file, or - for stdin")
     r.add_argument("-o", "--output", help="write the result JSON here instead of stdout")
     r.add_argument("--figure", help="also write a figure of the result (png, pdf, svg)")
+    r.add_argument("--report", help="also write a report as one HTML file, to open in a browser "
+                   "or send on (.html)")
     r.add_argument("--tables", help="also write Markdown tables of the result (.md)")
     r.add_argument("--lambda-figure", help="also write the F-lambda equilibrium curves of the "
                                            "Spencer/GLE results (png, pdf, svg)")
@@ -137,6 +139,9 @@ def main(argv=None) -> int:
         if args.figure:
             from .plot import result_figure
             res["figure"] = result_figure(m, res, args.figure)
+        if args.report:
+            from .report import write
+            res["report"] = write(m, res, args.report)
         if args.lambda_figure:
             from .plot import equilibrium_figure
             # None when no Spencer/GLE result carries the curves
@@ -145,6 +150,7 @@ def main(argv=None) -> int:
         if args.output:
             _dump({"status": res["status"], "output": str(args.output),
                    **({"figure": res["figure"]} if args.figure else {}),
+                   **({"report": res["report"]} if args.report else {}),
                    **({"lambda_figure": res["lambda_figure"]} if args.lambda_figure else {}),
                    **({"tables": res["tables"]} if args.tables else {})})
         return 0 if res["status"] == "ok" else 2

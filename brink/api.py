@@ -96,6 +96,14 @@ def tables(model, result: dict) -> str:
     return markdown(_load(model), result)
 
 
+def report(model, result: dict, path="brink-report.html", title: str | None = None) -> str:
+    """Write the analysis as one HTML file to open in a browser or to send on:
+    zoomable cross-section, all warnings, tables, settings, and the model and
+    the result themselves (brink.report).  Returns the path written."""
+    from .report import write
+    return write(_load(model), result, path, title)
+
+
 def plot(model, result: dict | None = None, path="brink.png", title: str | None = None) -> str:
     """Write a figure: the model alone, or with ``result`` its critical
     surfaces and factors of safety.  Returns the path written."""

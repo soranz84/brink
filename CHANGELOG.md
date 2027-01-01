@@ -3,7 +3,11 @@
 All notable changes to brink. Versions follow [semantic versioning](https://semver.org/);
 before 1.0 the input format and interfaces may still change.
 
-## Unreleased
+## 0.4.4 — 2027-01-01
+
+### Website
+- <https://soranz84.github.io/brink/>: a slope to try, four finished analyses,
+  the verification results and the documentation.
 
 ### HTML report
 - `brink run model.yaml --report report.html` (Python `brink.api.report`, MCP

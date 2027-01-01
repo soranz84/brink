@@ -118,8 +118,6 @@ seepage, format 0.5) and `brink/examples/transient_seepage_slope.yaml`
 
 ## Report
 
-Not in version 0.4.3: it comes with the next release and is on `main` until then.
-
 `brink run model.yaml --report report.html` writes the analysis as one HTML file.
 It opens in any browser without a network connection or an installation, so it can
 be sent to someone who does not have brink. The reader can zoom the cross-section,

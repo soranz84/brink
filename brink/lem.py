@@ -3134,6 +3134,13 @@ MP_EDGE_BRACKET = True
 MP_BRANCH_BRACKET = True
 MP_BRANCH_JUMP_SCAN = 0.1
 MP_BRANCH_JUMP_FINAL = 1e-3
+#: Before that bisection, follow lambda(F) from one scan point to the next
+#: (_kernels.lambda_follow; 1 Jan 2027, speed).  If it connects the two there is
+#: no jump, which the bisection needs about nine evaluations to find: 99% of
+#: 28,642 cases in an ACADS 1(a) path search.  If not, the bisection runs as
+#: before.  Only this decision is replaced, so equal decisions give bitwise
+#: equal results.
+MP_BRANCH_FOLLOW = True
 
 #: Variant of the F scan of morgenstern_price_solve (13 Dec 2026, #085):
 #: "normal"; ("shift", s) (every scan point moved up by the fraction s of a
@@ -3443,6 +3450,7 @@ def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed,
     # the function by one slice (no effect on Spencer, f = 1).  Slide's solved
     # #008: GLE 1.26163; 1.25991 before, 1.26162 now.
     f_slice = f_bounds[1:]
+    f_slice_c = np.ascontiguousarray(f_slice, dtype=np.float64)
     lam_hint = 0.0
     history: list[tuple[float, float, float]] = []   # (F, lambda, residual)
     last_lam = [float("nan")]
@@ -3482,7 +3490,11 @@ def _mp_solve(sl, f_kind, tol, max_iter, f_seed, loads, circle, kh, distributed,
             last_nan = float(F)
             continue
         if (MP_BRANCH_BRACKET and prev_r is not None
-                and abs(lam_F - prev_lam) > MP_BRANCH_JUMP_SCAN):
+                and abs(lam_F - prev_lam) > MP_BRANCH_JUMP_SCAN
+                and not (MP_BRANCH_FOLLOW and _kernels.HAVE_NUMBA
+                         and _kernels.lambda_follow(
+                             *_kernel_arrays(arrays), f_slice_c, float(prev_F), float(prev_lam),
+                             float(F), float(lam_F)))):
             # lambda jumps between two scan points: E(lambda) = 0 changed
             # branch (13 Dec 2026, #085).  The residual is continuous on each
             # side of the switch but not across it, so a root lying between

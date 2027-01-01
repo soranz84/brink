@@ -1628,6 +1628,64 @@ def solve_lambda(ca, sa, W, u, c, t, l, H, fb, F, lam_hint, lam_max, scale):
 
 
 @njit(cache=True, nogil=True)
+def lambda_follow(ca, sa, W, u, c, t, l, H, fb, F0, lam0, F1, lam1):
+    """True if the root lambda(F) of E(lambda; F) = 0 that is ``lam0`` at F0
+    runs continuously to ``lam1`` at F1 (1 Jan 2027, speed).
+
+    The root is followed in equal steps of F: a prediction from the last two
+    points, then the secant method on E.  A step counts only if the secant
+    method settles close to the prediction; otherwise the whole way is tried
+    again with steps four times smaller (4, 16, 64 steps).  False means only
+    "not shown": the caller then bisects as before."""
+    for n in (4, 16, 64):
+        h = (F1 - F0) / n
+        la = lam0                       # last point
+        lb = lam0                       # the one before it
+        slope_known = False
+        ok = True
+        for k in range(1, n + 1):
+            F = F1 if k == n else F0 + k * h
+            pre, invF = pre_f(ca, sa, W, u, c, t, l, F)
+            guess = la + (la - lb) if slope_known else la
+            x0 = guess
+            g0, e0 = e_one_p(pre, ca, sa, W, t, H, fb, invF, x0)
+            x1 = guess + 1e-4
+            g1, e1 = e_one_p(pre, ca, sa, W, t, H, fb, invF, x1)
+            if not (g0 and g1):
+                ok = False
+                break
+            settled = False
+            for _ in range(12):
+                if e1 == e0:
+                    settled = e1 == 0.0
+                    break
+                x2 = x1 - e1 * (x1 - x0) / (e1 - e0)
+                if not abs(x2 - guess) <= 0.25:
+                    break
+                if abs(x2 - x1) <= 1e-9:
+                    x1 = x2
+                    settled = True
+                    break
+                x0 = x1
+                e0 = e1
+                x1 = x2
+                g1, e1 = e_one_p(pre, ca, sa, W, t, H, fb, invF, x1)
+                if not g1:
+                    break
+            # the first step has no slope yet: its change is limited only by
+            # the 0.25 above; later ones must lie close to the prediction
+            if not settled or (slope_known and abs(x1 - guess) > 0.02 + 0.5 * abs(la - lb)):
+                ok = False
+                break
+            lb = la
+            la = x1
+            slope_known = True
+        if ok:
+            return abs(la - lam1) <= 1e-6 * max(1.0, abs(lam1))
+    return False
+
+
+@njit(cache=True, nogil=True)
 def moment_at(ca, sa, W, u, c, t, l, H, fb, F, lam_hint, lam_max, scale, N_buf):
     """lem._moment_at without the load moment: (lambda, ok, sum(S) - sum(W sin
     a)) -- lambda from :func:`solve_lambda`, then one :func:`march`."""

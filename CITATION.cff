@@ -29,8 +29,8 @@ identifiers:
     value: 10.5281/zenodo.25832799
     description: "Version 0.4.1"
 license: MIT
-version: 0.4.1
-date-released: "2026-12-31"
+version: 0.4.2
+date-released: "2027-01-01"
 abstract: >-
   brink is an open-source two-dimensional limit-equilibrium slope-stability
   engine (Ordinary, Bishop simplified, Janbu, Spencer, Morgenstern-Price/GLE)

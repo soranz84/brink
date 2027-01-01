@@ -137,21 +137,25 @@ results/             machine-readable results (JSON) used by the report
 Give your agent brink as a tool (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
+uvx brink-slope --version                        # once: downloads brink
 claude mcp add brink -- uvx brink-slope mcp      # Claude Code
 ```
+
+The first command matters: the download can take more than a minute and an
+agent may give up on a server that does not answer within 30 s. Later starts
+take a few seconds.
 
 Other MCP clients run the command `uvx brink-slope mcp`. For the command line
 and Python:
 
 ```bash
-pip install brink-slope                # or "brink-slope[fast]" with numba
+pip install brink-slope
 ```
 
 To work on brink itself, clone the repository and run:
 
 ```bash
 pip install -e .[dev]
-pip install -e .[fast]     # optional: numba-compiled Spencer/GLE kernels
 python -m pytest tests/ -q
 python verification/run_vp01.py        # ~20 s grid + a few minutes of Spencer/GLE
 ```
@@ -283,8 +287,13 @@ carry the reporting rules; `brink://examples/acads_1a` and
 `brink://examples/acads_1a_noncircular` are example models.
 
 ```bash
+uvx brink-slope --version                        # once: downloads brink
 claude mcp add brink -- uvx brink-slope mcp      # Claude Code
 ```
+
+The first command matters: the download can take more than a minute and an
+agent may give up on a server that does not answer within 30 s. Later starts
+take a few seconds.
 
 Other MCP clients start the command `uvx brink-slope mcp`. With brink installed
 by pip the command is `brink mcp` (or `python -m brink mcp`).
@@ -297,7 +306,10 @@ convergence and warnings and report the result with its status, settings,
 input hash and limitations. Install it by copying `skills/brink` to
 `~/.claude/skills/brink` (personal) or `.claude/skills/brink` (project).
 
-numba is optional. With it, the Morgenstern–Price slice march, the λ scan and
+numba is installed with brink on Windows and Linux (x86-64), Linux on ARM and
+Macs with Apple silicon, for Python 3.10 to 3.15. Elsewhere (Intel Macs,
+Windows on ARM) brink works without it but is much slower;
+`pip install "brink-slope[fast]"` asks for it there too. With numba, the Morgenstern–Price slice march, the λ scan and
 the λ root (Brent's method, ported from SciPy's BSD-licensed `brentq`) run as
 compiled kernels; without it the pure-Python code runs. Both paths give
 bit-identical factors of safety in the tests on Windows and Linux, Python

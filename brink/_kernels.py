@@ -7,7 +7,8 @@ same floating-point operations in the same order as the Python versions
 (no ``fastmath``), so the results agree to round-off; this is checked by
 ``tests/test_kernels.py`` against the Python implementation.
 
-numba is optional.  Without it ``HAVE_NUMBA`` is False and :mod:`brink.lem`
+numba is installed with brink where it has ready-made packages
+(``pyproject.toml``).  Without it ``HAVE_NUMBA`` is False and :mod:`brink.lem`
 keeps using its pure-Python loops (same results, slower).
 """
 from __future__ import annotations

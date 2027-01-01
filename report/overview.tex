@@ -2602,6 +2602,27 @@ a client's time-out on this computer (30\,s) was not reproduced, so a faster
 start makes it less likely but is not shown to prevent it.  Tests:
 \texttt{tests/test\_startup.py}.
 
+\section{numba in the normal installation}\label{sec:numba-default}
+
+\emph{1 January 2027.}  Up to version 0.4.1 numba was an optional extra, so
+\texttt{uvx brink-slope}, the command MCP clients run, had no compiled
+kernels.  One slope with a circular and a non-circular search was not finished
+after 280\,s without numba (the run was stopped, so the full time is not
+known); with numba it took 102\,s the first time, including compilation, and
+52\,s the second time.  Version 0.4.2 installs numba wherever it has
+ready-made packages: Windows and Linux on x86-64, Linux on ARM and Apple
+silicon, Python 3.10 to 3.15.  Elsewhere brink installs without it and is
+slower.  No calculation was changed; \texttt{tests/test\_kernels.py} compares
+both paths.  Limitation: Linux systems without the GNU C library (Alpine)
+have no ready-made numba and cannot be told apart in the package
+requirements, so the installation may fail there.
+
+With an empty download cache the MCP server first answered after 76 and
+81\,s with version 0.4.2, against 58 and 66\,s with 0.4.1 (development
+computer, two runs each); later starts took 5 to 7\,s.  Both first starts are
+longer than the 30\,s after which a client may give up, so the README now
+downloads brink with one command before the server is added.
+
 \section{A short description of the input format for agents}\label{sec:format-guide}
 
 \emph{31 December 2026.}  The MCP tool \texttt{brink\_schema} returned the

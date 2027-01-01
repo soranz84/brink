@@ -15,6 +15,8 @@ def main() -> None:
     import brink
     where = Path(brink.__file__).resolve()
     assert "site-packages" in where.parts, f"not the installed package: {where}"
+    from brink import _kernels
+    assert _kernels.HAVE_NUMBA, "numba is missing: analyses would be much slower"
     bin_dir = str(Path(sys.executable).parent)
     for name in ("brink", "brink-slope"):
         exe = shutil.which(name, path=bin_dir)

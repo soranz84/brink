@@ -5,6 +5,21 @@ before 1.0 the input format and interfaces may still change.
 
 ## Unreleased
 
+## 0.4.2 — 2027-01-01
+
+### numba is part of the normal installation
+- `uvx brink-slope` and `pip install brink-slope` now include numba on Windows
+  and Linux (x86-64), Linux on ARM and Macs with Apple silicon, for Python 3.10
+  to 3.15. Before, the default installation ran without compiled kernels: a
+  slope analysed with a circular and a non-circular search was not finished
+  after 280 s, against 102 s on the first run with numba (which compiles) and
+  52 s on the second. The calculations are unchanged.
+- On other systems (Intel Macs, Windows on ARM) brink still installs without
+  numba; the extra `fast` asks for it there.
+- The first download is larger: about 78 s instead of 62 s until the MCP server
+  answers (two runs each, empty cache). Both are longer than the 30 s some
+  clients wait, so the README now runs `uvx brink-slope --version` once first.
+
 ### Short description of the input format for agents
 - The MCP tool `brink_schema` returns a short guide (4 KB) with a complete
   model instead of the whole JSON Schema (70 KB), which Claude Code cut off.

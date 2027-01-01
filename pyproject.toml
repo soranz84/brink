@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "brink-slope"
-version = "0.4.1"
+version = "0.4.2"
 description = "Slope stability by limit equilibrium for AI agents and Python: Bishop, Janbu, Spencer, GLE, slip surface search, MCP server"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,8 +21,14 @@ classifiers = [
 # pyyaml: the native input format; jsonschema: its validation (brink/schema);
 # matplotlib: figures; mcp: the MCP server.  The last two are included so that
 # "uvx brink-slope mcp", the command MCP clients run, works without extras.
-dependencies = ["numpy>=1.24", "scipy>=1.10", "pyyaml>=6", "jsonschema>=4.18",
-                "matplotlib>=3.7", "mcp>=1.10,<2"]
+# numba: compiled kernels (brink/_kernels.py), same results, much faster.  Only
+# where numba has ready-made packages (1 Jan 2027: 0.68.1); elsewhere pip would
+# try to build it and the installation would fail.  There brink runs without it.
+dependencies = [
+    "numpy>=1.24", "scipy>=1.10", "pyyaml>=6", "jsonschema>=4.18",
+    "matplotlib>=3.7", "mcp>=1.10,<2",
+    "numba>=0.60; python_version < '3.16' and platform_python_implementation == 'CPython' and (sys_platform == 'win32' and platform_machine == 'AMD64' or sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64') or sys_platform == 'darwin' and platform_machine == 'arm64')",
+]
 
 [project.urls]
 Repository = "https://github.com/soranz84/brink"
@@ -39,7 +45,7 @@ dev = ["pytest>=7"]
 # now part of the normal installation; the names are kept for older instructions
 plot = []
 mcp = []
-# compiled Morgenstern-Price kernels (brink/_kernels.py); same results, faster
+# numba on every system, also where the normal installation leaves it out
 fast = ["numba>=0.60"]
 
 [tool.setuptools]

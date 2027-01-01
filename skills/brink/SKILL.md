@@ -21,7 +21,7 @@ give a factor of safety that may be used for a decision.
 | check the model | `brink_validate` | `brink validate model.yaml` |
 | draw the model | `brink_plot_model` | `brink plot model.yaml -o model.png` |
 | analyse | `brink_run` | `brink run model.yaml -o result.json --figure result.png` |
-| report to open or send on | `brink_report`, with the full path of an `.html` file | `brink run model.yaml --report report.html` |
+| report to open or send on (after version 0.4.3) | `brink_report`, with the full path of an `.html` file | `brink run model.yaml --report report.html` |
 | re-check a result | `brink_verify` | `brink verify result.json model.yaml` |
 
 1. **Collect the inputs from the user.** Never invent soil data, water levels,
@@ -82,8 +82,9 @@ Any other status or warning, or a value that looks odd: read
 ## Reporting
 
 Show the result figure and the tables brink returns (`--tables out.md` on the
-command line) rather than retyping numbers. Offer the HTML report when the user
-wants to keep the analysis or send it on. Give, at minimum:
+command line) rather than retyping numbers. If your brink has
+the HTML report (versions after 0.4.3), offer it when the user wants to keep the
+analysis or send it on. Give, at minimum:
 
 - each method's factor of safety (3 decimals) or why there is none;
 - the critical surface (centre, radius, where it meets the ground);
